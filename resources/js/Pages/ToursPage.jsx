@@ -74,7 +74,7 @@ const CURATED_PACKAGES = [
         idealFor: 'Weekend Getaway • Couples & Small Families',
         startingPrice: 4999,
         priceUnit: 'per person',
-        image: '/images/places/sharavathi_backwaters.jpg',
+        image: '/images/explore/honnavar/sharavathi-backwater.webp?v=2',
         badge: 'WEEKEND BESTSELLER',
         badgeColor: '#059669',
         inclusions: [

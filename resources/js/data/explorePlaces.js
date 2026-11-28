@@ -64,7 +64,7 @@ export const EXPLORE_PLACES = [
                 }
             }
         ],
-        "image": "/images/explore/honnavar/sharavathi-backwater.webp"
+        "image": "/images/explore/honnavar/sharavathi-backwater.webp?v=2"
     },
     {
         "town": "honnavar",

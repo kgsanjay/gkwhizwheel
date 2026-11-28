@@ -419,7 +419,7 @@ export default function BranchServiceLanding({
             duration: '8 mins',
             highlight: 'Take a boat ride through the thick mangrove forests. It feels like the Amazon of Karnataka.',
             tag: 'Nature',
-            image: '/images/explore/honnavar/sharavathi-backwater.webp',
+            image: '/images/explore/honnavar/sharavathi-backwater.webp?v=2',
             href: '/explore/honnavar/sharavathi-backwater',
         },
         {

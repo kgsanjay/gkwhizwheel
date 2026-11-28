@@ -105,7 +105,7 @@ const GUIDE_SPECIALIZATIONS = [
         badge: 'ECO-TOUR & BIRDING',
         color: '#0284C7',
         icon: <ParkIcon sx={{ fontSize: 28, color: '#0284C7' }} />,
-        image: '/images/places/sharavathi_backwaters.jpg',
+        image: '/images/explore/honnavar/sharavathi-backwater.webp?v=2',
         desc: 'Learn about the delicate tidal backwater ecology of the Sharavathi River, mangrove boardwalks, endemic Malabar pied hornbills, kingfishers, and coastal flora.',
         keyHighlights: [
             'Guided walkway exploration of Honnavar mangrove forests',
