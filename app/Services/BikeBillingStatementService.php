@@ -23,7 +23,28 @@ final class BikeBillingStatementService
         $successfulPayments = $booking->payments
             ->filter(fn ($payment) => $payment->status === PaymentStatus::SUCCESS);
         $paid = round((float) $successfulPayments->sum('amount'), 2);
-        $tax = ($booking->price_breakdown_json ?? [])['bike_gst'] ?? null;
+        $jsonGst = ($booking->price_breakdown_json ?? [])['bike_gst'] ?? null;
+        $tax = $jsonGst;
+        if (($booking->taxable_amount ?? 0) > 0 || ($booking->tax_amount ?? 0) > 0) {
+            $tax = [
+                'status' => 'configured',
+                'taxable_amount' => (float) $booking->taxable_amount,
+                'gst_rate_percent' => (float) ($booking->gst_rate ?? ($jsonGst['gst_rate_percent'] ?? 18.0)),
+                'gst_amount' => (float) $booking->tax_amount,
+                'cgst_amount' => (float) $booking->cgst_amount,
+                'sgst_amount' => (float) $booking->sgst_amount,
+                'sac_code' => (string) ($booking->sac_code ?: ($jsonGst['sac_code'] ?? '9973')),
+                'is_tax_inclusive' => (bool) ($booking->is_tax_inclusive ?? true),
+                'price_mode' => ($booking->is_tax_inclusive ?? true) ? 'inclusive' : 'exclusive',
+                'total_after_gst' => (float) $booking->total_amount,
+            ];
+        } elseif ($tax === null && (float) $booking->total_amount > 0) {
+            $tax = app(BikeGstQuote::class)->calculate(
+                max(0.0, (float) $booking->total_amount - (float) $booking->deposit_amount),
+                $booking->bike?->effectiveGstRate(),
+                $booking->bike?->effectiveSacCode()
+            );
+        }
         $billing = ($booking->price_breakdown_json ?? [])['checkout_billing'] ?? null;
         $verificationUrl = route('bookings.confirmation', $booking->id);
         $qrDataUri = app(\App\Services\QrCodeService::class)->generateDataUri($verificationUrl);

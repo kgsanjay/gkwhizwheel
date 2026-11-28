@@ -26,9 +26,11 @@ import {
     Link as MuiLink,
     Grid,
     InputAdornment,
+    Collapse,
     useTheme,
 } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import PaymentIcon from '@mui/icons-material/Payment';
 import AccountBalanceWalletIcon from '@mui/icons-material/AccountBalanceWallet';
 import SecurityIcon from '@mui/icons-material/Security';
@@ -131,6 +133,7 @@ export default function CheckoutModal({
 
     const [gateway, setGateway] = useState('phonepe');
     const [paymentOption, setPaymentOption] = useState('advance');
+    const [showTaxBreakup, setShowTaxBreakup] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [statusMessage, setStatusMessage] = useState('');
     const [errorMessage, setErrorMessage] = useState('');
@@ -1148,30 +1151,68 @@ export default function CheckoutModal({
                             borderRadius: 2,
                         }}
                     >
-                        <Typography variant="subtitle1" sx={{ fontWeight: 800, mb: 1, color: isDark ? '#F8FAFC' : '#0F172A' }}>
-                            Rental price breakdown
-                        </Typography>
-                        {finalQuote.price_breakdown_json?.bike_gst?.status === 'configured' ? (
-                            <>
-                                <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 1 }}>
-                                    <Typography variant="body2">Taxable rental and fees</Typography>
-                                    <Typography variant="body2" fontWeight={700}>
-                                        ₹{Number(finalQuote.price_breakdown_json.bike_gst.taxable_amount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
+                            <Typography variant="subtitle1" sx={{ fontWeight: 800, color: isDark ? '#F8FAFC' : '#0F172A' }}>
+                                Total payable (incl. all taxes)
+                            </Typography>
+                            <Typography variant="h6" sx={{ fontWeight: 900, color: '#F59E0B' }}>
+                                ₹{Number(finalQuote.total_amount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                            </Typography>
+                        </Box>
+                        {finalQuote.price_breakdown_json?.bike_gst?.status === 'configured' ? (() => {
+                            const gst = finalQuote.price_breakdown_json.bike_gst;
+                            const gstRate = Number(finalQuote.gst_rate ?? gst.gst_rate_percent ?? 18);
+                            const halfRate = (gstRate / 2).toFixed(gstRate % 2 === 0 ? 0 : 1);
+                            const cgst = Number(finalQuote.cgst_amount ?? gst.cgst_amount ?? (Number(gst.gst_amount) / 2));
+                            const sgst = Number(finalQuote.sgst_amount ?? gst.sgst_amount ?? (Number(gst.gst_amount) - cgst));
+                            const sacCode = finalQuote.sac_code || gst.sac_code || '9973';
+                            return (
+                                <>
+                                    <Button
+                                        size="small"
+                                        onClick={() => setShowTaxBreakup((v) => !v)}
+                                        endIcon={
+                                            <ExpandMoreIcon
+                                                sx={{
+                                                    transform: showTaxBreakup ? 'rotate(180deg)' : 'rotate(0deg)',
+                                                    transition: 'transform 0.2s',
+                                                }}
+                                            />
+                                        }
+                                        sx={{ px: 0, textTransform: 'none', fontWeight: 700, fontSize: '0.8rem' }}
+                                    >
+                                        Tax & Fare Breakup ({gstRate}% GST included · SAC {sacCode})
+                                    </Button>
+                                    <Collapse in={showTaxBreakup}>
+                                        <Box sx={{ pt: 1, pb: 0.5, display: 'flex', flexDirection: 'column', gap: 0.6 }}>
+                                            <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 1 }}>
+                                                <Typography variant="body2" color="text.secondary">Base Rental (Taxable Value)</Typography>
+                                                <Typography variant="body2" fontWeight={700}>
+                                                    ₹{Number(finalQuote.taxable_amount ?? gst.taxable_amount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                                                </Typography>
+                                            </Box>
+                                            <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 1 }}>
+                                                <Typography variant="body2" color="text.secondary">CGST ({halfRate}%)</Typography>
+                                                <Typography variant="body2" fontWeight={700}>
+                                                    ₹{cgst.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                                                </Typography>
+                                            </Box>
+                                            <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 1 }}>
+                                                <Typography variant="body2" color="text.secondary">SGST ({halfRate}%)</Typography>
+                                                <Typography variant="body2" fontWeight={700}>
+                                                    ₹{sgst.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                                                </Typography>
+                                            </Box>
+                                        </Box>
+                                    </Collapse>
+                                    <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.5 }}>
+                                        {gst.price_mode === 'inclusive'
+                                            ? `All prices are inclusive of ${gstRate}% GST. No extra tax is added on top.`
+                                            : 'GST has been added to the quoted rental total.'}
                                     </Typography>
-                                </Box>
-                                <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 1, mt: 1 }}>
-                                    <Typography variant="body2">GST ({finalQuote.price_breakdown_json.bike_gst.gst_rate_percent}%)</Typography>
-                                    <Typography variant="body2" fontWeight={700}>
-                                        ₹{Number(finalQuote.price_breakdown_json.bike_gst.gst_amount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
-                                    </Typography>
-                                </Box>
-                                <Typography variant="caption" color="text.secondary">
-                                    {finalQuote.price_breakdown_json.bike_gst.price_mode === 'inclusive'
-                                        ? 'GST is included in the quoted total.'
-                                        : 'GST has been added to the quoted rental total.'}
-                                </Typography>
-                            </>
-                        ) : (
+                                </>
+                            );
+                        })() : (
                             <Alert severity="warning">
                                 GST details are not configured for bike bookings. The displayed quote does not claim a GST tax amount or constitute a tax invoice.
                             </Alert>

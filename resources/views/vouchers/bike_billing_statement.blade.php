@@ -343,11 +343,23 @@
                 @php
                     $gstRate = (float) ($tax['gst_rate_percent'] ?? 18);
                     $halfRate = $gstRate / 2;
-                    $isInclusive = ($tax['price_mode'] ?? 'exclusive') === 'inclusive';
+                    $isInclusive = ($tax['price_mode'] ?? 'inclusive') === 'inclusive';
+                    $taxableVal = (float) ($tax['taxable_amount'] ?? 0);
+                    $cgstVal = (float) ($tax['cgst_amount'] ?? round(((float) ($tax['gst_amount'] ?? 0)) / 2, 2));
+                    $sgstVal = (float) ($tax['sgst_amount'] ?? round(((float) ($tax['gst_amount'] ?? 0)) - $cgstVal, 2));
+                    $sacCode = $tax['sac_code'] ?? $booking->sac_code ?? '9973';
                 @endphp
+                <tr class="row-sub">
+                    <td>Taxable Value (SAC {{ $sacCode }})</td>
+                    <td class="right">₹{{ number_format($taxableVal, 2) }}</td>
+                </tr>
                 <tr>
-                    <td>GST ({{ $gstRate }}% &mdash; CGST {{ $halfRate }}% + SGST {{ $halfRate }}%{{ $isInclusive ? ', Included' : '' }})</td>
-                    <td class="right">{{ $isInclusive ? '' : '+' }}₹{{ number_format((float) $tax['gst_amount'], 2) }}</td>
+                    <td>CGST ({{ $halfRate }}%){{ $isInclusive ? ' — Included' : '' }}</td>
+                    <td class="right">{{ $isInclusive ? '' : '+' }}₹{{ number_format($cgstVal, 2) }}</td>
+                </tr>
+                <tr>
+                    <td>SGST ({{ $halfRate }}%){{ $isInclusive ? ' — Included' : '' }}</td>
+                    <td class="right">{{ $isInclusive ? '' : '+' }}₹{{ number_format($sgstVal, 2) }}</td>
                 </tr>
             @endif
             @if((float) $booking->deposit_amount != 0)
@@ -362,7 +374,7 @@
                 </tr>
             @endif
             <tr class="row-total">
-                <td>Total Booking Tariff @if(($tax['status'] ?? null) === 'configured')(Incl. {{ $tax['gst_rate_percent'] }}% GST)@endif</td>
+                <td>Grand Total @if(($tax['status'] ?? null) === 'configured')(Incl. All Taxes — {{ $tax['gst_rate_percent'] }}% GST)@else(Incl. All Taxes)@endif</td>
                 <td class="right">₹{{ number_format((float) $booking->total_amount, 2) }}</td>
             </tr>
             <tr class="row-paid">

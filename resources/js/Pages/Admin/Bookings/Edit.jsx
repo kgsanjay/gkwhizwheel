@@ -361,8 +361,30 @@ export default function BookingsEdit({
                                                 <TableCell align="right" sx={{ pr: 0, color: 'error.main', fontWeight: 600 }}>+₹{booking.damage_fee_amount?.toLocaleString('en-IN')}</TableCell>
                                             </TableRow>
                                         )}
+                                        {booking.taxable_amount > 0 && (
+                                            <>
+                                                <TableRow>
+                                                    <TableCell sx={{ pl: 0, color: 'text.secondary' }}>
+                                                        Taxable Base (SAC {booking.sac_code || '9973'})
+                                                    </TableCell>
+                                                    <TableCell align="right" sx={{ pr: 0, fontWeight: 600 }}>
+                                                        ₹{Number(booking.taxable_amount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                                                    </TableCell>
+                                                </TableRow>
+                                                <TableRow>
+                                                    <TableCell sx={{ pl: 0, color: 'text.secondary' }}>
+                                                        CGST ({Number(booking.gst_rate || 18) / 2}%) + SGST ({Number(booking.gst_rate || 18) / 2}%)
+                                                    </TableCell>
+                                                    <TableCell align="right" sx={{ pr: 0, fontWeight: 600 }}>
+                                                        ₹{Number(booking.cgst_amount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })} + ₹{Number(booking.sgst_amount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                                                    </TableCell>
+                                                </TableRow>
+                                            </>
+                                        )}
                                         <TableRow>
-                                            <TableCell sx={{ pl: 0, fontWeight: 700 }}>Total Booking Cost</TableCell>
+                                            <TableCell sx={{ pl: 0, fontWeight: 700 }}>
+                                                Total Booking Cost (Incl. {Number(booking.gst_rate || 18)}% GST)
+                                            </TableCell>
                                             <TableCell align="right" sx={{ pr: 0, fontWeight: 700, fontSize: 16, color: 'primary.main' }}>
                                                 ₹{booking.total_amount?.toLocaleString('en-IN')}
                                             </TableCell>

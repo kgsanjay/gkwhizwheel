@@ -31,5 +31,6 @@
         <env name="SESSION_DRIVER" value="array"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="BIKE_GST_RATE_PERCENT" value=""/>
+        <env name="BIKE_GST_PRICE_MODE" value="inclusive"/>
     </php>
 </phpunit>

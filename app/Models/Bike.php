@@ -62,6 +62,37 @@ class Bike extends Model
     }
 
     /**
+     * Resolve effective GST rate (%) from linked BikeModel or vehicle fuel type.
+     */
+    public function effectiveGstRate(): float
+    {
+        if ($this->bike_model_id !== null) {
+            $model = $this->relationLoaded('bikeModel') ? $this->bikeModel : $this->bikeModel()->first();
+            if ($model !== null) {
+                return $model->effectiveGstRate();
+            }
+        }
+
+        if ($this->fuel_type === FuelType::ELECTRIC) {
+            return (float) config('bike_gst.slabs.electric', 5.0);
+        }
+
+        return (float) config('bike_gst.rate_percent', 18.0);
+    }
+
+    public function effectiveSacCode(): string
+    {
+        if ($this->bike_model_id !== null) {
+            $model = $this->relationLoaded('bikeModel') ? $this->bikeModel : $this->bikeModel()->first();
+            if ($model !== null) {
+                return $model->effectiveSacCode();
+            }
+        }
+
+        return (string) config('bike_gst.sac', '9973');
+    }
+
+    /**
      * Category this bike belongs to.
      */
     public function category(): BelongsTo

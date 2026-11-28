@@ -185,9 +185,11 @@ export default function BranchServiceLanding({
         const totalDays = rentalDuration.days || 1;
 
         const rentalCost = (wDays * weekdayRate) + (wkDays * weekendRate);
-        const total = rentalCost + totalLocationFee;
-        const gstAmount = Math.round(total * 0.18);
-        const totalWithGst = total + gstAmount;
+        const totalWithGst = rentalCost + totalLocationFee;
+        const gstRate = Number(model.gst_rate ?? 18);
+        const taxableBase = Math.round((totalWithGst / (1 + gstRate / 100)) * 100) / 100;
+        const gstAmount = Math.round((totalWithGst - taxableBase) * 100) / 100;
+        const total = totalWithGst;
 
         const isWeekendApplied = wkDays > 0;
         const isPureWeekend = wkDays === totalDays;
@@ -1653,7 +1655,7 @@ export default function BranchServiceLanding({
                                                                         mt: 0.2,
                                                                     }}
                                                                 >
-                                                                    (₹{pricing.total.toLocaleString('en-IN')} + 18% GST)
+                                                                    Incl. all taxes ({pricing.gstRate}% GST)
                                                                 </Typography>
                                                             </Box>
                                                         </Box>
@@ -2271,20 +2273,28 @@ export default function BranchServiceLanding({
                                         )}
                                         <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
                                             <Typography variant="body2" sx={{ color: isDark ? '#CBD5E1' : '#334155' }}>
-                                                GST (18% Statutory):
+                                                Taxable Base (SAC {selectedModelForModal?.sac_code || '9973'}):
+                                            </Typography>
+                                            <Typography variant="body2" sx={{ fontWeight: 750, color: isDark ? '#CBD5E1' : '#334155' }}>
+                                                ₹{pricing.taxableBase.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                                            </Typography>
+                                        </Box>
+                                        <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
+                                            <Typography variant="body2" sx={{ color: isDark ? '#CBD5E1' : '#334155' }}>
+                                                Included GST ({pricing.gstRate}%):
                                             </Typography>
                                             <Typography variant="body2" sx={{ fontWeight: 750, color: isDark ? '#94A3B8' : '#64748B' }}>
-                                                +₹{pricing.gstAmount.toLocaleString('en-IN')}
+                                                ₹{pricing.gstAmount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                                             </Typography>
                                         </Box>
                                         <Divider sx={{ my: 1 }} />
                                         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                                             <Box>
                                                 <Typography variant="subtitle2" sx={{ fontWeight: 850 }}>
-                                                    Final Total (Incl. 18% GST):
+                                                    Final Total (Incl. All Taxes):
                                                 </Typography>
                                                 <Typography variant="caption" sx={{ color: isDark ? '#94A3B8' : '#64748B', display: 'block' }}>
-                                                    ₹{pricing.total.toLocaleString('en-IN')} base + ₹{pricing.gstAmount.toLocaleString('en-IN')} GST
+                                                    Includes {pricing.gstRate}% GST (CGST + SGST)
                                                 </Typography>
                                             </Box>
                                             <Typography variant="h6" sx={{ fontWeight: 900, color: '#F59E0B' }}>

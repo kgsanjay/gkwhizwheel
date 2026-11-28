@@ -625,7 +625,7 @@ export default function ModelShow({ model, stores = [], initialFilters = {} }) {
                                 </Grid>
 
                                 <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 2.5, lineHeight: 1.5 }}>
-                                    Exact rental breakdown (including 18% GST and any inter-branch or doorstep delivery charges) is calculated on the next step before payment.
+                                    All displayed fares are inclusive of GST ({model.gst_rate ?? 18}% under SAC {model.sac_code || '9973'}). Exact taxable base, CGST/SGST split, and any route fees are shown before payment.
                                 </Typography>
                             </CardContent>
                         </Card>
@@ -958,7 +958,7 @@ export default function ModelShow({ model, stores = [], initialFilters = {} }) {
                                                 <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1 }}>
                                                     <Box>
                                                         <Typography variant="caption" color="text.secondary" sx={{ display: 'block', fontWeight: 600 }}>
-                                                            Estimated Base Rental ({rentalSlot.days} day{rentalSlot.days > 1 ? 's' : ''})
+                                                            Estimated Total ({rentalSlot.days} day{rentalSlot.days > 1 ? 's' : ''})
                                                         </Typography>
                                                         {locationSurcharge > 0 && (
                                                             <Typography variant="caption" sx={{ color: accentText, fontWeight: 700 }}>
@@ -969,7 +969,7 @@ export default function ModelShow({ model, stores = [], initialFilters = {} }) {
                                                     <Typography variant="h6" fontWeight={900} sx={{ color: priceText, whiteSpace: 'nowrap' }}>
                                                         ₹{Number(estimatedRental).toLocaleString('en-IN')}
                                                         <Typography component="span" variant="caption" color="text.secondary" sx={{ ml: 0.4, fontWeight: 700 }}>
-                                                            + GST
+                                                            Incl. all taxes
                                                         </Typography>
                                                     </Typography>
                                                 </Box>
@@ -1068,7 +1068,7 @@ export default function ModelShow({ model, stores = [], initialFilters = {} }) {
                                     ? `₹${Number(weekdayRate).toLocaleString('en-IN')}`
                                     : 'Check Fare'}
                             <Typography component="span" variant="caption" color="text.secondary" sx={{ ml: 0.5 }}>
-                                {estimatedRental !== null ? '+ GST' : '/ day'}
+                                {estimatedRental !== null ? 'Incl. all taxes' : '/ day (incl. taxes)'}
                             </Typography>
                         </Typography>
                     </Box>

@@ -78,6 +78,9 @@ class BikeModelAvailabilityController extends Controller
                 'category_name' => $model->category?->name,
                 'fuel_type' => $model->fuel_type->value,
                 'transmission' => $model->transmission->value,
+                'engine_cc' => $model->engine_cc,
+                'gst_rate' => $model->effectiveGstRate(),
+                'sac_code' => $model->effectiveSacCode(),
                 'available_units' => $availableByModel[$model->id] ?? 0,
                 'is_available' => ($availableByModel[$model->id] ?? 0) > 0,
             ])->values()->all(),
@@ -125,19 +128,26 @@ class BikeModelAvailabilityController extends Controller
                     'primary_image_path', 'base_daily_rate_override', 'weekend_daily_rate_override',
                 ])->orderBy('id');
             }])
-            ->when(! empty($filters['category_id']),
-                fn ($query) => $query->where('category_id', $filters['category_id']))
+            ->when(
+                ! empty($filters['category_id']),
+                fn ($query) => $query->where('category_id', $filters['category_id'])
+            )
             ->orderBy('brand')->orderBy('name')->get();
 
         $data = $models->map(function (BikeModel $model) use ($filters, $ready, $availabilityService): array {
             $units = $model->bikes;
             $available = null;
             if ($ready) {
-                $available = $units->filter(fn ($bike): bool =>
+                $available = $units->filter(
+                    fn ($bike): bool =>
                     $bike->status === BikeStatus::AVAILABLE
                     && $availabilityService->checkAvailability(
-                        $bike, $filters['start_date'], $filters['end_date'], null,
-                        (int) $filters['pickup_store_id'], (int) $filters['return_store_id']
+                        $bike,
+                        $filters['start_date'],
+                        $filters['end_date'],
+                        null,
+                        (int) $filters['pickup_store_id'],
+                        (int) $filters['return_store_id']
                     )
                 )->count();
             }
@@ -153,6 +163,9 @@ class BikeModelAvailabilityController extends Controller
                 'category_name' => $model->category?->name,
                 'fuel_type' => $model->fuel_type->value,
                 'transmission' => $model->transmission->value,
+                'engine_cc' => $model->engine_cc,
+                'gst_rate' => $model->effectiveGstRate(),
+                'sac_code' => $model->effectiveSacCode(),
                 'description' => $model->description,
                 'primary_image_url' => $imagePath
                     ? (str_starts_with($imagePath, 'http')

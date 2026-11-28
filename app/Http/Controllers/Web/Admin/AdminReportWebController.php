@@ -346,6 +346,17 @@ class AdminReportWebController extends Controller
             ->when(! $isSuperAdmin, fn ($q) => $q->whereIn('id', $accessible))
             ->orderBy('name')->get(['id', 'name', 'city']);
 
+        $gstQuery = Booking::query()
+            ->whereBetween('created_at', [$startDate, $endDate])
+            ->whereNotIn('status', [BookingStatus::CANCELLED->value, BookingStatus::EXPIRED->value]);
+        if ($storeId !== null) {
+            $gstQuery->where('pickup_store_id', $storeId);
+        }
+        $taxableRevenue = round((float) (clone $gstQuery)->sum('taxable_amount'), 2);
+        $gstCollected = round((float) (clone $gstQuery)->sum('tax_amount'), 2);
+        $cgstCollected = round((float) (clone $gstQuery)->sum('cgst_amount'), 2);
+        $sgstCollected = round((float) (clone $gstQuery)->sum('sgst_amount'), 2);
+
         return Inertia::render('Admin/Reports/Index', [
             'revenue_stats' => [
                 'gross_revenue' => $grossRevenue,
@@ -353,6 +364,10 @@ class AdminReportWebController extends Controller
                 'rental_collected' => $rentalCollected,
                 'deposit_collected' => $depositCollected,
                 'refunds_issued' => $totalRefunds,
+                'taxable_revenue' => $taxableRevenue,
+                'gst_collected' => $gstCollected,
+                'cgst_collected' => $cgstCollected,
+                'sgst_collected' => $sgstCollected,
                 'timeline' => $revenueTimeline,
                 'category_breakdown' => $categoryRevenue,
                 'store_breakdown' => $storeRevenue,

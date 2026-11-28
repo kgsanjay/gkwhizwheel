@@ -957,15 +957,25 @@ export default function BookingConfirmation({ booking, qrDataUri }) {
                                             )}
 
                                             {hasConfiguredGst && (
-                                                <TableRow>
-                                                    <TableCell sx={{ ...cellBase, color: textSecondary }}>
-                                                        GST ({gstRate}% — CGST {halfGstRate}% + SGST {halfGstRate}%)
-                                                    </TableCell>
-                                                    <TableCell align="right" sx={{ ...cellBase, fontWeight: 700, color: textPrimary }}>
-                                                        {gst.price_mode === 'inclusive' ? '' : '+ '}
-                                                        {formatInr(gst.gst_amount)}
-                                                    </TableCell>
-                                                </TableRow>
+                                                <>
+                                                    <TableRow>
+                                                        <TableCell sx={{ ...cellBase, color: textSecondary }}>
+                                                            Taxable Base (SAC {booking.sac_code || gst?.sac_code || '9973'})
+                                                        </TableCell>
+                                                        <TableCell align="right" sx={{ ...cellBase, fontWeight: 700, color: textPrimary }}>
+                                                            {formatInr(booking.taxable_amount ?? gst.taxable_amount)}
+                                                        </TableCell>
+                                                    </TableRow>
+                                                    <TableRow>
+                                                        <TableCell sx={{ ...cellBase, color: textSecondary }}>
+                                                            Included GST ({gstRate}% — CGST {halfGstRate}% + SGST {halfGstRate}%)
+                                                        </TableCell>
+                                                        <TableCell align="right" sx={{ ...cellBase, fontWeight: 700, color: textPrimary }}>
+                                                            {gst.price_mode === 'inclusive' ? '' : '+ '}
+                                                            {formatInr(booking.tax_amount ?? gst.gst_amount)}
+                                                        </TableCell>
+                                                    </TableRow>
+                                                </>
                                             )}
 
                                             <TableRow>

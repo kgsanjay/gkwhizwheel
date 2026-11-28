@@ -55,6 +55,10 @@ class ReportController extends Controller
         }
 
         $totalRevenue = (float) (clone $baseQuery)->sum('total_amount');
+        $totalTaxable = (float) (clone $baseQuery)->sum('taxable_amount');
+        $totalTax = (float) (clone $baseQuery)->sum('tax_amount');
+        $totalCgst = (float) (clone $baseQuery)->sum('cgst_amount');
+        $totalSgst = (float) (clone $baseQuery)->sum('sgst_amount');
         $totalBookings = (int) (clone $baseQuery)->count();
 
         $items = match ($groupBy) {
@@ -127,6 +131,10 @@ class ReportController extends Controller
                 'end_date' => $endDate,
                 'group_by' => $groupBy,
                 'total_revenue' => $totalRevenue,
+                'taxable_revenue' => round($totalTaxable, 2),
+                'tax_collected' => round($totalTax, 2),
+                'cgst_collected' => round($totalCgst, 2),
+                'sgst_collected' => round($totalSgst, 2),
                 'total_bookings' => $totalBookings,
                 'items' => $items,
             ],

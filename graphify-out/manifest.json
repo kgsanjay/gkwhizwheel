@@ -228,9 +228,9 @@
     "semantic_hash": ""
   },
   "app/Http/Controllers/Api/V1/Admin/BikeModelController.php": {
-    "mtime": 1794045585.646471,
-    "seen": 1794723023.070981,
-    "ast_hash": "24ea57252a29e076f8b0c3e216ee222a",
+    "mtime": 1795842320.4456406,
+    "seen": 1795842739.723011,
+    "ast_hash": "26a948f8f978ded59acc2e5e3030b3ec",
     "semantic_hash": ""
   },
   "app/Http/Controllers/Api/V1/Admin/BookingController.php": {
@@ -252,9 +252,9 @@
     "semantic_hash": ""
   },
   "app/Http/Controllers/Api/V1/Admin/ReportController.php": {
-    "mtime": 1794970106.9003894,
-    "seen": 1794970484.766439,
-    "ast_hash": "340f2d5fae8912969a90727be8bfa69b",
+    "mtime": 1795842374.2592688,
+    "seen": 1795842739.7230148,
+    "ast_hash": "4837084ff8acd8ca31f3cc8fa7b55504",
     "semantic_hash": ""
   },
   "app/Http/Controllers/Api/V1/Admin/ServiceItemController.php": {
@@ -306,9 +306,9 @@
     "semantic_hash": ""
   },
   "app/Http/Controllers/Api/V1/Public/BikeModelAvailabilityController.php": {
-    "mtime": 1794059843.158981,
-    "seen": 1794723023.0709891,
-    "ast_hash": "2ac2a70fd9bbc497aaf8845216220fbb",
+    "mtime": 1795842716.7502127,
+    "seen": 1795842739.723021,
+    "ast_hash": "c93d7e676cababece788b9cf26146cd9",
     "semantic_hash": ""
   },
   "app/Http/Controllers/Api/V1/Public/KycDocumentDownloadController.php": {
@@ -372,9 +372,9 @@
     "semantic_hash": ""
   },
   "app/Http/Controllers/Web/Admin/AdminBikeModelWebController.php": {
-    "mtime": 1795011826.9556608,
-    "seen": 1795012461.2268438,
-    "ast_hash": "e921a83accee8345d1c11769023d666e",
+    "mtime": 1795842313.2707329,
+    "seen": 1795842739.723029,
+    "ast_hash": "7efed35440d4d36b9439d8e35b477e9d",
     "semantic_hash": ""
   },
   "app/Http/Controllers/Web/Admin/AdminBikeWebController.php": {
@@ -384,9 +384,9 @@
     "semantic_hash": ""
   },
   "app/Http/Controllers/Web/Admin/AdminBookingWebController.php": {
-    "mtime": 1795012233.2369568,
-    "seen": 1795012461.226846,
-    "ast_hash": "1c09266c37bfbcb488a0578dd9a72e44",
+    "mtime": 1795842322.8746085,
+    "seen": 1795842739.72303,
+    "ast_hash": "27347520bdd28103af4cafa48182d91c",
     "semantic_hash": ""
   },
   "app/Http/Controllers/Web/Admin/AdminCabDispatchController.php": {
@@ -480,9 +480,9 @@
     "semantic_hash": ""
   },
   "app/Http/Controllers/Web/Admin/AdminReportWebController.php": {
-    "mtime": 1795012233.456098,
-    "seen": 1795012461.226857,
-    "ast_hash": "2474853ecf2bd0c8a1695c9f997e95bd",
+    "mtime": 1795842376.4430737,
+    "seen": 1795842739.723042,
+    "ast_hash": "f76df4a15f08345cf74b86065a0d1891",
     "semantic_hash": ""
   },
   "app/Http/Controllers/Web/Admin/AdminServiceApprovalController.php": {
@@ -546,9 +546,9 @@
     "semantic_hash": ""
   },
   "app/Http/Controllers/Web/BikeModelWebController.php": {
-    "mtime": 1795014886.392954,
-    "seen": 1795014899.836385,
-    "ast_hash": "0ee8c2de2a6ad39ef49c028f0f31c4d2",
+    "mtime": 1795842432.3787763,
+    "seen": 1795842739.7230499,
+    "ast_hash": "76b9fbceb563ef6f7ab66bc3e34def76",
     "semantic_hash": ""
   },
   "app/Http/Controllers/Web/BikeWebController.php": {
@@ -576,9 +576,9 @@
     "semantic_hash": ""
   },
   "app/Http/Controllers/Web/BranchServiceLandingWebController.php": {
-    "mtime": 1794968181.7778883,
-    "seen": 1794970484.766474,
-    "ast_hash": "8eee0e37c4593b073f60d6dbde053c6c",
+    "mtime": 1795842424.390831,
+    "seen": 1795842739.723053,
+    "ast_hash": "1119f27908a9e46fdd089cccedd6985e",
     "semantic_hash": ""
   },
   "app/Http/Controllers/Web/CabEnquiryWebController.php": {
@@ -876,15 +876,15 @@
     "semantic_hash": ""
   },
   "app/Http/Resources/BikeResource.php": {
-    "mtime": 1794059843.1621106,
-    "seen": 1794723023.0710468,
-    "ast_hash": "e3800218fff3cd5e488e254b1c0ce8d0",
+    "mtime": 1795842434.4388447,
+    "seen": 1795842739.723089,
+    "ast_hash": "5f8c1c690a848d08767b3748daa250d4",
     "semantic_hash": ""
   },
   "app/Http/Resources/BookingResource.php": {
-    "mtime": 1794769856.1768205,
-    "seen": 1794770193.7716732,
-    "ast_hash": "a3f425673c1f2a56b137f86d9ea38e7e",
+    "mtime": 1795842278.2312653,
+    "seen": 1795842739.72309,
+    "ast_hash": "49b300771b1c9f1634ba5a6cca098082",
     "semantic_hash": ""
   },
   "app/Http/Resources/CouponResource.php": {
@@ -942,9 +942,9 @@
     "semantic_hash": ""
   },
   "app/Models/Bike.php": {
-    "mtime": 1794045585.6568952,
-    "seen": 1794723023.071054,
-    "ast_hash": "793c6456a10494beb2b29df68e37b0e0",
+    "mtime": 1795842194.0479825,
+    "seen": 1795842739.7230961,
+    "ast_hash": "96030d37fc348b82dd4780b2d97fce71",
     "semantic_hash": ""
   },
   "app/Models/BikeCategory.php": {
@@ -978,9 +978,9 @@
     "semantic_hash": ""
   },
   "app/Models/BikeModel.php": {
-    "mtime": 1794059843.1627982,
-    "seen": 1794723023.0710568,
-    "ast_hash": "5f6a8e181a5bcbfd852ef85db03de284",
+    "mtime": 1795842191.5673966,
+    "seen": 1795842739.723101,
+    "ast_hash": "de307ff434e597a4b5c8d8622c690c48",
     "semantic_hash": ""
   },
   "app/Models/BikeRelocationTask.php": {
@@ -990,9 +990,9 @@
     "semantic_hash": ""
   },
   "app/Models/Booking.php": {
-    "mtime": 1794062436.0881395,
-    "seen": 1794723023.071059,
-    "ast_hash": "65e9e94045385de8e856f664f01b583d",
+    "mtime": 1795842198.258582,
+    "seen": 1795842739.7231019,
+    "ast_hash": "a5d803a4734fe3cb85e0be04c235459e",
     "semantic_hash": ""
   },
   "app/Models/BookingAddon.php": {
@@ -1344,21 +1344,21 @@
     "semantic_hash": ""
   },
   "app/Services/AvailabilityService.php": {
-    "mtime": 1795012234.4374862,
-    "seen": 1795012461.226959,
-    "ast_hash": "3c06da2d70933a036b6cf0eff57079e4",
+    "mtime": 1795842273.5413523,
+    "seen": 1795842739.723142,
+    "ast_hash": "cc38fc814f7708476f3163220210a7e0",
     "semantic_hash": ""
   },
   "app/Services/BikeBillingStatementService.php": {
-    "mtime": 1794769176.251118,
-    "seen": 1794770193.771727,
-    "ast_hash": "d2d0264ad3716ffbe2b6ee8429329cc1",
+    "mtime": 1795842275.8346367,
+    "seen": 1795842739.7231429,
+    "ast_hash": "92505e2bfb0ac345b7e18d7d0f81ed86",
     "semantic_hash": ""
   },
   "app/Services/BikeBookingPayments.php": {
-    "mtime": 1794513889.759353,
-    "seen": 1794723023.0710962,
-    "ast_hash": "6db4beb398bb4ca4364ca5d4dfefa7e0",
+    "mtime": 1795842608.8033326,
+    "seen": 1795842739.723144,
+    "ast_hash": "86c7d69bf928965f725fd4ef72b98a93",
     "semantic_hash": ""
   },
   "app/Services/BikeComplianceGate.php": {
@@ -1368,9 +1368,9 @@
     "semantic_hash": ""
   },
   "app/Services/BikeGstQuote.php": {
-    "mtime": 1794513889.7595143,
-    "seen": 1794723023.0710971,
-    "ast_hash": "c0832ba9d1c37701322dd247895a0df8",
+    "mtime": 1795842235.5081482,
+    "seen": 1795842739.723145,
+    "ast_hash": "6c91021816328414e807845e25a4412a",
     "semantic_hash": ""
   },
   "app/Services/BikeLocationSchedule.php": {
@@ -1446,9 +1446,9 @@
     "semantic_hash": ""
   },
   "app/Services/PricingService.php": {
-    "mtime": 1794764727.9185374,
-    "seen": 1794765735.149945,
-    "ast_hash": "a97873d3d0ef46582eb5c0ad96a4e3ce",
+    "mtime": 1795842239.6497655,
+    "seen": 1795842739.7231538,
+    "ast_hash": "62deac90cb1bcb3f80055280a002cb21",
     "semantic_hash": ""
   },
   "app/Services/QrCodeService.php": {
@@ -1590,9 +1590,9 @@
     "semantic_hash": ""
   },
   "config/bike_gst.php": {
-    "mtime": 1794759026.5133665,
-    "seen": 1794763347.265418,
-    "ast_hash": "1a5f4e924ca5b32025e1a2f3fb70048c",
+    "mtime": 1795842233.1411881,
+    "seen": 1795842739.723171,
+    "ast_hash": "b199b3ff016173215f29d814ebadd931",
     "semantic_hash": ""
   },
   "config/booking.php": {
@@ -2244,9 +2244,9 @@
     "semantic_hash": ""
   },
   "resources/js/Components/Booking/CheckoutModal.jsx": {
-    "mtime": 1794966727.0689507,
-    "seen": 1794966959.064481,
-    "ast_hash": "95bc8e176cded4b23ec9e90358c12bc8",
+    "mtime": 1795842492.9874709,
+    "seen": 1795842739.7232509,
+    "ast_hash": "8bd220ad90ecc9c8feaaa899fad762bb",
     "semantic_hash": ""
   },
   "resources/js/Components/BookingModals/BoatingBookingModal.jsx": {
@@ -2352,9 +2352,9 @@
     "semantic_hash": ""
   },
   "resources/js/Pages/Account/BookingDetail.jsx": {
-    "mtime": 1794967176.1364193,
-    "seen": 1794968084.739574,
-    "ast_hash": "02f8781cd881e38ab7788adf3439ae91",
+    "mtime": 1795842535.9764192,
+    "seen": 1795842739.723264,
+    "ast_hash": "f0f24a57945e23f2aebfbffe05e84a33",
     "semantic_hash": ""
   },
   "resources/js/Pages/Account/Bookings.jsx": {
@@ -2370,9 +2370,9 @@
     "semantic_hash": ""
   },
   "resources/js/Pages/Admin/BikeModels/Index.jsx": {
-    "mtime": 1794763365.4326217,
-    "seen": 1794764544.361546,
-    "ast_hash": "e0b44a70fbbcb584106981518c450e0b",
+    "mtime": 1795842388.5383055,
+    "seen": 1795842739.7232661,
+    "ast_hash": "0845060974fc96b8179fcc9185c92810",
     "semantic_hash": ""
   },
   "resources/js/Pages/Admin/Bikes/Create.jsx": {
@@ -2394,9 +2394,9 @@
     "semantic_hash": ""
   },
   "resources/js/Pages/Admin/Bookings/Edit.jsx": {
-    "mtime": 1788802245.9653826,
-    "seen": 1794723023.0712,
-    "ast_hash": "6b817a4d40b39092c7d679e580178b43",
+    "mtime": 1795842340.878968,
+    "seen": 1795842739.7232692,
+    "ast_hash": "95e59c560e53d44d751737a50274ca80",
     "semantic_hash": ""
   },
   "resources/js/Pages/Admin/Bookings/Index.jsx": {
@@ -2472,9 +2472,9 @@
     "semantic_hash": ""
   },
   "resources/js/Pages/Admin/Reports/Index.jsx": {
-    "mtime": 1794731250.0084136,
-    "seen": 1794740047.4554188,
-    "ast_hash": "94d2d7b071bfe1d14adaff1f817972e9",
+    "mtime": 1795842377.7577367,
+    "seen": 1795842739.723278,
+    "ast_hash": "fbdb2ef10886e8b1f9e91887c4b17f6b",
     "semantic_hash": ""
   },
   "resources/js/Pages/Admin/ServiceEnquiries/Index.jsx": {
@@ -2592,9 +2592,9 @@
     "semantic_hash": ""
   },
   "resources/js/Pages/Bikes/Checkout.jsx": {
-    "mtime": 1794967176.1881452,
-    "seen": 1794968084.7396019,
-    "ast_hash": "92c97d83189b53ad0f43ddfde1255fa4",
+    "mtime": 1795842473.2986197,
+    "seen": 1795842739.7232919,
+    "ast_hash": "5ca7b221aa05f8bf27e10df509eeb064",
     "semantic_hash": ""
   },
   "resources/js/Pages/Bikes/Index.jsx": {
@@ -2604,9 +2604,9 @@
     "semantic_hash": ""
   },
   "resources/js/Pages/Bikes/ModelShow.jsx": {
-    "mtime": 1795014886.513853,
-    "seen": 1795014899.836629,
-    "ast_hash": "f5f237a35167c0a9cc73a84f2a01ebf4",
+    "mtime": 1795842451.7167284,
+    "seen": 1795842739.723294,
+    "ast_hash": "f1df7b9158014bab5370f2095857a403",
     "semantic_hash": ""
   },
   "resources/js/Pages/Bikes/Show.jsx": {
@@ -2634,9 +2634,9 @@
     "semantic_hash": ""
   },
   "resources/js/Pages/Bookings/Confirmation.jsx": {
-    "mtime": 1794967176.2745812,
-    "seen": 1794968084.739607,
-    "ast_hash": "55895c695ca782d60355eb4aa006e29c",
+    "mtime": 1795842534.6396992,
+    "seen": 1795842739.723298,
+    "ast_hash": "e13c2649ba2de0925dbc2fa1efa75739",
     "semantic_hash": ""
   },
   "resources/js/Pages/CabsPage.jsx": {
@@ -2706,9 +2706,9 @@
     "semantic_hash": ""
   },
   "resources/js/Pages/Services/BranchServiceLanding.jsx": {
-    "mtime": 1795014454.9563224,
-    "seen": 1795014899.836641,
-    "ast_hash": "8f0c3e8c5ce752d7437b137241b035f6",
+    "mtime": 1795842470.9970772,
+    "seen": 1795842739.723306,
+    "ast_hash": "4a94f11b4a5c00105a9df64b306ee7f3",
     "semantic_hash": ""
   },
   "resources/js/Pages/Terms.jsx": {
@@ -2796,15 +2796,15 @@
     "semantic_hash": ""
   },
   "resources/views/vouchers/bike_billing_statement.blade.php": {
-    "mtime": 1794945106.272253,
-    "seen": 1794945640.678386,
-    "ast_hash": "a042f6caaae7c29f53339fe901e18c14",
+    "mtime": 1795842285.057918,
+    "seen": 1795842739.723318,
+    "ast_hash": "e751730e992088c4a94c4a13a7643fb1",
     "semantic_hash": ""
   },
   "resources/views/vouchers/bike_voucher.blade.php": {
-    "mtime": 1794884595.814072,
-    "seen": 1794885651.182677,
-    "ast_hash": "c05b446f5118c851725ec312c195af86",
+    "mtime": 1795842289.9010634,
+    "seen": 1795842739.723319,
+    "ast_hash": "106598c40664f025b8c7f262b6c8cd7f",
     "semantic_hash": ""
   },
   "resources/views/vouchers/service_voucher.blade.php": {
@@ -3792,9 +3792,9 @@
     "semantic_hash": ""
   },
   "tests/Unit/BikeGstQuoteTest.php": {
-    "mtime": 1794513889.7756054,
-    "seen": 1794723023.071339,
-    "ast_hash": "c13ec38bb0646c5dd9a1ed6d05d52f8a",
+    "mtime": 1795842630.8929467,
+    "seen": 1795842739.723443,
+    "ast_hash": "d0a2bf79e5f3de17031f532609e6a267",
     "semantic_hash": ""
   },
   "tests/Unit/ExampleTest.php": {
@@ -4677,6 +4677,18 @@
     "mtime": 1795013000.20137,
     "seen": 1795013007.225346,
     "ast_hash": "8c2a592db55c54dc09651712b8806baa",
+    "semantic_hash": ""
+  },
+  "database/migrations/2026_11_28_000001_add_gst_fields_to_bike_models_and_bookings.php": {
+    "mtime": 1795842716.056101,
+    "seen": 1795842739.723233,
+    "ast_hash": "5a72d33c93cac79d0cf7bb30a879a0ea",
+    "semantic_hash": ""
+  },
+  "tests/Feature/TaxInclusivePerBikeGstTest.php": {
+    "mtime": 1795842713.9099462,
+    "seen": 1795842739.723435,
+    "ast_hash": "92b79db3a47d153f2281a6a318dcd315",
     "semantic_hash": ""
   },
   "package-lock.json": {

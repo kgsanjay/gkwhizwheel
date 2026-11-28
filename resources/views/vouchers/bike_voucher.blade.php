@@ -32,11 +32,13 @@
     
     // Financials & Tax
     $tax = $breakdown['bike_gst'] ?? null;
-    $taxAmount = (float) ($tax['gst_amount'] ?? 0);
-    $taxableAmount = (float) ($tax['taxable_amount'] ?? ((float)$booking->base_amount + (float)($booking->pricing_adjustments_amount ?? 0)));
-    $ratePercent = $tax['gst_rate_percent'] ?? 18;
-    $cgst = $taxAmount / 2;
-    $sgst = $taxAmount / 2;
+    $ratePercent = (float) ($booking->gst_rate ?? ($tax['gst_rate_percent'] ?? 18));
+    $sacCode = $booking->sac_code ?: ($tax['sac_code'] ?? '9973');
+    $taxAmount = (float) ($booking->tax_amount > 0 ? $booking->tax_amount : ($tax['gst_amount'] ?? 0));
+    $taxableAmount = (float) ($booking->taxable_amount > 0 ? $booking->taxable_amount : ($tax['taxable_amount'] ?? ((float)$booking->base_amount + (float)($booking->pricing_adjustments_amount ?? 0))));
+    $halfRate = $ratePercent / 2;
+    $cgst = (float) ($booking->cgst_amount > 0 ? $booking->cgst_amount : ($tax['cgst_amount'] ?? round($taxAmount / 2, 2)));
+    $sgst = (float) ($booking->sgst_amount > 0 ? $booking->sgst_amount : ($tax['sgst_amount'] ?? round($taxAmount - $cgst, 2)));
     
     // Payments & balance
     $paid = (float) ($booking->payments ? $booking->payments->where('status', 'success')->sum('amount') : 0);
@@ -652,14 +654,18 @@
                 @endif
 
                 <tr class="row-subtotal">
-                    <td colspan="2">Taxable Rental Subtotal</td>
+                    <td colspan="2">Taxable Value (SAC {{ $sacCode }})</td>
                     <td class="tar-right">₹{{ number_format($taxableAmount, 2) }}</td>
                 </tr>
 
                 @if($taxAmount > 0)
                 <tr>
-                    <td colspan="2">GST 18% (CGST 9% ₹{{ number_format($cgst, 2) }} + SGST 9% ₹{{ number_format($sgst, 2) }})</td>
-                    <td class="tar-right">₹{{ number_format($taxAmount, 2) }}</td>
+                    <td colspan="2">CGST ({{ $halfRate }}%) — Included</td>
+                    <td class="tar-right">₹{{ number_format($cgst, 2) }}</td>
+                </tr>
+                <tr>
+                    <td colspan="2">SGST ({{ $halfRate }}%) — Included</td>
+                    <td class="tar-right">₹{{ number_format($sgst, 2) }}</td>
                 </tr>
                 @endif
 
@@ -678,7 +684,7 @@
                 @endif
 
                 <tr class="row-total">
-                    <td colspan="2">Total Rental Invoice Amount (Incl. 18% GST)</td>
+                    <td colspan="2">Grand Total (Incl. All Taxes — {{ $ratePercent }}% GST)</td>
                     <td class="tar-right">₹{{ number_format($totalAmount, 2) }}</td>
                 </tr>
 

@@ -64,6 +64,9 @@ class AdminBikeModelWebController extends Controller
                     'category_name' => $model->category?->name,
                     'fuel_type' => $model->fuel_type->value,
                     'transmission' => $model->transmission->value,
+                    'engine_cc' => $model->engine_cc,
+                    'gst_rate' => $model->effectiveGstRate(),
+                    'sac_code' => $model->effectiveSacCode(),
                     'description' => $model->description,
                     'primary_image_path' => $model->primary_image_path,
                     'is_active' => (bool) $model->is_active,
@@ -149,10 +152,19 @@ class AdminBikeModelWebController extends Controller
             'name' => ['required', 'string', 'max:100'],
             'fuel_type' => ['required', new Enum(FuelType::class)],
             'transmission' => ['required', new Enum(Transmission::class)],
+            'engine_cc' => ['nullable', 'integer', 'min:0', 'max:5000'],
+            'gst_rate' => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'sac_code' => ['nullable', 'string', 'max:10'],
             'description' => ['nullable', 'string', 'max:5000'],
             'primary_image_path' => ['nullable', 'string', 'max:255'],
             'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:5120'],
         ]);
+        $data['sac_code'] = trim((string) ($data['sac_code'] ?? '9973')) ?: '9973';
+        if (! isset($data['gst_rate']) || $data['gst_rate'] === '') {
+            $data['gst_rate'] = $data['fuel_type'] === 'electric'
+                ? 5.0
+                : (((int) ($data['engine_cc'] ?? 0) > 350) ? 40.0 : 18.0);
+        }
         $data['brand'] = trim($data['brand']);
         $data['name'] = trim($data['name']);
         if ($data['brand'] === '' || $data['name'] === '') {
@@ -194,11 +206,20 @@ class AdminBikeModelWebController extends Controller
             'name' => ['required', 'string', 'max:100'],
             'fuel_type' => ['required', new Enum(FuelType::class)],
             'transmission' => ['required', new Enum(Transmission::class)],
+            'engine_cc' => ['nullable', 'integer', 'min:0', 'max:5000'],
+            'gst_rate' => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'sac_code' => ['nullable', 'string', 'max:10'],
             'description' => ['nullable', 'string', 'max:5000'],
             'primary_image_path' => ['nullable', 'string', 'max:255'],
             'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:5120'],
             'is_active' => ['sometimes', 'boolean'],
         ]);
+        $data['sac_code'] = trim((string) ($data['sac_code'] ?? $model->effectiveSacCode())) ?: '9973';
+        if (! isset($data['gst_rate']) || $data['gst_rate'] === '') {
+            $data['gst_rate'] = $data['fuel_type'] === 'electric'
+                ? 5.0
+                : (((int) ($data['engine_cc'] ?? 0) > 350) ? 40.0 : 18.0);
+        }
 
         $data['brand'] = trim($data['brand']);
         $data['name'] = trim($data['name']);

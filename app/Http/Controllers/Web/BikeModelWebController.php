@@ -80,6 +80,8 @@ class BikeModelWebController extends Controller
                 'available_units_now' => $model->available_units_count,
                 'indicative_daily_rate' => $model->category?->base_daily_rate === null
                     ? null : (float) $model->category->base_daily_rate,
+                'gst_rate' => $model->effectiveGstRate(),
+                'sac_code' => $model->effectiveSacCode(),
                 'branch_prices' => $branchPrices,
                 'primary_image_url' => $imagePath
                     ? (str_starts_with($imagePath, 'http') || str_starts_with($imagePath, '/')

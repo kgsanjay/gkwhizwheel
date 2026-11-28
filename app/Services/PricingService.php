@@ -63,8 +63,8 @@ class PricingService
         ?string $pickupTime = null,
         ?string $returnTime = null
     ): array {
-        $bikeModel = $bike instanceof Bike ? $bike : Bike::with('category')->findOrFail($bike);
-        $bikeModel->loadMissing('category');
+        $bikeModel = $bike instanceof Bike ? $bike : Bike::with(['category', 'bikeModel'])->findOrFail($bike);
+        $bikeModel->loadMissing(['category', 'bikeModel']);
 
         $pickupStoreModel = $pickupStore instanceof Store ? $pickupStore : Store::findOrFail($pickupStore);
         $returnStoreModel = $returnStore instanceof Store ? $returnStore : Store::findOrFail($returnStore);
@@ -339,7 +339,11 @@ class PricingService
         $depositFinalAmount = round($depositAmount, 2);
 
         $rentalSubtotal = round(max(0.0, $baseAmount + $adjustmentsAmount - $discountFinalAmount) + $oneWayFeeAmount + $addonAmount, 2);
-        $totalAmount = round($rentalSubtotal + $depositFinalAmount, 2);
+        $gstRate = $bikeModel->effectiveGstRate();
+        $sacCode = $bikeModel->effectiveSacCode();
+        $bikeGst = app(BikeGstQuote::class)->calculate($rentalSubtotal, $gstRate, $sacCode);
+        $rentalPayable = $bikeGst['status'] === 'configured' ? $bikeGst['total_after_gst'] : $rentalSubtotal;
+        $totalAmount = round($rentalPayable + $depositFinalAmount, 2);
 
         $priceBreakdownJson = [
             'days' => $billedDays,
@@ -358,6 +362,14 @@ class PricingService
             'discount_amount' => $discountFinalAmount,
             'rental_subtotal' => $rentalSubtotal,
             'deposit_amount' => $depositFinalAmount,
+            'gst_rate' => $bikeGst['gst_rate_percent'] ?? $gstRate,
+            'sac_code' => $sacCode,
+            'taxable_amount' => $bikeGst['taxable_amount'],
+            'cgst_amount' => $bikeGst['cgst_amount'],
+            'sgst_amount' => $bikeGst['sgst_amount'],
+            'tax_amount' => $bikeGst['gst_amount'],
+            'is_tax_inclusive' => $bikeGst['is_tax_inclusive'],
+            'bike_gst' => $bikeGst,
             'total_amount' => $totalAmount,
         ];
 
@@ -368,6 +380,13 @@ class PricingService
             'addon_amount' => $addonAmount,
             'discount_amount' => $discountFinalAmount,
             'deposit_amount' => $depositFinalAmount,
+            'gst_rate' => $bikeGst['gst_rate_percent'] ?? $gstRate,
+            'sac_code' => $sacCode,
+            'taxable_amount' => $bikeGst['taxable_amount'],
+            'cgst_amount' => $bikeGst['cgst_amount'],
+            'sgst_amount' => $bikeGst['sgst_amount'],
+            'tax_amount' => $bikeGst['gst_amount'],
+            'is_tax_inclusive' => $bikeGst['is_tax_inclusive'],
             'total_amount' => $totalAmount,
             'price_breakdown_json' => $priceBreakdownJson,
         ];

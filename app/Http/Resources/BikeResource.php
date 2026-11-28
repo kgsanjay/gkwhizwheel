@@ -44,6 +44,8 @@ class BikeResource extends JsonResource
             'daily_rate' => $dailyRate,
             'weekday_rate' => $dailyRate,
             'weekend_rate' => $weekendRate,
+            'gst_rate' => $this->effectiveGstRate(),
+            'sac_code' => $this->effectiveSacCode(),
             'deposit_amount' => $depositAmount,
             'primary_image_path' => $this->primary_image_path,
             'primary_image_url' => $this->primary_image_path

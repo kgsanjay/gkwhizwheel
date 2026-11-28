@@ -1,68 +1,64 @@
-# Graph Report - gkwhizwheel  (2026-11-18)
+# Graph Report - gkwhizwheel  (2026-11-28)
 
 ## Corpus Check
-- 676 files · ~542,802 words
+- 678 files · ~546,457 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 26 file(s) not represented in the graph (top: (none) 18, .ico 3, .xml 2)
 
 ## Summary
-- 5138 nodes · 12175 edges · 314 communities (163 shown, 151 thin omitted)
-- Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 397 edges (avg confidence: 0.87)
+- 5158 nodes · 12224 edges · 315 communities (160 shown, 155 thin omitted)
+- Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 410 edges (avg confidence: 0.87)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `c6f47917`
+- Built from commit: `cb981175`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- UserRole
-- Illuminate\Foundation\Testing\RefreshDatabase
+- App\Http\Controllers\Controller
+- Store
 - ArchTech\Enums\InvokableCases
 - Inertia\Testing\AssertableInertia
 - Illuminate\Notifications\Notification
 - @mui/material
-- FuelType
+- BookingChannel
 - CabDispatchFlowTest.php
 - AppLayout
 - Payment
 - Illuminate\Database\Eloquent\Relations\BelongsTo
 - AdminAuthAndPanelTest.php
-- StoreCustomerRequest.php
-- AdminDashboardController.php
+- Bike
+- PaymentStatus
 - BikeModelBookingAllocationTest.php
 - AdminCheckInWebController
 - ServiceBookingApprovalTest.php
-- cab55Booking
 - Store
 - App\Http\Resources\BookingResource
 - package.json
 - GuidePage.jsx
 - AdminBikeWebController
 - RefundServiceTest.php
-- App\Services\PricingService
-- 3. Module 1: Customer & Public Web Portal
+- PricingService.php
+- Refund
 - CabDispatch
 - Illuminate\Database\Schema\Blueprint
 - env
 - AdminServiceEnquiryWebController.php
 - AdminServiceEnquiryWebController.php
 - HandleInertiaRequests.php
-- PickupReminderNotification
 - Illuminate\Foundation\Http\FormRequest
 - BranchAdminOperationalTest
 - BookingStatus
 - GoogleButton
-- UserStatus
 - ServiceResource
 - api.php
 - AdminBookingWebController.php
-- PublicBikesEndpointsTest.php
 - ServiceBooking
 - CabDriver
 - Coupon
-- ColorModeContext.jsx
-- StorePricingRuleRequest
+- Pages/Bikes/Index.jsx
+- PricingRule
 - Illuminate\Http\Request
 - BikeModelAdminWebTest.php
 - Bike
@@ -74,13 +70,13 @@
 - AdminBookingHandoverReturnWebTest.php
 - Illuminate\Http\Resources\Json\JsonResource
 - 2026_09_05_000018_add_foreign_key_to_coupon_usages_table.php
-- PricingRule
+- ActivityLog
 - AdminStaffWebTest.php
 - BikeDirectionalPickupReturnFeeTest.php
 - AdminBikesWebTest.php
 - steps
 - Illuminate\Database\Eloquent\Model
-- AdminBikeModelWebController.php
+- AdminReportsWebTest.php
 - AdminSettingsWebController.php
 - Database Schema — Full Field-Level Spec
 - BikeFrontendPagesTest.php
@@ -98,31 +94,30 @@
 - ServiceRoleBasedAccessTest.php
 - BookingWebController.php
 - AppServiceProvider.php
-- GK WhizWheels — Complete Platform Features & Capabilities Matrix
+- Module 2: Super Admin Operations Console
 - AdminBookingsWebTest.php
 - GK WhizWheel — Implemented API Reference
 - ServiceAvailabilityService.php
 - GK WhizWheel — Environment Variables Reference
 - ServiceResourceMySqlRecoveryTest.php
 - Issue #56 — Cab cancellation, rescheduling, settlement and QA
-- PricingServiceTest.php
 - 4. Running Tests Locally Before Pushing
 - AdminPricingWebTest.php
 - Illuminate\Http\JsonResponse
-- Inertia\Inertia
+- Inertia\Response
 - CustomerServiceEnquiryAccountTest.php
 - BikeComplianceGate.php
 - BikeRelocationResolutionTest.php
 - CustomerAccountWebTest.php
 - CabFareQuoteEngine
 - require
-- BranchBikeRentalLandingTest.php
+- BikeStatus
 - Illuminate\Console\Command
 - AdminStoresWebTest.php
-- LogsNotification
-- ServiceBookingNotificationTest.php
-- App\Services\RefundService
-- BookingPickupPoints.php
+- App\Services\BikeLocationSchedule
+- AdminServiceItemDocumentsTest.php
+- ServicePaymentEligibilityTest.php
+- Coding Standards & Project Structure
 - gkwAllocatePaymentFixture
 - README.md
 - AuthEndpointsTest.php
@@ -134,7 +129,6 @@
 - ServiceQuoteSnapshotTest.php
 - ServiceResourceAllocatorTest.php
 - Controller
-- Symfony\Component\HttpFoundation\Response
 - UserFactory.php
 - manifest.json
 - CheckIn/Index.jsx
@@ -142,7 +136,7 @@
 - BranchAccessIsolationTest.php
 - BikeBookingPickupPointsTest.php
 - AdminServiceCategoryWebController.php
-- BikeModelPublicWebTest.php
+- ServiceItemController.php
 - ServiceBookingCancelledNotification
 - AdminReportWebController.php
 - require-dev
@@ -156,17 +150,18 @@
 - CorsConfigurationTest
 - Illuminate\Support\Facades\Route
 - Tests\TestCase
+- PricingRulePolicy
 - StoreBikeRequest
 - Illuminate\Http\RedirectResponse
 - Added
 - AdminAccountLockoutAndComplexityTest
 - AdminTwoFactorAuthTest
-- 6. Module 4: Super Admin Operations & Platform Governance
+- 2026_11_28_000001_add_gst_fields_to_bike_models_and_bookings.php
 - ProductionReadinessCheck.php
 - Illuminate\Bus\Queueable
 - WhizWheelCspPreset.php
 - config
-- CouponPolicy
+- App\Http\Requests\Staff\HandoverBookingRequest
 - ServiceItemController
 - PHASE 1 — Database Layer
 - PHASE 9 — Store Manager Mobile App (React Native, Android-only)
@@ -185,19 +180,19 @@
 - CabMySqlConcurrencyTest.php
 - Review
 - StaffPolicy
-- UpdatePricingRuleRequest
+- LogNotificationAttempt.php
 - psr-4
 - ServiceItemSeederTest.php
 - 2026_09_06_000001_add_weekend_rate_to_bikes_table.php
 - 2026_09_06_000002_add_google_auth_to_users_table.php
 - 2026_09_07_190329_create_service_items_and_bookings_tables.php
-- 2026_11_07_000011_create_service_resources_and_allocations.php
+- ServiceManagerBookingAlertNotification
 - 2026_09_10_000001_add_service_fields_to_pricing_rules_table.php
 - 2026_09_11_210000_add_unique_index_to_payments_gateway_reference.php
 - 2026_09_12_000001_add_two_factor_columns_to_users_table.php
 - 2026_09_12_130000_add_expo_push_token_to_users_table.php
 - 2026_09_12_130100_add_expo_push_to_notification_logs_table.php
-- 2026_11_08_000004_create_cab_dispatches_table.php
+- 2026_11_07_000001_add_store_ownership_to_service_items_and_bookings.php
 - 2026_11_07_000007_add_google_maps_url_to_stores.php
 - 2026_11_07_000008_add_pickup_point_choices_to_bookings.php
 - NotificationsAndLogsTest.php
@@ -213,12 +208,13 @@
 - PHASE 7 — Website Frontend (Material UI)
 - Issue #41: atomic unpaid offline reservation approval
 - Issue #47 — Bike pickup/return points and directional fees
-- NotificationStatus
+- LogsNotification
 - Issue #42 — Service resource inventory and availability architecture
-- ServiceItemDocument
-- DETAILED_FEATURE_SPECIFICATION.md
+- RateLimitingSecurityTest
+- 3. Module 1: Customer & Public Web Portal
 - 2026_09_11_230000_add_idempotency_key_and_held_until_to_service_bookings_table.php
 - 2026_11_07_000009_add_directional_fees_to_pickup_points.php
+- BikeBillingStatementService.php
 - 2026_09_05_000003_create_staff_store_table.php
 - Illuminate\Support\Facades\Schema
 - 2026_09_05_000005_create_bike_images_table.php
@@ -226,7 +222,7 @@
 - 2026_09_05_000007_create_pricing_rules_table.php
 - AvailabilityService
 - 2026_09_05_000010_create_bookings_table.php
-- Module 1: Customer Portal & Public Web Experience
+- GK WhizWheels — Complete Platform Features & Capabilities Matrix
 - 2026_09_05_000012_create_payments_table.php
 - 2026_09_05_000013_create_refunds_table.php
 - 2026_09_05_000014_create_kyc_documents_table.php
@@ -242,7 +238,7 @@
 - 2026_11_07_000010_create_service_enquiries_table.php
 - 2026_11_07_000012_create_service_quote_snapshots.php
 - 2026_11_07_000013_create_service_payment_receipts_table.php
-- 2026_11_08_000002_create_cab_fare_rules_table.php
+- RefundStatusNotification
 - 2026_09_05_000020_create_notification_logs_table.php
 - 2026_11_08_000010_create_cab_dispute_events_table.php
 - Issue #105 — Private document controls and rollout gates
@@ -252,43 +248,44 @@
 - autoload-dev
 - extra
 - deploy.sh
-- PickupReminderNotification
+- 0001_01_01_000002_create_jobs_table.php
 - sw.js
 - 2026_11_08_000006_create_cab_reschedule_requests_table.php
 - 2026_11_08_000008_create_cab_refund_reviews_table.php
-- 2026_09_05_000017_create_reviews_table.php
+- 2026_11_08_000004_link_service_enquiries_to_bookings.php
 - 2026_11_08_000011_create_cab_notification_events_table.php
 - AuditFleetRelocations.php
 - ADR 0001: Integration of Everything Claude Code (ECC) in Google Antigravity
 - 2026_11_07_000004_add_bike_model_id_to_bookings_table.php
 - PaymentReceiptNotification
-- 2026_09_05_161711_create_personal_access_tokens_table.php
+- 4. Unified Inventory & Booking Model (the core design)
 - 5. Feature List — Public Website (Online Customer)
 - Issue #48 — Bike compliance, maintenance and handover
-- 2026_09_11_250000_create_service_item_documents_table.php
-- Module 4: Ground Staff & Jetty Counter Operations
+- Module 3: Store & Branch Manager Console
+- UploadBikeDocumentRequest
 - BulkImportBikesRequest
 - 2026_09_09_100001_create_service_user_table.php
 - 2026_11_08_000003_create_cab_enquiry_details_table.php
 - Module 5: Cross-Cutting & Technical Infrastructure
-- ServicePaymentReceipt
+- StoreBikeRequest
 - .stores
 - UpdateBikeRequest
 - ServiceBookingAlertRecipients.php
-- ServiceBookingSeeder.php
-- BookingLocationFees.php
+- 2026_09_05_000001_create_stores_table.php
+- 2026_09_05_000004_create_bikes_table.php
+- 2026_11_08_000009_create_cab_disputes_table.php
 
 ## God Nodes (most connected - your core abstractions)
 1. `User` - 260 edges
-2. `Store` - 178 edges
-3. `Booking` - 176 edges
-4. `UserRole` - 158 edges
-5. `Bike` - 154 edges
+2. `Booking` - 187 edges
+3. `Store` - 170 edges
+4. `Bike` - 163 edges
+5. `UserRole` - 157 edges
 6. `ServiceBooking` - 128 edges
 7. `UserStatus` - 118 edges
-8. `StoreStatus` - 110 edges
-9. `BookingStatus` - 109 edges
-10. `BikeStatus` - 109 edges
+8. `StoreStatus` - 108 edges
+9. `BookingStatus` - 106 edges
+10. `BikeStatus` - 104 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `Implemented in this PR` --references--> `BikeComplianceGate`  [INFERRED]
@@ -305,111 +302,107 @@
 ## Import Cycles
 - None detected.
 
-## Communities (314 total, 151 thin omitted)
+## Communities (315 total, 155 thin omitted)
 
-### Community 0 - "UserRole"
-Cohesion: 0.05
-Nodes (8): KycDocumentType, DRIVING_LICENSE, NATIONAL_ID, PASSPORT, KycDocument, {closure#2}(), {closure#3}(), {closure#6}()
+### Community 0 - "App\Http\Controllers\Controller"
+Cohesion: 0.07
+Nodes (6): ReportController, AdminReportWebController, GoogleAuthController, BranchServiceLandingWebController, ContactWebController, {closure#13}()
 
-### Community 1 - "Illuminate\Foundation\Testing\RefreshDatabase"
+### Community 1 - "Store"
 Cohesion: 0.03
-Nodes (15): UserRole, CUSTOMER, STAFF, STORE_MANAGER, SUPER_ADMIN, CustomerRegistrationAndLoginTest, ImageAltAttributesTest, ImageLazyLoadingTest (+7 more)
+Nodes (22): Primary Abstractions (Identified by Graphify Degree Centrality), StoreStatus, ACTIVE, INACTIVE, BikeCategory, KycDocument, Store, CustomerOperationalTest (+14 more)
 
 ### Community 2 - "ArchTech\Enums\InvokableCases"
-Cohesion: 0.07
-Nodes (20): BikeConditionStage, HANDOVER, RETURN, DiscountType, FIXED, PERCENTAGE, PricingRateType, FIXED_OVERRIDE (+12 more)
+Cohesion: 0.04
+Nodes (35): AddonType, EXTRA_RIDER, GPS, HELMET, INSURANCE, BikeConditionStage, HANDOVER, RETURN (+27 more)
 
 ### Community 3 - "Inertia\Testing\AssertableInertia"
-Cohesion: 0.07
-Nodes (24): {closure#3}(), {closure#1}(), {closure#2}(), {closure#4}(), {closure#5}(), {closure#8}(), {closure#1}(), {closure#1}() (+16 more)
+Cohesion: 0.09
+Nodes (20): {closure#3}(), {closure#1}(), {closure#2}(), {closure#4}(), {closure#5}(), {closure#8}(), {closure#1}(), {closure#1}() (+12 more)
 
 ### Community 4 - "Illuminate\Notifications\Notification"
-Cohesion: 0.29
+Cohesion: 0.25
 Nodes (3): WhatsAppChannel, WhatsAppService, {closure#7}()
 
 ### Community 5 - "@mui/material"
-Cohesion: 0.07
+Cohesion: 0.08
 Nodes (53): @inertiajs/react, @mui/icons-material, @mui/material, react, HandoverWizardModal(), STEPS, ReturnInspectionWizardModal(), STEPS (+45 more)
 
-### Community 6 - "FuelType"
-Cohesion: 0.03
-Nodes (20): BikeStatus, AVAILABLE, MAINTENANCE, ON_RENT, RETIRED, FuelType, ELECTRIC, PETROL (+12 more)
+### Community 6 - "BookingChannel"
+Cohesion: 0.05
+Nodes (3): BookingChannel, OFFLINE, ONLINE
 
 ### Community 7 - "CabDispatchFlowTest.php"
-Cohesion: 0.05
-Nodes (9): {closure#14}(), {closure#2}(), {closure#20}(), {closure#23}(), {closure#25}(), {closure#33}(), {closure#47}(), {closure#62}() (+1 more)
+Cohesion: 0.04
+Nodes (49): cab55Booking(), {closure#11}(), {closure#14}(), {closure#16}(), {closure#17}(), {closure#19}(), {closure#2}(), {closure#20}() (+41 more)
 
 ### Community 8 - "AppLayout"
 Cohesion: 0.08
-Nodes (37): AddonsSelector(), AVAILABLE_ADDONS, PageHead(), AppLayout(), servicesList, SITE_CONTAINER_SX, About(), AccountBookings() (+29 more)
+Nodes (40): AppLayout(), servicesList, SITE_CONTAINER_SX, About(), AccountBookingDetail(), formatInr(), formatStoreAddr(), AccountBookings() (+32 more)
 
 ### Community 9 - "Payment"
-Cohesion: 0.03
-Nodes (16): BookingChannel, OFFLINE, ONLINE, PaymentStatus, FAILED, PENDING, REFUNDED, SUCCESS (+8 more)
+Cohesion: 0.06
+Nodes (4): BikeConditionLog, Payment, Relationship Summary (for ORM setup), Slice 4: cab-specific refund review intake (no refund execution)
 
 ### Community 11 - "Illuminate\Database\Eloquent\Relations\BelongsTo"
 Cohesion: 0.06
-Nodes (6): {closure#3}(), BikeRelocationTask, CabEnquiryDetail, NotificationLog, ServiceQuoteSnapshot, StaffStore
+Nodes (5): {closure#3}(), BikeRelocationTask, CabEnquiryDetail, ServiceQuoteSnapshot, StaffStore
 
 ### Community 12 - "AdminAuthAndPanelTest.php"
 Cohesion: 0.10
 Nodes (5): {closure#10}(), {closure#12}(), {closure#14}(), {closure#19}(), {closure#4}()
 
-### Community 13 - "StoreCustomerRequest.php"
-Cohesion: 0.27
-Nodes (3): ValidatesBikeModelAssignment, {closure#1}(), StoreCustomerRequest
+### Community 13 - "Bike"
+Cohesion: 0.06
+Nodes (6): ValidatesBikeModelAssignment, {closure#1}(), Bike, {closure#3}(), allocationPriorBooking(), {closure#2}()
 
-### Community 14 - "AdminDashboardController.php"
-Cohesion: 0.10
-Nodes (11): availabilityQuery(), {closure#10}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}(), {closure#8}() (+3 more)
+### Community 14 - "PaymentStatus"
+Cohesion: 0.05
+Nodes (5): PaymentStatus, FAILED, PENDING, REFUNDED, SUCCESS
 
 ### Community 15 - "BikeModelBookingAllocationTest.php"
-Cohesion: 0.07
-Nodes (30): {closure#1}(), {closure#3}(), {closure#6}(), {closure#7}(), {closure#2}(), BikeModel, allocationBike(), allocationPayload() (+22 more)
+Cohesion: 0.10
+Nodes (31): BikeModelController, {closure#1}(), {closure#3}(), {closure#6}(), {closure#3}(), {closure#2}(), {closure#5}(), BikeModel (+23 more)
 
 ### Community 17 - "ServiceBookingApprovalTest.php"
 Cohesion: 0.05
 Nodes (3): {closure#25}(), {closure#27}(), {closure#30}()
 
-### Community 18 - "cab55Booking"
-Cohesion: 0.05
-Nodes (40): cab55Booking(), {closure#11}(), {closure#16}(), {closure#17}(), {closure#19}(), {closure#21}(), {closure#22}(), {closure#24}() (+32 more)
-
 ### Community 19 - "Store"
-Cohesion: 0.04
-Nodes (16): Primary Abstractions (Identified by Graphify Degree Centrality), UserStatus, ACTIVE, BLACKLISTED, Store, BikeCategorySeeder, DatabaseSeeder, MultiServiceDemoSeeder (+8 more)
+Cohesion: 0.03
+Nodes (16): UserRole, CUSTOMER, STAFF, STORE_MANAGER, SUPER_ADMIN, UserStatus, ACTIVE, BLACKLISTED (+8 more)
 
 ### Community 20 - "App\Http\Resources\BookingResource"
-Cohesion: 0.08
-Nodes (10): AddonType, EXTRA_RIDER, GPS, HELMET, INSURANCE, {closure#10}(), {closure#2}(), {closure#8}() (+2 more)
+Cohesion: 0.09
+Nodes (7): {closure#10}(), {closure#12}(), {closure#14}(), {closure#2}(), {closure#8}(), BookingAddon, 3.5 Rental Add-Ons Allocation System
 
 ### Community 21 - "package.json"
-Cohesion: 0.06
-Nodes (42): dependencies, @emotion/react@^11.14.0, @emotion/styled@^11.14.1, @inertiajs/react@^3.7.0, leaflet@^1.9.4, @mui/icons-material@^9.4.0, @mui/material@^9.4.0, react@^19.2.8 (+34 more)
+Cohesion: 0.05
+Nodes (47): dependencies, @emotion/react@^11.14.0, @emotion/styled@^11.14.1, @inertiajs/react@^3.7.0, leaflet@^1.9.4, @mui/icons-material@^9.4.0, @mui/material@^9.4.0, react@^19.2.8 (+39 more)
 
 ### Community 22 - "GuidePage.jsx"
-Cohesion: 0.07
-Nodes (41): RelatedGuidesStrip(), getServiceItemMedia(), ServiceGalleryModal(), CAB_FAQS, cabFaqSchema, CabsPage(), HONNAVAR_DISTANCES, OUTSTATION_FARE_MATRIX (+33 more)
+Cohesion: 0.06
+Nodes (51): RelatedGuidesStrip(), PageHead(), getServiceItemMedia(), ServiceGalleryModal(), BranchLanding(), BlogIndex(), SERVICE_FILTERS, BlogShow() (+43 more)
 
 ### Community 24 - "AdminBikeWebController"
-Cohesion: 0.16
-Nodes (5): AdminBikeWebController, {closure#11}(), {closure#18}(), {closure#23}(), UploadBikeDocumentRequest
+Cohesion: 0.21
+Nodes (4): AdminBikeWebController, {closure#11}(), {closure#18}(), {closure#23}()
 
-### Community 26 - "App\Services\PricingService"
-Cohesion: 0.07
-Nodes (4): {closure#1}(), BikeGstQuote, {closure#5}(), {closure#6}()
-
-### Community 27 - "3. Module 1: Customer & Public Web Portal"
+### Community 26 - "PricingService.php"
 Cohesion: 0.14
-Nodes (14): 3.10 Universal Service Booking Modal, 3.11 Customer Authentication & Social Sign-In, 3.12 Digital KYC Document Verification Portal, 3.13 Customer Bookings Dashboard & Trip Lifecycle Tracker, 3.14 Automated WhatsApp & Email Notifications, 3.1 Landing Page & Coastal Experience Engine, 3.2 Bike Fleet Catalog & Live Filter System, 3.3 Real-Time Availability & Race-Condition Safe Booking Engine (+6 more)
+Nodes (3): {closure#1}(), {closure#5}(), {closure#6}()
+
+### Community 27 - "Refund"
+Cohesion: 0.17
+Nodes (7): Refund, 4.1 Fast Pass Scanner & QR Code Boarding Console, 4.2 Offline Pass Verification Queue (PWA + IndexedDB), 4.3 Interactive Bike Handover Inspection Wizard, 4.4 Multi-Store Bike Return & Settlement Wizard, 4.5 Instant Counter Cash Balance Collection, 4. Module 2: Ground Staff & Jetty Counter Operations
 
 ### Community 28 - "CabDispatch"
-Cohesion: 0.10
-Nodes (9): AdminCabDispatchController, CabDispatch, CabDispatchEvent, CabDispatchService, {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}() (+1 more)
+Cohesion: 0.07
+Nodes (21): AdminCabDispatchController, CabDispatch, CabDispatchEvent, CabDispatchEligibility, CabDispatchService, {closure#1}(), {closure#2}(), {closure#3}() (+13 more)
 
 ### Community 29 - "Illuminate\Database\Schema\Blueprint"
-Cohesion: 0.07
-Nodes (24): {closure#1}(), {closure#2}(), {closure#3}(), {closure#1}(), {closure#2}(), {closure#1}(), {closure#2}(), {closure#3}() (+16 more)
+Cohesion: 0.06
+Nodes (23): {closure#1}(), {closure#2}(), {closure#3}(), {closure#1}(), {closure#2}(), {closure#1}(), {closure#2}(), {closure#3}() (+15 more)
 
 ### Community 30 - "env"
 Cohesion: 0.05
@@ -425,55 +418,47 @@ Nodes (3): {closure#1}(), {closure#5}(), HandleInertiaRequests
 
 ### Community 35 - "Illuminate\Foundation\Http\FormRequest"
 Cohesion: 0.03
-Nodes (17): ProcessBookingRefundRequest, ProcessRefundAdminRequest, UpdateBookingAdminRequest, UpdateBookingOverrideRequest, LoginRequest, OtpRequestRequest, OtpVerifyRequest, RegisterRequest (+9 more)
+Nodes (19): AssignStaffStoresRequest, ProcessBookingRefundRequest, ProcessRefundAdminRequest, UpdateBookingAdminRequest, UpdateBookingOverrideRequest, LoginRequest, OtpRequestRequest, OtpVerifyRequest (+11 more)
 
 ### Community 38 - "BookingStatus"
 Cohesion: 0.05
-Nodes (25): BookingStatus, CANCELLED, COMPLETED, CONFIRMED, EXPIRED, HANDED_OVER, HELD, NO_SHOW (+17 more)
+Nodes (29): BookingStatus, CANCELLED, COMPLETED, CONFIRMED, EXPIRED, HANDED_OVER, HELD, NO_SHOW (+21 more)
 
 ### Community 39 - "GoogleButton"
 Cohesion: 0.18
 Nodes (32): setAuthToken(), AuthModal(), GoogleButton(), GoogleIcon(), BOATING_SAFARIS, BoatingBookingModal(), TIME_SLOTS, formatWhatsAppUrl() (+24 more)
 
 ### Community 41 - "ServiceResource"
-Cohesion: 0.07
-Nodes (12): ServiceResource, ServiceResourceAllocation, CabDispatchEligibility, CabNotificationEventRecorder, CabRescheduleService, {closure#1}(), {closure#1}(), ServiceResourceAllocator (+4 more)
+Cohesion: 0.10
+Nodes (3): ServiceResource, ServiceResourceAllocation, {closure#1}()
 
 ### Community 42 - "api.php"
 Cohesion: 0.06
 Nodes (4): GET /pickup-points(), GET /public/bootstrap(), GET /services(), GET /user()
-
-### Community 43 - "AdminBookingWebController.php"
-Cohesion: 0.05
-Nodes (7): BikeNotAvailableException, InvalidBookingTransitionException, {closure#11}(), {closure#8}(), {closure#12}(), {closure#7}(), {closure#8}()
-
-### Community 44 - "PublicBikesEndpointsTest.php"
-Cohesion: 0.08
-Nodes (4): {closure#10}(), {closure#5}(), {closure#7}(), {closure#9}()
 
 ### Community 45 - "ServiceBooking"
 Cohesion: 0.12
 Nodes (7): AdminServiceApprovalController, {closure#3}(), ServiceBooking, {closure#5}(), {closure#6}(), ServiceBookingApproval, ServicePaymentEligibility
 
 ### Community 46 - "CabDriver"
-Cohesion: 0.09
-Nodes (14): {closure#1}(), {closure#2}(), CabDriver, CabVehicle, Delivered in this PR, Important remaining work, Issue #55 — Cab dispatch, driver assignment and trip timeline, cabDriverPayload() (+6 more)
+Cohesion: 0.10
+Nodes (11): {closure#1}(), {closure#2}(), CabDriver, CabVehicle, cabDriverPayload(), cabVehiclePayload(), {closure#2}(), {closure#3}() (+3 more)
 
 ### Community 47 - "Coupon"
-Cohesion: 0.06
-Nodes (12): CouponController, AdminCouponWebController, {closure#2}(), {closure#3}(), StoreCouponRequest, UpdateCouponRequest, CouponResource, ActivityLog (+4 more)
+Cohesion: 0.11
+Nodes (7): CouponController, AdminCouponWebController, {closure#2}(), StoreCouponRequest, UpdateCouponRequest, CouponResource, Coupon
 
-### Community 49 - "ColorModeContext.jsx"
-Cohesion: 0.09
-Nodes (30): RFC-4122, @tanstack/react-query, apiClient, queryClient, setup(), ModelRentalCatalog(), CheckoutModal(), generateIdempotencyKey() (+22 more)
+### Community 49 - "Pages/Bikes/Index.jsx"
+Cohesion: 0.19
+Nodes (12): RFC-4122, @tanstack/react-query, apiClient, ModelRentalCatalog(), AddonsSelector(), AVAILABLE_ADDONS, CheckoutModal(), generateIdempotencyKey() (+4 more)
 
-### Community 50 - "StorePricingRuleRequest"
-Cohesion: 0.20
-Nodes (3): PricingRuleController, StorePricingRuleRequest, PricingRuleResource
+### Community 50 - "PricingRule"
+Cohesion: 0.08
+Nodes (7): PricingRuleController, AdminPricingRuleWebController, {closure#3}(), StorePricingRuleRequest, UpdatePricingRuleRequest, PricingRuleResource, PricingRule
 
 ### Community 51 - "Illuminate\Http\Request"
 Cohesion: 0.08
-Nodes (8): BikeModelController, ServiceBookingController, AdminCabDisputeController, AdminCabFareController, AdminCabInventoryController, AdminPickupPointWebController, AdminReportWebController, CustomerAccountWebController
+Nodes (11): CustomerKycController, BikeDocumentDownloadController, KycDocumentDownloadController, ServiceBookingController, AdminCabFareController, AdminCabInventoryController, CustomerAccountWebController, AdminSessionTimeout (+3 more)
 
 ### Community 52 - "BikeModelAdminWebTest.php"
 Cohesion: 0.11
@@ -481,31 +466,43 @@ Nodes (3): {closure#3}(), {closure#7}(), {closure#9}()
 
 ### Community 53 - "Bike"
 Cohesion: 0.04
-Nodes (16): BikeDocumentType, EMISSION_CERTIFICATE, INSURANCE, RC, Bike, BikeDocument, Relationship Summary (for ORM setup), {closure#2}() (+8 more)
+Nodes (21): BikeDocumentType, EMISSION_CERTIFICATE, INSURANCE, RC, FuelType, ELECTRIC, PETROL, Transmission (+13 more)
+
+### Community 54 - "WhatsAppMessage"
+Cohesion: 0.14
+Nodes (3): BikeManagerBookingAlertNotification, WhatsAppMessage, {closure#1}()
 
 ### Community 56 - "Illuminate\Database\Eloquent\Model"
 Cohesion: 0.08
 Nodes (12): {closure#2}(), {closure#2}(), {closure#4}(), {closure#6}(), {closure#7}(), {closure#9}(), {closure#1}(), {closure#1}() (+4 more)
 
 ### Community 57 - ".isSuperAdmin"
-Cohesion: 0.16
-Nodes (3): {closure#6}(), BookingPolicy, StorePolicy
+Cohesion: 0.15
+Nodes (4): {closure#6}(), BookingPolicy, StorePolicy, 2. Role-Based Access Control (RBAC) Matrix
 
 ### Community 58 - "VoucherService"
-Cohesion: 0.09
-Nodes (4): CustomerServiceBookingController, BikeBillingStatementService, QrCodeService, VoucherService
+Cohesion: 0.11
+Nodes (3): CustomerServiceBookingController, QrCodeService, VoucherService
 
 ### Community 59 - "AdminBookingHandoverReturnWebTest.php"
-Cohesion: 0.06
-Nodes (7): {closure#1}(), {closure#1}(), {closure#1}(), FullUserJourneysTest, {closure#1}(), {closure#1}(), VerifiedBikeDocuments
+Cohesion: 0.10
+Nodes (6): {closure#1}(), {closure#1}(), {closure#1}(), FullUserJourneysTest, {closure#1}(), {closure#1}()
+
+### Community 60 - "Illuminate\Http\Resources\Json\JsonResource"
+Cohesion: 0.08
+Nodes (4): ActivityLogResource, BikeImageResource, KycDocumentResource, {closure#5}()
+
+### Community 62 - "ActivityLog"
+Cohesion: 0.22
+Nodes (4): ActivityLog, {closure#1}(), {closure#18}(), {closure#9}()
 
 ### Community 63 - "AdminStaffWebTest.php"
 Cohesion: 0.12
 Nodes (4): {closure#10}(), {closure#5}(), {closure#7}(), {closure#8}()
 
 ### Community 64 - "BikeDirectionalPickupReturnFeeTest.php"
-Cohesion: 0.21
-Nodes (9): bike47FeeRule(), bike47Route(), {closure#11}(), {closure#12}(), {closure#2}(), {closure#5}(), {closure#6}(), {closure#7}() (+1 more)
+Cohesion: 0.05
+Nodes (17): PickupPoint, BikeGstQuote, BookingLocationFees, BookingPickupPoints, bike47FeeRule(), bike47Route(), {closure#11}(), {closure#12}() (+9 more)
 
 ### Community 65 - "AdminBikesWebTest.php"
 Cohesion: 0.08
@@ -516,12 +513,12 @@ Cohesion: 0.08
 Nodes (23): DB_CONNECTION, DB_DATABASE, MAIL_FROM_ADDRESS, jobs, test-laravel, name, on, pull_request (+15 more)
 
 ### Community 67 - "Illuminate\Database\Eloquent\Model"
-Cohesion: 0.07
-Nodes (16): {closure#1}(), {closure#12}(), {closure#14}(), BikeConditionLog, BikeConditionPhoto, BikeImage, CabDisputeEvent, CouponUsage (+8 more)
+Cohesion: 0.08
+Nodes (9): {closure#1}(), {closure#1}(), BikeConditionPhoto, BikeImage, CabDisputeEvent, CouponUsage, NotificationLog, ServiceItemImage (+1 more)
 
-### Community 68 - "AdminBikeModelWebController.php"
-Cohesion: 0.12
-Nodes (5): AdminBikeModelWebController, {closure#10}(), {closure#3}(), {closure#5}(), {closure#7}()
+### Community 68 - "AdminReportsWebTest.php"
+Cohesion: 0.18
+Nodes (4): {closure#10}(), {closure#5}(), {closure#7}(), {closure#9}()
 
 ### Community 69 - "AdminSettingsWebController.php"
 Cohesion: 0.16
@@ -537,51 +534,51 @@ Nodes (4): {closure#10}(), {closure#4}(), {closure#6}(), {closure#8}()
 
 ### Community 73 - "bootstrap/app.php"
 Cohesion: 0.12
-Nodes (10): {closure#1}(), {closure#10}(), {closure#11}(), {closure#12}(), {closure#2}(), {closure#3}(), {closure#5}(), {closure#6}() (+2 more)
+Nodes (10): {closure#1}(), {closure#10}(), {closure#11}(), {closure#12}(), {closure#2}(), {closure#3}(), {closure#5}(), {closure#7}() (+2 more)
 
 ### Community 75 - "CabFareQuoteEngineTest.php"
 Cohesion: 0.18
 Nodes (8): cabFare53Rule(), {closure#10}(), {closure#14}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#7}()
 
 ### Community 76 - "Illuminate\Database\Migrations\Migration"
-Cohesion: 0.08
-Nodes (7): {closure#1}(), {closure#1}(), {closure#1}(), {closure#1}(), {closure#1}(), {closure#1}(), {closure#2}()
+Cohesion: 0.10
+Nodes (5): {closure#1}(), {closure#1}(), {closure#1}(), {closure#1}(), {closure#1}()
 
 ### Community 77 - "AdminStoreWebController.php"
 Cohesion: 0.09
 Nodes (7): StoreController, AdminStoreWebController, {closure#2}(), {closure#5}(), StoreStoreRequest, UpdateStoreRequest, StoreResource
 
 ### Community 78 - "Bike Rental Platform — Complete Requirement & Architecture Document"
-Cohesion: 0.08
-Nodes (24): 10. Database Schema — Key Tables (high level), 11. Rollout Plan (suggested phases), 12.1 Design implications of these two follow-ons, 12. Decisions Confirmed, 1. Vision & Scope, 2. Important Hosting Reality Check (Read This First), 3. User Personas, 4.1 Single source of truth (+16 more)
+Cohesion: 0.11
+Nodes (19): 10. Database Schema — Key Tables (high level), 11. Rollout Plan (suggested phases), 12.1 Design implications of these two follow-ons, 12. Decisions Confirmed, 1. Vision & Scope, 2. Important Hosting Reality Check (Read This First), 3. User Personas, 7. Feature List — Store Manager Mobile App (Offline Operations) (+11 more)
 
 ### Community 79 - "Sequential work order"
 Cohesion: 0.10
 Nodes (19): Confirmed context and outstanding business decisions, Definition of DONE for *every* individual task, G.K. WhizWheel — 7-Service Requirements and Delivery Backlog, How to work on the next task, Phase 0 — blocking architecture and integrity, Phase 10 — finance, WhatsApp, privacy and reporting, Phase 11 — SEO, content, media and staging release, Phase 1 — physical bike inventory, checkout, and handover (+11 more)
 
 ### Community 81 - "ServiceBookingConfirmedNotification"
-Cohesion: 0.28
-Nodes (7): ServiceBookingConfirmedNotification, {closure#37}(), {closure#38}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#6}()
+Cohesion: 0.16
+Nodes (8): ServiceBookingConfirmedNotification, {closure#37}(), {closure#38}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}()
 
 ### Community 83 - "AdminStaffWebController.php"
 Cohesion: 0.07
-Nodes (8): StaffController, AuthController, {closure#6}(), CustomerController, {closure#7}(), AssignStaffStoresRequest, StoreStaffRequest, UserResource
+Nodes (9): StaffController, AuthController, {closure#6}(), CustomerController, {closure#7}(), StoreStaffRequest, {closure#1}(), StoreCustomerRequest (+1 more)
 
 ### Community 84 - "ServiceRoleBasedAccessTest.php"
 Cohesion: 0.11
 Nodes (3): {closure#12}(), {closure#16}(), {closure#9}()
 
 ### Community 85 - "BookingWebController.php"
-Cohesion: 0.09
-Nodes (9): {closure#1}(), {closure#1}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#10}(), BikeBookingPayments, PhonePeService (+1 more)
+Cohesion: 0.12
+Nodes (7): {closure#3}(), PhonePeService, {closure#1}(), {closure#2}(), {closure#3}(), RefundService, {closure#3}()
 
 ### Community 86 - "AppServiceProvider.php"
 Cohesion: 0.19
 Nodes (11): AppServiceProvider, {closure#1}(), {closure#10}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}() (+3 more)
 
-### Community 87 - "GK WhizWheels — Complete Platform Features & Capabilities Matrix"
-Cohesion: 0.11
-Nodes (18): 2.1 Executive KPI & Revenue Analytics Dashboard (`/admin/dashboard`), 2.2 Complete Fleet Lifecycle Management (`/admin/bikes`), 2.3 Multi-Store Hub Network (`/admin/stores`), 2.4 Staff & Role-Based Access Control (RBAC) (`/admin/staff`), 2.5 Dynamic Pricing & Surge Rule Engine (`/admin/pricing`), 2.6 Coupon & Promotional Engine (`/admin/coupons`), 2.7 Financial Control & Manual Refund Center (`/admin/bookings/{id}/refund`), 2.8 Audit Trails & Security Activity Logs (`/admin/reports`) (+10 more)
+### Community 87 - "Module 2: Super Admin Operations Console"
+Cohesion: 0.22
+Nodes (9): 2.1 Executive KPI & Revenue Analytics Dashboard (`/admin/dashboard`), 2.2 Complete Fleet Lifecycle Management (`/admin/bikes`), 2.3 Multi-Store Hub Network (`/admin/stores`), 2.4 Staff & Role-Based Access Control (RBAC) (`/admin/staff`), 2.5 Dynamic Pricing & Surge Rule Engine (`/admin/pricing`), 2.6 Coupon & Promotional Engine (`/admin/coupons`), 2.7 Financial Control & Manual Refund Center (`/admin/bookings/{id}/refund`), 2.8 Audit Trails & Security Activity Logs (`/admin/reports`) (+1 more)
 
 ### Community 88 - "AdminBookingsWebTest.php"
 Cohesion: 0.14
@@ -593,7 +590,7 @@ Nodes (36): Admin — Bookings, Refunds, Reports, Admin — Pricing, Admin — S
 
 ### Community 91 - "ServiceAvailabilityService.php"
 Cohesion: 0.16
-Nodes (6): ServiceItemNotAvailableException, {closure#1}(), {closure#2}(), {closure#3}(), {closure#5}(), ServiceAvailabilityService
+Nodes (5): {closure#1}(), {closure#2}(), {closure#3}(), {closure#5}(), ServiceAvailabilityService
 
 ### Community 92 - "GK WhizWheel — Environment Variables Reference"
 Cohesion: 0.12
@@ -608,16 +605,16 @@ Cohesion: 0.14
 Nodes (12): Before staging, Issue #56 — Cab cancellation, rescheduling, settlement and QA, Slice 10: read-only settlement reconciliation (no transfers), Slice 1: pre-start cancellation reasons (this PR), Slice 2: cab rescheduling proposal intake, Slice 3: guarded reschedule approval and rejection, Slice 5: cab staff operations desk, Slice 6: internal dispute and incident register (+4 more)
 
 ### Community 97 - "4. Running Tests Locally Before Pushing"
-Cohesion: 0.09
-Nodes (21): 1. Coding Standards, 1. Run Laravel Backend Tests (Pest), 2. Branch Naming Conventions, 2. Verify Code Formatting, 3. Commit Message Format (Conventional Commits), 3. Verify Frontend Build, 4. Run Mobile Self-Check Scripts, 4. Running Tests Locally Before Pushing (+13 more)
+Cohesion: 0.15
+Nodes (13): 1. Coding Standards, 1. Run Laravel Backend Tests (Pest), 2. Branch Naming Conventions, 2. Verify Code Formatting, 3. Commit Message Format (Conventional Commits), 3. Verify Frontend Build, 4. Run Mobile Self-Check Scripts, 4. Running Tests Locally Before Pushing (+5 more)
 
 ### Community 99 - "Illuminate\Http\JsonResponse"
 Cohesion: 0.10
-Nodes (7): BookingController, BookingController, {closure#1}(), BookingController, PhonePeWebhookController, BookingWebController, BookingResource
+Nodes (8): BookingController, BookingController, {closure#1}(), BookingController, PhonePeWebhookController, BookingWebController, BookingResource, RefundResource
 
-### Community 100 - "Inertia\Inertia"
-Cohesion: 0.07
-Nodes (6): BikeController, AdminDispatchWebController, BikeCheckoutWebController, BikeWebController, ToggleBikeMaintenanceRequest, BikeResource
+### Community 100 - "Inertia\Response"
+Cohesion: 0.05
+Nodes (11): AdminCabOperationsController, AdminDashboardController, AdminDispatchWebController, BikeCheckoutWebController, BikeModelWebController, BikeWebController, BlogController, BranchBikeRentalController (+3 more)
 
 ### Community 101 - "CustomerServiceEnquiryAccountTest.php"
 Cohesion: 0.22
@@ -628,8 +625,8 @@ Cohesion: 0.27
 Nodes (3): AuditBikeCompliance, {closure#1}(), BikeComplianceGate
 
 ### Community 104 - "CustomerAccountWebTest.php"
-Cohesion: 0.22
-Nodes (8): {closure#10}(), {closure#2}(), {closure#4}(), {closure#6}(), {closure#7}(), {closure#8}(), {closure#9}(), createTestBooking()
+Cohesion: 0.07
+Nodes (18): PaymentType, ADVANCE, DAMAGE_FEE, DEPOSIT, LATE_FEE, REFUND, {closure#10}(), {closure#12}() (+10 more)
 
 ### Community 105 - "CabFareQuoteEngine"
 Cohesion: 0.25
@@ -639,36 +636,32 @@ Nodes (5): CabFareQuoteEngine, Development foundation, Integrity considerations,
 Cohesion: 0.14
 Nodes (14): require, archtechx/enums, barryvdh/laravel-dompdf, chillerlan/php-qrcode, inertiajs/inertia-laravel, laravel/framework, laravel/sanctum, laravel/socialite (+6 more)
 
-### Community 107 - "BranchBikeRentalLandingTest.php"
-Cohesion: 0.20
-Nodes (8): branchLandingVehicle(), {closure#10}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#8}(), {closure#9}()
+### Community 107 - "BikeStatus"
+Cohesion: 0.12
+Nodes (24): BikeStatus, AVAILABLE, MAINTENANCE, ON_RENT, RETIRED, branchLandingVehicle(), {closure#10}(), {closure#2}() (+16 more)
 
 ### Community 108 - "Illuminate\Console\Command"
-Cohesion: 0.31
-Nodes (4): CheckBikeDocumentExpiry, ReleaseExpiredHolds, ReleaseExpiredServiceHolds, DocumentComplianceService
+Cohesion: 0.20
+Nodes (5): CheckBikeDocumentExpiry, ReleaseExpiredHolds, ReleaseExpiredServiceHolds, SendBookingReminders, DocumentComplianceService
 
 ### Community 109 - "AdminStoresWebTest.php"
 Cohesion: 0.11
 Nodes (3): {closure#11}(), {closure#5}(), {closure#7}()
 
-### Community 110 - "LogsNotification"
-Cohesion: 0.22
-Nodes (3): BikeManagerBookingAlertNotification, LogsNotification, {closure#1}()
+### Community 113 - "ServicePaymentEligibilityTest.php"
+Cohesion: 0.27
+Nodes (10): {closure#10}(), {closure#11}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}(), {closure#7}() (+2 more)
 
-### Community 113 - "ServiceBookingNotificationTest.php"
-Cohesion: 0.05
-Nodes (11): {closure#5}(), {closure#10}(), {closure#11}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}() (+3 more)
-
-### Community 114 - "App\Services\RefundService"
-Cohesion: 0.23
-Nodes (5): RefundResource, {closure#1}(), {closure#2}(), {closure#3}(), RefundService
+### Community 114 - "Coding Standards & Project Structure"
+Cohesion: 0.20
+Nodes (8): 1. PHP / Laravel Standards, 2. Folder Structure (Laravel app/ directory), 3. Frontend (Website) Standards, 4. Mobile App (Store Manager App) Standards, 5. Git Workflow, 7. Code Review Checklist (even if it's just you + an AI tool reviewing itself), 8. Authorization House Standard, Coding Standards & Project Structure
 
 ### Community 116 - "gkwAllocatePaymentFixture"
 Cohesion: 0.21
 Nodes (7): ServiceReservationReadiness, {closure#5}(), {closure#4}(), {closure#1}(), {closure#18}(), gkwAllocatePaymentFixture(), gkwPaymentQuoteContext()
 
 ### Community 117 - "README.md"
-Cohesion: 0.18
+Cohesion: 0.17
 Nodes (7): 1. Local Development Environment, 2. .env.example Template, 3. Deployment Steps (Serverbyt Shared Hosting via cPanel), 4. Backup Strategy (No Extra Cost), 5. Mobile App Distribution (Android APK), 6. Deployment preflight and staging gate, Environment Setup & Deployment (Serverbyt Shared Hosting)
 
 ### Community 118 - "AuthEndpointsTest.php"
@@ -692,12 +685,8 @@ Cohesion: 0.23
 Nodes (5): {closure#2}(), {closure#4}(), {closure#5}(), {closure#8}(), resourceTestBooking()
 
 ### Community 126 - "Controller"
-Cohesion: 0.04
-Nodes (18): ActivityLogController, ReportController, WhatsAppWebhookController, Controller, AdminCabOperationsController, AdminCabRefundReviewController, AdminCabRescheduleController, AdminCabSettlementPreviewController (+10 more)
-
-### Community 127 - "Symfony\Component\HttpFoundation\Response"
-Cohesion: 0.08
-Nodes (10): CustomerKycController, BikeDocumentDownloadController, KycDocumentDownloadController, AdminSessionTimeout, EnsureRole, EnsureServiceAccess, SecurityHeaders, UploadKycDocumentRequest (+2 more)
+Cohesion: 0.06
+Nodes (12): ActivityLogController, BikeController, WhatsAppWebhookController, Controller, AdminCabDisputeController, AdminCabRefundReviewController, AdminCabRescheduleController, AdminCabSettlementPreviewController (+4 more)
 
 ### Community 130 - "manifest.json"
 Cohesion: 0.18
@@ -708,8 +697,8 @@ Cohesion: 0.40
 Nodes (9): CheckInIndex(), SERVICE_THEMES, clearOfflineActions(), getPendingCount(), getPendingOfflineActions(), openDB(), removeOfflineAction(), removeOfflineActions() (+1 more)
 
 ### Community 132 - "BranchServiceLandingWebController.php"
-Cohesion: 0.10
-Nodes (8): {closure#1}(), {closure#10}(), {closure#2}(), {closure#5}(), {closure#6}(), {closure#9}(), CabFareRule, PickupPoint
+Cohesion: 0.08
+Nodes (6): {closure#1}(), {closure#10}(), {closure#2}(), {closure#6}(), {closure#9}(), CabFareRule
 
 ### Community 133 - "BranchAccessIsolationTest.php"
 Cohesion: 0.38
@@ -723,17 +712,13 @@ Nodes (9): {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#
 Cohesion: 0.23
 Nodes (3): AdminServiceCategoryWebController, {closure#1}(), ServiceItemCategory
 
-### Community 136 - "BikeModelPublicWebTest.php"
-Cohesion: 0.18
-Nodes (3): {closure#3}(), {closure#7}(), {closure#9}()
-
 ### Community 137 - "ServiceBookingCancelledNotification"
 Cohesion: 0.22
 Nodes (6): ServiceBookingCancelledNotification, {closure#33}(), {closure#36}(), {closure#37}(), {closure#38}(), {closure#39}()
 
 ### Community 138 - "AdminReportWebController.php"
-Cohesion: 0.12
-Nodes (3): {closure#11}(), {closure#3}(), {closure#7}()
+Cohesion: 0.07
+Nodes (8): {closure#10}(), {closure#4}(), {closure#5}(), {closure#7}(), {closure#11}(), {closure#3}(), {closure#7}(), {closure#4}()
 
 ### Community 139 - "require-dev"
 Cohesion: 0.20
@@ -744,8 +729,8 @@ Cohesion: 0.20
 Nodes (10): Documentation, Getting Started, GK WhizWheel, Key Highlights, License, Local Installation, Prerequisites, Project Structure (+2 more)
 
 ### Community 141 - "User"
-Cohesion: 0.10
-Nodes (3): User, PricingRulePolicy, {closure#1}()
+Cohesion: 0.11
+Nodes (3): User, CouponPolicy, {closure#1}()
 
 ### Community 143 - "GoogleAuthTest.php"
 Cohesion: 0.33
@@ -767,33 +752,25 @@ Nodes (9): 11.1 — Git setup and .gitignore, 11.2 — Repository structure chec
 Cohesion: 0.08
 Nodes (4): FontOptimizationTest, HeadingHierarchyTest, ImageOptimizationTest, ViteCodeSplittingTest
 
-### Community 152 - "StoreBikeRequest"
-Cohesion: 0.22
-Nodes (3): BikeController, {closure#1}(), StoreBikeRequest
-
 ### Community 153 - "Illuminate\Http\RedirectResponse"
-Cohesion: 0.04
-Nodes (12): AdminAuthController, AdminBookingWebController, {closure#21}(), BikeRelocationController, {closure#5}(), {closure#6}(), {closure#7}(), GoogleAuthController (+4 more)
+Cohesion: 0.06
+Nodes (9): AdminAuthController, AdminBikeModelWebController, AdminBookingWebController, {closure#21}(), AdminPickupPointWebController, BikeRelocationController, {closure#5}(), {closure#6}() (+1 more)
 
 ### Community 154 - "Added"
 Cohesion: 0.29
 Nodes (6): [0.1.0] - 2026-09-06, [1.0.0] - 2026-09-10, Added, Changelog, Initial MVP Release, Major Production Release & Multi-Service Expansion
 
-### Community 157 - "6. Module 4: Super Admin Operations & Platform Governance"
-Cohesion: 0.22
-Nodes (9): 6.1 Executive KPI & Revenue Analytics Dashboard, 6.2 Fleet Lifecycle, Compliance & Maintenance Management, 6.3 Multi-Store Hub Network Setup, 6.4 Staff Accounts & RBAC Assignment, 6.5 Dynamic Pricing & Surge Rule Engine, 6.6 Coupon & Promotional Rule Management, 6.7 Financial Control & Manual Refund Center, 6.8 Immutable System Audit Trails & Activity Logging (+1 more)
+### Community 157 - "2026_11_28_000001_add_gst_fields_to_bike_models_and_bookings.php"
+Cohesion: 0.25
+Nodes (4): {closure#1}(), {closure#3}(), {closure#4}(), {closure#5}()
 
 ### Community 160 - "Illuminate\Bus\Queueable"
-Cohesion: 0.13
-Nodes (3): BikeDocumentExpiryAlertNotification, LateFeeAlertNotification, RefundStatusNotification
+Cohesion: 0.10
+Nodes (4): BikeDocumentExpiryAlertNotification, LateFeeAlertNotification, PickupReminderNotification, ReturnReminderNotification
 
 ### Community 162 - "config"
 Cohesion: 0.29
 Nodes (7): pestphp/pest-plugin, php-http/discovery, config, allow-plugins, optimize-autoloader, preferred-install, sort-packages
-
-### Community 164 - "ServiceItemController"
-Cohesion: 0.21
-Nodes (3): {closure#4}(), {closure#6}(), ServiceItemController
 
 ### Community 165 - "PHASE 1 — Database Layer"
 Cohesion: 0.29
@@ -851,17 +828,17 @@ Nodes (3): {closure#1}(), ReviewController, Review
 Cohesion: 0.40
 Nodes (5): autoload, psr-4, App\\, Database\\Factories\\, Database\\Seeders\\
 
+### Community 199 - "2026_11_07_000001_add_store_ownership_to_service_items_and_bookings.php"
+Cohesion: 0.29
+Nodes (4): {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}()
+
 ### Community 202 - "NotificationsAndLogsTest.php"
-Cohesion: 0.11
+Cohesion: 0.14
 Nodes (14): BookingConfirmationNotification, {closure#5}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}(), {closure#7}() (+6 more)
 
-### Community 204 - "BranchBikeModelPrice"
-Cohesion: 0.22
-Nodes (3): {closure#4}(), BranchBikeModelPrice, BranchBikePricing
-
 ### Community 205 - "Staff/BookingController.php"
-Cohesion: 0.07
-Nodes (9): PaymentMethod, CARD_POS, CASH, PHONEPE, RAZORPAY, CollectStaffPaymentRequest, {closure#1}(), HandoverBookingRequest (+1 more)
+Cohesion: 0.06
+Nodes (12): PaymentMethod, CARD_POS, CASH, PHONEPE, RAZORPAY, {closure#1}(), {closure#1}(), {closure#4}() (+4 more)
 
 ### Community 208 - "Primary Abstractions (Identified by Graphify Degree Centrality)"
 Cohesion: 0.13
@@ -891,29 +868,29 @@ Nodes (4): Contract, Evidence and remaining acceptance, Issue #41: atomic unpaid
 Cohesion: 0.40
 Nodes (4): Business rules, Implementation scope, Issue #47 — Bike pickup/return points and directional fees, Safety checks and staging acceptance
 
-### Community 216 - "NotificationStatus"
-Cohesion: 0.13
-Nodes (9): NotificationChannel, EMAIL, EXPO_PUSH, WHATSAPP, NotificationStatus, DELIVERED, FAILED, SENT (+1 more)
+### Community 216 - "LogsNotification"
+Cohesion: 0.16
+Nodes (5): NotificationChannel, EMAIL, EXPO_PUSH, WHATSAPP, LogsNotification
 
 ### Community 217 - "Issue #42 — Service resource inventory and availability architecture"
 Cohesion: 0.22
 Nodes (8): Core invariants, Entities and cardinality, Issue #42 — Service resource inventory and availability architecture, Multi-Tenant Store Scoping (`store_id`), Remaining explicit work, Resource types and next-service ownership, Rollout and rollback, Staff Vertical Permissions (`service_user`)
 
-### Community 219 - "DETAILED_FEATURE_SPECIFICATION.md"
-Cohesion: 0.11
-Nodes (18): 1.1 Single Source of Truth, 1.2 Concurrency & Race-Condition Elimination, 1.3 State Machine Flow, 1. Architecture & Concurrency Philosophy, 5.1 Store-Scoped Bookings Management & Interactive Month Calendar, 5.2 Manual Booking Rescheduling & Collision Prevention, 5.3 Dispatch & Fleet Turnaround Board, 5.4 Multi-Service Operations & Passenger Manifests (+10 more)
+### Community 219 - "3. Module 1: Customer & Public Web Portal"
+Cohesion: 0.05
+Nodes (41): 1.1 Single Source of Truth, 1.2 Concurrency & Race-Condition Elimination, 1.3 State Machine Flow, 1. Architecture & Concurrency Philosophy, 3.10 Universal Service Booking Modal, 3.11 Customer Authentication & Social Sign-In, 3.12 Digital KYC Document Verification Portal, 3.13 Customer Bookings Dashboard & Trip Lifecycle Tracker (+33 more)
 
 ### Community 224 - "Illuminate\Support\Facades\Schema"
 Cohesion: 0.08
-Nodes (7): BranchReleasePreflight, {closure#1}(), {closure#1}(), {closure#1}(), {closure#1}(), {closure#2}(), {closure#1}()
+Nodes (6): BranchReleasePreflight, {closure#1}(), {closure#1}(), {closure#1}(), {closure#1}(), {closure#1}()
 
 ### Community 228 - "AvailabilityService"
-Cohesion: 0.07
-Nodes (16): BikeController, {closure#1}(), {closure#2}(), BikeModelAvailabilityController, {closure#2}(), AvailabilityService, {closure#13}(), {closure#14}() (+8 more)
+Cohesion: 0.04
+Nodes (24): BikeNotAvailableException, ServiceItemNotAvailableException, BikeController, {closure#1}(), {closure#2}(), BikeModelAvailabilityController, {closure#7}(), {closure#2}() (+16 more)
 
-### Community 230 - "Module 1: Customer Portal & Public Web Experience"
-Cohesion: 0.29
-Nodes (7): 1.1 Landing Page & Coastal Hero Experience (`/`), 1.2 Bike Fleet Explorer (`/bikes`), 1.3 Bike Detail & Multi-Step Booking Flow (`/bikes/{id}`), 1.4 Multi-Service Tourism Marketplace (`/services/*`), 1.5 Customer Authentication & Digital Identity, 1.6 Payment Gateways & Secure Transactions, Module 1: Customer Portal & Public Web Experience
+### Community 230 - "GK WhizWheels — Complete Platform Features & Capabilities Matrix"
+Cohesion: 0.12
+Nodes (17): 1.1 Landing Page & Coastal Hero Experience (`/`), 1.2 Bike Fleet Explorer (`/bikes`), 1.3 Bike Detail & Multi-Step Booking Flow (`/bikes/{id}`), 1.4 Multi-Service Tourism Marketplace (`/services/*`), 1.5 Customer Authentication & Digital Identity, 1.6 Payment Gateways & Secure Transactions, 4.1 Ground Pass Scanner & Fast Check-In (`/admin/check-in`), 4.2 Offline Pass Verification Queue (PWA + IndexedDB) (+9 more)
 
 ### Community 250 - "Issue #105 — Private document controls and rollout gates"
 Cohesion: 0.50
@@ -935,6 +912,10 @@ Nodes (4): autoload-dev, files, psr-4, Tests\\
 Cohesion: 0.67
 Nodes (3): extra, laravel, dont-discover
 
+### Community 258 - "0001_01_01_000002_create_jobs_table.php"
+Cohesion: 0.33
+Nodes (3): {closure#1}(), {closure#2}(), {closure#3}()
+
 ### Community 291 - "AuditFleetRelocations.php"
 Cohesion: 0.40
 Nodes (3): AuditFleetRelocations, {closure#1}(), {closure#2}()
@@ -942,6 +923,10 @@ Nodes (3): AuditFleetRelocations, {closure#1}(), {closure#2}()
 ### Community 292 - "ADR 0001: Integration of Everything Claude Code (ECC) in Google Antigravity"
 Cohesion: 0.29
 Nodes (6): ADR 0001: Integration of Everything Claude Code (ECC) in Google Antigravity, Consequences, Context, Date, Decision, Status
+
+### Community 295 - "4. Unified Inventory & Booking Model (the core design)"
+Cohesion: 0.40
+Nodes (5): 4.1 Single source of truth, 4.2 Booking states (state machine), 4.3 Concurrency-safe availability check, 4.4 Held/expired cleanup, 4. Unified Inventory & Booking Model (the core design)
 
 ### Community 296 - "5. Feature List — Public Website (Online Customer)"
 Cohesion: 0.33
@@ -951,33 +936,33 @@ Nodes (6): 5. Feature List — Public Website (Online Customer), Account & KYC, 
 Cohesion: 0.33
 Nodes (5): Implemented in this PR, Issue #48 — Bike compliance, maintenance and handover, Staging procedure (after approved backup), Still required before full acceptance, Verified requirements and existing implementation
 
-### Community 301 - "Module 4: Ground Staff & Jetty Counter Operations"
-Cohesion: 0.33
-Nodes (6): 4.1 Ground Pass Scanner & Fast Check-In (`/admin/check-in`), 4.2 Offline Pass Verification Queue (PWA + IndexedDB), 4.3 Bike Handover Inspection Wizard (`HandoverWizardModal.jsx`), 4.4 Multi-Store Return & Settlement Wizard (`ReturnInspectionWizardModal.jsx`), 4.5 Official PDF Rental Agreement & Boarding Voucher (`/bookings/{id}/voucher`), Module 4: Ground Staff & Jetty Counter Operations
+### Community 298 - "Module 3: Store & Branch Manager Console"
+Cohesion: 0.40
+Nodes (5): 3.1 Store-Scoped Unified Bookings & Calendar (`/admin/bookings`), 3.2 Manual Booking Modifications & Conflict Prevention (`/admin/bookings/{id}/edit`), 3.3 Dispatch & Fleet Turnaround Board (`/admin/dispatch`), 3.4 Multi-Service Operations Desk (`/admin/services/{serviceType}/*`), Module 3: Store & Branch Manager Console
 
 ### Community 306 - "Module 5: Cross-Cutting & Technical Infrastructure"
 Cohesion: 0.33
 Nodes (6): 5.1 Concurrency Safety & Availability Engine, 5.2 Progressive Web App (PWA) Capabilities, 5.3 Notifications & Communications Engine, 5.4 Staff REST API (Mobile App Ready) (`/api/v1/staff/*`), 5.5 Quality Assurance & Test Coverage, Module 5: Cross-Cutting & Technical Infrastructure
 
 ## Knowledge Gaps
-- **72 isolated node(s):** `DRIVING_LICENSE`, `NATIONAL_ID`, `PASSPORT`, `CUSTOMER`, `STAFF` (+67 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2436 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **151 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **72 isolated node(s):** `RFC-4122`, `DRIVING_LICENSE`, `NATIONAL_ID`, `PASSPORT`, `CUSTOMER` (+67 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2445 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **155 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `User` connect `User` to `UserRole`, `Illuminate\Foundation\Testing\RefreshDatabase`, `Inertia\Testing\AssertableInertia`, `FuelType`, `CabDispatchFlowTest.php`, `Payment`, `User`, `AdminAuthAndPanelTest.php`, `AdminDashboardController.php`, `BikeModelBookingAllocationTest.php`, `AdminCheckInWebController`, `ServiceBookingApprovalTest.php`, `Store`, `RefundServiceTest.php`, `CabDispatch`, `AdminServiceEnquiryWebController.php`, `HandleInertiaRequests.php`, `BranchAdminOperationalTest`, `BookingStatus`, `UserStatus`, `ServiceResource`, `PublicBikesEndpointsTest.php`, `ServiceBooking`, `CabDriver`, `BikeAndPricingMigrationsTest.php`, `BikeModelAdminWebTest.php`, `Bike`, `.isSuperAdmin`, `AdminBookingHandoverReturnWebTest.php`, `AdminStaffWebTest.php`, `AdminBikesWebTest.php`, `Illuminate\Database\Eloquent\Model`, `AdminServiceWebController.php`, `ServiceItemAndBookingApiTest.php`, `CabFareQuoteEngineTest.php`, `AdminStaffWebController.php`, `AdminBookingsWebTest.php`, `ServiceCrossBranchAuthorizationTest.php`, `ServiceAvailabilityService.php`, `ServiceAvailabilityServiceTest.php`, `AdminPricingWebTest.php`, `Inertia\Inertia`, `CustomerServiceEnquiryAccountTest.php`, `BikeRelocationResolutionTest.php`, `CustomerAccountWebTest.php`, `Illuminate\Console\Command`, `AdminStoresWebTest.php`, `AdminServiceItemDocumentsTest.php`, `AdminServiceCategoryTest.php`, `ServiceBookingNotificationTest.php`, `AuthEndpointsTest.php`, `AdminCouponsWebTest.php`, `SensitiveDataLoggingAuditTest.php`, `.isAdmin`, `CustomerAdminStaffRouteAccessDenialTest.php`, `ServiceQuoteSnapshotTest.php`, `SchemaMigrationsTest.php`, `BranchAccessIsolationTest.php`, `BikeBookingPickupPointsTest.php`, `ServiceBookingCancelledNotification`, `AdminReportWebController.php`, `AdminGroundCheckInTest`, `ServiceBookingConcurrencyTest.php`, `AvailabilityServiceTest.php`, `Illuminate\Http\RedirectResponse`, `CouponPolicy`, `AdminCouponsEndpointsTest.php`, `BookingFlowWebTest.php`, `StaffPolicy`, `NotificationsAndLogsTest.php`, `NotificationStatus`, `AdminPricingRulesEndpointsTest.php`, `CustomerOtpLoginTest`, `HtmlEscapingAndXssAuditTest`, `MultiGuardAuthenticationTest`, `TwoFactorEnforcementTest.php`, `.stores`, `ServiceBookingAlertRecipients.php`, `ServiceBookingSeeder.php`?**
-  _High betweenness centrality (0.099) - this node is a cross-community bridge._
+- **Why does `User` connect `User` to `App\Http\Controllers\Controller`, `Store`, `ArchTech\Enums\InvokableCases`, `Inertia\Testing\AssertableInertia`, `BookingChannel`, `CabDispatchFlowTest.php`, `Payment`, `User`, `AdminAuthAndPanelTest.php`, `Bike`, `PaymentStatus`, `BikeModelBookingAllocationTest.php`, `AdminCheckInWebController`, `ServiceBookingApprovalTest.php`, `NotificationsAndLogsTest.php`, `Store`, `RefundServiceTest.php`, `CabDispatch`, `AdminServiceEnquiryWebController.php`, `HandleInertiaRequests.php`, `CustomerBookingEndpointsTest.php`, `BranchAdminOperationalTest`, `BookingStatus`, `Laravel\Sanctum\Sanctum`, `ServiceResource`, `PublicBikesEndpointsTest.php`, `ServiceBooking`, `CabDriver`, `BikeAndPricingMigrationsTest.php`, `BikeModelAdminWebTest.php`, `Bike`, `.isSuperAdmin`, `AdminBookingHandoverReturnWebTest.php`, `AdminStaffWebTest.php`, `AdminBikesWebTest.php`, `Illuminate\Database\Eloquent\Model`, `AdminReportsWebTest.php`, `AdminServiceWebController.php`, `ServiceItemAndBookingApiTest.php`, `CabFareQuoteEngineTest.php`, `AdminStaffWebController.php`, `AdminBookingsWebTest.php`, `ServiceCrossBranchAuthorizationTest.php`, `ServiceAvailabilityService.php`, `ServiceAvailabilityServiceTest.php`, `AdminPricingWebTest.php`, `Inertia\Response`, `CustomerServiceEnquiryAccountTest.php`, `BikeRelocationResolutionTest.php`, `CustomerAccountWebTest.php`, `BikeStatus`, `Illuminate\Console\Command`, `AdminStoresWebTest.php`, `AdminServiceItemDocumentsTest.php`, `AdminServiceCategoryTest.php`, `DynamicServicePricingTest.php`, `AuthEndpointsTest.php`, `AdminCouponsWebTest.php`, `SensitiveDataLoggingAuditTest.php`, `.isAdmin`, `CustomerAdminStaffRouteAccessDenialTest.php`, `ServiceQuoteSnapshotTest.php`, `Controller`, `PhonePePaymentAndWebhookTest.php`, `SchemaMigrationsTest.php`, `BranchAccessIsolationTest.php`, `BikeBookingPickupPointsTest.php`, `ServiceBookingCancelledNotification`, `AdminGroundCheckInTest`, `ServiceBookingConcurrencyTest.php`, `PricingRulePolicy`, `AdminCouponsEndpointsTest.php`, `BookingFlowWebTest.php`, `StaffPolicy`, `LogsNotification`, `CustomerOtpLoginTest`, `HtmlEscapingAndXssAuditTest`, `MultiGuardAuthenticationTest`, `TwoFactorEnforcementTest.php`, `.stores`, `ServiceBookingAlertRecipients.php`?**
+  _High betweenness centrality (0.103) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `User` (e.g. with `Primary Abstractions (Identified by Graphify Degree Centrality)` and `Relationship Summary (for ORM setup)`) actually correct?**
   _`User` has 2 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `DRIVING_LICENSE`, `NATIONAL_ID`, `PASSPORT` to the rest of the system?**
+- **What connects `RFC-4122`, `DRIVING_LICENSE`, `NATIONAL_ID` to the rest of the system?**
   _72 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `UserRole` be split into smaller, more focused modules?**
-  _Cohesion score 0.047058823529411764 - nodes in this community are weakly interconnected._
-- **Why does `Booking` connect `BookingStatus` to `UserRole`, `Illuminate\Foundation\Testing\RefreshDatabase`, `PickupReminderNotification`, `FuelType`, `BikeBookingPickupPointsTest.php`, `Payment`, `User`, `Illuminate\Database\Eloquent\Relations\BelongsTo`, `AdminAuthAndPanelTest.php`, `AdminDashboardController.php`, `AdminGroundCheckInTest`, `AdminCheckInWebController`, `BikeModelBookingAllocationTest.php`, `Store`, `App\Http\Resources\BookingResource`, `AvailabilityServiceTest.php`, `Illuminate\Http\RedirectResponse`, `RefundServiceTest.php`, `AdminServiceEnquiryWebController.php`, `Illuminate\Bus\Queueable`, `PickupReminderNotification`, `Illuminate\Foundation\Http\FormRequest`, `AuditFleetRelocations.php`, `PaymentReceiptNotification`, `BookingFlowWebTest.php`, `UserStatus`, `AdminBookingWebController.php`, `PublicBikesEndpointsTest.php`, `Bike`, `.isSuperAdmin`, `VoucherService`, `AdminBookingHandoverReturnWebTest.php`, `BikeDirectionalPickupReturnFeeTest.php`, `Illuminate\Database\Eloquent\Model`, `AdminBikeModelWebController.php`, `NotificationsAndLogsTest.php`, `AdminStoreWebController.php`, `BookingWebController.php`, `AdminBookingsWebTest.php`, `Illuminate\Http\JsonResponse`, `Inertia\Inertia`, `AvailabilityService`, `BikeRelocationResolutionTest.php`, `CustomerAccountWebTest.php`, `LogsNotification`, `App\Services\RefundService`, `BookingPickupPoints.php`, `Controller`?**
-  _High betweenness centrality (0.061) - this node is a cross-community bridge._
-- **Are the 2 inferred relationships involving `Store` (e.g. with `Primary Abstractions (Identified by Graphify Degree Centrality)` and `Relationship Summary (for ORM setup)`) actually correct?**
-  _`Store` has 2 INFERRED edges - model-reasoned connections that need verification._
-- **Should `Illuminate\Foundation\Testing\RefreshDatabase` be split into smaller, more focused modules?**
-  _Cohesion score 0.03389434315100514 - nodes in this community are weakly interconnected._
+- **Should `App\Http\Controllers\Controller` be split into smaller, more focused modules?**
+  _Cohesion score 0.06606606606606606 - nodes in this community are weakly interconnected._
+- **Why does `Store` connect `Store` to `Inertia\Testing\AssertableInertia`, `BranchAccessIsolationTest.php`, `BookingChannel`, `BikeBookingPickupPointsTest.php`, `ServiceItemController.php`, `Payment`, `AdminReportWebController.php`, `User`, `AdminAuthAndPanelTest.php`, `Bike`, `PaymentStatus`, `AdminGroundCheckInTest`, `BikeModelBookingAllocationTest.php`, `ServiceBookingApprovalTest.php`, `NotificationsAndLogsTest.php`, `Store`, `AdminBikeWebController.php`, `RefundServiceTest.php`, `AdminServiceEnquiryWebController.php`, `CustomerBookingEndpointsTest.php`, `Illuminate\Foundation\Http\FormRequest`, `BranchAdminOperationalTest`, `CabDispatchFlowTest.php`, `BookingStatus`, `Laravel\Sanctum\Sanctum`, `BookingFlowWebTest.php`, `ServiceResource`, `PublicBikesEndpointsTest.php`, `CabDriver`, `PricingRule`, `Illuminate\Http\Request`, `BikeModelAdminWebTest.php`, `Bike`, `.stores`, `CabMySqlConcurrencyTest.php`, `.isSuperAdmin`, `AdminBookingHandoverReturnWebTest.php`, `Illuminate\Http\Resources\Json\JsonResource`, `AdminStaffWebTest.php`, `BikeDirectionalPickupReturnFeeTest.php`, `AdminBikesWebTest.php`, `Illuminate\Database\Eloquent\Model`, `AdminReportsWebTest.php`, `BikeFrontendPagesTest.php`, `ServiceItemAndBookingApiTest.php`, `CabFareQuoteEngineTest.php`, `AdminStoreWebController.php`, `AdminStaffWebController.php`, `AdminBookingsWebTest.php`, `ServiceCrossBranchAuthorizationTest.php`, `ServiceAvailabilityService.php`, `PricingServiceTest.php`, `AdminPricingWebTest.php`, `Inertia\Response`, `BikeRelocationResolutionTest.php`, `CustomerAccountWebTest.php`, `BikeStatus`, `AdminStoresWebTest.php`, `AdminServiceItemDocumentsTest.php`, `AdminServiceCategoryTest.php`, `Controller`, `PhonePePaymentAndWebhookTest.php`?**
+  _High betweenness centrality (0.059) - this node is a cross-community bridge._
+- **Are the 3 inferred relationships involving `Booking` (e.g. with `Primary Abstractions (Identified by Graphify Degree Centrality)` and `Relationship Summary (for ORM setup)`) actually correct?**
+  _`Booking` has 3 INFERRED edges - model-reasoned connections that need verification._
+- **Should `Store` be split into smaller, more focused modules?**
+  _Cohesion score 0.02972144475543116 - nodes in this community are weakly interconnected._

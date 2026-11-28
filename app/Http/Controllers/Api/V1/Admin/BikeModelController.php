@@ -35,6 +35,9 @@ class BikeModelController extends Controller
                 'name' => $model->name,
                 'fuel_type' => $model->fuel_type->value,
                 'transmission' => $model->transmission->value,
+                'engine_cc' => $model->engine_cc,
+                'gst_rate' => $model->effectiveGstRate(),
+                'sac_code' => $model->effectiveSacCode(),
                 'is_active' => $model->is_active,
                 'total_units' => $model->bikes_count,
                 // All counts refer to current physical location, not home
@@ -60,8 +63,17 @@ class BikeModelController extends Controller
             'name' => ['required', 'string', 'max:100'],
             'fuel_type' => ['required', new Enum(FuelType::class)],
             'transmission' => ['required', new Enum(Transmission::class)],
+            'engine_cc' => ['nullable', 'integer', 'min:0', 'max:5000'],
+            'gst_rate' => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'sac_code' => ['nullable', 'string', 'max:10'],
             'description' => ['nullable', 'string', 'max:5000'],
         ]);
+        $data['sac_code'] = trim((string) ($data['sac_code'] ?? '9973')) ?: '9973';
+        if (! isset($data['gst_rate']) || $data['gst_rate'] === '') {
+            $data['gst_rate'] = $data['fuel_type'] === 'electric'
+                ? 5.0
+                : (((int) ($data['engine_cc'] ?? 0) > 350) ? 40.0 : 18.0);
+        }
         $data['brand'] = trim($data['brand']);
         $data['name'] = trim($data['name']);
         if ($data['brand'] === '' || $data['name'] === '') {
@@ -90,6 +102,9 @@ class BikeModelController extends Controller
                 'name' => $model->name,
                 'fuel_type' => $model->fuel_type->value,
                 'transmission' => $model->transmission->value,
+                'engine_cc' => $model->engine_cc,
+                'gst_rate' => $model->effectiveGstRate(),
+                'sac_code' => $model->effectiveSacCode(),
                 'total_units' => 0,
             ],
         ], 201);

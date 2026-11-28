@@ -14,6 +14,7 @@ class BikeModel extends Model
 {
     protected $fillable = [
         'category_id', 'brand', 'name', 'fuel_type', 'transmission',
+        'engine_cc', 'gst_rate', 'sac_code',
         'description', 'primary_image_path', 'is_active',
     ];
 
@@ -22,8 +23,35 @@ class BikeModel extends Model
         return [
             'fuel_type' => FuelType::class,
             'transmission' => Transmission::class,
+            'engine_cc' => 'integer',
+            'gst_rate' => 'decimal:2',
             'is_active' => 'boolean',
         ];
+    }
+
+    /**
+     * Resolve effective GST rate (%) for this bike model under SAC 9973.
+     */
+    public function effectiveGstRate(): float
+    {
+        if ($this->gst_rate !== null) {
+            return (float) $this->gst_rate;
+        }
+
+        if ($this->fuel_type === FuelType::ELECTRIC) {
+            return (float) config('bike_gst.slabs.electric', 5.0);
+        }
+
+        if ($this->engine_cc !== null && (int) $this->engine_cc > 350) {
+            return (float) config('bike_gst.slabs.above_350cc', 40.0);
+        }
+
+        return (float) config('bike_gst.slabs.standard', 18.0);
+    }
+
+    public function effectiveSacCode(): string
+    {
+        return (string) ($this->sac_code ?: config('bike_gst.sac', '9973'));
     }
 
     public function category(): BelongsTo

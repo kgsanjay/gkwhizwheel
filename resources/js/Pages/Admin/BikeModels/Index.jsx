@@ -85,6 +85,22 @@ export default function BikeModelsIndex({
     const [selectedStatus, setSelectedStatus] = useState('all');
     const [expanded, setExpanded] = useState(null);
 
+    const resolveSacGstRate = (fuelType, engineCc) => {
+        if (fuelType === 'electric') return 5;
+        if (engineCc !== '' && engineCc !== null && Number(engineCc) > 350) return 40;
+        return 18;
+    };
+
+    const extractGstPreview = (gross, rate) => {
+        const g = Number(gross || 0);
+        const r = Number(rate || 0);
+        const taxable = Math.round((g / (1 + r / 100)) * 100) / 100;
+        const tax = Math.round((g - taxable) * 100) / 100;
+        const cgst = Math.round((tax / 2) * 100) / 100;
+        const sgst = Math.round((tax - cgst) * 100) / 100;
+        return { taxable, tax, cgst, sgst };
+    };
+
     // Create Modal State
     const [createOpen, setCreateOpen] = useState(false);
     const createForm = useForm({
@@ -93,6 +109,9 @@ export default function BikeModelsIndex({
         name: '',
         fuel_type: 'petrol',
         transmission: 'automatic',
+        engine_cc: '',
+        gst_rate: 18,
+        sac_code: '9973',
         description: '',
         primary_image_path: '',
     });
@@ -106,6 +125,9 @@ export default function BikeModelsIndex({
         name: '',
         fuel_type: 'petrol',
         transmission: 'automatic',
+        engine_cc: '',
+        gst_rate: 18,
+        sac_code: '9973',
         description: '',
         primary_image_path: '',
         is_active: true,
@@ -206,6 +228,9 @@ export default function BikeModelsIndex({
             name: model.name || '',
             fuel_type: model.fuel_type || 'petrol',
             transmission: model.transmission || 'automatic',
+            engine_cc: model.engine_cc ?? '',
+            gst_rate: model.gst_rate ?? resolveSacGstRate(model.fuel_type, model.engine_cc),
+            sac_code: model.sac_code || '9973',
             description: model.description || '',
             primary_image_path: model.primary_image_path || '',
             is_active: Boolean(model.is_active),
@@ -1282,6 +1307,13 @@ export default function BikeModelsIndex({
                                             color="primary"
                                             sx={{ height: 20, fontSize: '0.68rem', fontWeight: 800 }}
                                         />
+                                        <Chip
+                                            size="small"
+                                            label={`GST ${Number(model.gst_rate ?? 18)}% (SAC ${model.sac_code || '9973'})`}
+                                            color="warning"
+                                            variant="outlined"
+                                            sx={{ height: 20, fontSize: '0.68rem', fontWeight: 700 }}
+                                        />
                                     </Box>
 
                                     {model.description && (
@@ -1485,7 +1517,14 @@ export default function BikeModelsIndex({
                                     size="small"
                                     label="Fuel Type"
                                     value={createForm.data.fuel_type}
-                                    onChange={(e) => createForm.setData('fuel_type', e.target.value)}
+                                    onChange={(e) => {
+                                        const nextFuel = e.target.value;
+                                        createForm.setData((prev) => ({
+                                            ...prev,
+                                            fuel_type: nextFuel,
+                                            gst_rate: resolveSacGstRate(nextFuel, prev.engine_cc),
+                                        }));
+                                    }}
                                 >
                                     <MenuItem value="petrol">Petrol</MenuItem>
                                     <MenuItem value="electric">Electric</MenuItem>
@@ -1505,6 +1544,57 @@ export default function BikeModelsIndex({
                                     <MenuItem value="automatic">Automatic (Scooter)</MenuItem>
                                     <MenuItem value="manual">Manual (Geared)</MenuItem>
                                 </TextField>
+                            </Grid>
+
+                            <Grid size={{ xs: 12, sm: 4 }}>
+                                <TextField
+                                    type="number"
+                                    fullWidth
+                                    size="small"
+                                    label="Engine CC (Optional)"
+                                    placeholder="e.g. 125, 350, 650"
+                                    value={createForm.data.engine_cc}
+                                    onChange={(e) => {
+                                        const nextCc = e.target.value;
+                                        createForm.setData((prev) => ({
+                                            ...prev,
+                                            engine_cc: nextCc,
+                                            gst_rate: resolveSacGstRate(prev.fuel_type, nextCc),
+                                        }));
+                                    }}
+                                    helperText="> 350cc auto-selects 40% GST slab"
+                                />
+                            </Grid>
+
+                            <Grid size={{ xs: 12, sm: 4 }}>
+                                <TextField
+                                    select
+                                    fullWidth
+                                    size="small"
+                                    label="GST Slab (%) — Incl."
+                                    value={[5, 18, 40].includes(Number(createForm.data.gst_rate)) ? Number(createForm.data.gst_rate) : 'custom'}
+                                    onChange={(e) => {
+                                        const val = e.target.value;
+                                        if (val !== 'custom') createForm.setData('gst_rate', Number(val));
+                                    }}
+                                >
+                                    <MenuItem value={5}>5% (EV)</MenuItem>
+                                    <MenuItem value={18}>18% (Petrol &le; 350cc)</MenuItem>
+                                    <MenuItem value={40}>40% (Petrol &gt; 350cc)</MenuItem>
+                                    <MenuItem value="custom">Custom Rate</MenuItem>
+                                </TextField>
+                            </Grid>
+
+                            <Grid size={{ xs: 12, sm: 4 }}>
+                                <TextField
+                                    type="number"
+                                    fullWidth
+                                    size="small"
+                                    label="SAC Code / Rate (%)"
+                                    value={createForm.data.gst_rate}
+                                    onChange={(e) => createForm.setData('gst_rate', e.target.value)}
+                                    helperText={`SAC ${createForm.data.sac_code || '9973'} · Base ₹${extractGstPreview(550, createForm.data.gst_rate).taxable.toFixed(2)} + CGST ₹${extractGstPreview(550, createForm.data.gst_rate).cgst.toFixed(2)} + SGST ₹${extractGstPreview(550, createForm.data.gst_rate).sgst.toFixed(2)} (on ₹550)`}
+                                />
                             </Grid>
 
                             <Grid size={{ xs: 12 }}>
@@ -1653,7 +1743,14 @@ export default function BikeModelsIndex({
                                     size="small"
                                     label="Fuel Type"
                                     value={editForm.data.fuel_type}
-                                    onChange={(e) => editForm.setData('fuel_type', e.target.value)}
+                                    onChange={(e) => {
+                                        const nextFuel = e.target.value;
+                                        editForm.setData((prev) => ({
+                                            ...prev,
+                                            fuel_type: nextFuel,
+                                            gst_rate: resolveSacGstRate(nextFuel, prev.engine_cc),
+                                        }));
+                                    }}
                                 >
                                     <MenuItem value="petrol">Petrol</MenuItem>
                                     <MenuItem value="electric">Electric</MenuItem>
@@ -1673,6 +1770,60 @@ export default function BikeModelsIndex({
                                     <MenuItem value="automatic">Automatic</MenuItem>
                                     <MenuItem value="manual">Manual</MenuItem>
                                 </TextField>
+                            </Grid>
+
+                            <Grid size={{ xs: 12, sm: 4 }}>
+                                <TextField
+                                    type="number"
+                                    fullWidth
+                                    size="small"
+                                    label="Engine CC (Optional)"
+                                    value={editForm.data.engine_cc}
+                                    onChange={(e) => {
+                                        const nextCc = e.target.value;
+                                        editForm.setData((prev) => ({
+                                            ...prev,
+                                            engine_cc: nextCc,
+                                            gst_rate: resolveSacGstRate(prev.fuel_type, nextCc),
+                                        }));
+                                    }}
+                                    helperText="> 350cc auto-selects 40% GST slab"
+                                />
+                            </Grid>
+
+                            <Grid size={{ xs: 12, sm: 4 }}>
+                                <TextField
+                                    select
+                                    fullWidth
+                                    size="small"
+                                    label="GST Slab (%) — Incl."
+                                    value={[5, 18, 40].includes(Number(editForm.data.gst_rate)) ? Number(editForm.data.gst_rate) : 'custom'}
+                                    onChange={(e) => {
+                                        const val = e.target.value;
+                                        if (val !== 'custom') editForm.setData('gst_rate', Number(val));
+                                    }}
+                                >
+                                    <MenuItem value={5}>5% (EV)</MenuItem>
+                                    <MenuItem value={18}>18% (Petrol &le; 350cc)</MenuItem>
+                                    <MenuItem value={40}>40% (Petrol &gt; 350cc)</MenuItem>
+                                    <MenuItem value="custom">Custom Rate</MenuItem>
+                                </TextField>
+                            </Grid>
+
+                            <Grid size={{ xs: 12, sm: 4 }}>
+                                <TextField
+                                    type="number"
+                                    fullWidth
+                                    size="small"
+                                    label="Effective GST Rate (%)"
+                                    value={editForm.data.gst_rate}
+                                    onChange={(e) => editForm.setData('gst_rate', e.target.value)}
+                                    helperText={(() => {
+                                        const sample = Number(editingModel?.branch_prices?.[0]?.weekday_rate || 550);
+                                        const p = extractGstPreview(sample, editForm.data.gst_rate);
+                                        return `On ₹${sample}: Base ₹${p.taxable.toFixed(2)} + CGST ₹${p.cgst.toFixed(2)} + SGST ₹${p.sgst.toFixed(2)}`;
+                                    })()}
+                                />
                             </Grid>
 
                             <Grid size={{ xs: 12 }}>

@@ -276,12 +276,43 @@ class AvailabilityService
             // configured before creating a paid hold. They are distinct from
             // the inter-branch one-way vehicle relocation fee.
             $locationCharges = app(BookingLocationFees::class)->forSelection($selectedPoints);
-            $quote['total_amount'] = round((float) $quote['total_amount'] + $locationCharges['location_fee_amount'], 2);
-            $quote['price_breakdown_json'] = [
-                ...$quote['price_breakdown_json'],
-                ...$locationCharges,
-                'total_amount' => $quote['total_amount'],
-            ];
+            if ($locationCharges['location_fee_amount'] > 0) {
+                $existingMode = $quote['price_breakdown_json']['bike_gst']['price_mode'] ?? 'inclusive';
+                $taxInputBase = $existingMode === 'exclusive'
+                    ? round((float) ($quote['taxable_amount'] ?? ($quote['total_amount'] - $quote['deposit_amount'])) + $locationCharges['location_fee_amount'], 2)
+                    : round((float) $quote['total_amount'] - (float) $quote['deposit_amount'] + $locationCharges['location_fee_amount'], 2);
+                $recalcGst = app(BikeGstQuote::class)->calculate(
+                    $taxInputBase,
+                    $quote['gst_rate'] ?? null,
+                    $quote['sac_code'] ?? null
+                );
+                $quote['gst_rate'] = $recalcGst['gst_rate_percent'] ?? $quote['gst_rate'];
+                $quote['sac_code'] = $recalcGst['sac_code'];
+                $quote['taxable_amount'] = $recalcGst['taxable_amount'];
+                $quote['cgst_amount'] = $recalcGst['cgst_amount'];
+                $quote['sgst_amount'] = $recalcGst['sgst_amount'];
+                $quote['tax_amount'] = $recalcGst['gst_amount'];
+                $quote['is_tax_inclusive'] = $recalcGst['is_tax_inclusive'];
+                $quote['total_amount'] = round($recalcGst['total_after_gst'] + (float) $quote['deposit_amount'], 2);
+                $quote['price_breakdown_json'] = [
+                    ...$quote['price_breakdown_json'],
+                    ...$locationCharges,
+                    'gst_rate' => $quote['gst_rate'],
+                    'sac_code' => $quote['sac_code'],
+                    'taxable_amount' => $quote['taxable_amount'],
+                    'cgst_amount' => $quote['cgst_amount'],
+                    'sgst_amount' => $quote['sgst_amount'],
+                    'tax_amount' => $quote['tax_amount'],
+                    'is_tax_inclusive' => $quote['is_tax_inclusive'],
+                    'bike_gst' => $recalcGst,
+                    'total_amount' => $quote['total_amount'],
+                ];
+            } else {
+                $quote['price_breakdown_json'] = [
+                    ...$quote['price_breakdown_json'],
+                    ...$locationCharges,
+                ];
+            }
 
             // Customer online bike rentals no longer require a security deposit.
             // Do not rewrite older booking financial records.
@@ -331,6 +362,13 @@ class AvailabilityService
                 'discount_amount' => $quote['discount_amount'],
                 'deposit_amount' => $quote['deposit_amount'],
                 'total_amount' => $quote['total_amount'],
+                'gst_rate' => $quote['gst_rate'] ?? 18.0,
+                'sac_code' => $quote['sac_code'] ?? '9973',
+                'taxable_amount' => $quote['taxable_amount'] ?? 0.0,
+                'cgst_amount' => $quote['cgst_amount'] ?? 0.0,
+                'sgst_amount' => $quote['sgst_amount'] ?? 0.0,
+                'tax_amount' => $quote['tax_amount'] ?? 0.0,
+                'is_tax_inclusive' => $quote['is_tax_inclusive'] ?? true,
                 'price_breakdown_json' => $quote['price_breakdown_json'],
                 'held_until' => now()->addMinutes(10),
                 'created_by' => $createdBy,

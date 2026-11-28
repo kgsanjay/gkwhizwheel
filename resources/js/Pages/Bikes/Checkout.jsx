@@ -466,7 +466,7 @@ export default function BikeCheckout({
                                                 </Typography>
                                             </Paper>
 
-                                            {/* Live Tariff & 18% GST Summary */}
+                                            {/* Live Tariff & Tax-Inclusive GST Summary */}
                                             {quote && (
                                                 <Paper
                                                     elevation={0}
@@ -480,26 +480,41 @@ export default function BikeCheckout({
                                                 >
                                                     <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 0.5 }}>
                                                         <Typography variant="caption" sx={{ color: isDark ? '#94A3B8' : '#64748B' }}>
-                                                            Rental Subtotal:
+                                                            Taxable Base (SAC {quote.sac_code || quote.price_breakdown_json?.bike_gst?.sac_code || '9973'}):
                                                         </Typography>
                                                         <Typography variant="body2" sx={{ fontWeight: 700, color: isDark ? '#F8FAFC' : '#0F172A' }}>
-                                                            ₹{Number(quote.price_breakdown_json?.bike_gst?.taxable_amount || quote.base_amount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                                                            ₹{Number(quote.taxable_amount ?? quote.price_breakdown_json?.bike_gst?.taxable_amount ?? quote.base_amount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                                                         </Typography>
                                                     </Box>
-                                                    {quote.price_breakdown_json?.bike_gst?.status === 'configured' && (
-                                                        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 0.5 }}>
-                                                            <Typography variant="caption" sx={{ color: isDark ? '#34D399' : '#059669', fontWeight: 750 }}>
-                                                                GST (18% Statutory):
-                                                            </Typography>
-                                                            <Typography variant="body2" sx={{ fontWeight: 750, color: isDark ? '#34D399' : '#059669' }}>
-                                                                +₹{Number(quote.price_breakdown_json.bike_gst.gst_amount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
-                                                            </Typography>
-                                                        </Box>
-                                                    )}
+                                                    {quote.price_breakdown_json?.bike_gst?.status === 'configured' && (() => {
+                                                        const gstRate = Number(quote.gst_rate ?? quote.price_breakdown_json?.bike_gst?.gst_rate_percent ?? 18);
+                                                        const cgst = Number(quote.cgst_amount ?? quote.price_breakdown_json?.bike_gst?.cgst_amount ?? 0);
+                                                        const sgst = Number(quote.sgst_amount ?? quote.price_breakdown_json?.bike_gst?.sgst_amount ?? 0);
+                                                        return (
+                                                            <>
+                                                                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 0.25 }}>
+                                                                    <Typography variant="caption" sx={{ color: isDark ? '#34D399' : '#059669', fontWeight: 650 }}>
+                                                                        Included CGST ({(gstRate / 2).toFixed(gstRate % 2 === 0 ? 0 : 1)}%):
+                                                                    </Typography>
+                                                                    <Typography variant="caption" sx={{ fontWeight: 700, color: isDark ? '#34D399' : '#059669' }}>
+                                                                        ₹{cgst.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                                                                    </Typography>
+                                                                </Box>
+                                                                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 0.5 }}>
+                                                                    <Typography variant="caption" sx={{ color: isDark ? '#34D399' : '#059669', fontWeight: 650 }}>
+                                                                        Included SGST ({(gstRate / 2).toFixed(gstRate % 2 === 0 ? 0 : 1)}%):
+                                                                    </Typography>
+                                                                    <Typography variant="caption" sx={{ fontWeight: 700, color: isDark ? '#34D399' : '#059669' }}>
+                                                                        ₹{sgst.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                                                                    </Typography>
+                                                                </Box>
+                                                            </>
+                                                        );
+                                                    })()}
                                                     <Divider sx={{ my: 0.8, borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#DCFCE7' }} />
                                                     <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                                                         <Typography variant="caption" sx={{ fontWeight: 850, color: isDark ? '#F8FAFC' : '#0F172A' }}>
-                                                            Total Payable:
+                                                            Total Payable (Incl. All Taxes):
                                                         </Typography>
                                                         <Typography variant="subtitle1" sx={{ fontWeight: 900, color: '#F59E0B' }}>
                                                             ₹{Number(quote.total_amount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}

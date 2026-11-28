@@ -359,6 +359,8 @@ class BranchServiceLandingWebController extends Controller
                     'weekday_rate' => $weekdayRate,
                     'weekend_rate' => $weekendRate,
                     'indicative_daily_rate' => $weekdayRate,
+                    'gst_rate' => $model->effectiveGstRate(),
+                    'sac_code' => $model->effectiveSacCode(),
                     'image_url' => $imagePath
                         ? (str_starts_with($imagePath, 'http') || str_starts_with($imagePath, '/')
                             ? $imagePath

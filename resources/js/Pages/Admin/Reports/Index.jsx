@@ -225,6 +225,42 @@ export default function ReportsIndex({
                                 </CardContent>
                             </Card>
                         </Grid>
+
+                        <Grid size={{ xs: 12, sm: 6, md: 6 }}>
+                            <Card sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 3, bgcolor: 'background.paper', boxShadow: '0 2px 10px rgba(0,0,0,0.03)' }}>
+                                <CardContent sx={{ py: 1.75, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                    <Box>
+                                        <Typography variant="caption" color="text.secondary" fontWeight={700} sx={{ textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                                            TAXABLE BASE (SAC 9973)
+                                        </Typography>
+                                        <Typography variant="h6" fontWeight={800} color="text.primary">
+                                            {formatCurrency(revenue_stats.taxable_revenue)}
+                                        </Typography>
+                                    </Box>
+                                    <Typography variant="caption" color="text.secondary">
+                                        Extracted from tax-inclusive bookings
+                                    </Typography>
+                                </CardContent>
+                            </Card>
+                        </Grid>
+
+                        <Grid size={{ xs: 12, sm: 6, md: 6 }}>
+                            <Card sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 3, bgcolor: 'background.paper', boxShadow: '0 2px 10px rgba(0,0,0,0.03)' }}>
+                                <CardContent sx={{ py: 1.75, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                    <Box>
+                                        <Typography variant="caption" color="text.secondary" fontWeight={700} sx={{ textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                                            INCLUDED GST (CGST + SGST)
+                                        </Typography>
+                                        <Typography variant="h6" fontWeight={800} color="warning.main">
+                                            {formatCurrency(revenue_stats.gst_collected)}
+                                        </Typography>
+                                    </Box>
+                                    <Typography variant="caption" color="text.secondary">
+                                        CGST {formatCurrency(revenue_stats.cgst_collected)} · SGST {formatCurrency(revenue_stats.sgst_collected)}
+                                    </Typography>
+                                </CardContent>
+                            </Card>
+                        </Grid>
                     </Grid>
 
                     {/* Daily Revenue Timeline Chart */}

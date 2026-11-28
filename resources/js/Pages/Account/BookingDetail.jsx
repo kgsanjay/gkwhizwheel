@@ -932,14 +932,24 @@ export default function AccountBookingDetail({ booking, qrDataUri }) {
                                         )}
 
                                         {hasConfiguredGst && (
-                                            <TableRow>
-                                                <TableCell sx={{ color: isDark ? '#94A3B8' : '#64748B', borderColor: isDark ? 'rgba(255, 255, 255, 0.06)' : '#F1F5F9' }}>
-                                                    GST ({gstRate}% — CGST {gstRate / 2}% + SGST {gstRate / 2}%)
-                                                </TableCell>
-                                                <TableCell align="right" sx={{ fontWeight: 600, color: isDark ? '#F8FAFC' : '#0F172A', borderColor: isDark ? 'rgba(255, 255, 255, 0.06)' : '#F1F5F9' }}>
-                                                    {gst.price_mode === 'inclusive' ? '' : '+ '}₹{Number(gst.gst_amount || 0).toFixed(2)}
-                                                </TableCell>
-                                            </TableRow>
+                                            <>
+                                                <TableRow>
+                                                    <TableCell sx={{ color: isDark ? '#94A3B8' : '#64748B', borderColor: isDark ? 'rgba(255, 255, 255, 0.06)' : '#F1F5F9' }}>
+                                                        Taxable Base (SAC {booking.sac_code || gst?.sac_code || '9973'})
+                                                    </TableCell>
+                                                    <TableCell align="right" sx={{ fontWeight: 600, color: isDark ? '#F8FAFC' : '#0F172A', borderColor: isDark ? 'rgba(255, 255, 255, 0.06)' : '#F1F5F9' }}>
+                                                        ₹{Number(booking.taxable_amount ?? gst.taxable_amount ?? 0).toFixed(2)}
+                                                    </TableCell>
+                                                </TableRow>
+                                                <TableRow>
+                                                    <TableCell sx={{ color: isDark ? '#94A3B8' : '#64748B', borderColor: isDark ? 'rgba(255, 255, 255, 0.06)' : '#F1F5F9' }}>
+                                                        Included GST ({gstRate}% — CGST {gstRate / 2}% + SGST {gstRate / 2}%)
+                                                    </TableCell>
+                                                    <TableCell align="right" sx={{ fontWeight: 600, color: isDark ? '#F8FAFC' : '#0F172A', borderColor: isDark ? 'rgba(255, 255, 255, 0.06)' : '#F1F5F9' }}>
+                                                        {gst.price_mode === 'inclusive' ? '' : '+ '}₹{Number(booking.tax_amount ?? gst.gst_amount ?? 0).toFixed(2)}
+                                                    </TableCell>
+                                                </TableRow>
+                                            </>
                                         )}
 
                                         <TableRow>
