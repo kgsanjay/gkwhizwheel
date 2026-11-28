@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { Link, router, usePage } from '@inertiajs/react';
 import {
     Box,
@@ -41,6 +41,7 @@ import WhatsAppIcon from '@mui/icons-material/WhatsApp';
 import DirectionsIcon from '@mui/icons-material/Directions';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import CheckIcon from '@mui/icons-material/Check';
 import CloseIcon from '@mui/icons-material/Close';
 import ShieldIcon from '@mui/icons-material/Shield';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
@@ -97,6 +98,32 @@ export default function BranchServiceLanding({
 
     // Quick Spec Modal State
     const [selectedModelForModal, setSelectedModelForModal] = useState(null);
+    const [openMobileDropdown, setOpenMobileDropdown] = useState(null);
+    const pickupDropdownRef = useRef(null);
+    const returnDropdownRef = useRef(null);
+
+    useEffect(() => {
+        if (!openMobileDropdown) return undefined;
+        const handlePointerDown = (event) => {
+            const activeRef = openMobileDropdown === 'pickup' ? pickupDropdownRef : returnDropdownRef;
+            if (activeRef.current && !activeRef.current.contains(event.target)) {
+                setOpenMobileDropdown(null);
+            }
+        };
+        const handleKeyDown = (event) => {
+            if (event.key === 'Escape') {
+                setOpenMobileDropdown(null);
+            }
+        };
+        document.addEventListener('mousedown', handlePointerDown);
+        document.addEventListener('touchstart', handlePointerDown);
+        document.addEventListener('keydown', handleKeyDown);
+        return () => {
+            document.removeEventListener('mousedown', handlePointerDown);
+            document.removeEventListener('touchstart', handlePointerDown);
+            document.removeEventListener('keydown', handleKeyDown);
+        };
+    }, [openMobileDropdown]);
 
     const handlePickupDateChange = (nextDate) => {
         if (!nextDate) return;
@@ -519,56 +546,154 @@ export default function BranchServiceLanding({
                 }}
             >
                 <Box className="flex flex-col gap-2.5">
-                    <Box>
+                    <Box ref={pickupDropdownRef} className="relative w-full">
                         <Typography variant="caption" sx={{ display: 'block', fontWeight: 750, mb: 0.4, color: isDark ? '#CBD5E1' : '#334155' }}>
                             Pickup Point
                         </Typography>
-                        <select
-                            aria-label="Pickup Point"
-                            value={selectedPickupPointId}
-                            onChange={(e) => setSelectedPickupPointId(e.target.value)}
-                            className="w-full h-10 px-3 rounded-xl border text-sm font-medium outline-none"
-                            style={{
-                                backgroundColor: isDark ? '#0B1120' : '#F8FAFC',
-                                borderColor: isDark ? 'rgba(255,255,255,0.14)' : '#CBD5E1',
-                                color: isDark ? '#F8FAFC' : '#0F172A',
-                            }}
-                        >
-                            {pickupPoints.map((point) => {
-                                const pFee = Number(point.delivery_fee || point.pickup_fee || 0);
-                                return (
-                                    <option key={point.id} value={point.id}>
-                                        {point.name} ({pFee > 0 ? `+₹${pFee}` : 'Free'})
-                                    </option>
-                                );
-                            })}
-                        </select>
+                        {(() => {
+                            const selectedPickup = pickupPoints.find((p) => String(p.id) === String(selectedPickupPointId)) || pickupPoints[0];
+                            const selectedFee = Number(selectedPickup?.delivery_fee || selectedPickup?.pickup_fee || 0);
+                            const isOpen = openMobileDropdown === 'pickup';
+                            return (
+                                <>
+                                    <button
+                                        type="button"
+                                        aria-label="Pickup Point"
+                                        aria-haspopup="listbox"
+                                        aria-expanded={isOpen}
+                                        onClick={() => setOpenMobileDropdown(isOpen ? null : 'pickup')}
+                                        className="w-full h-10 px-3 rounded-xl border text-sm font-medium flex items-center justify-between gap-2 text-left outline-none"
+                                        style={{
+                                            backgroundColor: isDark ? '#0B1120' : '#F8FAFC',
+                                            borderColor: isOpen ? '#0F766E' : (isDark ? 'rgba(255,255,255,0.14)' : '#CBD5E1'),
+                                            color: isDark ? '#F8FAFC' : '#0F172A',
+                                        }}
+                                    >
+                                        <span className="truncate">
+                                            {selectedPickup ? `${selectedPickup.name} (${selectedFee > 0 ? `+₹${selectedFee}` : 'Free'})` : 'Select Pickup Point'}
+                                        </span>
+                                        <ExpandMoreIcon
+                                            sx={{
+                                                fontSize: 18,
+                                                flexShrink: 0,
+                                                color: isDark ? '#94A3B8' : '#64748B',
+                                                transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+                                                transition: 'transform 0.15s ease',
+                                            }}
+                                        />
+                                    </button>
+                                    {isOpen && (
+                                        <Box
+                                            role="listbox"
+                                            className="absolute left-0 right-0 top-full mt-1.5 z-50 max-h-60 overflow-y-auto rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl"
+                                        >
+                                            {pickupPoints.map((point) => {
+                                                const pFee = Number(point.delivery_fee || point.pickup_fee || 0);
+                                                const isSelected = String(point.id) === String(selectedPickupPointId);
+                                                return (
+                                                    <button
+                                                        key={point.id}
+                                                        type="button"
+                                                        role="option"
+                                                        aria-selected={isSelected}
+                                                        onClick={() => {
+                                                            setSelectedPickupPointId(point.id);
+                                                            setOpenMobileDropdown(null);
+                                                        }}
+                                                        className="w-full min-h-[44px] px-3.5 py-2.5 flex items-center justify-between gap-2 text-left text-sm border-b last:border-b-0 border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/70"
+                                                    >
+                                                        <span className="truncate font-medium text-slate-900 dark:text-slate-100">
+                                                            {point.name}
+                                                        </span>
+                                                        <span className="flex items-center gap-1.5 shrink-0">
+                                                            <span className={`text-xs font-bold ${pFee > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
+                                                                {pFee > 0 ? `+₹${pFee}` : 'Free'}
+                                                            </span>
+                                                            {isSelected && <CheckIcon sx={{ fontSize: 16, color: '#0F766E' }} />}
+                                                        </span>
+                                                    </button>
+                                                );
+                                            })}
+                                        </Box>
+                                    )}
+                                </>
+                            );
+                        })()}
                     </Box>
 
-                    <Box>
+                    <Box ref={returnDropdownRef} className="relative w-full">
                         <Typography variant="caption" sx={{ display: 'block', fontWeight: 750, mb: 0.4, color: isDark ? '#CBD5E1' : '#334155' }}>
                             Drop-off / Return Point
                         </Typography>
-                        <select
-                            aria-label="Drop-off / Return Point"
-                            value={selectedReturnPointId}
-                            onChange={(e) => setSelectedReturnPointId(e.target.value)}
-                            className="w-full h-10 px-3 rounded-xl border text-sm font-medium outline-none"
-                            style={{
-                                backgroundColor: isDark ? '#0B1120' : '#F8FAFC',
-                                borderColor: isDark ? 'rgba(255,255,255,0.14)' : '#CBD5E1',
-                                color: isDark ? '#F8FAFC' : '#0F172A',
-                            }}
-                        >
-                            {pickupPoints.map((point) => {
-                                const rFee = Number(point.return_fee || 0);
-                                return (
-                                    <option key={point.id} value={point.id}>
-                                        {point.name} ({rFee > 0 ? `+₹${rFee}` : 'Standard'})
-                                    </option>
-                                );
-                            })}
-                        </select>
+                        {(() => {
+                            const selectedReturn = pickupPoints.find((p) => String(p.id) === String(selectedReturnPointId)) || pickupPoints[0];
+                            const selectedRFee = Number(selectedReturn?.return_fee || 0);
+                            const isOpen = openMobileDropdown === 'return';
+                            return (
+                                <>
+                                    <button
+                                        type="button"
+                                        aria-label="Drop-off / Return Point"
+                                        aria-haspopup="listbox"
+                                        aria-expanded={isOpen}
+                                        onClick={() => setOpenMobileDropdown(isOpen ? null : 'return')}
+                                        className="w-full h-10 px-3 rounded-xl border text-sm font-medium flex items-center justify-between gap-2 text-left outline-none"
+                                        style={{
+                                            backgroundColor: isDark ? '#0B1120' : '#F8FAFC',
+                                            borderColor: isOpen ? '#0F766E' : (isDark ? 'rgba(255,255,255,0.14)' : '#CBD5E1'),
+                                            color: isDark ? '#F8FAFC' : '#0F172A',
+                                        }}
+                                    >
+                                        <span className="truncate">
+                                            {selectedReturn ? `${selectedReturn.name} (${selectedRFee > 0 ? `+₹${selectedRFee}` : 'Free'})` : 'Select Return Point'}
+                                        </span>
+                                        <ExpandMoreIcon
+                                            sx={{
+                                                fontSize: 18,
+                                                flexShrink: 0,
+                                                color: isDark ? '#94A3B8' : '#64748B',
+                                                transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+                                                transition: 'transform 0.15s ease',
+                                            }}
+                                        />
+                                    </button>
+                                    {isOpen && (
+                                        <Box
+                                            role="listbox"
+                                            className="absolute left-0 right-0 top-full mt-1.5 z-50 max-h-60 overflow-y-auto rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl"
+                                        >
+                                            {pickupPoints.map((point) => {
+                                                const rFee = Number(point.return_fee || 0);
+                                                const isSelected = String(point.id) === String(selectedReturnPointId);
+                                                return (
+                                                    <button
+                                                        key={point.id}
+                                                        type="button"
+                                                        role="option"
+                                                        aria-selected={isSelected}
+                                                        onClick={() => {
+                                                            setSelectedReturnPointId(point.id);
+                                                            setOpenMobileDropdown(null);
+                                                        }}
+                                                        className="w-full min-h-[44px] px-3.5 py-2.5 flex items-center justify-between gap-2 text-left text-sm border-b last:border-b-0 border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/70"
+                                                    >
+                                                        <span className="truncate font-medium text-slate-900 dark:text-slate-100">
+                                                            {point.name}
+                                                        </span>
+                                                        <span className="flex items-center gap-1.5 shrink-0">
+                                                            <span className={`text-xs font-bold ${rFee > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
+                                                                {rFee > 0 ? `+₹${rFee}` : 'Free'}
+                                                            </span>
+                                                            {isSelected && <CheckIcon sx={{ fontSize: 16, color: '#0F766E' }} />}
+                                                        </span>
+                                                    </button>
+                                                );
+                                            })}
+                                        </Box>
+                                    )}
+                                </>
+                            );
+                        })()}
                     </Box>
 
                     <Box className="grid grid-cols-2 gap-2">
