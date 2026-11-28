@@ -6,11 +6,41 @@ namespace App\Services;
 
 use App\Models\Booking;
 use App\Models\ServiceBooking;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 
 class PhonePeService
 {
+    protected function useV2OAuth(): bool
+    {
+        return (string) config('services.phonepe.client_id', '') !== ''
+            && (string) config('services.phonepe.client_secret', '') !== '';
+    }
+
+    protected function getV2AccessToken(string $baseUrl): string
+    {
+        $clientId = (string) config('services.phonepe.client_id', '');
+        $clientSecret = (string) config('services.phonepe.client_secret', '');
+        $clientVersion = (string) config('services.phonepe.client_version', '1');
+        $cacheKey = 'phonepe_v2_token_'.md5($clientId.'|'.$baseUrl);
+
+        return (string) Cache::remember($cacheKey, 600, function () use ($baseUrl, $clientId, $clientSecret, $clientVersion): string {
+            $res = Http::asForm()->timeout(8)->post($baseUrl.'/v1/oauth/token', [
+                'client_id' => $clientId,
+                'client_version' => $clientVersion,
+                'client_secret' => $clientSecret,
+                'grant_type' => 'client_credentials',
+            ]);
+
+            $token = (string) ($res->json('access_token') ?? '');
+            if (! $res->successful() || $token === '') {
+                throw new \RuntimeException('PhonePe OAuth token failed: '.($res->json('message') ?? 'HTTP '.$res->status()));
+            }
+
+            return $token;
+        });
+    }
     /**
      * Create a PhonePe standard pay request for bike rental advance + deposit combined (Option A).
      *
@@ -65,13 +95,64 @@ class PhonePeService
         $saltIndex = (string) config('services.phonepe.salt_index', '1');
         $baseUrl = (string) config('services.phonepe.base_url', 'https://api-preprod.phonepe.com/apis/pg-sandbox');
 
+        $callbackUrl = (string) config('services.phonepe.callback_url', url('/webhooks/phonepe'));
+        $finalRedirectUrl = $redirectUrl ?? (string) config('services.phonepe.redirect_url', url('/payment/phonepe/callback'));
+        $amountPaise = (int) round($amount * 100);
+
+        if ($this->useV2OAuth() && ! app()->environment('testing')) {
+            $separator = str_contains($finalRedirectUrl, '?') ? '&' : '?';
+            $redirectWithTxn = str_contains($finalRedirectUrl, 'merchantTransactionId=')
+                ? $finalRedirectUrl
+                : $finalRedirectUrl.$separator.'merchantTransactionId='.$merchantTransactionId;
+
+            try {
+                $accessToken = $this->getV2AccessToken($baseUrl);
+                $response = Http::withHeaders([
+                    'Content-Type' => 'application/json',
+                    'Authorization' => 'O-Bearer '.$accessToken,
+                    'accept' => 'application/json',
+                ])->timeout(8)->post($baseUrl.'/checkout/v2/pay', [
+                    'merchantOrderId' => $merchantTransactionId,
+                    'amount' => $amountPaise,
+                    'paymentFlow' => [
+                        'type' => 'PG_CHECKOUT',
+                        'merchantUrls' => [
+                            'redirectUrl' => $redirectWithTxn,
+                        ],
+                    ],
+                ]);
+
+                $json = $response->json();
+                if ($response->successful() && ! empty($json['redirectUrl'])) {
+                    return [
+                        'merchant_transaction_id' => $merchantTransactionId,
+                        'amount' => $amount,
+                        'amount_paise' => $amountPaise,
+                        'redirect_url' => (string) $json['redirectUrl'],
+                        'status' => 'pending_payment',
+                        'raw' => $json,
+                    ];
+                }
+
+                \Illuminate\Support\Facades\Log::warning('PhonePe v2 payment initiation rejected', [
+                    'status' => $response->status(),
+                    'response' => $json ?? $response->body(),
+                ]);
+                $errorMsg = $json['message'] ?? $json['code'] ?? 'Gateway returned HTTP '.$response->status();
+                throw new \RuntimeException('PhonePe payment initiation failed: '.$errorMsg);
+            } catch (\RuntimeException $e) {
+                throw $e;
+            } catch (\Throwable $e) {
+                \Illuminate\Support\Facades\Log::error('PhonePe v2 payment initiation network exception', [
+                    'message' => $e->getMessage(),
+                ]);
+                throw new \RuntimeException('Unable to connect to PhonePe gateway.');
+            }
+        }
+
         if ($merchantId === '' || $saltKey === '') {
             throw new \RuntimeException('PhonePe payment gateway credentials are not configured.');
         }
-        $callbackUrl = (string) config('services.phonepe.callback_url', url('/webhooks/phonepe'));
-        $finalRedirectUrl = $redirectUrl ?? (string) config('services.phonepe.redirect_url', url('/payment/phonepe/callback'));
-
-        $amountPaise = (int) round($amount * 100);
 
         $requestData = [
             'merchantId' => $merchantId,
@@ -202,6 +283,47 @@ class PhonePeService
         $saltKey = (string) config('services.phonepe.salt_key', '');
         $saltIndex = (string) config('services.phonepe.salt_index', '1');
         $baseUrl = (string) config('services.phonepe.base_url', 'https://api-preprod.phonepe.com/apis/pg-sandbox');
+
+        if ($this->useV2OAuth() && ! app()->environment('testing')) {
+            try {
+                $accessToken = $this->getV2AccessToken($baseUrl);
+                $response = Http::withHeaders([
+                    'Content-Type' => 'application/json',
+                    'Authorization' => 'O-Bearer '.$accessToken,
+                    'accept' => 'application/json',
+                ])->timeout(8)->get($baseUrl.'/checkout/v2/order/'.$merchantTransactionId.'/status');
+
+                /** @var array<string, mixed>|null $json */
+                $json = $response->json();
+                $state = strtoupper((string) ($json['state'] ?? ''));
+                $amountPaise = (int) ($json['amount'] ?? 0);
+                $gatewayTxnId = (string) ($json['paymentDetails'][0]['transactionId'] ?? $json['orderId'] ?? $merchantTransactionId);
+                $verified = $response->successful() && $state === 'COMPLETED';
+
+                return [
+                    'verified' => $verified,
+                    'code' => $state,
+                    'state' => $state,
+                    'amount_paise' => $amountPaise,
+                    'transaction_id' => $gatewayTxnId,
+                    'raw' => is_array($json) ? $json : null,
+                ];
+            } catch (\Throwable $e) {
+                \Illuminate\Support\Facades\Log::warning('PhonePe v2 status check failed', [
+                    'merchant_transaction_id' => $merchantTransactionId,
+                    'message' => $e->getMessage(),
+                ]);
+
+                return [
+                    'verified' => false,
+                    'code' => 'STATUS_CHECK_ERROR',
+                    'state' => 'UNKNOWN',
+                    'amount_paise' => 0,
+                    'transaction_id' => '',
+                    'raw' => null,
+                ];
+            }
+        }
 
         $endpoint = '/pg/v1/status/'.$merchantId.'/'.$merchantTransactionId;
         $checksum = hash('sha256', $endpoint.$saltKey).'###'.$saltIndex;
