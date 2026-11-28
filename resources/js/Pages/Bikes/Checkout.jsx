@@ -98,6 +98,7 @@ export default function BikeCheckout({
     const isDark = mode === 'dark';
     const [showMobileBreakup, setShowMobileBreakup] = useState(false);
     const [showDesktopBreakup, setShowDesktopBreakup] = useState(false);
+    const [modalState, setModalState] = useState({ total: null, payNow: null, heldBooking: null });
 
     const isModel = Boolean(bikeModelId);
 
@@ -138,7 +139,7 @@ export default function BikeCheckout({
         retry: false,
     });
 
-    const activeQuote = data?.data || initialQuote || null;
+    const activeQuote = modalState.heldBooking || data?.data || initialQuote || null;
     const ready = isModel || Boolean(activeQuote);
 
     const branchCity = pickupStore.city || pickupStore.name || 'Honnavar';
@@ -146,18 +147,19 @@ export default function BikeCheckout({
     const vehicleTitle = `${bike.brand || 'GK'} ${bike.model_name || bike.name || 'Rental Bike'}`;
     const vehicleImage = bike.primary_image_url || bike.image_url || getServicePlaceholder('bikes');
     const whatsappContactUrl = `https://wa.me/91${(pickupStore.phone || '8660989586').replace(/\D/g, '')}?text=Hi%20GK%20WhizWheel%20${encodeURIComponent(branchCity)}%20Hub,%20I%20have%20a%20question%20regarding%20my%20checkout%20for%20${encodeURIComponent(vehicleTitle)}.`;
-    const displayTotal = activeQuote ? Number(activeQuote.total_amount || 0) : null;
+    const displayTotal = modalState.total ?? (activeQuote ? Number(activeQuote.total_amount || 0) : null);
+    const stickyPayAmount = modalState.payNow ?? displayTotal;
 
-    const scrollToCheckoutAction = () => {
+    const triggerMobilePay = () => {
+        const payBtn = document.getElementById('checkout-primary-pay-btn');
+        if (payBtn && !payBtn.disabled) {
+            payBtn.click();
+            return;
+        }
         const panel = document.getElementById('checkout-form-panel');
-        if (!panel) return;
-        const buttons = panel.querySelectorAll('button');
-        const payBtn = Array.from(buttons).find((btn) =>
-            /proceed|pay|phonepe|verify|continue/i.test(btn.textContent || '') && !btn.disabled
-        );
         if (payBtn) {
             payBtn.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        } else {
+        } else if (panel) {
             panel.scrollIntoView({ behavior: 'smooth' });
         }
     };
@@ -195,7 +197,7 @@ export default function BikeCheckout({
                             <img
                                 src={vehicleImage}
                                 alt={vehicleTitle}
-                                className="w-20 h-16 rounded-xl object-cover bg-slate-100 dark:bg-slate-800 shrink-0"
+                                className="w-20 h-16 rounded-xl object-contain bg-slate-50 dark:bg-slate-800 shrink-0"
                                 onError={(e) => {
                                     e.currentTarget.onerror = null;
                                     e.currentTarget.src = getServicePlaceholder('bikes');
@@ -377,6 +379,7 @@ export default function BikeCheckout({
                                         initialReturnPointId={returnPointId}
                                         pickupTime={pickupTime}
                                         returnTime={returnTime}
+                                        onStateChange={setModalState}
                                     />
                                 </Box>
                             )}
@@ -537,7 +540,7 @@ export default function BikeCheckout({
             <div className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-t border-slate-200 dark:border-slate-800 px-3.5 py-2.5 flex items-center justify-between gap-3">
                 <div>
                     <div className="text-lg font-black text-amber-600 dark:text-amber-400 leading-tight">
-                        {displayTotal !== null ? `₹${displayTotal.toLocaleString('en-IN')}` : 'Check Fare'}
+                        {stickyPayAmount !== null ? `₹${Number(stickyPayAmount).toLocaleString('en-IN')}` : 'Check Fare'}
                     </div>
                     <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                         Incl. all taxes
@@ -545,7 +548,7 @@ export default function BikeCheckout({
                 </div>
                 <button
                     type="button"
-                    onClick={scrollToCheckoutAction}
+                    onClick={triggerMobilePay}
                     className="h-11 px-6 rounded-xl font-bold text-sm bg-amber-500 hover:bg-amber-600 text-slate-950 shadow-sm shrink-0"
                 >
                     Pay Now →

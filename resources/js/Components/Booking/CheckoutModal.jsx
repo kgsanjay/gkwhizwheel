@@ -76,6 +76,7 @@ export default function CheckoutModal({
     initialReturnPointId = '',
     pickupTime = '09:00',
     returnTime = '09:00',
+    onStateChange = null,
 }) {
     const theme = useTheme();
     const isDark = theme.palette.mode === 'dark';
@@ -190,6 +191,18 @@ export default function CheckoutModal({
     const payNow = total === null ? null : paymentOption === 'advance' ? advance : total;
     const balanceAtPickup = total === null ? null : Math.max(0, total - payNow);
     const [timeLeftSeconds, setTimeLeftSeconds] = useState(0);
+
+    useEffect(() => {
+        if (typeof onStateChange === 'function') {
+            onStateChange({
+                total,
+                payNow,
+                paymentOption,
+                heldBooking,
+                isSubmitting,
+            });
+        }
+    }, [total, payNow, paymentOption, heldBooking, isSubmitting, onStateChange]);
 
     // Use the real server deadline, not an independent 15-minute timer.
     useEffect(() => {
@@ -1277,6 +1290,7 @@ export default function CheckoutModal({
                     </Typography>
                 )}
                 <Button
+                    id="checkout-primary-pay-btn"
                     variant="contained"
                     color="secondary"
                     fullWidth
