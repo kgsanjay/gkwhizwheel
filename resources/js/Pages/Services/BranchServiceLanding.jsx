@@ -414,46 +414,52 @@ export default function BranchServiceLanding({
     // Local Scenic Destination Distance Matrix for Honnavar
     const localDestinations = [
         {
-            name: 'Kasarkod Eco Beach & Boardwalk',
-            distance: '4.2 km',
+            name: 'Sharavathi Backwater',
+            distance: '3 km',
+            duration: '8 mins',
+            highlight: 'Take a boat ride through the thick mangrove forests. It feels like the Amazon of Karnataka.',
+            tag: 'Nature',
+            image: '/images/explore/honnavar/sharavathi-backwater.webp',
+        },
+        {
+            name: 'Mangrove Boardwalk (Kandla Vana)',
+            distance: '3.5 km',
             duration: '10 mins',
-            highlight: 'Blue Flag Beach, Golden Sand & Mangrove Boardwalk',
-            tag: 'Top Sunset Ride',
+            highlight: 'Walk on a wooden path winding through the heart of a dense mangrove forest.',
+            tag: 'Nature',
+            image: '/images/explore/honnavar/mangrove-boardwalk.webp',
         },
         {
-            name: 'Sharavathi River Jetty & Backwaters',
-            distance: '2.8 km',
-            duration: '7 mins',
-            highlight: 'Speedboat Boating, Kayaking & Estuary View',
-            tag: 'Water Sports',
+            name: 'Eco Beach (Kasarkod)',
+            distance: '4 km',
+            duration: '10 mins',
+            highlight: 'A Blue Flag certified beach known for its cleanliness, located exactly where the Sharavathi River meets the Arabian Sea.',
+            tag: 'Beach',
+            image: '/images/explore/honnavar/eco-beach.webp',
         },
         {
-            name: 'Mirjan Fort (Historic Citadel)',
-            distance: '21 km',
-            duration: '25 mins',
-            highlight: '16th-Century Laterite Architecture & Scenic NH66 Cruise',
-            tag: 'Heritage Trail',
+            name: 'Joy N Joy Water Park',
+            distance: '3 km',
+            duration: '8 mins',
+            highlight: 'A unique water park located on the scenic Mavinkurve Island, offering rides surrounded by the Sharavathi River.',
+            tag: 'Adventure',
+            image: '/images/explore/honnavar/joy-n-joy-waterpark.webp',
         },
         {
-            name: 'Apsarakonda Waterfalls & Cliff View',
-            distance: '7.5 km',
+            name: 'Apsarakonda (Falls, Park & Beach)',
+            distance: '7 km',
             duration: '15 mins',
-            highlight: 'Natural Pond, Arabian Sea Cliff Panorama & Pandava Caves',
-            tag: 'Nature Spot',
+            highlight: "A unique '3-in-1' destination featuring a waterfall, a landscaped garden with sea views, and a pristine beach below.",
+            tag: 'Nature',
+            image: '/images/explore/honnavar/apsarakonda-falls.webp',
         },
         {
-            name: 'Murudeshwar Shiva Temple & Netrani',
-            distance: '26 km',
-            duration: '35 mins',
-            highlight: '123ft Shiva Statue, Netrani Scuba Jetty & Coastal Highway',
-            tag: 'Iconic Pilgrimage',
-        },
-        {
-            name: 'Gokarna Om Beach & Kudle Beach',
-            distance: '52 km',
-            duration: '1 hr 15m',
-            highlight: 'Famous Beach Shacks, Trekking, Mahabaleshwar Temple',
-            tag: 'Day Trip Cruise',
+            name: 'Samshi Hanging Bridge (Kudrigi)',
+            distance: '22 km',
+            duration: '30 mins',
+            highlight: 'A hidden engineering marvel in the forests — one of the longest suspension bridges in the region crossing the Sharavathi River.',
+            tag: 'Adventure',
+            image: '/images/explore/honnavar/samshi-hanging-bridge.webp',
         },
     ];
 
@@ -2286,9 +2292,8 @@ export default function BranchServiceLanding({
                             <Paper
                                 key={idx}
                                 elevation={0}
-                                className="w-[265px] shrink-0 snap-start rounded-2xl"
+                                className="w-[265px] shrink-0 snap-start rounded-2xl overflow-hidden"
                                 sx={{
-                                    p: 2,
                                     bgcolor: isDark ? '#131D2F' : '#FFFFFF',
                                     border: 1,
                                     borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#E2E8F0',
@@ -2298,34 +2303,45 @@ export default function BranchServiceLanding({
                                 }}
                             >
                                 <Box>
-                                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
-                                        <Chip
-                                            label={dest.tag}
-                                            size="small"
-                                            sx={{
-                                                fontWeight: 800,
-                                                fontSize: '0.68rem',
-                                                bgcolor: isDark ? 'rgba(56, 189, 248, 0.12)' : '#EFF6FF',
-                                                color: isDark ? '#38BDF8' : '#1D4ED8',
-                                            }}
+                                    {dest.image && (
+                                        <Box
+                                            component="img"
+                                            src={dest.image}
+                                            alt={dest.name}
+                                            loading="lazy"
+                                            className="w-full h-36 object-cover"
                                         />
-                                        <Typography variant="caption" sx={{ fontWeight: 800, color: '#F59E0B' }}>
-                                            {dest.duration}
+                                    )}
+                                    <Box sx={{ p: 2, pb: 0 }}>
+                                        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
+                                            <Chip
+                                                label={dest.tag}
+                                                size="small"
+                                                sx={{
+                                                    fontWeight: 800,
+                                                    fontSize: '0.68rem',
+                                                    bgcolor: isDark ? 'rgba(56, 189, 248, 0.12)' : '#EFF6FF',
+                                                    color: isDark ? '#38BDF8' : '#1D4ED8',
+                                                }}
+                                            />
+                                            <Typography variant="caption" sx={{ fontWeight: 800, color: '#F59E0B' }}>
+                                                {dest.duration}
+                                            </Typography>
+                                        </Box>
+                                        <Typography variant="subtitle1" sx={{ fontWeight: 850, fontSize: '0.96rem', color: isDark ? '#F8FAFC' : '#0F172A', mb: 0.5 }}>
+                                            {dest.name}
+                                        </Typography>
+                                        <Typography variant="caption" sx={{ color: isDark ? '#94A3B8' : '#64748B', lineHeight: 1.45, display: 'block' }}>
+                                            {dest.highlight}
                                         </Typography>
                                     </Box>
-                                    <Typography variant="subtitle1" sx={{ fontWeight: 850, fontSize: '0.96rem', color: isDark ? '#F8FAFC' : '#0F172A', mb: 0.5 }}>
-                                        {dest.name}
-                                    </Typography>
-                                    <Typography variant="caption" sx={{ color: isDark ? '#94A3B8' : '#64748B', lineHeight: 1.45, display: 'block' }}>
-                                        {dest.highlight}
-                                    </Typography>
                                 </Box>
-                                <Box sx={{ pt: 1.5, mt: 1.5, borderTop: 1, borderColor: isDark ? 'rgba(255, 255, 255, 0.06)' : '#F1F5F9', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                                <Box sx={{ px: 2, pb: 2, pt: 1.5, mt: 1.5, borderTop: 1, borderColor: isDark ? 'rgba(255, 255, 255, 0.06)' : '#F1F5F9', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                                     <Typography variant="caption" sx={{ fontWeight: 750, color: isDark ? '#CBD5E1' : '#334155' }}>
                                         {dest.distance}
                                     </Typography>
                                     <Typography variant="caption" sx={{ fontWeight: 800, color: isDark ? '#38BDF8' : '#0F766E' }}>
-                                        NH66 →
+                                        From Hub →
                                     </Typography>
                                 </Box>
                             </Paper>
@@ -2339,9 +2355,9 @@ export default function BranchServiceLanding({
                                 <Paper
                                     elevation={0}
                                     sx={{
-                                        p: 3,
                                         height: '100%',
                                         borderRadius: 3.5,
+                                        overflow: 'hidden',
                                         bgcolor: isDark ? '#131D2F' : '#FFFFFF',
                                         border: 1,
                                         borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#E2E8F0',
@@ -2355,34 +2371,45 @@ export default function BranchServiceLanding({
                                     }}
                                 >
                                     <Box>
-                                        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1.5 }}>
-                                            <Chip
-                                                label={dest.tag}
-                                                size="small"
-                                                sx={{
-                                                    fontWeight: 800,
-                                                    fontSize: '0.7rem',
-                                                    bgcolor: isDark ? 'rgba(56, 189, 248, 0.12)' : '#EFF6FF',
-                                                    color: isDark ? '#38BDF8' : '#1D4ED8',
-                                                }}
+                                        {dest.image && (
+                                            <Box
+                                                component="img"
+                                                src={dest.image}
+                                                alt={dest.name}
+                                                loading="lazy"
+                                                sx={{ width: '100%', height: 180, objectFit: 'cover', display: 'block' }}
                                             />
-                                            <Typography variant="caption" sx={{ fontWeight: 800, color: '#F59E0B' }}>
-                                                {dest.duration}
+                                        )}
+                                        <Box sx={{ p: 3, pb: 0 }}>
+                                            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1.5 }}>
+                                                <Chip
+                                                    label={dest.tag}
+                                                    size="small"
+                                                    sx={{
+                                                        fontWeight: 800,
+                                                        fontSize: '0.7rem',
+                                                        bgcolor: isDark ? 'rgba(56, 189, 248, 0.12)' : '#EFF6FF',
+                                                        color: isDark ? '#38BDF8' : '#1D4ED8',
+                                                    }}
+                                                />
+                                                <Typography variant="caption" sx={{ fontWeight: 800, color: '#F59E0B' }}>
+                                                    {dest.duration}
+                                                </Typography>
+                                            </Box>
+                                            <Typography variant="h6" sx={{ fontWeight: 850, fontSize: '1.05rem', color: isDark ? '#F8FAFC' : '#0F172A', mb: 1 }}>
+                                                {dest.name}
+                                            </Typography>
+                                            <Typography variant="body2" sx={{ color: isDark ? '#94A3B8' : '#64748B', lineHeight: 1.6, fontSize: '0.85rem' }}>
+                                                {dest.highlight}
                                             </Typography>
                                         </Box>
-                                        <Typography variant="h6" sx={{ fontWeight: 850, fontSize: '1.05rem', color: isDark ? '#F8FAFC' : '#0F172A', mb: 1 }}>
-                                            {dest.name}
-                                        </Typography>
-                                        <Typography variant="body2" sx={{ color: isDark ? '#94A3B8' : '#64748B', lineHeight: 1.6, fontSize: '0.85rem' }}>
-                                            {dest.highlight}
-                                        </Typography>
                                     </Box>
-                                    <Box sx={{ pt: 2, mt: 2, borderTop: 1, borderColor: isDark ? 'rgba(255, 255, 255, 0.06)' : '#F1F5F9', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                                    <Box sx={{ px: 3, pb: 3, pt: 2, mt: 2, borderTop: 1, borderColor: isDark ? 'rgba(255, 255, 255, 0.06)' : '#F1F5F9', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                                         <Typography variant="caption" sx={{ fontWeight: 750, color: isDark ? '#CBD5E1' : '#334155' }}>
                                             Distance: <strong>{dest.distance}</strong>
                                         </Typography>
                                         <Typography variant="caption" sx={{ fontWeight: 800, color: isDark ? '#38BDF8' : '#0F766E' }}>
-                                            NH66 Coastal Highway →
+                                            From Honnavar →
                                         </Typography>
                                     </Box>
                                 </Paper>

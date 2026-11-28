@@ -259,6 +259,7 @@ Route::get('/services/bookings/{bookingNumber}/qr', [\App\Http\Controllers\Web\C
 Route::get('/about', fn () => Inertia::render('About'))->name('about');
 Route::get('/about-us', fn () => Inertia::render('About'));
 Route::get('/explore', fn () => Inertia::render('ExplorePage'))->name('explore');
+Route::get('/explore/honnavar', fn () => Inertia::render('ExplorePage'))->name('explore.honnavar');
 Route::get('/explore-honnavar', fn () => Inertia::render('ExplorePage'));
 Route::get('/how-it-works', fn () => Inertia::render('HowItWorks'))->name('how-it-works');
 Route::get('/contact', fn () => Inertia::render('Contact'))->name('contact');
