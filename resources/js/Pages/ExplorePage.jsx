@@ -1,137 +1,99 @@
-import React from 'react';
-import { useTheme } from '@mui/material/styles';
+import React, { useEffect, useState } from 'react';
 import { Head, Link } from '@inertiajs/react';
-import AppLayout from '../Layouts/AppLayout';
 import {
+    Accordion,
+    AccordionDetails,
+    AccordionSummary,
     Box,
-    Typography,
     Button,
-    Grid,
     Card,
     CardContent,
     Chip,
-    Accordion,
-    AccordionSummary,
-    AccordionDetails,
+    Grid,
     Paper,
     Stack,
+    Typography,
+    useTheme,
 } from '@mui/material';
-import ExploreIcon from '@mui/icons-material/Explore';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import ExploreIcon from '@mui/icons-material/Explore';
 import TwoWheelerIcon from '@mui/icons-material/TwoWheeler';
 import DirectionsCarIcon from '@mui/icons-material/DirectionsCar';
+import LocationOnIcon from '@mui/icons-material/LocationOn';
+import AccessTimeIcon from '@mui/icons-material/AccessTime';
+import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
+import AppLayout from '../Layouts/AppLayout';
+import { EXPLORE_PLACES, EXPLORE_TOWNS, getTownPlaces } from '../data/explorePlaces';
 
-export default function ExplorePage() {
+const CATEGORY_COLORS = {
+    Nature: '#10B981',
+    Beach: '#0EA5E9',
+    Adventure: '#F59E0B',
+    History: '#8B5CF6',
+    Temple: '#EC4899',
+};
+
+const TOWN_LABELS = {
+    honnavar: 'Honnavar',
+    kumta: 'Kumta',
+    gokarna: 'Gokarna',
+    bhatkal: 'Bhatkal',
+};
+
+const TOURISM_FAQS = [
+    {
+        q: 'What is the best time to visit Honnavar, Kumta, Gokarna & Bhatkal?',
+        a: 'October to May offers pleasant coastal weather ideal for beaches, backwater cruises, and highway rides. Monsoon (June to September) transforms Apsarakonda Falls, Yana Caves, and the Western Ghats into lush green landscapes.',
+    },
+    {
+        q: 'Can I ride a rental bike from Honnavar to Murudeshwar, Kumta, and Gokarna?',
+        a: 'Yes! All GK WhizWheel rental bikes and cabs have full Karnataka permits to travel anywhere along the coastal circuit including Murudeshwar (27 km), Kumta (20 km), Gokarna (48 km), Yana Caves, Jog Falls (60 km), and Goa.',
+    },
+    {
+        q: 'Can I bundle multiple services into an All-in-One Vacation Package?',
+        a: 'Yes! With our custom Karavali Vacation Packages, you can bundle Bikes or Cabs + Riverfront Homestay + Sharavathi Boat Cruise + Netrani Scuba into a single itinerary with a dedicated local trip coordinator.',
+    },
+    {
+        q: 'Can I get vehicle pickup or drop right at the Railway Station or Bus Stand?',
+        a: 'Yes! We operate hubs in Honnavar (Palya Main Rd) and Murudeshwar (Temple Main Rd, near KSRTC Bus Stand), and coordinate station/bus-stand pickup (+91 86609 89586 / +91 78920 94155).',
+    },
+];
+
+export default function ExplorePage({ initialTown = 'all' }) {
     const theme = useTheme();
     const isDark = theme.palette.mode === 'dark';
+    const [selectedTown, setSelectedTown] = useState(initialTown || 'all');
 
-    const destinations = [
-        {
-            title: 'Sharavathi Backwater',
-            distance: '3 km from Honnavar',
-            transport: '🛵 Bike / 🚤 Boat',
-            image: '/images/explore/honnavar/sharavathi-backwater.webp',
-            alt: 'View of Sharavathi Backwater',
-            color: '#059669',
-            tags: ['Nature', 'Backwater Cruise', 'Mangroves'],
-            desc: 'Take a boat ride through the thick mangrove forests. It feels like the Amazon of Karnataka.',
-            linkHref: '/services/boating',
-            linkText: 'Explore Boating & Cruises →',
-        },
-        {
-            title: 'Mangrove Boardwalk (Kandla Vana)',
-            distance: '3.5 km from Honnavar',
-            transport: '🛵 Bike / 🚖 Cab',
-            image: '/images/explore/honnavar/mangrove-boardwalk.webp',
-            alt: 'View of Mangrove Boardwalk (Kandla Vana)',
-            color: '#0D9488',
-            tags: ['Nature', 'Wooden Trail', 'Mangrove Forest'],
-            desc: 'Walk on a wooden path winding through the heart of a dense mangrove forest.',
-            linkHref: '/honnavar/services/bikes',
-            linkText: 'Rent Bike for Kandla Vana →',
-        },
-        {
-            title: 'Eco Beach (Kasarkod)',
-            distance: '4 km from Honnavar',
-            transport: '🛵 Bike / 🚖 Cab',
-            image: '/images/explore/honnavar/eco-beach.webp',
-            alt: 'View of Eco Beach (Kasarkod)',
-            color: '#0284C7',
-            tags: ['Beach', 'Blue Flag Certified', 'Sunset Ride'],
-            desc: 'A Blue Flag certified beach known for its cleanliness, located exactly where the Sharavathi River meets the Arabian Sea.',
-            linkHref: '/honnavar/services/bikes',
-            linkText: 'Rent Bike for Eco Beach →',
-        },
-        {
-            title: 'Joy N Joy Water Park',
-            distance: '3 km from Honnavar',
-            transport: '🛵 Bike / 🚖 Cab',
-            image: '/images/explore/honnavar/joy-n-joy-waterpark.webp',
-            alt: 'View of Joy N Joy Water Park',
-            color: '#7C3AED',
-            tags: ['Adventure', 'Mavinkurve Island', 'Family Fun'],
-            desc: 'A unique water park located on the scenic Mavinkurve Island, offering rides surrounded by the Sharavathi River.',
-            linkHref: '/honnavar/services/bikes',
-            linkText: 'Plan Ride to Water Park →',
-        },
-        {
-            title: 'Apsarakonda (Falls, Park & Beach)',
-            distance: '7 km from Honnavar',
-            transport: '🛵 Bike / 🚖 Cab',
-            image: '/images/explore/honnavar/apsarakonda-falls.webp',
-            alt: 'View of Apsarakonda (Falls, Park & Beach)',
-            color: '#D97706',
-            tags: ['Nature', 'Waterfall', 'Sea View Park'],
-            desc: "A unique '3-in-1' destination featuring a waterfall, a landscaped garden with sea views, and a pristine beach below.",
-            linkHref: '/services/guide',
-            linkText: 'View Guided Waterfall Tour →',
-        },
-        {
-            title: 'Samshi Hanging Bridge (Kudrigi)',
-            distance: '22 km from Honnavar',
-            transport: '🛵 Bike / 🚖 Cab',
-            image: '/images/explore/honnavar/samshi-hanging-bridge.webp',
-            alt: 'View of Samshi Hanging Bridge (Kudrigi)',
-            color: '#E11D48',
-            tags: ['Adventure', 'Suspension Bridge', 'Forest Ride'],
-            desc: 'A hidden engineering marvel hidden in the forests. It is one of the longest suspension bridges in the region crossing the Sharavathi River.',
-            linkHref: '/honnavar/services/bikes',
-            linkText: 'Rent Bike for Bridge Ride →',
-        },
-    ];
+    useEffect(() => {
+        setSelectedTown(initialTown || 'all');
+    }, [initialTown]);
 
-    const tourismFaqs = [
-        {
-            q: 'What travel and rental services does GK WhizWheel offer in Honnavar?',
-            a: 'We are Honnavar’s complete coastal travel partner offering: (1) Two-Wheeler & Bike Rentals (models, availability and prices shown from live fleet inventory), (2) Private AC Cabs & Taxis (Swift Dzire, Innova Crysta, Tempo Travellers for station pickups and sightseeing), (3) Sharavathi River Backwater Boating & mangrove island cruises, (4) Netrani Island Scuba Diving with certified PADI dive masters, (5) Coastal Homestays & Riverfront Cottages, and (6) All-in-One Vacation Packages bundling stay, ride, and cruise.',
-        },
-        {
-            q: 'Can we travel with your rental vehicles to Gokarna, Murudeshwar, or Jog Falls?',
-            a: 'Yes! All GK WhizWheel rental bikes and cabs have full Karnataka permits to travel anywhere along the coastal circuit including Murudeshwar (27 km), Gokarna (48 km), Kumta (20 km), Yana Caves, Jog Falls (60 km), and Goa.',
-        },
-        {
-            q: 'Can I bundle multiple services into an All-in-One Vacation Package?',
-            a: 'Yes! With our custom Karavali Vacation Packages, you can bundle Bikes or Cabs + Riverfront Homestay + Sharavathi Boat Cruise + Netrani Scuba into a single itinerary. Combo bookings receive an automatic 10% package discount and a dedicated local Honnavar trip coordinator who handles all logistics.',
-        },
-        {
-            q: 'Can I get vehicle pickup or drop right at Honnavar Railway Station?',
-            a: 'Yes! We operate two 24/7 hubs in Honnavar (Palya Main Rd) and Murudeshwar (Temple Main Rd, near KSRTC Bus Stand), and also coordinate station/bus-stand pickup on advance call (+91 86609 89586 / +91 78920 94155).',
-        },
-    ];
+    const handleTownFilter = (townSlug) => {
+        setSelectedTown(townSlug);
+        const nextUrl = townSlug === 'all' ? '/explore' : `/explore/${townSlug}`;
+        if (typeof window !== 'undefined' && window.location.pathname !== nextUrl) {
+            window.history.replaceState(null, '', nextUrl);
+        }
+    };
+
+    const activeTownMeta = EXPLORE_TOWNS.find((t) => t.slug === selectedTown) || EXPLORE_TOWNS[0];
+    const filteredPlaces = getTownPlaces(selectedTown);
+
+    const getTownCount = (townSlug) =>
+        townSlug === 'all'
+            ? EXPLORE_PLACES.length
+            : EXPLORE_PLACES.filter((p) => p.town === townSlug).length;
 
     return (
         <AppLayout>
             <Head>
-                <title>Explore Honnavar & Coastal Karnataka Attractions — GK WhizWheels</title>
-                <meta
-                    name="description"
-                    content="Discover scenic routes, Sharavathi backwaters, Honnavar Eco Beach, Apsarakonda Falls, Mirjan Fort, Murudeshwar, and Gokarna. Rent a bike or book a cab with GK WhizWheels."
-                />
+                <title>{`${activeTownMeta.headline} — Coastal Karnataka Travel Guide | GK WhizWheels`}</title>
+                <meta name="description" content={activeTownMeta.subtitle} />
             </Head>
 
-            <Box sx={{ maxWidth: '1440px', width: '100%', mx: 'auto', px: { xs: 2, sm: 3, md: 4 }, pt: { xs: 4, md: 6 }, pb: 10 }}>
+            <Box sx={{ maxWidth: '1440px', width: '100%', mx: 'auto', px: { xs: 2, sm: 3, md: 4 }, pt: { xs: 3.5, md: 6 }, pb: 10 }}>
                 {/* Hero Header */}
-                <Box sx={{ textAlign: 'center', mb: { xs: 5, md: 7 } }}>
+                <Box sx={{ textAlign: 'center', mb: { xs: 4, md: 5 } }}>
                     <Box
                         sx={{
                             display: 'inline-flex',
@@ -160,11 +122,11 @@ export default function ExplorePage() {
                             fontWeight: 950,
                             color: isDark ? '#FFFFFF' : '#0F172A',
                             letterSpacing: '-0.02em',
-                            fontSize: { xs: '2.2rem', sm: '2.8rem', md: '3.4rem' },
-                            mb: 2,
+                            fontSize: { xs: '2rem', sm: '2.7rem', md: '3.3rem' },
+                            mb: 1.5,
                         }}
                     >
-                        Explore Honnavar & Scenic Coastal Routes
+                        {activeTownMeta.headline}
                     </Typography>
                     <Typography
                         variant="body1"
@@ -172,17 +134,17 @@ export default function ExplorePage() {
                             color: isDark ? '#CBD5E1' : '#475569',
                             maxWidth: 760,
                             mx: 'auto',
-                            fontSize: { xs: '1rem', md: '1.12rem' },
+                            fontSize: { xs: '0.96rem', md: '1.1rem' },
                             lineHeight: 1.7,
                         }}
                     >
-                        Honnavar is Karnataka’s pristine coastal haven. From cruising mangrove waterways and historic fort trails to breezy coastal highway rides towards Gokarna and Murudeshwar — discover the top places to visit with GK WhizWheels.
+                        {activeTownMeta.subtitle}
                     </Typography>
-                    <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} justifyContent="center" sx={{ mt: 3.5 }}>
+                    <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} justifyContent="center" sx={{ mt: 3 }}>
                         <Button
                             variant="contained"
                             component={Link}
-                            href="/services/bikes"
+                            href={selectedTown === 'bhatkal' ? '/murudeshwar/services/bikes' : '/honnavar/services/bikes'}
                             startIcon={<TwoWheelerIcon />}
                             sx={{
                                 bgcolor: '#F59E0B',
@@ -215,179 +177,258 @@ export default function ExplorePage() {
                     </Stack>
                 </Box>
 
-                {/* Destinations Grid */}
-                <Grid container spacing={3.5} sx={{ mb: 10 }}>
-                    {destinations.map((place, idx) => (
-                        <Grid key={idx} size={{ xs: 12, sm: 6, md: 4 }}>
-                            <Card
+                {/* Town Filter Bar */}
+                <Box
+                    sx={{
+                        display: 'flex',
+                        flexWrap: 'wrap',
+                        justifyContent: 'center',
+                        gap: 1.2,
+                        mb: { xs: 4, md: 5 },
+                    }}
+                >
+                    {EXPLORE_TOWNS.map((town) => {
+                        const isActive = selectedTown === town.slug;
+                        const count = getTownCount(town.slug);
+                        return (
+                            <Button
+                                key={town.slug}
+                                onClick={() => handleTownFilter(town.slug)}
+                                variant={isActive ? 'contained' : 'outlined'}
                                 sx={{
-                                    height: '100%',
-                                    display: 'flex',
-                                    flexDirection: 'column',
-                                    borderRadius: 4,
-                                    bgcolor: isDark ? 'rgba(26, 34, 53, 0.85)' : '#FFFFFF',
-                                    border: isDark ? '1px solid rgba(255, 255, 255, 0.08)' : '1px solid #E2E8F0',
-                                    boxShadow: isDark
-                                        ? '0 10px 30px -10px rgba(0, 0, 0, 0.5)'
-                                        : '0 8px 24px -6px rgba(15, 23, 42, 0.06)',
-                                    overflow: 'hidden',
-                                    transition: 'all 0.35s cubic-bezier(0.16, 1, 0.3, 1)',
+                                    borderRadius: 9999,
+                                    px: 2.4,
+                                    py: 0.9,
+                                    fontWeight: 800,
+                                    fontSize: '0.86rem',
+                                    textTransform: 'none',
+                                    bgcolor: isActive
+                                        ? '#F59E0B'
+                                        : isDark
+                                        ? 'rgba(255,255,255,0.04)'
+                                        : '#FFFFFF',
+                                    color: isActive
+                                        ? '#0F172A'
+                                        : isDark
+                                        ? '#E2E8F0'
+                                        : '#334155',
+                                    borderColor: isActive
+                                        ? '#F59E0B'
+                                        : isDark
+                                        ? 'rgba(255,255,255,0.14)'
+                                        : '#CBD5E1',
+                                    boxShadow: isActive ? '0 8px 20px -6px rgba(245, 158, 11, 0.45)' : 'none',
                                     '&:hover': {
-                                        transform: 'translateY(-6px)',
-                                        borderColor: place.color,
-                                        boxShadow: isDark
-                                            ? `0 20px 40px -10px ${place.color}35`
-                                            : `0 20px 40px -10px ${place.color}25`,
-                                        '& .place-img': {
-                                            transform: 'scale(1.08)',
-                                        },
+                                        bgcolor: isActive
+                                            ? '#D97706'
+                                            : isDark
+                                            ? 'rgba(255,255,255,0.08)'
+                                            : '#F8FAFC',
+                                        borderColor: '#F59E0B',
                                     },
                                 }}
                             >
-                                <Box sx={{ position: 'relative', height: 215, bgcolor: '#0F172A', overflow: 'hidden' }}>
+                                {town.name} ({count})
+                            </Button>
+                        );
+                    })}
+                </Box>
+
+                {/* Destinations Grid */}
+                <Grid container spacing={3.5} sx={{ mb: 10 }}>
+                    {filteredPlaces.map((place) => {
+                        const accentColor = CATEGORY_COLORS[place.category] || '#0EA5E9';
+                        const detailHref = `/explore/${place.town}/${place.slug}`;
+
+                        return (
+                            <Grid key={`${place.town}-${place.slug}`} size={{ xs: 12, sm: 6, md: 4 }}>
+                                <Card
+                                    sx={{
+                                        height: '100%',
+                                        display: 'flex',
+                                        flexDirection: 'column',
+                                        borderRadius: 4,
+                                        bgcolor: isDark ? 'rgba(26, 34, 53, 0.85)' : '#FFFFFF',
+                                        border: isDark ? '1px solid rgba(255, 255, 255, 0.08)' : '1px solid #E2E8F0',
+                                        boxShadow: isDark
+                                            ? '0 10px 30px -10px rgba(0, 0, 0, 0.5)'
+                                            : '0 8px 24px -6px rgba(15, 23, 42, 0.06)',
+                                        overflow: 'hidden',
+                                        transition: 'all 0.35s cubic-bezier(0.16, 1, 0.3, 1)',
+                                        '&:hover': {
+                                            transform: 'translateY(-6px)',
+                                            borderColor: accentColor,
+                                            boxShadow: isDark
+                                                ? `0 20px 40px -10px ${accentColor}35`
+                                                : `0 20px 40px -10px ${accentColor}25`,
+                                            '& .place-img': {
+                                                transform: 'scale(1.07)',
+                                            },
+                                        },
+                                    }}
+                                >
                                     <Box
-                                        component="img"
-                                        className="place-img"
-                                        src={place.image}
-                                        loading="lazy"
-                                        alt={place.alt}
+                                        component={Link}
+                                        href={detailHref}
+                                        sx={{ position: 'relative', height: 220, bgcolor: '#0F172A', overflow: 'hidden', display: 'block' }}
+                                    >
+                                        <Box
+                                            component="img"
+                                            className="place-img"
+                                            src={place.image}
+                                            loading="lazy"
+                                            alt={place.title}
+                                            sx={{
+                                                width: '100%',
+                                                height: '100%',
+                                                objectFit: 'cover',
+                                                transition: 'transform 0.7s cubic-bezier(0.16, 1, 0.3, 1)',
+                                            }}
+                                        />
+                                        <Box
+                                            sx={{
+                                                position: 'absolute',
+                                                inset: 0,
+                                                background:
+                                                    'linear-gradient(180deg, rgba(15,23,42,0.55) 0%, rgba(15,23,42,0.08) 45%, rgba(15,23,42,0.85) 100%)',
+                                            }}
+                                        />
+                                        <Box
+                                            sx={{
+                                                position: 'absolute',
+                                                top: 12,
+                                                left: 12,
+                                                right: 12,
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                                justifyContent: 'space-between',
+                                                gap: 1,
+                                            }}
+                                        >
+                                            <Box
+                                                sx={{
+                                                    px: 1.4,
+                                                    py: 0.45,
+                                                    borderRadius: 9999,
+                                                    bgcolor: 'rgba(15, 23, 42, 0.85)',
+                                                    backdropFilter: 'blur(10px)',
+                                                    border: '1px solid rgba(255, 255, 255, 0.2)',
+                                                    color: '#FFFFFF',
+                                                    fontWeight: 800,
+                                                    fontSize: '0.74rem',
+                                                }}
+                                            >
+                                                {TOWN_LABELS[place.town] || place.town}
+                                            </Box>
+                                            <Box
+                                                sx={{
+                                                    px: 1.4,
+                                                    py: 0.45,
+                                                    borderRadius: 9999,
+                                                    bgcolor: 'rgba(15, 23, 42, 0.85)',
+                                                    backdropFilter: 'blur(10px)',
+                                                    border: `1.5px solid ${accentColor}`,
+                                                    color: '#FFFFFF',
+                                                    fontWeight: 800,
+                                                    fontSize: '0.74rem',
+                                                }}
+                                            >
+                                                {place.category}
+                                            </Box>
+                                        </Box>
+                                        <Box
+                                            sx={{
+                                                position: 'absolute',
+                                                bottom: 12,
+                                                left: 12,
+                                                right: 12,
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                                gap: 0.6,
+                                                color: '#F8FAFC',
+                                                fontSize: '0.78rem',
+                                                fontWeight: 700,
+                                            }}
+                                        >
+                                            <LocationOnIcon sx={{ fontSize: 15, color: '#FBBF24' }} />
+                                            <span>{place.distance}</span>
+                                        </Box>
+                                    </Box>
+
+                                    <CardContent
                                         sx={{
-                                            width: '100%',
-                                            height: '100%',
-                                            objectFit: 'cover',
-                                            transition: 'transform 0.7s cubic-bezier(0.16, 1, 0.3, 1)',
-                                        }}
-                                    />
-                                    <Box
-                                        sx={{
-                                            position: 'absolute',
-                                            inset: 0,
-                                            background:
-                                                'linear-gradient(180deg, rgba(15,23,42,0.65) 0%, rgba(15,23,42,0.1) 40%, rgba(15,23,42,0.9) 100%)',
-                                        }}
-                                    />
-                                    <Box
-                                        sx={{
-                                            position: 'absolute',
-                                            top: 12,
-                                            left: 12,
-                                            right: 12,
+                                            p: 3,
+                                            flexGrow: 1,
                                             display: 'flex',
-                                            alignItems: 'center',
+                                            flexDirection: 'column',
                                             justifyContent: 'space-between',
                                         }}
                                     >
-                                        <Box
-                                            sx={{
-                                                px: 1.4,
-                                                py: 0.45,
-                                                borderRadius: 9999,
-                                                bgcolor: 'rgba(15, 23, 42, 0.85)',
-                                                backdropFilter: 'blur(10px)',
-                                                border: '1px solid rgba(255, 255, 255, 0.2)',
-                                                color: '#FFFFFF',
-                                                fontWeight: 800,
-                                                fontSize: '0.74rem',
-                                            }}
-                                        >
-                                            📍 {place.distance}
-                                        </Box>
-                                        <Box
-                                            sx={{
-                                                px: 1.4,
-                                                py: 0.45,
-                                                borderRadius: 9999,
-                                                bgcolor: 'rgba(15, 23, 42, 0.85)',
-                                                backdropFilter: 'blur(10px)',
-                                                border: `1.5px solid ${place.color}`,
-                                                color: '#FFFFFF',
-                                                fontWeight: 800,
-                                                fontSize: '0.74rem',
-                                            }}
-                                        >
-                                            {place.transport}
-                                        </Box>
-                                    </Box>
-                                </Box>
+                                        <Box>
+                                            <Typography
+                                                variant="h5"
+                                                component={Link}
+                                                href={detailHref}
+                                                sx={{
+                                                    display: 'block',
+                                                    textDecoration: 'none',
+                                                    fontWeight: 900,
+                                                    color: isDark ? '#FFFFFF' : '#0F172A',
+                                                    letterSpacing: '-0.02em',
+                                                    lineHeight: 1.25,
+                                                    fontSize: '1.2rem',
+                                                    mb: 1,
+                                                    '&:hover': { color: accentColor },
+                                                }}
+                                            >
+                                                {place.title}
+                                            </Typography>
+                                            <Typography
+                                                variant="body2"
+                                                sx={{
+                                                    color: isDark ? '#CBD5E1' : '#334155',
+                                                    fontSize: '0.88rem',
+                                                    lineHeight: 1.6,
+                                                    mb: 2,
+                                                }}
+                                            >
+                                                {place.shortDesc}
+                                            </Typography>
 
-                                <CardContent
-                                    sx={{
-                                        p: 3,
-                                        flexGrow: 1,
-                                        display: 'flex',
-                                        flexDirection: 'column',
-                                        justifyContent: 'space-between',
-                                    }}
-                                >
-                                    <Box>
-                                        <Typography
-                                            variant="h5"
-                                            component="h2"
+                                            {place.rideInfo && (
+                                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.7, mb: 2, color: isDark ? '#94A3B8' : '#64748B', fontSize: '0.78rem', fontWeight: 600 }}>
+                                                    <AccessTimeIcon sx={{ fontSize: 15, color: accentColor }} />
+                                                    <span>{place.rideInfo}</span>
+                                                </Box>
+                                            )}
+                                        </Box>
+
+                                        <Button
+                                            component={Link}
+                                            href={detailHref}
+                                            endIcon={<ArrowForwardIcon sx={{ fontSize: 16 }} />}
                                             sx={{
-                                                fontWeight: 900,
-                                                color: isDark ? '#FFFFFF' : '#0F172A',
-                                                letterSpacing: '-0.02em',
-                                                lineHeight: 1.25,
-                                                fontSize: '1.2rem',
-                                                mb: 1.2,
-                                            }}
-                                        >
-                                            {place.title}
-                                        </Typography>
-                                        <Typography
-                                            variant="body2"
-                                            sx={{
-                                                color: isDark ? '#CBD5E1' : '#334155',
+                                                justifyContent: 'flex-start',
+                                                p: 0,
+                                                color: isDark ? '#38BDF8' : '#0284C7',
+                                                fontWeight: 800,
                                                 fontSize: '0.88rem',
-                                                lineHeight: 1.6,
-                                                mb: 2,
+                                                textTransform: 'none',
+                                                textDecoration: 'none',
+                                                '&:hover': {
+                                                    bgcolor: 'transparent',
+                                                    textDecoration: 'underline',
+                                                    color: accentColor,
+                                                },
                                             }}
                                         >
-                                            {place.desc}
-                                        </Typography>
-
-                                        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.8, mb: 2.5 }}>
-                                            {place.tags.map((tag, tIdx) => (
-                                                <Chip
-                                                    key={tIdx}
-                                                    label={tag}
-                                                    size="small"
-                                                    sx={{
-                                                        bgcolor: isDark ? 'rgba(255, 255, 255, 0.06)' : '#F1F5F9',
-                                                        color: isDark ? '#E2E8F0' : '#1E293B',
-                                                        fontWeight: 700,
-                                                        fontSize: '0.74rem',
-                                                        border: isDark ? '1px solid rgba(255,255,255,0.08)' : '1px solid #E2E8F0',
-                                                    }}
-                                                />
-                                            ))}
-                                        </Box>
-                                    </Box>
-
-                                    <Button
-                                        component={Link}
-                                        href={place.linkHref}
-                                        sx={{
-                                            justifyContent: 'flex-start',
-                                            p: 0,
-                                            color: isDark ? '#38BDF8' : '#0284C7',
-                                            fontWeight: 800,
-                                            fontSize: '0.88rem',
-                                            textTransform: 'none',
-                                            textDecoration: 'none',
-                                            '&:hover': {
-                                                bgcolor: 'transparent',
-                                                textDecoration: 'underline',
-                                                color: place.color,
-                                            },
-                                        }}
-                                    >
-                                        {place.linkText}
-                                    </Button>
-                                </CardContent>
-                            </Card>
-                        </Grid>
-                    ))}
+                                            Read Full Guide
+                                        </Button>
+                                    </CardContent>
+                                </Card>
+                            </Grid>
+                        );
+                    })}
                 </Grid>
 
                 {/* Tourism FAQs Section */}
@@ -398,14 +439,14 @@ export default function ExplorePage() {
                             sx={{ bgcolor: 'rgba(245, 158, 11, 0.12)', color: '#F59E0B', fontWeight: 700, mb: 1 }}
                         />
                         <Typography variant="h4" component="h2" sx={{ fontWeight: 900, color: isDark ? '#FFFFFF' : '#0F172A', letterSpacing: '-0.02em', mb: 1 }}>
-                            Honnavar Travel Questions & Answers
+                            Coastal Karnataka Travel Questions & Answers
                         </Typography>
                         <Typography variant="body2" sx={{ color: isDark ? '#CBD5E1' : '#475569' }}>
                             Everything you need to know about sightseeing, permits, routes, and bundled vacation packages.
                         </Typography>
                     </Box>
 
-                    {tourismFaqs.map((faq, fIdx) => (
+                    {TOURISM_FAQS.map((faq, fIdx) => (
                         <Accordion
                             key={fIdx}
                             defaultExpanded={fIdx === 0}

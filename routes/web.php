@@ -258,9 +258,26 @@ Route::get('/services/bookings/{bookingNumber}/print', [\App\Http\Controllers\We
 Route::get('/services/bookings/{bookingNumber}/qr', [\App\Http\Controllers\Web\CustomerServiceBookingController::class, 'qrCode'])->name('services.booking.qr');
 Route::get('/about', fn () => Inertia::render('About'))->name('about');
 Route::get('/about-us', fn () => Inertia::render('About'));
-Route::get('/explore', fn () => Inertia::render('ExplorePage'))->name('explore');
-Route::get('/explore/honnavar', fn () => Inertia::render('ExplorePage'))->name('explore.honnavar');
-Route::get('/explore-honnavar', fn () => Inertia::render('ExplorePage'));
+Route::get('/explore', fn () => Inertia::render('ExplorePage', ['initialTown' => 'all']))->name('explore');
+Route::get('/explore/{town}', function (string $town) {
+    return Inertia::render('ExplorePage', ['initialTown' => $town]);
+})->whereIn('town', ['honnavar', 'kumta', 'bhatkal', 'gokarna'])->name('explore.town');
+Route::get('/explore/{town}/{place}', function (string $town, string $place) {
+    $validPlaces = [
+        'honnavar' => ['sharavathi-backwater', 'mangrove-boardwalk', 'eco-beach', 'joy-n-joy-waterpark', 'apsarakonda', 'samshi-hanging-bridge'],
+        'kumta' => ['mirjan-fort', 'vannalli-beach', 'nirvana-beach'],
+        'bhatkal' => ['murudeshwar-temple', 'lighthouse-bhatkal', 'netrani-island'],
+        'gokarna' => ['om-beach', 'kudle-beach', 'mahabaleshwar-temple', 'yana-caves'],
+    ];
+
+    abort_unless(in_array($place, $validPlaces[$town] ?? [], true), 404);
+
+    return Inertia::render('ExplorePlaceDetail', [
+        'town' => $town,
+        'slug' => $place,
+    ]);
+})->whereIn('town', ['honnavar', 'kumta', 'bhatkal', 'gokarna'])->name('explore.place');
+Route::get('/explore-honnavar', fn () => Inertia::render('ExplorePage', ['initialTown' => 'honnavar']));
 Route::get('/how-it-works', fn () => Inertia::render('HowItWorks'))->name('how-it-works');
 Route::get('/contact', fn () => Inertia::render('Contact'))->name('contact');
 Route::post('/contact', [\App\Http\Controllers\Web\ContactWebController::class, 'store'])
