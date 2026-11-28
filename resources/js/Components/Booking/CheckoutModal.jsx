@@ -125,6 +125,7 @@ export default function CheckoutModal({
         }
     };
     const [billingType, setBillingType] = useState('personal');
+    const [showBusinessGstin, setShowBusinessGstin] = useState(false);
     const [billingName, setBillingName] = useState(activeUser?.name || '');
     const [billingAddress, setBillingAddress] = useState('');
     const [billingStateCode, setBillingStateCode] = useState('29');
@@ -237,19 +238,13 @@ export default function CheckoutModal({
             setErrorMessage('Please review and accept the rental terms before payment.');
             return;
         }
-        if (billingName.trim().length < 2) {
-            setErrorMessage('Please enter a billing name (at least 2 characters).');
+        const effectiveBillingType = showBusinessGstin ? 'business' : 'personal';
+        const effectiveBillingName = (billingName || riderName || activeUser?.name || '').trim();
+        if (effectiveBillingName.length < 2) {
+            setErrorMessage('Please enter your full name (at least 2 characters).');
             return;
         }
-        if (billingAddress.trim().length < 3) {
-            setErrorMessage('Please enter a billing address or town (at least 3 characters, e.g. Kumta).');
-            return;
-        }
-        if (!/^\d{2}$/.test(billingStateCode.trim())) {
-            setErrorMessage('Please enter a valid 2-digit GST state code (e.g. 29 for Karnataka).');
-            return;
-        }
-        if (billingType === 'business' && !/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(billingGstin.trim().toUpperCase())) {
+        if (effectiveBillingType === 'business' && !/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(billingGstin.trim().toUpperCase())) {
             setErrorMessage('Enter a valid-format GSTIN for the business invoice.');
             return;
         }
@@ -384,16 +379,21 @@ export default function CheckoutModal({
             if (booking.held_until && Date.parse(booking.held_until) <= Date.now()) {
                 throw new Error('Your reservation hold has expired. Close this dialog and start a new booking.');
             }
+            const effectiveBillingType = showBusinessGstin ? 'business' : 'personal';
+            const effectiveBillingName = (billingName || riderName || activeUser?.name || 'Customer').trim();
+            const effectiveBillingAddress = (billingAddress || `${pickupStore?.city || pickupStore?.name || 'Honnavar'}, Karnataka`).trim();
+            const effectiveStateCode = (billingStateCode || '29').trim();
+
             const checkoutRes = await apiClient.post(`/bookings/${booking.id}/checkout`, {
                 gateway: gateway,
                 payment_option: paymentOption,
                 accept_rental_terms: acceptedTerms,
                 billing: {
-                    type: billingType,
-                    name: billingName.trim(),
-                    address: billingAddress.trim(),
-                    state_code: billingStateCode.trim(),
-                    ...(billingType === 'business' ? { gstin: billingGstin.trim().toUpperCase() } : {}),
+                    type: effectiveBillingType,
+                    name: effectiveBillingName,
+                    address: effectiveBillingAddress,
+                    state_code: effectiveStateCode,
+                    ...(effectiveBillingType === 'business' ? { gstin: billingGstin.trim().toUpperCase() } : {}),
                 },
             });
 
@@ -909,139 +909,145 @@ export default function CheckoutModal({
                     </Card>
                 )}
 
-                {/* Booking Route Summary Card */}
-                <Card
-                    variant="outlined"
-                    sx={{
-                        mb: 3,
-                        bgcolor: isDark ? 'rgba(255, 255, 255, 0.03)' : '#F8FAFC',
-                        borderColor: isDark ? 'rgba(255, 255, 255, 0.1)' : '#E2E8F0',
-                        borderRadius: 2,
-                    }}
-                >
-                    <CardContent sx={{ p: 2, '&:last-child': { pb: 2 } }}>
-                        <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 1, color: isDark ? '#F8FAFC' : '#0F172A' }}>
-                            Trip Details
-                        </Typography>
-                        <Stack spacing={0.8}>
-                            <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                                <Typography variant="caption" color="text.secondary">
-                                    Pickup Location:
-                                </Typography>
-                                <Typography variant="caption" sx={{ fontWeight: 600, color: isDark ? '#E2E8F0' : '#0F172A' }}>
-                                    {pickupStore.name} ({startDate})
-                                </Typography>
-                            </Box>
-                            <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                                <Typography variant="caption" color="text.secondary">
-                                    Return Location:
-                                </Typography>
-                                <Typography variant="caption" sx={{ fontWeight: 600, color: isDark ? '#E2E8F0' : '#0F172A' }}>
-                                    {returnStore.name} ({endDate})
-                                </Typography>
-                            </Box>
-                            {selectedAddons.length > 0 && (
-                                <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                                    <Typography variant="caption" color="text.secondary">
-                                        Add-ons:
-                                    </Typography>
-                                    <Typography variant="caption" sx={{ fontWeight: 600, color: isDark ? '#E2E8F0' : '#0F172A' }}>
-                                        {selectedAddons.map((a) => `${a.addon_type} (${a.quantity})`).join(', ')}
-                                    </Typography>
-                                </Box>
+                {/* Hotel delivery address inputs only if hotel-delivery is selected on page presentation */}
+                {presentation === 'page' && (pickupPoint?.slug === 'hotel-delivery' || returnPoint?.slug === 'hotel-delivery') && (
+                    <Card variant="outlined" sx={{ mb: 2, p: 2, borderRadius: 2 }}>
+                        <Stack spacing={1.5}>
+                            {pickupPoint?.slug === 'hotel-delivery' && (
+                                <TextField
+                                    fullWidth
+                                    required
+                                    size="small"
+                                    label="Hotel name / exact pickup address"
+                                    value={pickupDetails}
+                                    disabled={Boolean(heldBooking)}
+                                    onChange={(event) => setPickupDetails(event.target.value)}
+                                    inputProps={{ maxLength: 255 }}
+                                />
+                            )}
+                            {returnPoint?.slug === 'hotel-delivery' && (
+                                <TextField
+                                    fullWidth
+                                    required
+                                    size="small"
+                                    label="Hotel name / exact return address"
+                                    value={returnDetails}
+                                    disabled={Boolean(heldBooking)}
+                                    onChange={(event) => setReturnDetails(event.target.value)}
+                                    inputProps={{ maxLength: 255 }}
+                                />
                             )}
                         </Stack>
-                    </CardContent>
-                </Card>
+                    </Card>
+                )}
 
-                <Card
-                    variant="outlined"
-                    sx={{
-                        borderRadius: 2,
-                        mb: 2,
-                        p: 2,
-                        bgcolor: isDark ? 'rgba(255, 255, 255, 0.02)' : '#FFFFFF',
-                        borderColor: isDark ? 'rgba(255, 255, 255, 0.1)' : '#E2E8F0',
-                    }}
-                >
-                    <Typography variant="subtitle1" fontWeight={800} sx={{ mb: 1 }}>
-                        Pickup and return locations
-                    </Typography>
-                    <Stack spacing={2}>
-                        {(pickupPointsQuery.isError || returnPointsQuery.isError) && <Alert severity="error">
-                            Unable to load pickup points. Retry after checking the connection.
-                        </Alert>}
-                        {!pickupPointsQuery.isLoading && !returnPointsQuery.isLoading && !hasPointOptions && <Alert severity="warning">
-                            Pickup points are not published for both selected branches yet. Booking cannot continue until staff enables them.
-                        </Alert>}
-                        <TextField fullWidth select label={`Pickup point — ${pickupStore?.city || pickupStore?.name}`}
-                            value={pickupPointId} disabled={Boolean(heldBooking) || !hasPointOptions}
-                            onChange={(event) => { setPickupPointId(event.target.value); setPickupDetails(''); }}>
-                            {pickupPoints.map((point) => <MenuItem key={point.id} value={String(point.id)}>{point.name} {point.pickup_fee == null ? '(charge pending)' : `(+₹${Number(point.pickup_fee).toFixed(2)})`}</MenuItem>)}
-                        </TextField>
-                        {pickupPoint?.slug === 'hotel-delivery' && <TextField
-                            fullWidth required label="Hotel name / exact pickup address" value={pickupDetails}
-                            disabled={Boolean(heldBooking)} onChange={(event) => setPickupDetails(event.target.value)}
-                            inputProps={{ maxLength: 255 }} />}
-                        <TextField fullWidth select label={`Return point — ${returnStore?.city || returnStore?.name}`}
-                            value={returnPointId} disabled={Boolean(heldBooking) || !hasPointOptions}
-                            onChange={(event) => { setReturnPointId(event.target.value); setReturnDetails(''); }}>
-                            {returnPoints.map((point) => <MenuItem key={point.id} value={String(point.id)}>{point.name} {point.return_fee == null ? '(charge pending)' : `(+₹${Number(point.return_fee).toFixed(2)})`}</MenuItem>)}
-                        </TextField>
-                        {returnPoint?.slug === 'hotel-delivery' && <TextField
-                            fullWidth required label="Hotel name / exact return address" value={returnDetails}
-                            disabled={Boolean(heldBooking)} onChange={(event) => setReturnDetails(event.target.value)}
-                            inputProps={{ maxLength: 255 }} />}
-                        <Alert severity="info">
-                            Each location has its own pickup and return charge. Configured fees are
-                            included in the final rental quote before payment. Locations with pending fees
-                            cannot be booked online until the branch sets an amount (₹0 only when free).
-                        </Alert>
-                    </Stack>
-                </Card>
-                {heldBooking && finalQuote && <Alert severity="info" sx={{ mb: 2 }}>
-                    Pickup-point fee: ₹{Number(finalQuote.pickup_fee_amount || 0).toLocaleString('en-IN')} ·
-                    Return-point fee: ₹{Number(finalQuote.return_fee_amount || 0).toLocaleString('en-IN')} ·
-                    Total location fees: ₹{Number(finalQuote.location_fee_amount || 0).toLocaleString('en-IN')}.
-                    These are included in the confirmed booking total alongside any inter-branch fee.
-                </Alert>}
-                {/* Capture billing details before gateway initiation; server locks these on first checkout. */}
-                <Card
-                    variant="outlined"
-                    sx={{
-                        mb: 3,
-                        p: 2,
-                        borderRadius: 2,
-                        bgcolor: isDark ? 'rgba(255, 255, 255, 0.02)' : '#FFFFFF',
-                        borderColor: isDark ? 'rgba(255, 255, 255, 0.1)' : '#E2E8F0',
-                    }}
-                >
-                    <Typography variant="subtitle1" fontWeight={800} sx={{ mb: 1 }}>
-                        Billing details
-                    </Typography>
-                    <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                        These details will be saved with your booking and locked when payment starts.
-                        A GST tax invoice is available only after the supplier's GST settings and invoice issuance are configured.
-                    </Typography>
-                    <RadioGroup row value={billingType} onChange={(e) => setBillingType(e.target.value)}>
-                        <FormControlLabel value="personal" control={<Radio />} label="Personal" />
-                        <FormControlLabel value="business" control={<Radio />} label="Business (GSTIN)" />
-                    </RadioGroup>
-                    <Stack spacing={1.5} sx={{ mt: 1.5 }}>
-                        <TextField size="small" required fullWidth label={billingType === 'business' ? 'Registered business name' : 'Billing name'}
-                            value={billingName} onChange={(e) => setBillingName(e.target.value)} inputProps={{ maxLength: 150 }} />
-                        <TextField size="small" required fullWidth multiline minRows={2} label="Full billing address"
-                            placeholder="e.g. Kumta, Karnataka"
-                            helperText="City, street or town name (at least 3 characters)"
-                            value={billingAddress} onChange={(e) => setBillingAddress(e.target.value)} inputProps={{ maxLength: 500 }} />
-                        <TextField size="small" required fullWidth label="GST state code (2 digits)" helperText="For example, Karnataka = 29. Used to verify GSTIN state; does not determine place of supply."
-                            value={billingStateCode} onChange={(e) => setBillingStateCode(e.target.value.replace(/\D/g, '').slice(0, 2))} inputProps={{ inputMode: 'numeric', maxLength: 2 }} />
-                        {billingType === 'business' && (
-                            <TextField size="small" required fullWidth label="Business GSTIN" helperText="Format is checked here; registration validity is not verified."
-                                value={billingGstin} onChange={(e) => setBillingGstin(e.target.value.toUpperCase().slice(0, 15))} inputProps={{ maxLength: 15 }} />
-                        )}
-                    </Stack>
-                </Card>
+                {/* Dialog-only Trip Details & Pickup/Return selectors */}
+                {presentation !== 'page' && (
+                    <>
+                        <Card
+                            variant="outlined"
+                            sx={{
+                                mb: 3,
+                                bgcolor: isDark ? 'rgba(255, 255, 255, 0.03)' : '#F8FAFC',
+                                borderColor: isDark ? 'rgba(255, 255, 255, 0.1)' : '#E2E8F0',
+                                borderRadius: 2,
+                            }}
+                        >
+                            <CardContent sx={{ p: 2, '&:last-child': { pb: 2 } }}>
+                                <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 1, color: isDark ? '#F8FAFC' : '#0F172A' }}>
+                                    Trip Details
+                                </Typography>
+                                <Stack spacing={0.8}>
+                                    <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+                                        <Typography variant="caption" color="text.secondary">Pickup Location:</Typography>
+                                        <Typography variant="caption" sx={{ fontWeight: 600, color: isDark ? '#E2E8F0' : '#0F172A' }}>
+                                            {pickupStore.name} ({startDate})
+                                        </Typography>
+                                    </Box>
+                                    <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+                                        <Typography variant="caption" color="text.secondary">Return Location:</Typography>
+                                        <Typography variant="caption" sx={{ fontWeight: 600, color: isDark ? '#E2E8F0' : '#0F172A' }}>
+                                            {returnStore.name} ({endDate})
+                                        </Typography>
+                                    </Box>
+                                </Stack>
+                            </CardContent>
+                        </Card>
+
+                        <Card
+                            variant="outlined"
+                            sx={{
+                                borderRadius: 2,
+                                mb: 2,
+                                p: 2,
+                                bgcolor: isDark ? 'rgba(255, 255, 255, 0.02)' : '#FFFFFF',
+                                borderColor: isDark ? 'rgba(255, 255, 255, 0.1)' : '#E2E8F0',
+                            }}
+                        >
+                            <Typography variant="subtitle1" fontWeight={800} sx={{ mb: 1 }}>
+                                Pickup and return locations
+                            </Typography>
+                            <Stack spacing={2}>
+                                {(pickupPointsQuery.isError || returnPointsQuery.isError) && <Alert severity="error">Unable to load pickup points.</Alert>}
+                                <TextField fullWidth select label={`Pickup point — ${pickupStore?.city || pickupStore?.name}`}
+                                    value={pickupPointId} disabled={Boolean(heldBooking) || !hasPointOptions}
+                                    onChange={(event) => { setPickupPointId(event.target.value); setPickupDetails(''); }}>
+                                    {pickupPoints.map((point) => <MenuItem key={point.id} value={String(point.id)}>{point.name} {point.pickup_fee == null ? '(charge pending)' : `(+₹${Number(point.pickup_fee).toFixed(2)})`}</MenuItem>)}
+                                </TextField>
+                                <TextField fullWidth select label={`Return point — ${returnStore?.city || returnStore?.name}`}
+                                    value={returnPointId} disabled={Boolean(heldBooking) || !hasPointOptions}
+                                    onChange={(event) => { setReturnPointId(event.target.value); setReturnDetails(''); }}>
+                                    {returnPoints.map((point) => <MenuItem key={point.id} value={String(point.id)}>{point.name} {point.return_fee == null ? '(charge pending)' : `(+₹${Number(point.return_fee).toFixed(2)})`}</MenuItem>)}
+                                </TextField>
+                            </Stack>
+                        </Card>
+                    </>
+                )}
+
+                {/* Compact Optional Business GSTIN Toggle */}
+                <Box sx={{ mb: 2.5 }}>
+                    <Button
+                        size="small"
+                        type="button"
+                        onClick={() => {
+                            const next = !showBusinessGstin;
+                            setShowBusinessGstin(next);
+                            setBillingType(next ? 'business' : 'personal');
+                        }}
+                        sx={{
+                            px: 0,
+                            textTransform: 'none',
+                            fontWeight: 750,
+                            fontSize: '0.82rem',
+                            color: isDark ? '#38BDF8' : '#0F766E',
+                        }}
+                    >
+                        {showBusinessGstin ? '− Remove Business GSTIN' : '+ Add Business GSTIN (Optional)'}
+                    </Button>
+                    <Collapse in={showBusinessGstin}>
+                        <Stack spacing={1.5} sx={{ mt: 1.5, p: 2, borderRadius: 2, border: 1, borderColor: isDark ? 'rgba(255,255,255,0.1)' : '#E2E8F0' }}>
+                            <TextField
+                                size="small"
+                                required
+                                fullWidth
+                                label="Registered Company Name"
+                                value={billingName}
+                                onChange={(e) => setBillingName(e.target.value)}
+                                inputProps={{ maxLength: 150 }}
+                            />
+                            <TextField
+                                size="small"
+                                required
+                                fullWidth
+                                label="Business GSTIN"
+                                placeholder="29ABCDE1234F1Z5"
+                                value={billingGstin}
+                                onChange={(e) => setBillingGstin(e.target.value.toUpperCase().slice(0, 15))}
+                                inputProps={{ maxLength: 15 }}
+                            />
+                        </Stack>
+                    </Collapse>
+                </Box>
 
                 {!heldBooking && (
                     <Alert severity="info" sx={{ mb: 2 }}>

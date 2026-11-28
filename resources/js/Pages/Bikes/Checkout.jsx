@@ -551,7 +551,7 @@ export default function BikeCheckout({
                     onClick={triggerMobilePay}
                     className="h-11 px-6 rounded-xl font-bold text-sm bg-amber-500 hover:bg-amber-600 text-slate-950 shadow-sm shrink-0"
                 >
-                    Pay Now →
+                    Reserve &amp; Pay →
                 </button>
             </div>
         </AppLayout>
