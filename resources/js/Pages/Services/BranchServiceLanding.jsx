@@ -473,7 +473,7 @@ export default function BranchServiceLanding({
             <Box
                 component="nav"
                 aria-label="Mobile breadcrumb"
-                className="px-3 py-2 text-xs flex items-center gap-1.5 border-b md:hidden"
+                className="px-3.5 py-2 text-xs flex items-center gap-1.5 border-b md:hidden"
                 sx={{
                     bgcolor: isDark ? 'rgba(15, 23, 42, 0.7)' : 'rgba(248, 250, 252, 0.7)',
                     borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#F1F5F9',
@@ -493,9 +493,30 @@ export default function BranchServiceLanding({
                 </Typography>
             </Box>
 
+            {/* MOBILE HERO TITLE & TRUST MICRO-STRIP (< 768px) */}
+            <Box className="px-3.5 pt-3 pb-2 md:hidden">
+                <Typography
+                    component="h1"
+                    className="text-[21px] font-extrabold tracking-tight leading-tight"
+                    sx={{ color: isDark ? '#F8FAFC' : '#0F172A' }}
+                >
+                    Self-Drive Bike Rentals in {branch.city || branch.name}
+                </Typography>
+                <Box
+                    className="mt-1 flex items-center flex-wrap gap-2 text-[11px] font-medium"
+                    sx={{ color: isDark ? '#34D399' : '#047857' }}
+                >
+                    <span>✓ ₹0 Deposit</span>
+                    <span>·</span>
+                    <span>✓ 2 Free Helmets</span>
+                    <span>·</span>
+                    <span>✓ Instant Booking</span>
+                </Box>
+            </Box>
+
             {/* MOBILE FULL BOOKING FORM (< 768px) */}
             <Box
-                className="mx-3 mt-3 p-3.5 rounded-2xl border shadow-sm md:hidden"
+                className="mx-3.5 mt-1 p-3.5 rounded-2xl border shadow-sm md:hidden"
                 sx={{
                     bgcolor: isDark ? '#131D2F' : '#FFFFFF',
                     borderColor: isDark ? 'rgba(255, 255, 255, 0.1)' : '#E2E8F0',
@@ -2139,15 +2160,14 @@ export default function BranchServiceLanding({
                     </Box>
 
                     {/* Mobile Swipeable Scenic Rides (< 768px) */}
-                    <Box className="flex md:hidden overflow-x-auto snap-x gap-3 no-scrollbar pb-2">
+                    <Box className="flex md:hidden overflow-x-auto snap-x snap-mandatory gap-3 px-3.5 -mx-2 pb-2 no-scrollbar">
                         {localDestinations.map((dest, idx) => (
                             <Paper
                                 key={idx}
                                 elevation={0}
-                                className="min-w-[260px] snap-start shrink-0"
+                                className="w-[265px] shrink-0 snap-start rounded-2xl"
                                 sx={{
                                     p: 2,
-                                    borderRadius: 3,
                                     bgcolor: isDark ? '#131D2F' : '#FFFFFF',
                                     border: 1,
                                     borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#E2E8F0',
@@ -2191,7 +2211,8 @@ export default function BranchServiceLanding({
                         ))}
                     </Box>
 
-                    <Grid container spacing={3} className="hidden md:flex">
+                    <Box className="hidden md:block">
+                        <Grid container spacing={3}>
                         {localDestinations.map((dest, idx) => (
                             <Grid key={idx} size={{ xs: 12, sm: 6, md: 4 }}>
                                 <Paper
@@ -2246,7 +2267,8 @@ export default function BranchServiceLanding({
                                 </Paper>
                             </Grid>
                         ))}
-                    </Grid>
+                        </Grid>
+                    </Box>
                 </Box>
             </Box>
 
@@ -2410,7 +2432,7 @@ export default function BranchServiceLanding({
                             </Box>
 
                             {/* Mobile 2x2 Compact Inclusions Pill Grid (< 768px) */}
-                            <Box className="grid grid-cols-2 gap-2 md:hidden">
+                            <Box className="grid grid-cols-2 gap-2.5 md:hidden">
                                 {(service.inclusions || [
                                     { title: '2 Clean ISI Helmets', desc: 'Sanitized helmets for rider and pillion included with every rental.' },
                                     { title: 'Comprehensive Insurance', desc: 'Covered under commercial fleet insurance policies.' },
@@ -2420,10 +2442,10 @@ export default function BranchServiceLanding({
                                     <Paper
                                         key={i}
                                         elevation={0}
+                                        className="rounded-2xl"
                                         sx={{
-                                            px: 1.25,
-                                            py: 1,
-                                            borderRadius: 2.5,
+                                            px: 1.5,
+                                            py: 1.25,
                                             bgcolor: isDark ? '#131D2F' : '#F8FAFC',
                                             border: 1,
                                             borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#E2E8F0',
@@ -2433,14 +2455,15 @@ export default function BranchServiceLanding({
                                         }}
                                     >
                                         <CheckCircleIcon sx={{ color: '#10B981', fontSize: 16, flexShrink: 0 }} />
-                                        <Typography variant="caption" sx={{ fontWeight: 750, color: isDark ? '#F8FAFC' : '#0F172A', fontSize: '0.72rem', lineHeight: 1.25 }}>
+                                        <Typography variant="caption" noWrap sx={{ fontWeight: 750, color: isDark ? '#F8FAFC' : '#0F172A', fontSize: '0.72rem' }}>
                                             {inc.title}
                                         </Typography>
                                     </Paper>
                                 ))}
                             </Box>
 
-                            <Grid container spacing={2} className="hidden md:flex">
+                            <Box className="hidden md:block">
+                                <Grid container spacing={2}>
                                 {(service.inclusions || [
                                     { title: '2 Clean ISI Helmets', desc: 'Sanitized helmets for rider and pillion included with every rental.' },
                                     { title: 'Comprehensive Insurance', desc: 'Covered under commercial fleet insurance policies.' },
@@ -2471,7 +2494,8 @@ export default function BranchServiceLanding({
                                         </Paper>
                                     </Grid>
                                 ))}
-                            </Grid>
+                                </Grid>
+                            </Box>
 
                             {/* Rental Safety Rules */}
                             <Paper

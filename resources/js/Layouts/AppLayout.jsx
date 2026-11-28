@@ -581,7 +581,7 @@ export default function AppLayout({ children, fullWidth = false, noFooterMargin 
             >
                 {mobileHeaderTitle && (
                     <Box
-                        className="flex md:hidden h-14 px-3 items-center justify-between gap-2"
+                        className="flex md:hidden h-16 px-3.5 items-center justify-between gap-2"
                         sx={{ width: '100%' }}
                     >
                         <Box
@@ -594,7 +594,7 @@ export default function AppLayout({ children, fullWidth = false, noFooterMargin 
                                 component="img"
                                 src="/images/whizwheel-logo.png"
                                 alt="G.K. WhizWheel"
-                                className="h-8 w-auto object-contain"
+                                className="h-10 sm:h-11 w-auto max-w-[165px] object-contain shrink-0"
                             />
                         </Box>
 
