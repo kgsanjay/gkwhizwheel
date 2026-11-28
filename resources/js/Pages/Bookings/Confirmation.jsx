@@ -1,56 +1,47 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Head, Link } from '@inertiajs/react';
-import AppLayout from '../../Layouts/AppLayout';
-import { useColorMode } from '../../theme/ColorModeContext';
 import {
     Box,
-    Typography,
-    Grid,
-    Card,
-    CardContent,
     Button,
     Chip,
-    Divider,
-    Paper,
-    Stack,
-    Table,
-    TableBody,
-    TableCell,
-    TableRow,
-    Alert,
+    Collapse,
     Container,
+    Divider,
+    Grid,
+    Paper,
+    Typography,
 } from '@mui/material';
-import CheckCircleIcon from '@mui/icons-material/CheckCircle';
-import TwoWheelerIcon from '@mui/icons-material/TwoWheeler';
-import LocationOnIcon from '@mui/icons-material/LocationOn';
-import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
-import AccessTimeIcon from '@mui/icons-material/AccessTime';
-import ReceiptLongIcon from '@mui/icons-material/ReceiptLong';
-import DescriptionIcon from '@mui/icons-material/Description';
-import PrintIcon from '@mui/icons-material/Print';
-import DownloadIcon from '@mui/icons-material/Download';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
-import VerifiedUserIcon from '@mui/icons-material/VerifiedUser';
-import BadgeIcon from '@mui/icons-material/Badge';
-import PhoneIcon from '@mui/icons-material/Phone';
+import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import DirectionsIcon from '@mui/icons-material/Directions';
-import PersonOutlineIcon from '@mui/icons-material/PersonOutlined';
-import AccountBalanceWalletIcon from '@mui/icons-material/AccountBalanceWallet';
+import DownloadIcon from '@mui/icons-material/Download';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import LocationOnIcon from '@mui/icons-material/LocationOn';
 import QrCode2Icon from '@mui/icons-material/QrCode2';
+import ReceiptLongIcon from '@mui/icons-material/ReceiptLong';
+import TwoWheelerIcon from '@mui/icons-material/TwoWheeler';
+import WhatsAppIcon from '@mui/icons-material/WhatsApp';
+import AppLayout from '../../Layouts/AppLayout';
+import { useColorMode } from '../../theme/ColorModeContext';
 import { computeRentalSlot } from '../../utils/rentalSlot';
 
-const formatInr = (value) =>
+const formatInr = (value, decimals = 2) =>
     `₹${Number(value || 0).toLocaleString('en-IN', {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals,
     })}`;
+
+const formatShortDay = (dateStr) => {
+    if (!dateStr) return '—';
+    const d = new Date(`${dateStr}T00:00:00`);
+    if (Number.isNaN(d.getTime())) return dateStr;
+    return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' });
+};
 
 const formatStoreAddress = (store) => {
     const parts = [store?.address_line, store?.city].filter(Boolean);
-    const deduped = parts.filter((part, idx) => {
-        if (idx === 0) return true;
-        return !parts[0].toLowerCase().includes(part.toLowerCase());
-    });
+    const deduped = parts.filter((part, idx) => idx === 0 || !parts[0].toLowerCase().includes(part.toLowerCase()));
     const base = deduped.join(', ');
     if (store?.pincode && !base.includes(String(store.pincode))) {
         return `${base} - ${store.pincode}`;
@@ -58,40 +49,22 @@ const formatStoreAddress = (store) => {
     return base || 'Honnavar, Karnataka';
 };
 
-const formatDateTime = (iso) => {
-    if (!iso) return '';
-    try {
-        return new Date(iso).toLocaleString('en-IN', {
-            day: '2-digit',
-            month: 'short',
-            year: 'numeric',
-            hour: '2-digit',
-            minute: '2-digit',
-        });
-    } catch {
-        return iso;
-    }
-};
-
 export default function BookingConfirmation({ booking, qrDataUri }) {
     const { mode } = useColorMode();
     const isDark = mode === 'dark';
+    const [copied, setCopied] = useState(false);
+    const [showMobileTax, setShowMobileTax] = useState(false);
+    const [showDesktopTax, setShowDesktopTax] = useState(false);
 
     const bike = booking.bike || {};
     const pickupStore = booking.pickup_store || {};
     const returnStore = booking.return_store || {};
-    const addons = booking.addons || [];
-    const payments = booking.payments || [];
     const breakdown = booking.price_breakdown_json || {};
     const gst = booking.bike_gst || breakdown.bike_gst || null;
     const billing = booking.billing || breakdown.checkout_billing || null;
 
-    const latestPayment = payments.find((p) => p.status === 'success') || payments[0] || null;
-    const paymentMethodLabel = (latestPayment?.method || latestPayment?.payment_method || 'phonepe').toUpperCase();
     const isConfirmed = ['confirmed', 'handed_over', 'returned', 'completed'].includes(booking.status);
     const isAwaitingPayment = ['held', 'pending_payment'].includes(booking.status);
-    const isOneWay = pickupStore.id && returnStore.id && pickupStore.id !== returnStore.id;
-    const isElectric = bike.fuel_type === 'electric';
 
     const rentalSlot = computeRentalSlot(
         booking.start_date,
@@ -100,95 +73,232 @@ export default function BookingConfirmation({ booking, qrDataUri }) {
         breakdown.return_time || '08:00'
     );
     const days = rentalSlot.days;
-    const hours = rentalSlot.hours;
     const pickupTime = rentalSlot.pickupTime12;
     const returnTime = rentalSlot.returnTime12;
-    const locationFee = Number(booking.location_fee_amount ?? breakdown.location_fee_amount ?? 0);
+
     const totalAmount = Number(booking.total_amount || 0);
     const paidAmount = Number(booking.paid_amount || 0);
     const balanceDue = Number(booking.balance_due ?? Math.max(0, totalAmount - paidAmount));
     const depositAmount = Number(booking.deposit_amount || 0);
     const hasConfiguredGst = gst?.status === 'configured';
     const gstRate = Number(gst?.gst_rate_percent || 18);
-    const halfGstRate = gstRate / 2;
+    const halfGstRate = (gstRate / 2).toFixed(gstRate % 2 === 0 ? 0 : 1);
+    const taxableAmount = Number(gst?.taxable_amount ?? breakdown.base_amount ?? totalAmount);
+    const cgstAmount = Number(gst?.cgst_amount ?? 0);
+    const sgstAmount = Number(gst?.sgst_amount ?? 0);
 
-    // Consistent theme tokens matching Checkout.jsx
+    const vehicleName = `${bike.brand || 'GK'} ${bike.model_name || bike.name || 'Rental Bike'}`;
+    const regNumber = bike.registration_number || 'RTO Verified';
+    const pickupCity = pickupStore.city || pickupStore.name || 'Honnavar Hub';
+    const directionsUrl = pickupStore.latitude && pickupStore.longitude
+        ? `https://www.google.com/maps/dir/?api=1&destination=${pickupStore.latitude},${pickupStore.longitude}`
+        : `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(formatStoreAddress(pickupStore))}`;
+    const whatsappUrl = `https://wa.me/91${(pickupStore.phone || '8660989586').replace(/\D/g, '')}?text=${encodeURIComponent(`Hi GK WhizWheel ${pickupCity} Hub, regarding my booking ${booking.booking_reference}.`)}`;
+
+    const handleCopyRef = () => {
+        if (typeof navigator !== 'undefined' && navigator.clipboard) {
+            navigator.clipboard.writeText(booking.booking_reference || '');
+            setCopied(true);
+            setTimeout(() => setCopied(false), 1800);
+        }
+    };
+
     const surfaceBg = isDark ? '#131D2F' : '#FFFFFF';
     const subtleBg = isDark ? 'rgba(255, 255, 255, 0.03)' : '#F8FAFC';
     const borderCol = isDark ? 'rgba(255, 255, 255, 0.1)' : '#E2E8F0';
-    const rowBorderCol = isDark ? 'rgba(255, 255, 255, 0.06)' : '#F1F5F9';
     const textPrimary = isDark ? '#F8FAFC' : '#0F172A';
     const textSecondary = isDark ? '#94A3B8' : '#64748B';
-    const textMuted = isDark ? '#CBD5E1' : '#334155';
-
-    const cellBase = {
-        py: 1.1,
-        px: 0,
-        borderColor: rowBorderCol,
-        fontSize: '0.86rem',
-    };
 
     return (
         <AppLayout>
             <Head title={`Booking ${booking.booking_reference} | GK WhizWheel`} />
 
+            {/* MOBILE BREADCRUMB BAR (< 768px) */}
+            <nav className="md:hidden px-3.5 py-2 text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5 border-b border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/60 overflow-x-auto whitespace-nowrap">
+                <Link href="/" className="hover:text-slate-800 dark:hover:text-white">Home</Link>
+                <span>›</span>
+                <Link href="/account" className="hover:text-slate-800 dark:hover:text-white">My Bookings</Link>
+                <span>›</span>
+                <span className="font-semibold text-slate-900 dark:text-white">{booking.booking_reference}</span>
+            </nav>
+
+            {/* MOBILE BOARDING PASS VIEW (< 768px) */}
+            <Box className="md:hidden px-3.5 pt-3 pb-24 space-y-3 bg-slate-50 dark:bg-[#0B1120] min-h-screen">
+                {/* Unified Mobile Boarding Pass Card */}
+                <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+                    {/* Emerald Status Header */}
+                    <div className={`px-4 py-3 flex items-center justify-between gap-2 ${isConfirmed ? 'bg-emerald-600 text-white' : 'bg-amber-500 text-slate-950'}`}>
+                        <div className="flex items-center gap-2 min-w-0">
+                            <CheckCircleIcon sx={{ fontSize: 20 }} />
+                            <span className="font-extrabold text-sm truncate">
+                                {isConfirmed ? 'Booking Confirmed' : isAwaitingPayment ? 'Payment Pending' : 'Booking Update'}
+                            </span>
+                        </div>
+                        <button
+                            type="button"
+                            onClick={handleCopyRef}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/20 hover:bg-white/30 text-xs font-extrabold shrink-0"
+                        >
+                            <span>#{booking.booking_reference}</span>
+                            <ContentCopyIcon sx={{ fontSize: 13 }} />
+                            {copied && <span className="text-[10px]">Copied!</span>}
+                        </button>
+                    </div>
+
+                    {/* Centered Handover QR Code */}
+                    <div className="p-4 flex flex-col items-center text-center border-b border-dashed border-slate-200 dark:border-slate-800">
+                        <div className="w-40 h-40 p-2.5 bg-white rounded-2xl border border-slate-200 flex items-center justify-center">
+                            {qrDataUri ? (
+                                <img
+                                    src={qrDataUri}
+                                    alt={`Pickup QR for ${booking.booking_reference}`}
+                                    className="w-full h-full object-contain"
+                                />
+                            ) : (
+                                <QrCode2Icon sx={{ fontSize: 72, color: '#94A3B8' }} />
+                            )}
+                        </div>
+                        <p className="mt-2.5 text-xs font-semibold text-slate-600 dark:text-slate-300">
+                            Show at {pickupCity} for instant key handover
+                        </p>
+                    </div>
+
+                    {/* Compact Vehicle & Trip Strip */}
+                    <div className="p-3.5 space-y-2 border-b border-slate-100 dark:border-slate-800">
+                        <div className="flex items-center justify-between gap-2">
+                            <span className="text-sm font-extrabold text-slate-900 dark:text-white truncate">
+                                {vehicleName}
+                            </span>
+                            <span className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-[11px] font-bold text-slate-700 dark:text-slate-200 shrink-0">
+                                {regNumber}
+                            </span>
+                        </div>
+                        <div className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                            {formatShortDay(booking.start_date)}, {pickupTime} → {formatShortDay(booking.end_date)}, {returnTime} ({days} Day{days > 1 ? 's' : ''})
+                        </div>
+                        <div className="flex items-center justify-between gap-2 text-xs">
+                            <span className="text-slate-500 dark:text-slate-400 truncate flex items-center gap-1">
+                                <LocationOnIcon sx={{ fontSize: 15, color: '#0D9488' }} />
+                                {pickupStore.name || pickupCity}
+                            </span>
+                            <a
+                                href={directionsUrl}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="font-bold text-teal-700 dark:text-sky-400 shrink-0"
+                            >
+                                Directions ↗
+                            </a>
+                        </div>
+                    </div>
+
+                    {/* 2-Column Payment Summary Footer */}
+                    <div className="grid grid-cols-2 divide-x divide-slate-100 dark:divide-slate-800 bg-slate-50/60 dark:bg-slate-800/40">
+                        <div className="p-3 text-center">
+                            <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Paid Online</div>
+                            <div className="text-base font-black text-emerald-600 dark:text-emerald-400">
+                                {formatInr(paidAmount, 0)}
+                            </div>
+                        </div>
+                        <div className="p-3 text-center">
+                            <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Balance at Pickup</div>
+                            <div className="text-base font-black text-amber-600 dark:text-amber-400">
+                                {formatInr(balanceDue, 0)}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Collapsible Tax Breakup & Invoice */}
+                <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden">
+                    <button
+                        type="button"
+                        onClick={() => setShowMobileTax((v) => !v)}
+                        className="w-full px-4 py-3 flex items-center justify-between text-xs font-bold text-slate-800 dark:text-slate-200"
+                    >
+                        <span>View Tax Breakup &amp; Invoice</span>
+                        <ExpandMoreIcon sx={{ fontSize: 18, transform: showMobileTax ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s' }} />
+                    </button>
+                    <Collapse in={showMobileTax}>
+                        <div className="px-4 pb-3.5 pt-1 border-t border-slate-100 dark:border-slate-800 space-y-1.5 text-xs">
+                            <div className="flex justify-between">
+                                <span className="text-slate-500 dark:text-slate-400">Taxable Base</span>
+                                <span className="font-bold text-slate-900 dark:text-white">{formatInr(taxableAmount)}</span>
+                            </div>
+                            {hasConfiguredGst && (
+                                <>
+                                    <div className="flex justify-between">
+                                        <span className="text-slate-500 dark:text-slate-400">CGST ({halfGstRate}%)</span>
+                                        <span className="font-bold text-emerald-600 dark:text-emerald-400">{formatInr(cgstAmount)}</span>
+                                    </div>
+                                    <div className="flex justify-between">
+                                        <span className="text-slate-500 dark:text-slate-400">SGST ({halfGstRate}%)</span>
+                                        <span className="font-bold text-emerald-600 dark:text-emerald-400">{formatInr(sgstAmount)}</span>
+                                    </div>
+                                </>
+                            )}
+                            <div className="flex justify-between pt-1 border-t border-slate-100 dark:border-slate-800">
+                                <span className="font-bold text-slate-700 dark:text-slate-200">Total Fare</span>
+                                <span className="font-black text-slate-900 dark:text-white">{formatInr(totalAmount)}</span>
+                            </div>
+                            {billing?.name && (
+                                <div className="flex justify-between pt-1 text-[11px] text-slate-500 dark:text-slate-400">
+                                    <span>Billed To</span>
+                                    <span className="font-semibold text-slate-700 dark:text-slate-200">{billing.name}</span>
+                                </div>
+                            )}
+                        </div>
+                    </Collapse>
+                </div>
+
+                {/* Mobile Action Buttons */}
+                <div className="grid grid-cols-2 gap-2.5">
+                    {isConfirmed && (
+                        <a
+                            href={`/bookings/${booking.id}/voucher`}
+                            download
+                            className="h-11 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm"
+                        >
+                            <DownloadIcon sx={{ fontSize: 16 }} />
+                            Download Voucher PDF
+                        </a>
+                    )}
+                    <a
+                        href={whatsappUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className={`h-11 px-3 rounded-xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 font-bold text-xs flex items-center justify-center gap-1.5 ${!isConfirmed ? 'col-span-2' : ''}`}
+                    >
+                        <WhatsAppIcon sx={{ fontSize: 16 }} />
+                        WhatsApp Support
+                    </a>
+                </div>
+            </Box>
+
+            {/* DESKTOP VIEW (>= 768px) */}
             <Box
                 component="main"
+                className="hidden md:block"
                 sx={{
                     bgcolor: isDark ? '#0B1120' : '#F8FAFC',
                     minHeight: '90vh',
-                    py: { xs: 3, md: 4.5 },
+                    py: 4.5,
                 }}
             >
-                <Container maxWidth="lg" sx={{ px: { xs: 2, sm: 3 } }}>
-                    {/* Top Navigation & Primary Document Actions */}
-                    <Box
-                        sx={{
-                            mb: 3,
-                            display: 'flex',
-                            flexDirection: { xs: 'column', sm: 'row' },
-                            justifyContent: 'space-between',
-                            alignItems: { xs: 'stretch', sm: 'center' },
-                            gap: 1.5,
-                        }}
-                    >
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
-                            <Button
-                                component={Link}
-                                href="/account"
-                                startIcon={<ArrowBackIcon />}
-                                size="small"
-                                sx={{
-                                    color: textMuted,
-                                    fontWeight: 700,
-                                    textTransform: 'none',
-                                    px: 1.5,
-                                    borderRadius: 2,
-                                    '&:hover': { bgcolor: isDark ? 'rgba(255,255,255,0.06)' : '#E2E8F0' },
-                                }}
-                            >
-                                My Bookings
-                            </Button>
-                            <Typography variant="caption" sx={{ color: textSecondary }}>
-                                /
-                            </Typography>
-                            <Button
-                                component={Link}
-                                href="/services/bikes"
-                                size="small"
-                                sx={{
-                                    color: textSecondary,
-                                    fontWeight: 600,
-                                    textTransform: 'none',
-                                    px: 1,
-                                    borderRadius: 2,
-                                }}
-                            >
-                                Browse Fleet
-                            </Button>
-                        </Box>
+                <Container maxWidth="lg" sx={{ px: 3 }}>
+                    {/* Clean Action Bar */}
+                    <Box sx={{ mb: 3, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 2 }}>
+                        <Button
+                            component={Link}
+                            href="/account"
+                            startIcon={<ArrowBackIcon />}
+                            size="small"
+                            sx={{ color: textPrimary, fontWeight: 750, textTransform: 'none', borderRadius: 2 }}
+                        >
+                            My Bookings
+                        </Button>
 
-                        <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', justifyContent: { xs: 'flex-start', sm: 'flex-end' } }}>
+                        <Box sx={{ display: 'flex', gap: 1.5, alignItems: 'center' }}>
                             {isConfirmed && (
                                 <Button
                                     variant="contained"
@@ -198,18 +308,17 @@ export default function BookingConfirmation({ booking, qrDataUri }) {
                                     download
                                     startIcon={<DownloadIcon />}
                                     sx={{
-                                        bgcolor: '#D97706',
-                                        color: '#FFFFFF',
-                                        '&:hover': { bgcolor: '#B45309' },
+                                        bgcolor: '#F59E0B',
+                                        color: '#0F172A',
+                                        '&:hover': { bgcolor: '#D97706' },
                                         fontWeight: 800,
                                         textTransform: 'none',
-                                        px: 2,
+                                        px: 2.2,
                                         py: 0.9,
                                         borderRadius: 2,
-                                        boxShadow: '0 4px 12px rgba(217, 119, 6, 0.25)',
                                     }}
                                 >
-                                    Rental Voucher (PDF)
+                                    Download Voucher (PDF)
                                 </Button>
                             )}
                             <Button
@@ -223,927 +332,273 @@ export default function BookingConfirmation({ booking, qrDataUri }) {
                                     color: textPrimary,
                                     fontWeight: 700,
                                     textTransform: 'none',
-                                    px: 1.75,
+                                    px: 2,
                                     py: 0.9,
                                     borderRadius: 2,
                                 }}
                             >
                                 Billing Statement (PDF)
                             </Button>
-                            <Button
-                                variant="outlined"
-                                size="small"
-                                component="a"
-                                href={`/bookings/${booking.id}/print?autoprint=1`}
-                                target="_blank"
-                                startIcon={<PrintIcon />}
-                                sx={{
-                                    borderColor: isDark ? 'rgba(255,255,255,0.2)' : '#CBD5E1',
-                                    color: textPrimary,
-                                    fontWeight: 700,
-                                    textTransform: 'none',
-                                    px: 1.75,
-                                    py: 0.9,
-                                    borderRadius: 2,
-                                }}
-                            >
-                                Print Pass
-                            </Button>
                         </Box>
                     </Box>
 
-                    {/* Executive Confirmation Status Header */}
+                    {/* Crisp Status Banner */}
                     <Paper
                         elevation={0}
                         sx={{
-                            p: { xs: 2.5, sm: 3.5 },
+                            p: 3,
                             mb: 3,
                             bgcolor: surfaceBg,
                             border: 1,
-                            borderColor: isConfirmed
-                                ? (isDark ? 'rgba(16, 185, 129, 0.3)' : '#A7F3D0')
-                                : borderCol,
+                            borderColor: isConfirmed ? (isDark ? 'rgba(16, 185, 129, 0.3)' : '#A7F3D0') : borderCol,
                             borderRadius: 3.5,
-                            boxShadow: isDark
-                                ? '0 12px 30px rgba(0,0,0,0.35)'
-                                : '0 10px 28px rgba(15, 23, 42, 0.05)',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            gap: 2,
                         }}
                     >
-                        <Box
-                            sx={{
-                                display: 'flex',
-                                flexDirection: { xs: 'column', md: 'row' },
-                                alignItems: { xs: 'flex-start', md: 'center' },
-                                justifyContent: 'space-between',
-                                gap: 2.5,
-                            }}
-                        >
-                            <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 2 }}>
-                                <Box
-                                    sx={{
-                                        width: 56,
-                                        height: 56,
-                                        flexShrink: 0,
-                                        borderRadius: 3,
-                                        bgcolor: isConfirmed
-                                            ? (isDark ? 'rgba(16, 185, 129, 0.16)' : '#ECFDF5')
-                                            : (isDark ? 'rgba(245, 158, 11, 0.16)' : '#FFFBEB'),
-                                        color: isConfirmed ? '#10B981' : '#F59E0B',
-                                        border: 1,
-                                        borderColor: isConfirmed
-                                            ? (isDark ? 'rgba(16, 185, 129, 0.3)' : '#A7F3D0')
-                                            : (isDark ? 'rgba(245, 158, 11, 0.3)' : '#FDE68A'),
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                        justifyContent: 'center',
-                                    }}
-                                >
-                                    {isConfirmed ? <CheckCircleIcon sx={{ fontSize: 32 }} /> : <ReceiptLongIcon sx={{ fontSize: 32 }} />}
-                                </Box>
-                                <Box>
-                                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap', mb: 0.5 }}>
-                                        <Typography
-                                            variant="h5"
-                                            component="h1"
-                                            sx={{ fontWeight: 900, color: textPrimary, letterSpacing: '-0.02em' }}
-                                        >
-                                            {isConfirmed
-                                                ? 'Booking Confirmed!'
-                                                : isAwaitingPayment
-                                                    ? 'Payment Verification Pending'
-                                                    : 'Booking Status Update'}
-                                        </Typography>
-                                        <Chip
-                                            size="small"
-                                            label={(booking.status || 'UNKNOWN').replace('_', ' ').toUpperCase()}
-                                            color={isConfirmed ? 'success' : 'warning'}
-                                            sx={{ fontWeight: 800, fontSize: '0.7rem', height: 22 }}
-                                        />
-                                    </Box>
-                                    <Typography variant="body2" sx={{ color: textSecondary, mb: 1.5, maxWidth: 560 }}>
-                                        {isConfirmed
-                                            ? 'Your bike is reserved and locked in our fleet ledger. Present your check-in pass or reference at pickup.'
-                                            : isAwaitingPayment
-                                                ? 'Your payment is being verified. Refresh shortly once the gateway confirms your transaction.'
-                                                : 'Review your reservation details and billing statement below.'}
-                                    </Typography>
-                                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
-                                        <Chip
-                                            size="small"
-                                            label={`Ref: ${booking.booking_reference}`}
-                                            sx={{
-                                                bgcolor: isDark ? 'rgba(56, 189, 248, 0.14)' : '#0F172A',
-                                                color: isDark ? '#38BDF8' : '#FFFFFF',
-                                                border: isDark ? '1px solid rgba(56, 189, 248, 0.3)' : 'none',
-                                                fontFamily: 'monospace',
-                                                fontWeight: 800,
-                                                fontSize: '0.78rem',
-                                            }}
-                                        />
-                                        {latestPayment && (
-                                            <Chip
-                                                size="small"
-                                                icon={<AccountBalanceWalletIcon sx={{ fontSize: '15px !important' }} />}
-                                                label={`Paid via ${paymentMethodLabel}`}
-                                                sx={{
-                                                    bgcolor: isDark ? 'rgba(255, 255, 255, 0.06)' : '#F1F5F9',
-                                                    color: textMuted,
-                                                    border: isDark ? '1px solid rgba(255, 255, 255, 0.1)' : 'none',
-                                                    fontWeight: 700,
-                                                    fontSize: '0.75rem',
-                                                }}
-                                            />
-                                        )}
-                                    </Box>
-                                </Box>
-                            </Box>
-
-                            {/* Key Financial Snapshot Pill */}
-                            <Paper
-                                elevation={0}
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                            <Box
                                 sx={{
-                                    px: 2.5,
-                                    py: 1.75,
+                                    width: 48,
+                                    height: 48,
                                     borderRadius: 2.5,
-                                    bgcolor: subtleBg,
-                                    border: 1,
-                                    borderColor: borderCol,
-                                    minWidth: { xs: '100%', md: 240 },
+                                    bgcolor: isConfirmed ? (isDark ? 'rgba(16, 185, 129, 0.16)' : '#ECFDF5') : '#FFFBEB',
+                                    color: isConfirmed ? '#10B981' : '#F59E0B',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
                                 }}
                             >
-                                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 0.75 }}>
-                                    <Typography variant="caption" sx={{ color: textSecondary, fontWeight: 700 }}>
-                                        Paid Online
-                                    </Typography>
-                                    <Typography variant="subtitle2" sx={{ color: '#10B981', fontWeight: 850, fontVariantNumeric: 'tabular-nums' }}>
-                                        {formatInr(paidAmount)}
-                                    </Typography>
-                                </Box>
-                                <Divider sx={{ my: 0.75, borderColor: rowBorderCol }} />
-                                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                    <Typography variant="caption" sx={{ color: textSecondary, fontWeight: 700 }}>
-                                        {balanceDue > 0 ? 'Balance at Pickup' : 'Payment Status'}
-                                    </Typography>
-                                    <Typography
-                                        variant="subtitle1"
-                                        sx={{
-                                            color: balanceDue > 0 ? '#F59E0B' : '#10B981',
-                                            fontWeight: 900,
-                                            fontVariantNumeric: 'tabular-nums',
-                                        }}
-                                    >
-                                        {balanceDue > 0 ? formatInr(balanceDue) : 'Paid in Full'}
-                                    </Typography>
-                                </Box>
-                            </Paper>
+                                {isConfirmed ? <CheckCircleIcon sx={{ fontSize: 28 }} /> : <ReceiptLongIcon sx={{ fontSize: 28 }} />}
+                            </Box>
+                            <Box>
+                                <Typography variant="h5" component="h1" sx={{ fontWeight: 900, color: textPrimary }}>
+                                    {isConfirmed ? 'Booking Confirmed!' : isAwaitingPayment ? 'Payment Verification Pending' : 'Booking Update'}
+                                </Typography>
+                                <Typography variant="body2" sx={{ color: textSecondary }}>
+                                    {isConfirmed
+                                        ? 'Your scooter is reserved. Present this QR pass at pickup.'
+                                        : 'Your reservation status will update automatically once payment is confirmed.'}
+                                </Typography>
+                            </Box>
                         </Box>
+
+                        <Chip
+                            label={`#${booking.booking_reference}`}
+                            onClick={handleCopyRef}
+                            icon={<ContentCopyIcon sx={{ fontSize: '15px !important' }} />}
+                            sx={{ fontWeight: 850, fontSize: '0.85rem', cursor: 'pointer' }}
+                        />
                     </Paper>
 
-                    {/* Main 2-Column Standard Layout */}
-                    <Grid container spacing={3} alignItems="flex-start">
-                        {/* LEFT COLUMN (7 cols): QR Pass, Vehicle & Schedule, Handover */}
-                        <Grid size={{ xs: 12, lg: 7 }}>
-                            {/* Express Hub Check-In QR Pass */}
-                            {isConfirmed && (booking.qr_data_uri || qrDataUri) && (
-                                <Paper
-                                    elevation={0}
-                                    sx={{
-                                        p: { xs: 2.5, sm: 3 },
-                                        mb: 3,
-                                        bgcolor: surfaceBg,
-                                        border: isDark ? '1.5px dashed rgba(45, 212, 191, 0.45)' : '1.5px dashed #0F766E',
-                                        borderRadius: 3.5,
-                                    }}
-                                >
-                                    <Grid container spacing={2.5} alignItems="center">
-                                        <Grid size={{ xs: 12, sm: 4 }} sx={{ display: 'flex', justifyContent: 'center' }}>
-                                            <Box
-                                                sx={{
-                                                    p: 1.5,
-                                                    bgcolor: '#FFFFFF',
-                                                    borderRadius: 2.5,
-                                                    border: '1px solid #CBD5E1',
-                                                    boxShadow: '0 4px 14px rgba(0,0,0,0.1)',
-                                                    textAlign: 'center',
-                                                }}
-                                            >
-                                                <img
-                                                    src={booking.qr_data_uri || qrDataUri}
-                                                    alt={`Check-In QR for ${booking.booking_reference}`}
-                                                    style={{ width: 128, height: 128, display: 'block', margin: '0 auto' }}
-                                                />
-                                                <Typography
-                                                    variant="caption"
-                                                    sx={{
-                                                        display: 'block',
-                                                        mt: 0.75,
-                                                        fontFamily: 'monospace',
-                                                        fontWeight: 800,
-                                                        color: '#0F172A',
-                                                        fontSize: '0.72rem',
-                                                    }}
-                                                >
-                                                    #{booking.booking_reference}
-                                                </Typography>
-                                            </Box>
-                                        </Grid>
-                                        <Grid size={{ xs: 12, sm: 8 }} sx={{ textAlign: { xs: 'center', sm: 'left' } }}>
-                                            <Box
-                                                sx={{
-                                                    display: 'inline-flex',
-                                                    alignItems: 'center',
-                                                    gap: 0.75,
-                                                    px: 1.25,
-                                                    py: 0.4,
-                                                    borderRadius: 1.5,
-                                                    mb: 1,
-                                                    bgcolor: isDark ? 'rgba(16, 185, 129, 0.14)' : '#ECFDF5',
-                                                    color: isDark ? '#34D399' : '#065F46',
-                                                    border: 1,
-                                                    borderColor: isDark ? 'rgba(16, 185, 129, 0.28)' : '#A7F3D0',
-                                                }}
-                                            >
-                                                <QrCode2Icon sx={{ fontSize: 16 }} />
-                                                <Typography variant="caption" sx={{ fontWeight: 800, textTransform: 'uppercase', letterSpacing: 0.5 }}>
-                                                    Express Hub Check-In Pass
-                                                </Typography>
-                                            </Box>
-                                            <Typography variant="h6" sx={{ fontWeight: 850, color: textPrimary, mb: 0.5 }}>
-                                                Instant Vehicle Handover Pass
-                                            </Typography>
-                                            <Typography variant="body2" sx={{ color: textSecondary, mb: 1.5, lineHeight: 1.5 }}>
-                                                Show this QR code on your phone to our ground executive at{' '}
-                                                <strong style={{ color: textPrimary }}>{pickupStore.name || 'Honnavar Hub'}</strong> for fast key &amp; helmet handover. No printout required.
-                                            </Typography>
-                                            <Box sx={{ display: 'flex', gap: 0.75, flexWrap: 'wrap', justifyContent: { xs: 'center', sm: 'flex-start' } }}>
-                                                <Chip
-                                                    size="small"
-                                                    icon={<TwoWheelerIcon sx={{ fontSize: '15px !important' }} />}
-                                                    label={`${bike.brand || ''} ${bike.model_name || 'Scooter'}`}
-                                                    sx={{ fontWeight: 650, fontSize: '0.74rem' }}
-                                                />
-                                                <Chip
-                                                    size="small"
-                                                    icon={<VerifiedUserIcon sx={{ fontSize: '15px !important' }} />}
-                                                    color="success"
-                                                    variant="outlined"
-                                                    label="Zero Security Deposit"
-                                                    sx={{ fontWeight: 700, fontSize: '0.74rem' }}
-                                                />
-                                            </Box>
-                                        </Grid>
-                                    </Grid>
-                                </Paper>
-                            )}
-
-                            {/* Vehicle & Trip Schedule Card */}
-                            <Card
-                                elevation={0}
-                                sx={{
-                                    mb: 3,
-                                    borderRadius: 3.5,
-                                    overflow: 'hidden',
-                                    bgcolor: surfaceBg,
-                                    border: 1,
-                                    borderColor: borderCol,
-                                }}
-                            >
-                                <Box
-                                    sx={{
-                                        px: { xs: 2.5, sm: 3 },
-                                        py: 2,
-                                        bgcolor: isDark ? '#1E293B' : '#0F172A',
-                                        color: '#FFFFFF',
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                        justifyContent: 'space-between',
-                                        flexWrap: 'wrap',
-                                        gap: 1.5,
-                                    }}
-                                >
-                                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                                        <Box
-                                            sx={{
-                                                width: 42,
-                                                height: 42,
-                                                borderRadius: 2,
-                                                bgcolor: 'rgba(245, 158, 11, 0.16)',
-                                                display: 'flex',
-                                                alignItems: 'center',
-                                                justifyContent: 'center',
-                                            }}
-                                        >
-                                            <TwoWheelerIcon sx={{ color: '#F59E0B', fontSize: 24 }} />
-                                        </Box>
-                                        <Box>
-                                            <Typography variant="subtitle1" sx={{ fontWeight: 850, color: '#FFFFFF', lineHeight: 1.2 }}>
-                                                {bike.brand} {bike.model_name}
-                                            </Typography>
-                                            <Typography variant="caption" sx={{ color: '#94A3B8', textTransform: 'capitalize' }}>
-                                                {bike.category?.name || 'Two-Wheeler'} • {isElectric ? 'Electric EV' : (bike.fuel_type || 'Petrol')} • {bike.transmission || 'Automatic'}
-                                            </Typography>
-                                        </Box>
-                                    </Box>
-                                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                                        <Chip
-                                            size="small"
-                                            label={rentalSlot.durationLabel}
-                                            sx={{
-                                                bgcolor: 'rgba(56, 189, 248, 0.16)',
-                                                color: '#38BDF8',
-                                                fontWeight: 750,
-                                                fontSize: '0.74rem',
-                                            }}
-                                        />
-                                        <Chip
-                                            size="small"
-                                            label={bike.registration_number || 'REG-PENDING'}
-                                            sx={{
-                                                bgcolor: 'rgba(255, 255, 255, 0.14)',
-                                                color: '#FFFFFF',
-                                                fontFamily: 'monospace',
-                                                fontWeight: 800,
-                                                fontSize: '0.76rem',
-                                            }}
-                                        />
-                                    </Box>
-                                </Box>
-
-                                <CardContent sx={{ p: { xs: 2.5, sm: 3 } }}>
-                                    <Typography
-                                        variant="overline"
-                                        sx={{ fontWeight: 800, color: textSecondary, letterSpacing: '0.08em', display: 'block', mb: 1.5 }}
-                                    >
-                                        Trip Schedule &amp; Hub Locations
-                                    </Typography>
-
-                                    <Grid container spacing={2}>
-                                        {/* Pickup Hub */}
-                                        <Grid size={{ xs: 12, sm: 6 }}>
-                                            <Paper
-                                                elevation={0}
-                                                sx={{
-                                                    p: 2,
-                                                    height: '100%',
-                                                    borderRadius: 2.5,
-                                                    bgcolor: subtleBg,
-                                                    border: 1,
-                                                    borderColor: borderCol,
-                                                }}
-                                            >
-                                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, mb: 1 }}>
-                                                    <LocationOnIcon sx={{ color: '#10B981', fontSize: 18 }} />
-                                                    <Typography variant="caption" sx={{ fontWeight: 800, textTransform: 'uppercase', color: '#10B981', letterSpacing: '0.05em' }}>
-                                                        Pickup Hub
-                                                    </Typography>
-                                                </Box>
-                                                <Typography variant="subtitle2" sx={{ fontWeight: 800, color: textPrimary, mb: 0.25 }}>
-                                                    {pickupStore.name || 'Honnavar Hub'}
-                                                </Typography>
-                                                <Typography variant="caption" sx={{ color: textSecondary, display: 'block', mb: 1.25, lineHeight: 1.4 }}>
-                                                    {formatStoreAddress(pickupStore)}
-                                                </Typography>
-                                                <Stack spacing={0.5}>
-                                                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, color: textMuted }}>
-                                                        <CalendarTodayIcon sx={{ fontSize: 13, color: textSecondary }} />
-                                                        <Typography variant="caption" sx={{ fontWeight: 700 }}>
-                                                            {booking.start_date}
-                                                        </Typography>
-                                                        <AccessTimeIcon sx={{ fontSize: 13, color: textSecondary, ml: 0.5 }} />
-                                                        <Typography variant="caption" sx={{ fontWeight: 700 }}>
-                                                            {pickupTime}
-                                                        </Typography>
-                                                    </Box>
-                                                    {pickupStore.phone && (
-                                                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, color: textSecondary }}>
-                                                            <PhoneIcon sx={{ fontSize: 13 }} />
-                                                            <Typography variant="caption">{pickupStore.phone}</Typography>
-                                                        </Box>
-                                                    )}
-                                                </Stack>
-                                                <Box
-                                                    component="a"
-                                                    href={
-                                                        pickupStore.name && pickupStore.name.toLowerCase().includes('railway')
-                                                            ? 'https://www.google.com/maps/dir/?api=1&destination=Honnavar+Railway+Station,+Karnataka'
-                                                            : 'https://www.google.com/maps/dir/?api=1&destination=Palya+Main+Rd,+Honnavar,+Karnataka+581334'
-                                                    }
-                                                    target="_blank"
-                                                    rel="noreferrer"
-                                                    sx={{
-                                                        display: 'inline-flex',
-                                                        alignItems: 'center',
-                                                        gap: 0.5,
-                                                        color: isDark ? '#38BDF8' : '#0F766E',
-                                                        fontSize: '0.75rem',
-                                                        fontWeight: 750,
-                                                        textDecoration: 'none',
-                                                        mt: 1.25,
-                                                        '&:hover': { textDecoration: 'underline' },
-                                                    }}
-                                                >
-                                                    <DirectionsIcon sx={{ fontSize: 14 }} /> Get Directions ↗
-                                                </Box>
-                                            </Paper>
-                                        </Grid>
-
-                                        {/* Return Hub */}
-                                        <Grid size={{ xs: 12, sm: 6 }}>
-                                            <Paper
-                                                elevation={0}
-                                                sx={{
-                                                    p: 2,
-                                                    height: '100%',
-                                                    borderRadius: 2.5,
-                                                    bgcolor: subtleBg,
-                                                    border: 1,
-                                                    borderColor: borderCol,
-                                                }}
-                                            >
-                                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, mb: 1 }}>
-                                                    <LocationOnIcon sx={{ color: '#F59E0B', fontSize: 18 }} />
-                                                    <Typography variant="caption" sx={{ fontWeight: 800, textTransform: 'uppercase', color: '#F59E0B', letterSpacing: '0.05em' }}>
-                                                        Return Hub {isOneWay ? '(One-Way)' : ''}
-                                                    </Typography>
-                                                </Box>
-                                                <Typography variant="subtitle2" sx={{ fontWeight: 800, color: textPrimary, mb: 0.25 }}>
-                                                    {returnStore.name || 'Honnavar Hub'}
-                                                </Typography>
-                                                <Typography variant="caption" sx={{ color: textSecondary, display: 'block', mb: 1.25, lineHeight: 1.4 }}>
-                                                    {formatStoreAddress(returnStore)}
-                                                </Typography>
-                                                <Stack spacing={0.5}>
-                                                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, color: textMuted }}>
-                                                        <CalendarTodayIcon sx={{ fontSize: 13, color: textSecondary }} />
-                                                        <Typography variant="caption" sx={{ fontWeight: 700 }}>
-                                                            {booking.end_date}
-                                                        </Typography>
-                                                        <AccessTimeIcon sx={{ fontSize: 13, color: textSecondary, ml: 0.5 }} />
-                                                        <Typography variant="caption" sx={{ fontWeight: 700 }}>
-                                                            {returnTime}
-                                                        </Typography>
-                                                    </Box>
-                                                    {returnStore.phone && (
-                                                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, color: textSecondary }}>
-                                                            <PhoneIcon sx={{ fontSize: 13 }} />
-                                                            <Typography variant="caption">{returnStore.phone}</Typography>
-                                                        </Box>
-                                                    )}
-                                                </Stack>
-                                            </Paper>
-                                        </Grid>
-                                    </Grid>
-                                </CardContent>
-                            </Card>
-
-                            {/* Handover Checklist & Digital Vehicle Documents */}
+                    {/* 7/5 Grid */}
+                    <Grid container spacing={3.5} alignItems="flex-start">
+                        {/* Left Column (7 cols): Unified Express Pickup Pass */}
+                        <Grid size={{ xs: 12, md: 7 }}>
                             <Paper
                                 elevation={0}
                                 sx={{
-                                    p: { xs: 2.5, sm: 3 },
-                                    borderRadius: 3.5,
+                                    p: 3.5,
+                                    borderRadius: 4,
                                     bgcolor: surfaceBg,
                                     border: 1,
                                     borderColor: borderCol,
                                 }}
                             >
-                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.5 }}>
-                                    <BadgeIcon sx={{ color: isDark ? '#38BDF8' : '#0F766E' }} />
-                                    <Typography variant="subtitle1" sx={{ fontWeight: 800, color: textPrimary }}>
-                                        Pickup Handover Checklist
-                                    </Typography>
-                                </Box>
-                                <Stack spacing={1} sx={{ mb: 2.5 }}>
-                                    <Typography variant="body2" sx={{ color: textSecondary }}>
-                                        1. <strong style={{ color: textPrimary }}>Original Driving License:</strong> Required from the primary rider at key handover.
-                                    </Typography>
-                                    <Typography variant="body2" sx={{ color: textSecondary }}>
-                                        2. <strong style={{ color: textPrimary }}>Government Photo ID:</strong> Aadhaar, Passport, or Voter ID for digital KYC verification.
-                                    </Typography>
-                                    <Typography variant="body2" sx={{ color: textSecondary }}>
-                                        3. <strong style={{ color: textPrimary }}>360° Walkaround Check:</strong> Odometer &amp; vehicle photos logged jointly with hub staff.
-                                    </Typography>
-                                </Stack>
+                                <Typography variant="subtitle1" sx={{ fontWeight: 900, color: textPrimary, mb: 2.5 }}>
+                                    Express Pickup Pass
+                                </Typography>
 
-                                <Divider sx={{ my: 2, borderColor: rowBorderCol }} />
-
-                                <Box
-                                    sx={{
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                        justifyContent: 'space-between',
-                                        flexWrap: 'wrap',
-                                        gap: 2,
-                                    }}
-                                >
-                                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                                        <DescriptionIcon sx={{ color: '#F59E0B', fontSize: 28 }} />
-                                        <Box>
-                                            <Typography variant="subtitle2" sx={{ fontWeight: 800, color: textPrimary }}>
-                                                Digital Bike Documents
-                                            </Typography>
-                                            <Typography variant="caption" sx={{ color: textSecondary }}>
-                                                Access RC, Insurance certificate &amp; Emission PUC digitally during your trip.
-                                            </Typography>
-                                        </Box>
-                                    </Box>
-                                    <Button
-                                        component={Link}
-                                        href={`/account/bookings/${booking.id}`}
-                                        variant="outlined"
-                                        size="small"
-                                        startIcon={<DescriptionIcon />}
+                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 3, mb: 3 }}>
+                                    <Box
                                         sx={{
-                                            fontWeight: 750,
-                                            textTransform: 'none',
-                                            borderRadius: 2,
-                                            borderColor: isDark ? 'rgba(56, 189, 248, 0.35)' : '#0F766E',
-                                            color: isDark ? '#38BDF8' : '#0F766E',
+                                            width: 140,
+                                            height: 140,
+                                            p: 1.5,
+                                            borderRadius: 3,
+                                            bgcolor: '#FFFFFF',
+                                            border: '1px solid #E2E8F0',
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            justifyContent: 'center',
+                                            flexShrink: 0,
                                         }}
                                     >
-                                        Manage &amp; View Docs
-                                    </Button>
+                                        {qrDataUri ? (
+                                            <Box component="img" src={qrDataUri} alt={`Pickup QR for ${booking.booking_reference}`} sx={{ width: '100%', height: '100%', objectFit: 'contain' }} />
+                                        ) : (
+                                            <QrCode2Icon sx={{ fontSize: 64, color: '#94A3B8' }} />
+                                        )}
+                                    </Box>
+
+                                    <Box>
+                                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.75 }}>
+                                            <TwoWheelerIcon sx={{ color: '#F59E0B', fontSize: 20 }} />
+                                            <Typography variant="h6" sx={{ fontWeight: 900, color: textPrimary }}>
+                                                {vehicleName}
+                                            </Typography>
+                                        </Box>
+                                        <Chip label={regNumber} size="small" sx={{ fontWeight: 800, mb: 1.5 }} />
+                                        <Typography variant="body2" sx={{ color: textSecondary }}>
+                                            Show this QR code at <strong>{pickupStore.name || pickupCity}</strong> for instant key handover.
+                                        </Typography>
+                                    </Box>
                                 </Box>
+
+                                <Divider sx={{ my: 2.5, borderColor: borderCol }} />
+
+                                {/* Side-by-side Pickup & Return Hub Schedules */}
+                                <Grid container spacing={2.5}>
+                                    <Grid size={{ xs: 6 }}>
+                                        <Box sx={{ p: 2, borderRadius: 2.5, bgcolor: subtleBg, border: 1, borderColor: borderCol, height: '100%' }}>
+                                            <Typography variant="caption" sx={{ fontWeight: 850, color: '#059669', textTransform: 'uppercase' }}>
+                                                Pickup
+                                            </Typography>
+                                            <Typography variant="body2" sx={{ fontWeight: 850, color: textPrimary, mt: 0.5 }}>
+                                                {pickupStore.name || pickupCity}
+                                            </Typography>
+                                            <Typography variant="caption" sx={{ color: textSecondary, display: 'block', mb: 1 }}>
+                                                {formatShortDay(booking.start_date)} at {pickupTime}
+                                            </Typography>
+                                            <Button
+                                                component="a"
+                                                href={directionsUrl}
+                                                target="_blank"
+                                                rel="noreferrer"
+                                                size="small"
+                                                startIcon={<DirectionsIcon fontSize="small" />}
+                                                sx={{ px: 0, textTransform: 'none', fontWeight: 800, fontSize: '0.78rem' }}
+                                            >
+                                                Get Directions ↗
+                                            </Button>
+                                        </Box>
+                                    </Grid>
+                                    <Grid size={{ xs: 6 }}>
+                                        <Box sx={{ p: 2, borderRadius: 2.5, bgcolor: subtleBg, border: 1, borderColor: borderCol, height: '100%' }}>
+                                            <Typography variant="caption" sx={{ fontWeight: 850, color: '#D97706', textTransform: 'uppercase' }}>
+                                                Return
+                                            </Typography>
+                                            <Typography variant="body2" sx={{ fontWeight: 850, color: textPrimary, mt: 0.5 }}>
+                                                {returnStore.name || pickupStore.name || pickupCity}
+                                            </Typography>
+                                            <Typography variant="caption" sx={{ color: textSecondary, display: 'block' }}>
+                                                {formatShortDay(booking.end_date)} at {returnTime}
+                                            </Typography>
+                                            <Typography variant="caption" sx={{ color: textSecondary, display: 'block', mt: 0.5, fontWeight: 700 }}>
+                                                Duration: {days} Day{days > 1 ? 's' : ''} ({rentalSlot.durationLabel})
+                                            </Typography>
+                                        </Box>
+                                    </Grid>
+                                </Grid>
                             </Paper>
                         </Grid>
 
-                        {/* RIGHT COLUMN (5 cols): Standard Billing Statement & Receipt */}
-                        <Grid size={{ xs: 12, lg: 5 }}>
-                            <Card
+                        {/* Right Column (5 cols): Clean Payment Summary */}
+                        <Grid size={{ xs: 12, md: 5 }}>
+                            <Paper
                                 elevation={0}
                                 sx={{
-                                    position: { lg: 'sticky' },
-                                    top: { lg: 92 },
-                                    borderRadius: 3.5,
+                                    p: 3.5,
+                                    borderRadius: 4,
+                                    bgcolor: surfaceBg,
                                     border: 1,
                                     borderColor: borderCol,
-                                    bgcolor: surfaceBg,
-                                    boxShadow: isDark
-                                        ? '0 14px 32px rgba(0, 0, 0, 0.4)'
-                                        : '0 12px 28px rgba(15, 23, 42, 0.06)',
-                                    overflow: 'hidden',
                                 }}
                             >
-                                {/* Billing Statement Header */}
-                                <Box
-                                    sx={{
-                                        px: { xs: 2.5, sm: 3 },
-                                        py: 2,
-                                        bgcolor: subtleBg,
-                                        borderBottom: 1,
-                                        borderColor: borderCol,
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                        justifyContent: 'space-between',
-                                        gap: 1,
-                                    }}
-                                >
-                                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                                        <ReceiptLongIcon sx={{ color: isDark ? '#38BDF8' : '#0F766E' }} />
-                                        <Box>
-                                            <Typography variant="subtitle1" sx={{ fontWeight: 850, color: textPrimary, lineHeight: 1.2 }}>
-                                                Billing Statement
-                                            </Typography>
-                                            <Typography variant="caption" sx={{ color: textSecondary, fontFamily: 'monospace' }}>
-                                                #{booking.booking_reference}
-                                            </Typography>
-                                        </Box>
-                                    </Box>
-                                    <Button
-                                        size="small"
-                                        component="a"
-                                        href={`/bookings/${booking.id}/billing-statement`}
-                                        startIcon={<DownloadIcon sx={{ fontSize: '15px !important' }} />}
-                                        sx={{
-                                            textTransform: 'none',
-                                            fontWeight: 750,
-                                            fontSize: '0.76rem',
-                                            color: isDark ? '#38BDF8' : '#0F766E',
-                                            borderRadius: 1.5,
-                                        }}
-                                    >
-                                        PDF
-                                    </Button>
-                                </Box>
+                                <Typography variant="subtitle1" sx={{ fontWeight: 900, color: textPrimary, mb: 2 }}>
+                                    Payment Summary
+                                </Typography>
 
-                                <CardContent sx={{ p: { xs: 2.5, sm: 3 } }}>
-                                    {/* Billed To Section (Integrated inside Billing Statement) */}
-                                    <Box
-                                        sx={{
-                                            p: 1.75,
-                                            mb: 2.5,
-                                            borderRadius: 2,
-                                            bgcolor: subtleBg,
-                                            border: 1,
-                                            borderColor: borderCol,
-                                        }}
-                                    >
-                                        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 0.75 }}>
-                                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.6 }}>
-                                                <PersonOutlineIcon sx={{ fontSize: 15, color: textSecondary }} />
-                                                <Typography
-                                                    variant="caption"
-                                                    sx={{ fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.06em', color: textSecondary }}
-                                                >
-                                                    Billed To
-                                                </Typography>
-                                            </Box>
-                                            <Chip
-                                                size="small"
-                                                label={billing?.type === 'business' ? 'Business (GST)' : 'Personal'}
-                                                sx={{
-                                                    height: 20,
-                                                    fontSize: '0.68rem',
-                                                    fontWeight: 750,
-                                                    bgcolor: isDark ? 'rgba(255,255,255,0.08)' : '#E2E8F0',
-                                                    color: textMuted,
-                                                }}
-                                            />
-                                        </Box>
-                                        <Typography variant="body2" sx={{ fontWeight: 800, color: textPrimary }}>
-                                            {billing?.name || booking.user?.name || 'Valued Rider'}
+                                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+                                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                        <Typography variant="body2" sx={{ color: textSecondary }}>
+                                            Total Fare (Incl. all taxes)
                                         </Typography>
-                                        {billing?.address && (
-                                            <Typography variant="caption" sx={{ color: textSecondary, display: 'block', mt: 0.25 }}>
-                                                {billing.address}{billing.state_code ? ` (State Code: ${billing.state_code})` : ''}
-                                            </Typography>
-                                        )}
-                                        {billing?.gstin && (
-                                            <Typography variant="caption" sx={{ color: textMuted, fontFamily: 'monospace', fontWeight: 700, display: 'block', mt: 0.25 }}>
-                                                GSTIN: {billing.gstin}
-                                            </Typography>
-                                        )}
-                                        {(booking.user?.phone || booking.user?.email) && (
-                                            <Typography variant="caption" sx={{ color: textSecondary, display: 'block', mt: 0.25 }}>
-                                                {[booking.user?.phone ? `+91 ${booking.user.phone}` : null, booking.user?.email]
-                                                    .filter(Boolean)
-                                                    .join(' • ')}
-                                            </Typography>
-                                        )}
+                                        <Typography variant="h6" sx={{ fontWeight: 900, color: textPrimary }}>
+                                            {formatInr(totalAmount)}
+                                        </Typography>
                                     </Box>
-
-                                    {/* Itemized Fare Breakdown */}
-                                    <Typography
-                                        variant="overline"
-                                        sx={{ fontWeight: 800, color: textSecondary, letterSpacing: '0.08em', display: 'block', mb: 0.5 }}
-                                    >
-                                        Fare &amp; Tax Breakdown
-                                    </Typography>
-
-                                    <Table size="small" sx={{ '& td': { fontVariantNumeric: 'tabular-nums' } }}>
-                                        <TableBody>
-                                            <TableRow>
-                                                <TableCell sx={{ ...cellBase, color: textSecondary }}>
-                                                    Base Rental ({days} Day{days > 1 ? 's' : ''})
-                                                </TableCell>
-                                                <TableCell align="right" sx={{ ...cellBase, fontWeight: 700, color: textPrimary }}>
-                                                    {formatInr(booking.base_amount)}
-                                                </TableCell>
-                                            </TableRow>
-
-                                            {Number(booking.pricing_adjustments_amount || 0) > 0 && (
-                                                <TableRow>
-                                                    <TableCell sx={{ ...cellBase, color: textSecondary }}>
-                                                        Weekend / Seasonal Adjustment
-                                                    </TableCell>
-                                                    <TableCell align="right" sx={{ ...cellBase, fontWeight: 700, color: '#F59E0B' }}>
-                                                        + {formatInr(booking.pricing_adjustments_amount)}
-                                                    </TableCell>
-                                                </TableRow>
-                                            )}
-
-                                            {locationFee > 0 && (
-                                                <TableRow>
-                                                    <TableCell sx={{ ...cellBase, color: textSecondary }}>
-                                                        Pickup &amp; Return Location Fee
-                                                    </TableCell>
-                                                    <TableCell align="right" sx={{ ...cellBase, fontWeight: 700, color: textPrimary }}>
-                                                        + {formatInr(locationFee)}
-                                                    </TableCell>
-                                                </TableRow>
-                                            )}
-
-                                            {Number(booking.one_way_fee_amount || 0) > 0 && (
-                                                <TableRow>
-                                                    <TableCell sx={{ ...cellBase, color: textSecondary }}>
-                                                        One-Way Relocation Fee
-                                                    </TableCell>
-                                                    <TableCell align="right" sx={{ ...cellBase, fontWeight: 700, color: '#F59E0B' }}>
-                                                        + {formatInr(booking.one_way_fee_amount)}
-                                                    </TableCell>
-                                                </TableRow>
-                                            )}
-
-                                            {addons.length > 0 && (
-                                                <TableRow>
-                                                    <TableCell sx={{ ...cellBase, color: textSecondary }}>
-                                                        Add-ons ({addons.length} item{addons.length > 1 ? 's' : ''})
-                                                    </TableCell>
-                                                    <TableCell align="right" sx={{ ...cellBase, fontWeight: 700, color: textPrimary }}>
-                                                        + {formatInr(booking.addon_amount)}
-                                                    </TableCell>
-                                                </TableRow>
-                                            )}
-
-                                            {Number(booking.discount_amount || 0) > 0 && (
-                                                <TableRow>
-                                                    <TableCell sx={{ ...cellBase, color: '#10B981', fontWeight: 600 }}>
-                                                        Coupon Discount
-                                                    </TableCell>
-                                                    <TableCell align="right" sx={{ ...cellBase, fontWeight: 750, color: '#10B981' }}>
-                                                        - {formatInr(booking.discount_amount)}
-                                                    </TableCell>
-                                                </TableRow>
-                                            )}
-
-                                            {hasConfiguredGst && (
-                                                <>
-                                                    <TableRow>
-                                                        <TableCell sx={{ ...cellBase, color: textSecondary }}>
-                                                            Taxable Base (SAC {booking.sac_code || gst?.sac_code || '9973'})
-                                                        </TableCell>
-                                                        <TableCell align="right" sx={{ ...cellBase, fontWeight: 700, color: textPrimary }}>
-                                                            {formatInr(booking.taxable_amount ?? gst.taxable_amount)}
-                                                        </TableCell>
-                                                    </TableRow>
-                                                    <TableRow>
-                                                        <TableCell sx={{ ...cellBase, color: textSecondary }}>
-                                                            Included GST ({gstRate}% — CGST {halfGstRate}% + SGST {halfGstRate}%)
-                                                        </TableCell>
-                                                        <TableCell align="right" sx={{ ...cellBase, fontWeight: 700, color: textPrimary }}>
-                                                            {gst.price_mode === 'inclusive' ? '' : '+ '}
-                                                            {formatInr(booking.tax_amount ?? gst.gst_amount)}
-                                                        </TableCell>
-                                                    </TableRow>
-                                                </>
-                                            )}
-
-                                            <TableRow>
-                                                <TableCell sx={{ ...cellBase, color: depositAmount > 0 ? textSecondary : '#10B981' }}>
-                                                    {depositAmount > 0 ? 'Refundable Security Deposit' : 'Security Deposit (Waived)'}
-                                                </TableCell>
-                                                <TableCell
-                                                    align="right"
-                                                    sx={{ ...cellBase, fontWeight: 700, color: depositAmount > 0 ? textPrimary : '#10B981' }}
-                                                >
-                                                    {formatInr(depositAmount)}
-                                                </TableCell>
-                                            </TableRow>
-
-                                            {/* Grand Total Row */}
-                                            <TableRow>
-                                                <TableCell
-                                                    sx={{
-                                                        pt: 1.75,
-                                                        pb: 1.25,
-                                                        px: 0,
-                                                        fontWeight: 850,
-                                                        fontSize: '0.95rem',
-                                                        color: textPrimary,
-                                                        borderTop: 2,
-                                                        borderBottom: 1,
-                                                        borderColor: borderCol,
-                                                    }}
-                                                >
-                                                    Total Rental {hasConfiguredGst ? `(Incl. ${gstRate}% GST)` : ''}
-                                                </TableCell>
-                                                <TableCell
-                                                    align="right"
-                                                    sx={{
-                                                        pt: 1.75,
-                                                        pb: 1.25,
-                                                        px: 0,
-                                                        fontWeight: 900,
-                                                        fontSize: '1.1rem',
-                                                        color: textPrimary,
-                                                        borderTop: 2,
-                                                        borderBottom: 1,
-                                                        borderColor: borderCol,
-                                                    }}
-                                                >
-                                                    {formatInr(totalAmount)}
-                                                </TableCell>
-                                            </TableRow>
-
-                                            {/* Paid Online Row */}
-                                            <TableRow>
-                                                <TableCell sx={{ ...cellBase, pt: 1.25, fontWeight: 700, color: '#10B981', borderBottom: 0 }}>
-                                                    Paid Online ({paymentMethodLabel})
-                                                </TableCell>
-                                                <TableCell align="right" sx={{ ...cellBase, pt: 1.25, fontWeight: 800, color: '#10B981', borderBottom: 0 }}>
-                                                    - {formatInr(paidAmount)}
-                                                </TableCell>
-                                            </TableRow>
-                                        </TableBody>
-                                    </Table>
-
-                                    {/* Balance Due Highlight Box */}
-                                    <Box
-                                        sx={{
-                                            mt: 1.5,
-                                            p: 2,
-                                            borderRadius: 2.5,
-                                            bgcolor: balanceDue > 0
-                                                ? (isDark ? 'rgba(245, 158, 11, 0.12)' : '#FFFBEB')
-                                                : (isDark ? 'rgba(16, 185, 129, 0.12)' : '#ECFDF5'),
-                                            border: 1,
-                                            borderColor: balanceDue > 0
-                                                ? (isDark ? 'rgba(245, 158, 11, 0.3)' : '#FDE68A')
-                                                : (isDark ? 'rgba(16, 185, 129, 0.3)' : '#A7F3D0'),
-                                            display: 'flex',
-                                            justifyContent: 'space-between',
-                                            alignItems: 'center',
-                                            gap: 1,
-                                        }}
-                                    >
-                                        <Box>
-                                            <Typography
-                                                variant="subtitle2"
-                                                sx={{
-                                                    fontWeight: 850,
-                                                    color: balanceDue > 0
-                                                        ? (isDark ? '#FBBF24' : '#B45309')
-                                                        : (isDark ? '#34D399' : '#065F46'),
-                                                }}
-                                            >
-                                                {balanceDue > 0 ? 'Balance Due at Pickup' : 'Paid in Full'}
-                                            </Typography>
-                                            <Typography variant="caption" sx={{ color: textSecondary }}>
-                                                {balanceDue > 0 ? 'Pay via UPI or Cash at hub handover' : 'Nothing due for quoted rental at pickup'}
-                                            </Typography>
-                                        </Box>
-                                        <Typography
-                                            variant="h5"
-                                            sx={{
-                                                fontWeight: 900,
-                                                fontVariantNumeric: 'tabular-nums',
-                                                color: balanceDue > 0 ? '#F59E0B' : '#10B981',
-                                            }}
-                                        >
+                                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                        <Typography variant="body2" sx={{ color: textSecondary }}>
+                                            Paid Online
+                                        </Typography>
+                                        <Typography variant="body1" sx={{ fontWeight: 850, color: '#10B981' }}>
+                                            {formatInr(paidAmount)}
+                                        </Typography>
+                                    </Box>
+                                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                        <Typography variant="body2" sx={{ color: textSecondary }}>
+                                            Balance Due at Pickup
+                                        </Typography>
+                                        <Typography variant="body1" sx={{ fontWeight: 850, color: '#F59E0B' }}>
                                             {formatInr(balanceDue)}
                                         </Typography>
                                     </Box>
+                                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                        <Typography variant="body2" sx={{ color: textSecondary }}>
+                                            Security Deposit
+                                        </Typography>
+                                        <Typography variant="body2" sx={{ fontWeight: 800, color: '#10B981' }}>
+                                            {depositAmount > 0 ? formatInr(depositAmount) : '₹0'}
+                                        </Typography>
+                                    </Box>
+                                </Box>
 
-                                    {/* Payment Ledger / Gateway Reference */}
-                                    {latestPayment && (
-                                        <Box
-                                            sx={{
-                                                mt: 2.5,
-                                                p: 1.75,
-                                                borderRadius: 2,
-                                                bgcolor: subtleBg,
-                                                border: 1,
-                                                borderColor: borderCol,
-                                            }}
-                                        >
-                                            <Typography
-                                                variant="caption"
-                                                sx={{ fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.06em', color: textSecondary, display: 'block', mb: 1 }}
-                                            >
-                                                Transaction Record
-                                            </Typography>
-                                            <Stack spacing={0.6}>
-                                                <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 1 }}>
-                                                    <Typography variant="caption" sx={{ color: textSecondary }}>
-                                                        Gateway Ref:
-                                                    </Typography>
-                                                    <Typography variant="caption" sx={{ fontFamily: 'monospace', fontWeight: 750, color: textPrimary, wordBreak: 'break-all', textAlign: 'right' }}>
-                                                        {latestPayment.gateway_reference || 'N/A'}
-                                                    </Typography>
-                                                </Box>
-                                                <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 1 }}>
-                                                    <Typography variant="caption" sx={{ color: textSecondary }}>
-                                                        Method &amp; Status:
-                                                    </Typography>
-                                                    <Typography variant="caption" sx={{ fontWeight: 700, color: '#10B981', textTransform: 'capitalize' }}>
-                                                        {paymentMethodLabel} • {latestPayment.status}
-                                                    </Typography>
-                                                </Box>
-                                                {latestPayment.created_at && (
-                                                    <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 1 }}>
-                                                        <Typography variant="caption" sx={{ color: textSecondary }}>
-                                                            Recorded At:
-                                                        </Typography>
-                                                        <Typography variant="caption" sx={{ fontWeight: 600, color: textMuted }}>
-                                                            {formatDateTime(latestPayment.created_at)}
-                                                        </Typography>
-                                                    </Box>
-                                                )}
-                                            </Stack>
+                                <Divider sx={{ my: 2, borderColor: borderCol }} />
+
+                                {/* Collapsible GST Tax Breakup */}
+                                <Button
+                                    size="small"
+                                    onClick={() => setShowDesktopTax((v) => !v)}
+                                    endIcon={<ExpandMoreIcon sx={{ transform: showDesktopTax ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s' }} />}
+                                    sx={{ px: 0, textTransform: 'none', fontWeight: 800, fontSize: '0.82rem' }}
+                                >
+                                    GST Tax Breakup (SAC {gst?.sac_code || '9973'})
+                                </Button>
+                                <Collapse in={showDesktopTax}>
+                                    <Box sx={{ pt: 1.25, display: 'flex', flexDirection: 'column', gap: 0.75 }}>
+                                        <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+                                            <Typography variant="caption" sx={{ color: textSecondary }}>Taxable Base</Typography>
+                                            <Typography variant="caption" sx={{ fontWeight: 700, color: textPrimary }}>{formatInr(taxableAmount)}</Typography>
                                         </Box>
-                                    )}
+                                        {hasConfiguredGst && (
+                                            <>
+                                                <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+                                                    <Typography variant="caption" sx={{ color: textSecondary }}>CGST ({halfGstRate}%)</Typography>
+                                                    <Typography variant="caption" sx={{ fontWeight: 700, color: '#10B981' }}>{formatInr(cgstAmount)}</Typography>
+                                                </Box>
+                                                <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+                                                    <Typography variant="caption" sx={{ color: textSecondary }}>SGST ({halfGstRate}%)</Typography>
+                                                    <Typography variant="caption" sx={{ fontWeight: 700, color: '#10B981' }}>{formatInr(sgstAmount)}</Typography>
+                                                </Box>
+                                            </>
+                                        )}
+                                        {billing?.name && (
+                                            <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+                                                <Typography variant="caption" sx={{ color: textSecondary }}>Billed To</Typography>
+                                                <Typography variant="caption" sx={{ fontWeight: 700, color: textPrimary }}>{billing.name}</Typography>
+                                            </Box>
+                                        )}
+                                    </Box>
+                                </Collapse>
 
-                                    <Alert
-                                        icon={<VerifiedUserIcon fontSize="inherit" />}
-                                        severity={hasConfiguredGst ? 'info' : 'warning'}
-                                        sx={{ mt: 2, borderRadius: 2, fontSize: '0.78rem' }}
-                                    >
-                                        {hasConfiguredGst
-                                            ? `Includes ${gstRate}% statutory GST (${formatInr(gst.gst_amount)}). Zero security deposit required at handover.`
-                                            : 'GST details not configured. This billing statement is a payment summary, not a GST tax invoice.'}
-                                    </Alert>
-                                </CardContent>
-                            </Card>
+                                <Divider sx={{ my: 2, borderColor: borderCol }} />
+
+                                <Button
+                                    component="a"
+                                    href={whatsappUrl}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    fullWidth
+                                    variant="outlined"
+                                    startIcon={<WhatsAppIcon sx={{ color: '#10B981 !important' }} />}
+                                    sx={{ borderRadius: 2.5, textTransform: 'none', fontWeight: 800, color: '#10B981', borderColor: isDark ? 'rgba(16,185,129,0.3)' : '#A7F3D0' }}
+                                >
+                                    WhatsApp Hub Support
+                                </Button>
+                            </Paper>
                         </Grid>
                     </Grid>
                 </Container>
