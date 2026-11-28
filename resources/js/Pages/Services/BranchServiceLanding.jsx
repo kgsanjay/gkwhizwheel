@@ -420,6 +420,7 @@ export default function BranchServiceLanding({
             highlight: 'Take a boat ride through the thick mangrove forests. It feels like the Amazon of Karnataka.',
             tag: 'Nature',
             image: '/images/explore/honnavar/sharavathi-backwater.webp',
+            href: '/explore/honnavar/sharavathi-backwater',
         },
         {
             name: 'Mangrove Boardwalk (Kandla Vana)',
@@ -428,6 +429,7 @@ export default function BranchServiceLanding({
             highlight: 'Walk on a wooden path winding through the heart of a dense mangrove forest.',
             tag: 'Nature',
             image: '/images/explore/honnavar/mangrove-boardwalk.webp',
+            href: '/explore/honnavar/mangrove-boardwalk',
         },
         {
             name: 'Eco Beach (Kasarkod)',
@@ -436,6 +438,7 @@ export default function BranchServiceLanding({
             highlight: 'A Blue Flag certified beach known for its cleanliness, located exactly where the Sharavathi River meets the Arabian Sea.',
             tag: 'Beach',
             image: '/images/explore/honnavar/eco-beach.webp',
+            href: '/explore/honnavar/eco-beach',
         },
         {
             name: 'Joy N Joy Water Park',
@@ -444,6 +447,7 @@ export default function BranchServiceLanding({
             highlight: 'A unique water park located on the scenic Mavinkurve Island, offering rides surrounded by the Sharavathi River.',
             tag: 'Adventure',
             image: '/images/explore/honnavar/joy-n-joy-waterpark.webp',
+            href: '/explore/honnavar/joy-n-joy-waterpark',
         },
         {
             name: 'Apsarakonda (Falls, Park & Beach)',
@@ -452,6 +456,7 @@ export default function BranchServiceLanding({
             highlight: "A unique '3-in-1' destination featuring a waterfall, a landscaped garden with sea views, and a pristine beach below.",
             tag: 'Nature',
             image: '/images/explore/honnavar/apsarakonda-falls.webp',
+            href: '/explore/honnavar/apsarakonda',
         },
         {
             name: 'Samshi Hanging Bridge (Kudrigi)',
@@ -460,6 +465,7 @@ export default function BranchServiceLanding({
             highlight: 'A hidden engineering marvel in the forests — one of the longest suspension bridges in the region crossing the Sharavathi River.',
             tag: 'Adventure',
             image: '/images/explore/honnavar/samshi-hanging-bridge.webp',
+            href: '/explore/honnavar/samshi-hanging-bridge',
         },
     ];
 
@@ -2291,9 +2297,12 @@ export default function BranchServiceLanding({
                         {localDestinations.map((dest, idx) => (
                             <Paper
                                 key={idx}
+                                component={Link}
+                                href={dest.href}
                                 elevation={0}
                                 className="w-[265px] shrink-0 snap-start rounded-2xl overflow-hidden"
                                 sx={{
+                                    textDecoration: 'none',
                                     bgcolor: isDark ? '#131D2F' : '#FFFFFF',
                                     border: 1,
                                     borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#E2E8F0',
@@ -2341,7 +2350,7 @@ export default function BranchServiceLanding({
                                         {dest.distance}
                                     </Typography>
                                     <Typography variant="caption" sx={{ fontWeight: 800, color: isDark ? '#38BDF8' : '#0F766E' }}>
-                                        From Hub →
+                                        Explore Guide →
                                     </Typography>
                                 </Box>
                             </Paper>
@@ -2353,9 +2362,12 @@ export default function BranchServiceLanding({
                         {localDestinations.map((dest, idx) => (
                             <Grid key={idx} size={{ xs: 12, sm: 6, md: 4 }}>
                                 <Paper
+                                    component={Link}
+                                    href={dest.href}
                                     elevation={0}
                                     sx={{
                                         height: '100%',
+                                        textDecoration: 'none',
                                         borderRadius: 3.5,
                                         overflow: 'hidden',
                                         bgcolor: isDark ? '#131D2F' : '#FFFFFF',
@@ -2364,9 +2376,10 @@ export default function BranchServiceLanding({
                                         display: 'flex',
                                         flexDirection: 'column',
                                         justifyContent: 'space-between',
-                                        transition: 'border-color 0.2s ease',
+                                        transition: 'border-color 0.2s ease, transform 0.2s ease',
                                         '&:hover': {
                                             borderColor: isDark ? '#38BDF8' : '#0F766E',
+                                            transform: 'translateY(-3px)',
                                         },
                                     }}
                                 >
@@ -2409,7 +2422,7 @@ export default function BranchServiceLanding({
                                             Distance: <strong>{dest.distance}</strong>
                                         </Typography>
                                         <Typography variant="caption" sx={{ fontWeight: 800, color: isDark ? '#38BDF8' : '#0F766E' }}>
-                                            From Honnavar →
+                                            Explore Guide →
                                         </Typography>
                                     </Box>
                                 </Paper>
