@@ -992,13 +992,13 @@ export default function BranchServiceLanding({
                         : 'radial-gradient(ellipse at top left, rgba(13, 148, 136, 0.08), transparent 70%), #F8FAFC',
                     borderBottom: 1,
                     borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#E2E8F0',
-                    py: { xs: 4, sm: 6, md: 8 },
+                    py: { xs: 4, sm: 5, md: 5 },
                     px: { xs: 2, sm: 3, md: 4 },
                 }}
             >
                 <Box sx={{ maxWidth: 1400, mx: 'auto' }}>
-                    <Grid container spacing={{ xs: 4, lg: 6 }} alignItems="flex-start">
-                        {/* Left Column (7 cols): Local Brand Context & Trust Badges (Desktop >= 768px) */}
+                    <Grid container spacing={{ xs: 4, lg: 6 }} alignItems="center">
+                        {/* Left Column (7 cols): Crisp Headline & Trust Micro-Strip (Desktop >= 768px) */}
                         <Grid size={{ xs: 12, lg: 7 }} className="hidden md:block">
                             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                                 {/* Hub Live Status Badge */}
@@ -1019,19 +1019,6 @@ export default function BranchServiceLanding({
                                             borderColor: isDark ? 'rgba(56, 189, 248, 0.3)' : '#99F6E4',
                                         }}
                                     />
-                                    <Chip
-                                        icon={<VerifiedIcon sx={{ fontSize: '1rem !important', color: '#10B981 !important' }} />}
-                                        label="100% Commercial RTO Registered"
-                                        size="small"
-                                        sx={{
-                                            fontWeight: 750,
-                                            fontSize: '0.75rem',
-                                            bgcolor: isDark ? 'rgba(16, 185, 129, 0.1)' : '#F0FDF4',
-                                            color: isDark ? '#34D399' : '#15803D',
-                                            border: 1,
-                                            borderColor: isDark ? 'rgba(16, 185, 129, 0.25)' : '#BBF7D0',
-                                        }}
-                                    />
                                 </Box>
 
                                 {/* Main Headline */}
@@ -1040,7 +1027,7 @@ export default function BranchServiceLanding({
                                     variant="h2"
                                     sx={{
                                         fontWeight: 900,
-                                        fontSize: { xs: '2.1rem', sm: '2.8rem', md: '3.4rem' },
+                                        fontSize: { xs: '2.1rem', sm: '2.6rem', md: '3.1rem' },
                                         lineHeight: 1.12,
                                         letterSpacing: '-0.035em',
                                         color: isDark ? '#F8FAFC' : '#0F172A',
@@ -1060,160 +1047,15 @@ export default function BranchServiceLanding({
                                     </Box>
                                 </Typography>
 
-                                {/* Localized Subtitle */}
-                                <Typography
-                                    variant="body1"
-                                    sx={{
-                                        fontSize: { xs: '1rem', md: '1.15rem' },
-                                        lineHeight: 1.65,
-                                        color: isDark ? '#CBD5E1' : '#475569',
-                                        maxWidth: 680,
-                                    }}
-                                >
-                                    Explore Kasarkod Eco Beach, Sharavathi backwaters, Mirjan Fort & the Gokarna coastal strip at your own pace. Clean sanitized scooters and cruisers with zero security deposit and platform-side railway delivery.
-                                </Typography>
-
-                                {/* 4 Core Pillars of Operational Trust (Grid v2) */}
-                                <Grid container spacing={2} sx={{ my: 1.5 }}>
-                                    <Grid size={{ xs: 12, sm: 6 }}>
-                                        <Paper
-                                            elevation={0}
-                                            sx={{
-                                                p: 2,
-                                                borderRadius: 3,
-                                                bgcolor: isDark ? 'rgba(19, 29, 47, 0.8)' : '#FFFFFF',
-                                                border: 1,
-                                                borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#E2E8F0',
-                                                display: 'flex',
-                                                gap: 1.5,
-                                                alignItems: 'flex-start',
-                                            }}
-                                        >
-                                            <ShieldIcon sx={{ color: '#10B981', mt: 0.3 }} />
-                                            <Box>
-                                                <Typography sx={{ fontWeight: 800, fontSize: '0.92rem', color: isDark ? '#F8FAFC' : '#0F172A' }}>
-                                                    100% Road-Legal Fleet
-                                                </Typography>
-                                                <Typography variant="caption" sx={{ color: isDark ? '#94A3B8' : '#64748B', display: 'block', lineHeight: 1.5 }}>
-                                                    Commercial yellow-board plates. No private plate confiscation risks by RTO/police.
-                                                </Typography>
-                                            </Box>
-                                        </Paper>
-                                    </Grid>
-
-                                    <Grid size={{ xs: 12, sm: 6 }}>
-                                        <Paper
-                                            elevation={0}
-                                            sx={{
-                                                p: 2,
-                                                borderRadius: 3,
-                                                bgcolor: isDark ? 'rgba(19, 29, 47, 0.8)' : '#FFFFFF',
-                                                border: 1,
-                                                borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#E2E8F0',
-                                                display: 'flex',
-                                                gap: 1.5,
-                                                alignItems: 'flex-start',
-                                            }}
-                                        >
-                                            <SecurityIcon sx={{ color: '#F59E0B', mt: 0.3 }} />
-                                            <Box>
-                                                <Typography sx={{ fontWeight: 800, fontSize: '0.92rem', color: isDark ? '#F8FAFC' : '#0F172A' }}>
-                                                    Zero Security Deposit
-                                                </Typography>
-                                                <Typography variant="caption" sx={{ color: isDark ? '#94A3B8' : '#64748B', display: 'block', lineHeight: 1.5 }}>
-                                                    Instant digital KYC verification. No cash blocked during your coastal vacation.
-                                                </Typography>
-                                            </Box>
-                                        </Paper>
-                                    </Grid>
-
-                                    <Grid size={{ xs: 12, sm: 6 }}>
-                                        <Paper
-                                            elevation={0}
-                                            sx={{
-                                                p: 2,
-                                                borderRadius: 3,
-                                                bgcolor: isDark ? 'rgba(19, 29, 47, 0.8)' : '#FFFFFF',
-                                                border: 1,
-                                                borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#E2E8F0',
-                                                display: 'flex',
-                                                gap: 1.5,
-                                                alignItems: 'flex-start',
-                                            }}
-                                        >
-                                            <DirectionsBikeIcon sx={{ color: '#38BDF8', mt: 0.3 }} />
-                                            <Box>
-                                                <Typography sx={{ fontWeight: 800, fontSize: '0.92rem', color: isDark ? '#F8FAFC' : '#0F172A' }}>
-                                                    2 Free ISI Helmets
-                                                </Typography>
-                                                <Typography variant="caption" sx={{ color: isDark ? '#94A3B8' : '#64748B', display: 'block', lineHeight: 1.5 }}>
-                                                    Sanitized rider and pillion helmets with transparent visors for coastal night rides.
-                                                </Typography>
-                                            </Box>
-                                        </Paper>
-                                    </Grid>
-
-                                    <Grid size={{ xs: 12, sm: 6 }}>
-                                        <Paper
-                                            elevation={0}
-                                            sx={{
-                                                p: 2,
-                                                borderRadius: 3,
-                                                bgcolor: isDark ? 'rgba(19, 29, 47, 0.8)' : '#FFFFFF',
-                                                border: 1,
-                                                borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#E2E8F0',
-                                                display: 'flex',
-                                                gap: 1.5,
-                                                alignItems: 'flex-start',
-                                            }}
-                                        >
-                                            <SpeedIcon sx={{ color: '#EC4899', mt: 0.3 }} />
-                                            <Box>
-                                                <Typography sx={{ fontWeight: 800, fontSize: '0.92rem', color: isDark ? '#F8FAFC' : '#0F172A' }}>
-                                                    24/7 Roadside Rescue
-                                                </Typography>
-                                                <Typography variant="caption" sx={{ color: isDark ? '#94A3B8' : '#64748B', display: 'block', lineHeight: 1.5 }}>
-                                                    On-demand breakdown support and replacement bike dispatch across Uttara Kannada.
-                                                </Typography>
-                                            </Box>
-                                        </Paper>
-                                    </Grid>
-                                </Grid>
-
-                                {/* Direct Hub Contact Strip */}
-                                <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 2, pt: 1 }}>
-                                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8 }}>
-                                        <PhoneIcon sx={{ fontSize: '1rem', color: isDark ? '#38BDF8' : '#0F766E' }} />
-                                        <Typography variant="body2" sx={{ fontWeight: 750, color: isDark ? '#F8FAFC' : '#0F172A' }}>
-                                            Hub Desk: {branch.phone || '8660989586'}
-                                        </Typography>
-                                    </Box>
-                                    <Typography variant="caption" sx={{ color: isDark ? '#64748B' : '#94A3B8' }}>•</Typography>
-                                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8 }}>
-                                        <AccessTimeIcon sx={{ fontSize: '1rem', color: '#10B981' }} />
-                                        <Typography variant="body2" sx={{ fontWeight: 700, color: isDark ? '#CBD5E1' : '#475569' }}>
-                                            {branch.operating_hours_label || 'Open 7:30 AM - 9:30 PM'}
-                                        </Typography>
-                                    </Box>
-                                    <Typography variant="caption" sx={{ color: isDark ? '#64748B' : '#94A3B8' }}>•</Typography>
-                                    <Button
-                                        component="a"
-                                        href={whatsappConciergeUrl}
-                                        target="_blank"
-                                        rel="noreferrer"
-                                        size="small"
-                                        startIcon={<WhatsAppIcon sx={{ color: '#10B981 !important' }} />}
-                                        sx={{
-                                            textTransform: 'none',
-                                            fontWeight: 800,
-                                            fontSize: '0.85rem',
-                                            color: '#10B981',
-                                            p: 0,
-                                            '&:hover': { bgcolor: 'transparent', textDecoration: 'underline' },
-                                        }}
-                                    >
-                                        WhatsApp Concierge →
-                                    </Button>
+                                {/* Compact Single-Line Trust Strip */}
+                                <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 2, pt: 0.5, color: isDark ? '#34D399' : '#047857', fontWeight: 750, fontSize: '0.92rem' }}>
+                                    <span>✓ ₹0 Deposit</span>
+                                    <span>·</span>
+                                    <span>✓ 2 Free ISI Helmets</span>
+                                    <span>·</span>
+                                    <span>✓ Commercial RTO Fleet</span>
+                                    <span>·</span>
+                                    <span>✓ Instant Booking</span>
                                 </Box>
                             </Box>
                         </Grid>
@@ -2433,9 +2275,10 @@ export default function BranchServiceLanding({
                 </Box>
             </Box>
 
-            {/* PICKUP POINTS & INCLUSIONS SECTION */}
+            {/* PICKUP POINTS & INCLUSIONS SECTION (Mobile Only) */}
             <Box
                 component="section"
+                className="md:hidden"
                 sx={{
                     width: '100%',
                     bgcolor: isDark ? '#0B1120' : '#FFFFFF',
