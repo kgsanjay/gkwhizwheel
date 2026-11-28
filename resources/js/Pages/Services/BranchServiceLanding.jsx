@@ -459,11 +459,7 @@ export default function BranchServiceLanding({
     ];
 
     return (
-        <AppLayout
-            compactMobileFooter
-            mobileHeaderTitle={`${branch.city || branch.name} ${service.short_title || 'Bike Rentals'}`}
-            mobileHeaderBadge={`${filteredInventory.length} Ready`}
-        >
+        <AppLayout compactMobileFooter>
             <PageHead
                 title={seo.title || `Bike & Scooter Rentals in ${branch.city || branch.name} | GK WhizWheel`}
                 description={seo.description || `Rent verified bikes and scooters in ${branch.city || branch.name}. 100% yellow-board legal fleet, zero security deposit, 2 free helmets & 24/7 coastal road rescue.`}
