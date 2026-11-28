@@ -43,6 +43,7 @@ import LogoutIcon from '@mui/icons-material/Logout';
 import ReceiptLongIcon from '@mui/icons-material/ReceiptLong';
 import AdminPanelSettingsIcon from '@mui/icons-material/AdminPanelSettings';
 import MenuIcon from '@mui/icons-material/Menu';
+import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import CloseIcon from '@mui/icons-material/Close';
 import HomeIcon from '@mui/icons-material/Home';
 import TwoWheelerIcon from '@mui/icons-material/TwoWheeler';
@@ -157,7 +158,7 @@ const servicesList = [
     },
 ];
 
-export default function AppLayout({ children, fullWidth = false, noFooterMargin = false, compactMobileFooter = false }) {
+export default function AppLayout({ children, fullWidth = false, noFooterMargin = false, compactMobileFooter = false, mobileHeaderTitle = null, mobileHeaderBadge = null }) {
     const { auth, flash, public_branches: publicBranches = [], site_settings: siteSettings = {} } = usePage().props;
     const { url = '/' } = usePage();
     const { mode, toggleColorMode } = useColorMode();
@@ -398,6 +399,7 @@ export default function AppLayout({ children, fullWidth = false, noFooterMargin 
 
             {/* Tier 1: Top Utility Bar (1440px Container — Multi-service Coastal Travel Hub) */}
             <Box
+                className={mobileHeaderTitle ? 'hidden md:block' : undefined}
                 sx={{
                     background: 'linear-gradient(90deg, #050914 0%, #0B1528 50%, #050914 100%)',
                     borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
@@ -578,7 +580,96 @@ export default function AppLayout({ children, fullWidth = false, noFooterMargin 
                     color: isDark ? '#F8FAFC' : '#0F172A',
                 }}
             >
-                <Box sx={SITE_CONTAINER_SX}>
+                {mobileHeaderTitle && (
+                    <Box
+                        className="flex md:hidden h-[52px] px-3 items-center justify-between gap-2"
+                        sx={{ width: '100%' }}
+                    >
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, minWidth: 0, flex: 1 }}>
+                            <IconButton
+                                size="small"
+                                aria-label="Go back"
+                                onClick={() => {
+                                    if (typeof window !== 'undefined' && window.history.length > 1) {
+                                        window.history.back();
+                                    } else {
+                                        router.visit('/');
+                                    }
+                                }}
+                                sx={{ p: 0.6, color: isDark ? '#F8FAFC' : '#0F172A', flexShrink: 0 }}
+                            >
+                                <ArrowBackIcon sx={{ fontSize: 20 }} />
+                            </IconButton>
+                            <Typography
+                                noWrap
+                                sx={{
+                                    fontWeight: 850,
+                                    fontSize: '0.92rem',
+                                    color: isDark ? '#F8FAFC' : '#0F172A',
+                                    letterSpacing: '-0.01em',
+                                }}
+                            >
+                                {mobileHeaderTitle}
+                            </Typography>
+                            {mobileHeaderBadge && (
+                                <Chip
+                                    label={mobileHeaderBadge}
+                                    size="small"
+                                    sx={{
+                                        height: 20,
+                                        fontWeight: 800,
+                                        fontSize: '0.66rem',
+                                        flexShrink: 0,
+                                        bgcolor: isDark ? 'rgba(16, 185, 129, 0.16)' : '#ECFDF5',
+                                        color: isDark ? '#34D399' : '#059669',
+                                    }}
+                                />
+                            )}
+                        </Box>
+
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, flexShrink: 0 }}>
+                            {publicBranches.length > 0 && (
+                                <Button
+                                    size="small"
+                                    onClick={handleOpenBranchMenu}
+                                    aria-label="Select active hub"
+                                    endIcon={<KeyboardArrowDownIcon sx={{ fontSize: 13 }} />}
+                                    sx={{
+                                        py: 0.3,
+                                        px: 1,
+                                        minWidth: 0,
+                                        borderRadius: 2,
+                                        bgcolor: isDark ? 'rgba(245, 158, 11, 0.14)' : '#FEF3C7',
+                                        border: isDark ? '1px solid rgba(245, 158, 11, 0.32)' : '1px solid #FDE68A',
+                                        color: isDark ? '#FBBF24' : '#92400E',
+                                        fontSize: '0.72rem',
+                                        fontWeight: 800,
+                                        textTransform: 'none',
+                                        whiteSpace: 'nowrap',
+                                    }}
+                                >
+                                    {activeBranch?.city || activeBranch?.name || 'Hub'}
+                                </Button>
+                            )}
+                            <IconButton
+                                onClick={handleToggleMobileDrawer}
+                                aria-label="Open mobile navigation menu"
+                                aria-expanded={mobileDrawerOpen}
+                                size="small"
+                                sx={{
+                                    p: 0.6,
+                                    borderRadius: 1.5,
+                                    border: isDark ? '1px solid rgba(255, 255, 255, 0.12)' : '1px solid #E2E8F0',
+                                    color: isDark ? '#F8FAFC' : '#0F172A',
+                                }}
+                            >
+                                <MenuIcon sx={{ fontSize: 20 }} />
+                            </IconButton>
+                        </Box>
+                    </Box>
+                )}
+
+                <Box className={mobileHeaderTitle ? 'hidden md:block' : undefined} sx={SITE_CONTAINER_SX}>
                     <Toolbar disableGutters sx={{ justifyContent: 'space-between', py: { xs: 0.4, md: 0.35 }, minHeight: { xs: 52, md: 58 }, gap: 1 }}>
                         {/* Brand Logo Only */}
                         <Box
@@ -1127,6 +1218,7 @@ export default function AppLayout({ children, fullWidth = false, noFooterMargin 
                     <Box
                         component="nav"
                         aria-label="Services navigation"
+                        className={mobileHeaderTitle ? 'hidden md:block' : undefined}
                         sx={{
                             borderTop: isDark ? '1px solid rgba(255, 255, 255, 0.08)' : '1px solid #E2E8F0',
                             bgcolor: isDark ? 'rgba(7, 13, 25, 0.65)' : '#F8FAFC',

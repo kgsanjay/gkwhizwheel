@@ -445,7 +445,11 @@ export default function BranchServiceLanding({
     ];
 
     return (
-        <AppLayout compactMobileFooter>
+        <AppLayout
+            compactMobileFooter
+            mobileHeaderTitle={`${branch.city || branch.name} ${service.short_title || 'Bike Rentals'}`}
+            mobileHeaderBadge={`${filteredInventory.length} Ready`}
+        >
             <PageHead
                 title={seo.title || `Bike & Scooter Rentals in ${branch.city || branch.name} | GK WhizWheel`}
                 description={seo.description || `Rent verified bikes and scooters in ${branch.city || branch.name}. 100% yellow-board legal fleet, zero security deposit, 2 free helmets & 24/7 coastal road rescue.`}
@@ -453,6 +457,7 @@ export default function BranchServiceLanding({
 
             {/* TOP BAR: Breadcrumbs & Coastal Hub Switcher */}
             <Box
+                className="hidden md:block"
                 sx={{
                     width: '100%',
                     bgcolor: isDark ? 'rgba(11, 17, 32, 0.95)' : '#FFFFFF',
@@ -544,6 +549,7 @@ export default function BranchServiceLanding({
 
             {/* SERVICES TABS SUB-BAR */}
             <Box
+                className="hidden md:block"
                 sx={{
                     width: '100%',
                     bgcolor: isDark ? 'rgba(15, 23, 42, 0.6)' : '#F8FAFC',
@@ -626,48 +632,18 @@ export default function BranchServiceLanding({
                         : 'radial-gradient(ellipse at top left, rgba(13, 148, 136, 0.08), transparent 70%), #F8FAFC',
                     borderBottom: 1,
                     borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#E2E8F0',
-                    py: { xs: 4, sm: 6, md: 8 },
-                    px: { xs: 2, sm: 3, md: 4 },
+                    py: { xs: 1.5, sm: 4, md: 8 },
+                    px: { xs: 1.5, sm: 3, md: 4 },
                 }}
             >
                 <Box sx={{ maxWidth: 1400, mx: 'auto' }}>
-                    {/* Mobile Compact App Header & Collapsible Trip Bar (< 768px) */}
-                    <Box className="md:hidden" sx={{ mb: mobileTripOpen ? 2 : 0 }}>
-                        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1.5 }}>
-                            <Box>
-                                <Typography
-                                    component="h1"
-                                    sx={{
-                                        fontWeight: 900,
-                                        fontSize: '1.35rem',
-                                        lineHeight: 1.15,
-                                        letterSpacing: '-0.02em',
-                                        color: isDark ? '#F8FAFC' : '#0F172A',
-                                    }}
-                                >
-                                    {branch.city || branch.name} Bike Rentals
-                                </Typography>
-                                <Typography variant="caption" sx={{ color: isDark ? '#94A3B8' : '#64748B', fontWeight: 650 }}>
-                                    Zero Deposit · Instant Booking
-                                </Typography>
-                            </Box>
-                            <Chip
-                                label={`${filteredInventory.length} Ready`}
-                                size="small"
-                                sx={{
-                                    fontWeight: 800,
-                                    fontSize: '0.72rem',
-                                    bgcolor: isDark ? 'rgba(16, 185, 129, 0.15)' : '#ECFDF5',
-                                    color: isDark ? '#34D399' : '#059669',
-                                }}
-                            />
-                        </Box>
-
+                    {/* Mobile Compact Single-Row Trip Bar (< 768px) */}
+                    <Box className="md:hidden" sx={{ mb: mobileTripOpen ? 1.5 : 0 }}>
                         <Paper
                             elevation={0}
                             sx={{
                                 px: 1.5,
-                                py: 1,
+                                py: 0.85,
                                 borderRadius: 2.5,
                                 bgcolor: isDark ? '#131D2F' : '#FFFFFF',
                                 border: 1,
@@ -678,18 +654,13 @@ export default function BranchServiceLanding({
                                 gap: 1,
                             }}
                         >
-                            <Box sx={{ minWidth: 0, flex: 1 }}>
-                                <Typography
-                                    variant="caption"
-                                    noWrap
-                                    sx={{ display: 'block', fontWeight: 750, color: isDark ? '#F8FAFC' : '#0F172A', fontSize: '0.78rem' }}
-                                >
-                                    Pickup: {(pickupPoints.find((p) => String(p.id) === String(selectedPickupPointId))?.name) || branch.name}
-                                </Typography>
-                                <Typography variant="caption" sx={{ color: isDark ? '#94A3B8' : '#64748B', fontWeight: 600, fontSize: '0.72rem' }}>
-                                    {rentalDuration.days} Day{rentalDuration.days > 1 ? 's' : ''} ({rentalDuration.hours}h) · {pickupDate}
-                                </Typography>
-                            </Box>
+                            <Typography
+                                variant="caption"
+                                noWrap
+                                sx={{ fontWeight: 750, color: isDark ? '#F8FAFC' : '#0F172A', fontSize: '0.78rem', minWidth: 0, flex: 1 }}
+                            >
+                                {(pickupPoints.find((p) => String(p.id) === String(selectedPickupPointId))?.name) || branch.name} · {rentalDuration.days} Day ({rentalDuration.hours}h)
+                            </Typography>
                             <Button
                                 size="small"
                                 variant="outlined"
@@ -697,10 +668,11 @@ export default function BranchServiceLanding({
                                 sx={{
                                     textTransform: 'none',
                                     fontWeight: 800,
-                                    fontSize: '0.76rem',
+                                    fontSize: '0.74rem',
                                     borderRadius: 2,
-                                    px: 1.5,
-                                    py: 0.4,
+                                    px: 1.25,
+                                    py: 0.25,
+                                    minWidth: 0,
                                     flexShrink: 0,
                                 }}
                             >
@@ -1188,8 +1160,8 @@ export default function BranchServiceLanding({
                 sx={{
                     width: '100%',
                     bgcolor: isDark ? '#0B1120' : '#FFFFFF',
-                    py: { xs: 6, md: 9 },
-                    px: { xs: 2, sm: 3, md: 4 },
+                    py: { xs: 2, md: 9 },
+                    px: { xs: 1.5, sm: 3, md: 4 },
                     borderBottom: 1,
                     borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#E2E8F0',
                 }}
@@ -1200,10 +1172,10 @@ export default function BranchServiceLanding({
                             {Object.values(errors)[0]}
                         </Alert>
                     )}
-                    {/* Catalog Header */}
+                    {/* Catalog Header (Desktop >= 768px) */}
                     <Box
+                        className="hidden md:flex"
                         sx={{
-                            display: 'flex',
                             flexDirection: { xs: 'column', md: 'row' },
                             alignItems: { xs: 'flex-start', md: 'flex-end' },
                             justifyContent: 'space-between',
@@ -1291,21 +1263,25 @@ export default function BranchServiceLanding({
                     </Box>
 
                     {/* Category Filter Chips Bar */}
-                    <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 1, mb: 4 }}>
+                    <Box
+                        className="flex flex-nowrap md:flex-wrap items-center gap-2 overflow-x-auto no-scrollbar pb-1"
+                        sx={{ mb: { xs: 2, md: 4 } }}
+                    >
                         {categories.map((cat) => {
                             const isSelected = selectedCategory === cat;
                             const count = categoryCounts[cat] || 0;
                             return (
                                 <Chip
                                     key={cat}
-                                    label={`${cat === 'all' ? 'All Fleet' : cat} (${count})`}
+                                    label={`${cat === 'all' ? 'All' : cat} (${count})`}
                                     onClick={() => setSelectedCategory(cat)}
                                     clickable
+                                    className="shrink-0"
                                     sx={{
                                         fontWeight: 800,
-                                        fontSize: '0.82rem',
-                                        py: 2.2,
-                                        px: 1,
+                                        fontSize: { xs: '0.76rem', md: '0.82rem' },
+                                        height: { xs: 32, md: 36 },
+                                        px: { xs: 0.5, md: 1 },
                                         borderRadius: 2.5,
                                         bgcolor: isSelected
                                             ? (isDark ? '#38BDF8' : '#0F766E')
@@ -1329,7 +1305,7 @@ export default function BranchServiceLanding({
 
                         {/* Fuel Filter Chips */}
                         <Divider orientation="vertical" flexItem sx={{ mx: 1, display: { xs: 'none', sm: 'block' } }} />
-                        <Box sx={{ display: 'flex', gap: 1 }}>
+                        <Box className="shrink-0" sx={{ display: 'flex', gap: 1 }}>
                             <Chip
                                 icon={<LocalGasStationIcon sx={{ fontSize: '1rem !important' }} />}
                                 label="Petrol"
