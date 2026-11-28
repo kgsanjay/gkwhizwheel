@@ -2318,7 +2318,7 @@ export default function BranchServiceLanding({
                                             src={dest.image}
                                             alt={dest.name}
                                             loading="lazy"
-                                            className="w-full h-36 object-cover"
+                                            className="w-full aspect-[4/3] object-cover"
                                         />
                                     )}
                                     <Box sx={{ p: 2, pb: 0 }}>
@@ -2390,7 +2390,7 @@ export default function BranchServiceLanding({
                                                 src={dest.image}
                                                 alt={dest.name}
                                                 loading="lazy"
-                                                sx={{ width: '100%', height: 180, objectFit: 'cover', display: 'block' }}
+                                                sx={{ width: '100%', aspectRatio: '4 / 3', objectFit: 'cover', display: 'block' }}
                                             />
                                         )}
                                         <Box sx={{ p: 3, pb: 0 }}>

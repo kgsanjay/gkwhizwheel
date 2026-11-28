@@ -270,7 +270,7 @@ export default function ExplorePage({ initialTown = 'all' }) {
                                     <Box
                                         component={Link}
                                         href={detailHref}
-                                        sx={{ position: 'relative', height: 220, bgcolor: '#0F172A', overflow: 'hidden', display: 'block' }}
+                                        sx={{ position: 'relative', width: '100%', aspectRatio: '4 / 3', bgcolor: '#0F172A', overflow: 'hidden', display: 'block' }}
                                     >
                                         <Box
                                             component="img"

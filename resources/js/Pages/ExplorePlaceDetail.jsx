@@ -464,7 +464,7 @@ export default function ExplorePlaceDetail({ town, slug }) {
                                             '&:hover': { transform: 'translateY(-4px)' },
                                         }}
                                     >
-                                        <Box sx={{ height: 180, overflow: 'hidden', bgcolor: '#0F172A' }}>
+                                        <Box sx={{ width: '100%', aspectRatio: '4 / 3', overflow: 'hidden', bgcolor: '#0F172A' }}>
                                             <Box
                                                 component="img"
                                                 src={other.image}
