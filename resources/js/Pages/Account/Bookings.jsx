@@ -8,7 +8,6 @@ import {
     Alert,
     Box,
     Button,
-    Chip,
     CircularProgress,
     Container,
     Paper,
@@ -51,22 +50,46 @@ const resolveBikeThumb = (bike) => {
     return `/storage/${raw}`;
 };
 
-const getStatusStyle = (status) => {
+const getStatusStyle = (status, isDark) => {
     switch (status) {
         case 'confirmed':
-            return { label: 'CONFIRMED', short: 'Confirmed', cls: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300' };
+            return {
+                label: 'CONFIRMED',
+                short: 'Confirmed',
+                cls: isDark ? 'bg-emerald-950/60 text-emerald-300' : 'bg-emerald-100 text-emerald-800',
+            };
         case 'handed_over':
-            return { label: 'IN PROGRESS', short: 'Active', cls: 'bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300' };
+            return {
+                label: 'IN PROGRESS',
+                short: 'Active',
+                cls: isDark ? 'bg-blue-950/60 text-blue-300' : 'bg-blue-100 text-blue-800',
+            };
         case 'returned':
         case 'completed':
-            return { label: 'COMPLETED', short: 'Completed', cls: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300' };
+            return {
+                label: 'COMPLETED',
+                short: 'Completed',
+                cls: isDark ? 'bg-slate-800 text-slate-300' : 'bg-slate-100 text-slate-700',
+            };
         case 'held':
         case 'pending_payment':
-            return { label: 'PAYMENT PENDING', short: 'Pending', cls: 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300' };
+            return {
+                label: 'PAYMENT PENDING',
+                short: 'Pending',
+                cls: isDark ? 'bg-amber-950/60 text-amber-300' : 'bg-amber-100 text-amber-800',
+            };
         case 'cancelled':
-            return { label: 'CANCELLED', short: 'Cancelled', cls: 'bg-red-100 text-red-700 dark:bg-red-950/60 dark:text-red-300' };
+            return {
+                label: 'CANCELLED',
+                short: 'Cancelled',
+                cls: isDark ? 'bg-red-950/60 text-red-300' : 'bg-red-100 text-red-700',
+            };
         default:
-            return { label: (status || 'UNKNOWN').toUpperCase(), short: status || 'Unknown', cls: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300' };
+            return {
+                label: (status || 'UNKNOWN').toUpperCase(),
+                short: status || 'Unknown',
+                cls: isDark ? 'bg-slate-800 text-slate-300' : 'bg-slate-100 text-slate-600',
+            };
     }
 };
 
@@ -88,6 +111,16 @@ export default function AccountBookings({
     const [payError, setPayError] = useState('');
     const [dismissedPaymentAlert, setDismissedPaymentAlert] = useState(false);
     const [dismissedKycAlert, setDismissedKycAlert] = useState(false);
+
+    // Explicit theme classes bound to useColorMode() (not OS prefers-color-scheme)
+    const cardCls = isDark
+        ? 'bg-slate-900 border border-slate-800 shadow-sm'
+        : 'bg-white border border-slate-200 shadow-sm';
+    const titleCls = isDark ? 'text-white' : 'text-slate-900';
+    const subCls = isDark ? 'text-slate-300' : 'text-slate-600';
+    const mutedCls = isDark ? 'text-slate-400' : 'text-slate-500';
+    const imgBgCls = isDark ? 'bg-slate-800' : 'bg-slate-50';
+    const dividerCls = isDark ? 'border-slate-800' : 'border-slate-100';
 
     const handlePayBookingOnline = async (bookingId, paymentOption = 'balance') => {
         setPayingBookingId(bookingId);
@@ -157,10 +190,14 @@ export default function AccountBookings({
             <Head title="My Rental Bookings | GK WhizWheel" />
 
             {/* MOBILE BREADCRUMB BAR (< 768px) */}
-            <nav className="md:hidden px-3.5 py-2 text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5 border-b border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/60">
-                <Link href="/" className="hover:text-slate-800 dark:hover:text-white">Home</Link>
+            <nav
+                className={`md:hidden px-3.5 py-2 text-xs flex items-center gap-1.5 border-b ${
+                    isDark ? 'bg-slate-900/80 border-slate-800 text-slate-400' : 'bg-slate-50 border-slate-200 text-slate-500'
+                }`}
+            >
+                <Link href="/" className={isDark ? 'hover:text-white' : 'hover:text-slate-900'}>Home</Link>
                 <span>›</span>
-                <span className="font-semibold text-slate-900 dark:text-white">My Bookings</span>
+                <span className={`font-semibold ${titleCls}`}>My Bookings</span>
             </nav>
 
             <Box
@@ -190,24 +227,30 @@ export default function AccountBookings({
                     )}
 
                     {/* Compact Account Header */}
-                    <div className="mb-3 p-3.5 md:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-wrap items-center justify-between gap-3">
+                    <div className={`mb-3 p-3.5 md:p-5 rounded-2xl flex flex-wrap items-center justify-between gap-3 ${cardCls}`}>
                         <div className="min-w-0">
                             <div className="flex items-center gap-2.5 flex-wrap">
-                                <h1 className="text-lg md:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
+                                <h1 className={`text-lg md:text-2xl font-black tracking-tight ${titleCls}`}>
                                     My Rental Bookings
                                 </h1>
                                 {user && (
-                                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700">
+                                    <span
+                                        className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold border ${
+                                            isDark
+                                                ? 'bg-slate-800 text-slate-200 border-slate-700'
+                                                : 'bg-slate-100 text-slate-800 border-slate-200'
+                                        }`}
+                                    >
                                         <VerifiedUserIcon sx={{ fontSize: 14, color: user.is_kyc_verified ? '#10B981' : '#F59E0B' }} />
                                         <span>{user.name}</span>
-                                        <span className="text-slate-400">·</span>
-                                        <span className={user.is_kyc_verified ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}>
+                                        <span className="opacity-40">·</span>
+                                        <span className={user.is_kyc_verified ? 'text-emerald-600' : 'text-amber-600'}>
                                             {user.is_kyc_verified ? 'Verified' : 'KYC Pending'}
                                         </span>
                                     </span>
                                 )}
                             </div>
-                            <p className="hidden md:block text-xs text-slate-500 dark:text-slate-400 mt-1">
+                            <p className={`hidden md:block text-xs mt-1 ${mutedCls}`}>
                                 Manage active reservations, QR pickup passes, and invoices across Honnavar &amp; Murudeshwar hubs.
                             </p>
                         </div>
@@ -239,7 +282,7 @@ export default function AccountBookings({
                         >
                             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.2 }}>
                                 <LockOutlinedIcon sx={{ color: '#F59E0B', fontSize: 20 }} />
-                                <Typography variant="body2" sx={{ fontWeight: 700 }}>
+                                <Typography variant="body2" sx={{ fontWeight: 700, color: isDark ? '#F8FAFC' : '#0F172A' }}>
                                     Sign in to view your active reservations and QR passes.
                                 </Typography>
                             </Box>
@@ -253,8 +296,14 @@ export default function AccountBookings({
                     {user && ((unpaidBookings.length > 0 && !dismissedPaymentAlert) || (!user.is_kyc_verified && !dismissedKycAlert)) && (
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 mb-3">
                             {unpaidBookings.length > 0 && !dismissedPaymentAlert && (
-                                <div className="min-h-[44px] px-3 py-2 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/50 flex items-center justify-between gap-2">
-                                    <div className="flex items-center gap-2 min-w-0 text-xs font-bold text-amber-900 dark:text-amber-200 truncate">
+                                <div
+                                    className={`min-h-[44px] px-3 py-2 rounded-xl border flex items-center justify-between gap-2 ${
+                                        isDark
+                                            ? 'bg-amber-950/40 border-amber-800/50 text-amber-200'
+                                            : 'bg-amber-50 border-amber-200 text-amber-950'
+                                    }`}
+                                >
+                                    <div className="flex items-center gap-2 min-w-0 text-xs font-bold truncate">
                                         <AccountBalanceWalletIcon sx={{ fontSize: 16, color: '#D97706', flexShrink: 0 }} />
                                         <span className="truncate">
                                             {unpaidBookings.length} booking awaiting payment (#{unpaidBookings[0].booking_reference})
@@ -273,7 +322,7 @@ export default function AccountBookings({
                                             type="button"
                                             aria-label="Dismiss payment reminder"
                                             onClick={() => setDismissedPaymentAlert(true)}
-                                            className="p-0.5 text-amber-700 dark:text-amber-300"
+                                            className="p-0.5 opacity-70 hover:opacity-100"
                                         >
                                             <CloseIcon sx={{ fontSize: 15 }} />
                                         </button>
@@ -282,8 +331,14 @@ export default function AccountBookings({
                             )}
 
                             {!user.is_kyc_verified && !dismissedKycAlert && (
-                                <div className="min-h-[44px] px-3 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/50 flex items-center justify-between gap-2">
-                                    <div className="flex items-center gap-2 min-w-0 text-xs font-bold text-emerald-900 dark:text-emerald-200 truncate">
+                                <div
+                                    className={`min-h-[44px] px-3 py-2 rounded-xl border flex items-center justify-between gap-2 ${
+                                        isDark
+                                            ? 'bg-emerald-950/40 border-emerald-800/50 text-emerald-200'
+                                            : 'bg-emerald-50 border-emerald-200 text-emerald-950'
+                                    }`}
+                                >
+                                    <div className="flex items-center gap-2 min-w-0 text-xs font-bold truncate">
                                         <ShieldIcon sx={{ fontSize: 16, color: '#059669', flexShrink: 0 }} />
                                         <span className="truncate">
                                             {user.has_kyc_uploaded ? 'Paperless KYC under review' : 'Complete Paperless KYC for ₹0 deposit pickup'}
@@ -300,7 +355,7 @@ export default function AccountBookings({
                                             type="button"
                                             aria-label="Dismiss KYC reminder"
                                             onClick={() => setDismissedKycAlert(true)}
-                                            className="p-0.5 text-emerald-700 dark:text-emerald-300"
+                                            className="p-0.5 opacity-70 hover:opacity-100"
                                         >
                                             <CloseIcon sx={{ fontSize: 15 }} />
                                         </button>
@@ -321,8 +376,12 @@ export default function AccountBookings({
                                     onClick={() => handleTabChange(tab.id)}
                                     className={`px-3.5 py-2 rounded-full text-xs font-extrabold whitespace-nowrap border transition-colors shrink-0 ${
                                         isActive
-                                            ? 'bg-slate-900 dark:bg-amber-500 text-white dark:text-slate-950 border-slate-900 dark:border-amber-500'
-                                            : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-slate-300'
+                                            ? isDark
+                                                ? 'bg-amber-500 text-slate-950 border-amber-500'
+                                                : 'bg-slate-900 text-white border-slate-900'
+                                            : isDark
+                                                ? 'bg-slate-900 text-slate-300 border-slate-800 hover:border-slate-700'
+                                                : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300'
                                     }`}
                                 >
                                     {tab.label}
@@ -333,12 +392,12 @@ export default function AccountBookings({
 
                     {/* Empty State */}
                     {visibleBookings.length === 0 && filteredServiceBookings.length === 0 && (
-                        <div className="p-8 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center mb-6">
+                        <div className={`p-8 rounded-2xl text-center mb-6 ${cardCls}`}>
                             <TwoWheelerIcon sx={{ fontSize: 44, color: '#F59E0B', mb: 1 }} />
-                            <h2 className="text-base font-extrabold text-slate-900 dark:text-white mb-1">
+                            <h2 className={`text-base font-extrabold mb-1 ${titleCls}`}>
                                 No bookings found in this view
                             </h2>
-                            <p className="text-xs text-slate-500 dark:text-slate-400 mb-4">
+                            <p className={`text-xs mb-4 ${mutedCls}`}>
                                 Ready for a coastal ride? Book a scooter or bike in under 60 seconds.
                             </p>
                             <Link
@@ -362,7 +421,7 @@ export default function AccountBookings({
                                 breakdown.pickup_time || '09:00',
                                 breakdown.return_time || '08:00'
                             );
-                            const statusInfo = getStatusStyle(b.status);
+                            const statusInfo = getStatusStyle(b.status, isDark);
                             const totalAmount = Number(b.total_amount || 0);
                             const paidAmount = Number(b.paid_amount || 0);
                             const balanceDue = Number(b.balance_due ?? Math.max(0, totalAmount - paidAmount));
@@ -378,37 +437,37 @@ export default function AccountBookings({
                             return (
                                 <React.Fragment key={b.id}>
                                     {/* Mobile App Card (< 768px) */}
-                                    <div className="md:hidden p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-2">
+                                    <div className={`md:hidden p-3.5 rounded-2xl space-y-2 ${cardCls}`}>
                                         <div className="flex items-start justify-between gap-2">
                                             <div className="min-w-0">
                                                 <div className="flex items-center gap-1.5 flex-wrap">
-                                                    <span className="text-sm font-extrabold text-slate-900 dark:text-white truncate">
+                                                    <span className={`text-sm font-extrabold truncate ${titleCls}`}>
                                                         {bikeTitle}
                                                     </span>
                                                     <span className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${statusInfo.cls}`}>
                                                         {statusInfo.short}
                                                     </span>
                                                 </div>
-                                                <div className="text-[11px] font-semibold text-slate-400">
+                                                <div className={`text-[11px] font-semibold ${mutedCls}`}>
                                                     #{b.booking_reference}
                                                 </div>
                                             </div>
                                             <div className="text-right shrink-0">
-                                                <div className="text-sm font-black text-slate-900 dark:text-white">
+                                                <div className={`text-sm font-black ${titleCls}`}>
                                                     {formatInr(totalAmount)}
                                                 </div>
-                                                <div className="text-[10px] font-semibold text-slate-400">
+                                                <div className={`text-[10px] font-semibold ${mutedCls}`}>
                                                     Incl. all taxes
                                                 </div>
                                             </div>
                                         </div>
 
-                                        <div className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                                        <div className={`text-xs font-semibold ${subCls}`}>
                                             {formatShortDay(b.start_date)}, {slot.pickupTime12} → {formatShortDay(b.end_date)}, {slot.returnTime12} · {pickupCity}
                                         </div>
 
-                                        <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
-                                            <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 truncate">
+                                        <div className={`pt-2 border-t flex items-center justify-between gap-2 ${dividerCls}`}>
+                                            <span className={`text-[11px] font-semibold truncate ${mutedCls}`}>
                                                 {isPendingPay
                                                     ? `Pay ${formatInr(payNowAmount)} to confirm`
                                                     : balanceDue > 0
@@ -419,7 +478,7 @@ export default function AccountBookings({
                                             <div className="flex items-center gap-2 shrink-0">
                                                 <Link
                                                     href={`/account/bookings/${b.id}`}
-                                                    className="text-xs font-bold text-slate-600 dark:text-slate-300 hover:underline"
+                                                    className={`text-xs font-bold hover:underline ${subCls}`}
                                                 >
                                                     Details
                                                 </Link>
@@ -447,24 +506,24 @@ export default function AccountBookings({
                                     </div>
 
                                     {/* Desktop 4-Zone Row (>= 768px) */}
-                                    <div className="hidden md:grid grid-cols-12 gap-4 items-center p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-amber-400/70 transition-colors">
+                                    <div className={`hidden md:grid grid-cols-12 gap-4 items-center p-4 rounded-2xl hover:border-amber-400 transition-colors ${cardCls}`}>
                                         {/* Zone 1: Thumbnail + Model + Ref & Status */}
                                         <div className="col-span-4 flex items-center gap-3 min-w-0">
                                             <img
                                                 src={thumb}
                                                 alt={bikeTitle}
-                                                className="w-20 h-16 rounded-xl bg-slate-50 dark:bg-slate-800 object-contain shrink-0 border border-slate-100 dark:border-slate-800"
+                                                className={`w-20 h-16 rounded-xl object-contain shrink-0 border ${imgBgCls} ${dividerCls}`}
                                                 onError={(e) => {
                                                     e.currentTarget.onerror = null;
                                                     e.currentTarget.src = getServicePlaceholder('bikes');
                                                 }}
                                             />
                                             <div className="min-w-0">
-                                                <div className="text-sm font-black text-slate-900 dark:text-white truncate">
+                                                <div className={`text-sm font-black truncate ${titleCls}`}>
                                                     {bikeTitle}
                                                 </div>
                                                 <div className="flex items-center gap-1.5 mt-1 flex-wrap">
-                                                    <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
+                                                    <span className={`text-xs font-bold ${mutedCls}`}>
                                                         #{b.booking_reference}
                                                     </span>
                                                     <span className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${statusInfo.cls}`}>
@@ -476,26 +535,26 @@ export default function AccountBookings({
 
                                         {/* Zone 2: Compact Route & Schedule */}
                                         <div className="col-span-3 min-w-0">
-                                            <div className="text-xs font-extrabold text-slate-800 dark:text-slate-200 truncate">
+                                            <div className={`text-xs font-extrabold truncate ${titleCls}`}>
                                                 {pickupCity}
                                             </div>
-                                            <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                                            <div className={`text-xs mt-0.5 ${subCls}`}>
                                                 {formatShortDay(b.start_date)}, {slot.pickupTime12} → {formatShortDay(b.end_date)}, {slot.returnTime12}
                                             </div>
-                                            <div className="text-[11px] font-semibold text-slate-400">
+                                            <div className={`text-[11px] font-semibold ${mutedCls}`}>
                                                 {slot.days} Day{slot.days > 1 ? 's' : ''}
                                             </div>
                                         </div>
 
                                         {/* Zone 3: Total Fare + Payment Status */}
                                         <div className="col-span-2 text-right">
-                                            <div className="text-base font-black text-slate-900 dark:text-white">
+                                            <div className={`text-base font-black ${titleCls}`}>
                                                 {formatInr(totalAmount, 2)}
                                             </div>
-                                            <div className="text-[11px] font-semibold text-slate-400">
+                                            <div className={`text-[11px] font-semibold ${mutedCls}`}>
                                                 Incl. all taxes
                                             </div>
-                                            <div className={`text-[11px] font-bold mt-0.5 ${isPendingPay ? 'text-amber-600' : 'text-emerald-600 dark:text-emerald-400'}`}>
+                                            <div className={`text-[11px] font-bold mt-0.5 ${isPendingPay ? 'text-amber-600' : 'text-emerald-600'}`}>
                                                 {isPendingPay
                                                     ? `Pay ${formatInr(payNowAmount)} to Confirm`
                                                     : balanceDue > 0
@@ -528,7 +587,11 @@ export default function AccountBookings({
                                             )}
                                             <Link
                                                 href={`/account/bookings/${b.id}`}
-                                                className="h-9 px-3 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs inline-flex items-center hover:bg-slate-50 dark:hover:bg-slate-800"
+                                                className={`h-9 px-3 rounded-xl border font-bold text-xs inline-flex items-center ${
+                                                    isDark
+                                                        ? 'border-slate-700 text-slate-200 hover:bg-slate-800'
+                                                        : 'border-slate-200 text-slate-700 hover:bg-slate-50'
+                                                }`}
                                             >
                                                 Details
                                             </Link>
@@ -545,7 +608,11 @@ export default function AccountBookings({
                             <button
                                 type="button"
                                 onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
-                                className="px-5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-extrabold text-slate-800 dark:text-slate-200 hover:border-amber-500 shadow-sm"
+                                className={`px-5 py-2.5 rounded-xl border text-xs font-extrabold shadow-sm ${
+                                    isDark
+                                        ? 'border-slate-700 bg-slate-900 text-slate-200 hover:border-amber-500'
+                                        : 'border-slate-300 bg-white text-slate-800 hover:border-amber-500'
+                                }`}
                             >
                                 Show More ({remainingCount} more)
                             </button>
@@ -555,23 +622,25 @@ export default function AccountBookings({
                     {/* Compact Service Bookings Strip (if any) */}
                     {filteredServiceBookings.length > 0 && (
                         <div className="mb-8">
-                            <h2 className="text-sm font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">
+                            <h2 className={`text-sm font-black uppercase tracking-wider mb-2.5 ${mutedCls}`}>
                                 Coastal Experiences &amp; Service Bookings ({filteredServiceBookings.length})
                             </h2>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
                                 {filteredServiceBookings.map((sb) => (
-                                    <div key={sb.id} className="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+                                    <div key={sb.id} className={`p-3.5 rounded-2xl flex items-center justify-between gap-3 ${cardCls}`}>
                                         <div className="min-w-0">
-                                            <div className="text-sm font-extrabold text-slate-900 dark:text-white truncate">
+                                            <div className={`text-sm font-extrabold truncate ${titleCls}`}>
                                                 {sb.service_item?.name || sb.service_type || 'Coastal Service'}
                                             </div>
-                                            <div className="text-xs text-slate-500 dark:text-slate-400">
+                                            <div className={`text-xs ${mutedCls}`}>
                                                 #{sb.booking_number} · {formatShortDay(sb.start_date)}
                                             </div>
                                         </div>
                                         <Link
                                             href={`/services/bookings/${sb.booking_number}/confirmation`}
-                                            className="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold text-slate-800 dark:text-slate-200 shrink-0"
+                                            className={`px-3 py-1.5 rounded-lg text-xs font-bold shrink-0 ${
+                                                isDark ? 'bg-slate-800 text-slate-200' : 'bg-slate-100 text-slate-800'
+                                            }`}
                                         >
                                             View →
                                         </Link>
@@ -585,12 +654,12 @@ export default function AccountBookings({
                     {featuredBikes && featuredBikes.length > 0 && (
                         <div className="mt-6">
                             <div className="flex items-center justify-between gap-2 mb-3">
-                                <h2 className="text-base md:text-lg font-black text-slate-900 dark:text-white">
+                                <h2 className={`text-base md:text-lg font-black ${titleCls}`}>
                                     Popular Rides in Honnavar
                                 </h2>
                                 <Link
                                     href="/honnavar/services/bikes"
-                                    className="text-xs font-extrabold text-amber-600 dark:text-amber-400 inline-flex items-center gap-1"
+                                    className="text-xs font-extrabold text-amber-600 inline-flex items-center gap-1"
                                 >
                                     View All <ArrowForwardIcon sx={{ fontSize: 14 }} />
                                 </Link>
@@ -600,16 +669,16 @@ export default function AccountBookings({
                             <div className="flex md:hidden overflow-x-auto snap-x gap-3 no-scrollbar pb-2">
                                 {featuredBikes.map((fb) => {
                                     const img = resolveBikeThumb(fb);
-                                    const rate = fb.base_daily_rate_override || fb.price_per_day || fb.category?.base_daily_rate || 500;
+                                    const rate = fb.active_rate ?? fb.base_daily_rate_override ?? fb.price_per_day ?? fb.category?.base_daily_rate ?? 500;
                                     const href = fb.bike_model_id ? `/services/bikes/models/${fb.bike_model_id}` : '/honnavar/services/bikes';
                                     return (
                                         <Link
                                             key={fb.id}
                                             href={href}
-                                            className="w-56 shrink-0 snap-start rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3 flex flex-col justify-between"
+                                            className={`w-56 shrink-0 snap-start rounded-2xl p-3 flex flex-col justify-between ${cardCls}`}
                                         >
                                             <div>
-                                                <div className="h-28 rounded-xl bg-slate-50 dark:bg-slate-800 flex items-center justify-center overflow-hidden mb-2">
+                                                <div className={`h-28 rounded-xl flex items-center justify-center overflow-hidden mb-2 ${imgBgCls}`}>
                                                     <img
                                                         src={img}
                                                         alt={`${fb.brand} ${fb.model_name}`}
@@ -620,16 +689,18 @@ export default function AccountBookings({
                                                         }}
                                                     />
                                                 </div>
-                                                <div className="text-sm font-extrabold text-slate-900 dark:text-white truncate">
+                                                <div className={`text-sm font-extrabold truncate ${titleCls}`}>
                                                     {fb.brand} {fb.model_name}
                                                 </div>
                                             </div>
-                                            <div className="mt-2 pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                                            <div className={`mt-2 pt-2 border-t flex items-center justify-between ${dividerCls}`}>
                                                 <div>
-                                                    <span className="text-sm font-black text-amber-600 dark:text-amber-400">₹{Number(rate).toLocaleString('en-IN')}</span>
-                                                    <span className="text-[10px] text-slate-400 block">Incl. all taxes</span>
+                                                    <span className="text-sm font-black text-amber-600">₹{Number(rate).toLocaleString('en-IN')}</span>
+                                                    <span className={`text-[10px] block ${mutedCls}`}>
+                                                        {fb.is_weekend_rate ? 'Weekend · Incl. taxes' : 'Incl. all taxes'}
+                                                    </span>
                                                 </div>
-                                                <span className="text-xs font-extrabold text-teal-700 dark:text-sky-400">Book →</span>
+                                                <span className="text-xs font-extrabold text-teal-700">Book →</span>
                                             </div>
                                         </Link>
                                     );
@@ -640,15 +711,15 @@ export default function AccountBookings({
                             <div className="hidden md:grid grid-cols-3 gap-4">
                                 {featuredBikes.map((fb) => {
                                     const img = resolveBikeThumb(fb);
-                                    const rate = fb.base_daily_rate_override || fb.price_per_day || fb.category?.base_daily_rate || 500;
+                                    const rate = fb.active_rate ?? fb.base_daily_rate_override ?? fb.price_per_day ?? fb.category?.base_daily_rate ?? 500;
                                     const href = fb.bike_model_id ? `/services/bikes/models/${fb.bike_model_id}` : '/honnavar/services/bikes';
                                     return (
                                         <div
                                             key={fb.id}
-                                            className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between hover:border-amber-400 transition-colors"
+                                            className={`p-4 rounded-2xl flex flex-col justify-between hover:border-amber-400 transition-colors ${cardCls}`}
                                         >
                                             <div>
-                                                <div className="h-36 rounded-xl bg-slate-50 dark:bg-slate-800 flex items-center justify-center overflow-hidden mb-3">
+                                                <div className={`h-36 rounded-xl flex items-center justify-center overflow-hidden mb-3 ${imgBgCls}`}>
                                                     <img
                                                         src={img}
                                                         alt={`${fb.brand} ${fb.model_name}`}
@@ -659,21 +730,21 @@ export default function AccountBookings({
                                                         }}
                                                     />
                                                 </div>
-                                                <div className="text-base font-extrabold text-slate-900 dark:text-white">
+                                                <div className={`text-base font-extrabold ${titleCls}`}>
                                                     {fb.brand} {fb.model_name}
                                                 </div>
-                                                <div className="text-xs text-slate-500 dark:text-slate-400">
+                                                <div className={`text-xs ${mutedCls}`}>
                                                     {fb.category?.name || 'Scooter'} · {fb.transmission || 'Automatic'}
                                                 </div>
                                             </div>
-                                            <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                                            <div className={`mt-3 pt-3 border-t flex items-center justify-between ${dividerCls}`}>
                                                 <div>
-                                                    <div className="text-base font-black text-amber-600 dark:text-amber-400">
+                                                    <div className="text-base font-black text-amber-600">
                                                         ₹{Number(rate).toLocaleString('en-IN')}
-                                                        <span className="text-xs font-semibold text-slate-400"> / day</span>
+                                                        <span className={`text-xs font-semibold ${mutedCls}`}> / day</span>
                                                     </div>
-                                                    <div className="text-[10px] font-semibold text-slate-400">
-                                                        Incl. all taxes
+                                                    <div className={`text-[10px] font-semibold ${mutedCls}`}>
+                                                        {fb.is_weekend_rate ? 'Weekend tariff · Incl. all taxes' : 'Incl. all taxes'}
                                                     </div>
                                                 </div>
                                                 <Link

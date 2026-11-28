@@ -47,11 +47,11 @@ class BikeResource extends JsonResource
             'gst_rate' => $this->effectiveGstRate(),
             'sac_code' => $this->effectiveSacCode(),
             'deposit_amount' => $depositAmount,
-            'primary_image_path' => $this->primary_image_path,
-            'primary_image_url' => $this->primary_image_path
-                ? (str_starts_with($this->primary_image_path, 'http')
-                    ? $this->primary_image_path
-                    : \Illuminate\Support\Facades\Storage::disk('public')->url($this->primary_image_path))
+            'primary_image_path' => $this->primary_image_path ?: $this->bikeModel?->primary_image_path,
+            'primary_image_url' => ($imgPath = $this->primary_image_path ?: $this->bikeModel?->primary_image_path)
+                ? (str_starts_with($imgPath, 'http') || str_starts_with($imgPath, '/')
+                    ? $imgPath
+                    : \Illuminate\Support\Facades\Storage::disk('public')->url($imgPath))
                 : null,
             'odometer_reading' => $this->odometer_reading,
             'category' => $this->whenLoaded('category', fn () => [

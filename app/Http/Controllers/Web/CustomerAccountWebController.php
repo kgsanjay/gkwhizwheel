@@ -41,6 +41,7 @@ class CustomerAccountWebController extends Controller
             ->with([
                 'bike.images',
                 'bike.category',
+                'bike.bikeModel',
                 'pickupStore',
                 'returnStore',
                 'pickupPoint',
@@ -99,13 +100,28 @@ class CustomerAccountWebController extends Controller
         $completedCount = $bikeCompletedCount + $serviceCompletedCount;
         $cancelledCount = $bikeCancelledCount + $serviceCancelledCount + $serviceEnquiries->filter(fn ($e) => $e->status === 'cancelled')->count();
 
-        $featuredBikes = \App\Models\Bike::with(['category', 'currentStore', 'images', 'bikeModel'])
+        $isWeekendToday = in_array(\Carbon\Carbon::now('Asia/Kolkata')->dayOfWeekIso, [5, 6, 7], true);
+        $featuredBikes = \App\Models\Bike::with(['category', 'currentStore', 'images', 'bikeModel.branchPrices'])
             ->where('status', \App\Enums\BikeStatus::AVAILABLE)
-            ->take(9)
+            ->take(12)
             ->get()
             ->unique(fn ($b) => $b->bike_model_id ?: $b->id)
             ->take(3)
-            ->values();
+            ->values()
+            ->map(function ($b) use ($isWeekendToday) {
+                $data = (new \App\Http\Resources\BikeResource($b))->resolve();
+                $bp = $b->bikeModel?->branchPrices?->firstWhere('store_id', $b->current_store_id)
+                    ?? $b->bikeModel?->branchPrices?->first();
+                $weekday = $bp ? (float) $bp->weekday_rate : (float) ($data['weekday_rate'] ?? $data['daily_rate'] ?? 500);
+                $weekend = $bp ? (float) $bp->weekend_rate : (float) ($data['weekend_rate'] ?? round($weekday * 1.2));
+                $data['bike_model_id'] = $b->bike_model_id;
+                $data['weekday_rate'] = $weekday;
+                $data['weekend_rate'] = $weekend;
+                $data['active_rate'] = $isWeekendToday ? $weekend : $weekday;
+                $data['is_weekend_rate'] = $isWeekendToday && $weekend !== $weekday;
+                return $data;
+            })
+            ->all();
 
         $isKycVerified = $user->kycDocuments()->where('verified', true)->exists();
         $hasKycUploaded = $user->kycDocuments()->exists();
@@ -128,7 +144,7 @@ class CustomerAccountWebController extends Controller
                 'is_kyc_verified' => $isKycVerified,
                 'has_kyc_uploaded' => $hasKycUploaded,
             ],
-            'featuredBikes' => \App\Http\Resources\BikeResource::collection($featuredBikes)->resolve(),
+            'featuredBikes' => $featuredBikes,
         ]);
     }
 
