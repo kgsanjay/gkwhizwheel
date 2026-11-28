@@ -1181,7 +1181,7 @@ export default function CheckoutModal({
                                         }
                                         sx={{ px: 0, textTransform: 'none', fontWeight: 700, fontSize: '0.8rem' }}
                                     >
-                                        Tax & Fare Breakup ({gstRate}% GST included · SAC {sacCode})
+                                        Tax & Fare Breakup ({gstRate}% GST included)
                                     </Button>
                                     <Collapse in={showTaxBreakup}>
                                         <Box sx={{ pt: 1, pb: 0.5, display: 'flex', flexDirection: 'column', gap: 0.6 }}>

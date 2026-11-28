@@ -1,37 +1,25 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Head, Link } from '@inertiajs/react';
 import { useQuery } from '@tanstack/react-query';
 import {
+    Alert,
     Box,
+    Breadcrumbs,
+    Button,
+    Chip,
+    CircularProgress,
+    Collapse,
     Container,
+    Divider,
     Grid,
     Paper,
     Typography,
-    Button,
-    Chip,
-    Divider,
-    Alert,
-    CircularProgress,
-    Breadcrumbs,
-    useTheme,
 } from '@mui/material';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
-import CheckCircleIcon from '@mui/icons-material/CheckCircle';
-import SecurityIcon from '@mui/icons-material/Security';
-import TwoWheelerIcon from '@mui/icons-material/TwoWheeler';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import LocationOnIcon from '@mui/icons-material/LocationOn';
-import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
-import AccessTimeIcon from '@mui/icons-material/AccessTime';
-import SpeedIcon from '@mui/icons-material/Speed';
-import LocalGasStationIcon from '@mui/icons-material/LocalGasStation';
-import PhoneIcon from '@mui/icons-material/Phone';
-import WhatsAppIcon from '@mui/icons-material/WhatsApp';
 import LockIcon from '@mui/icons-material/Lock';
-import VerifiedUserIcon from '@mui/icons-material/VerifiedUser';
-import PaymentIcon from '@mui/icons-material/Payment';
-import CreditCardIcon from '@mui/icons-material/CreditCard';
-import QrCode2Icon from '@mui/icons-material/QrCode2';
-import AccountBalanceIcon from '@mui/icons-material/AccountBalance';
+import WhatsAppIcon from '@mui/icons-material/WhatsApp';
 
 import AppLayout from '../../Layouts/AppLayout';
 import CheckoutModal from '../../Components/Booking/CheckoutModal';
@@ -40,10 +28,56 @@ import { useColorMode } from '../../theme/ColorModeContext';
 import { getServicePlaceholder } from '../../utils/placeholder';
 import { computeRentalSlot } from '../../utils/rentalSlot';
 
-/**
- * Dedicated, authoritative bike rental checkout page.
- * Features server-side validated holds, account resolution, and PhonePe payment.
- */
+function formatShortDay(dateStr) {
+    if (!dateStr) return '—';
+    const d = new Date(`${dateStr}T00:00:00`);
+    if (Number.isNaN(d.getTime())) return dateStr;
+    return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' });
+}
+
+function TaxBreakupRows({ quote, isDark }) {
+    if (!quote) return null;
+    const gst = quote.price_breakdown_json?.bike_gst;
+    const taxable = Number(quote.taxable_amount ?? gst?.taxable_amount ?? quote.base_amount ?? 0);
+    const gstRate = Number(quote.gst_rate ?? gst?.gst_rate_percent ?? 18);
+    const halfRate = (gstRate / 2).toFixed(gstRate % 2 === 0 ? 0 : 1);
+    const cgst = Number(quote.cgst_amount ?? gst?.cgst_amount ?? 0);
+    const sgst = Number(quote.sgst_amount ?? gst?.sgst_amount ?? 0);
+
+    return (
+        <Box sx={{ pt: 1.25, display: 'flex', flexDirection: 'column', gap: 0.6 }}>
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <Typography variant="caption" sx={{ color: isDark ? '#94A3B8' : '#64748B' }}>
+                    Base Rental
+                </Typography>
+                <Typography variant="caption" sx={{ fontWeight: 700, color: isDark ? '#F8FAFC' : '#0F172A' }}>
+                    ₹{taxable.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                </Typography>
+            </Box>
+            {gst?.status === 'configured' && (
+                <>
+                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <Typography variant="caption" sx={{ color: isDark ? '#34D399' : '#059669' }}>
+                            CGST ({halfRate}%)
+                        </Typography>
+                        <Typography variant="caption" sx={{ fontWeight: 700, color: isDark ? '#34D399' : '#059669' }}>
+                            ₹{cgst.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                        </Typography>
+                    </Box>
+                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <Typography variant="caption" sx={{ color: isDark ? '#34D399' : '#059669' }}>
+                            SGST ({halfRate}%)
+                        </Typography>
+                        <Typography variant="caption" sx={{ fontWeight: 700, color: isDark ? '#34D399' : '#059669' }}>
+                            ₹{sgst.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                        </Typography>
+                    </Box>
+                </>
+            )}
+        </Box>
+    );
+}
+
 export default function BikeCheckout({
     bike = {},
     bikeModelId = null,
@@ -58,14 +92,15 @@ export default function BikeCheckout({
     couponCode = '',
     selectedAddons = [],
     backUrl = '/services/bikes',
+    initialQuote = null,
 }) {
-    const theme = useTheme();
     const { mode } = useColorMode();
     const isDark = mode === 'dark';
+    const [showMobileBreakup, setShowMobileBreakup] = useState(false);
+    const [showDesktopBreakup, setShowDesktopBreakup] = useState(false);
 
     const isModel = Boolean(bikeModelId);
 
-    // Rental duration calculation (23-hour operational slot)
     const tripDuration = useMemo(() => {
         const slot = computeRentalSlot(startDate, endDate, pickupTime, returnTime);
         return {
@@ -77,7 +112,6 @@ export default function BikeCheckout({
         };
     }, [startDate, endDate, pickupTime, returnTime]);
 
-    // Query quote for individual bike units
     const { data, isLoading, isError, error } = useQuery({
         queryKey: [
             'bike-full-page-quote',
@@ -104,54 +138,129 @@ export default function BikeCheckout({
         retry: false,
     });
 
-    const quote = data?.data || null;
-    const ready = isModel || Boolean(quote);
+    const activeQuote = data?.data || initialQuote || null;
+    const ready = isModel || Boolean(activeQuote);
 
+    const branchCity = pickupStore.city || pickupStore.name || 'Honnavar';
+    const branchSlug = branchCity.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
     const vehicleTitle = `${bike.brand || 'GK'} ${bike.model_name || bike.name || 'Rental Bike'}`;
     const vehicleImage = bike.primary_image_url || bike.image_url || getServicePlaceholder('bikes');
-    const whatsappContactUrl = `https://wa.me/91${(pickupStore.phone || '8660989586').replace(/\D/g, '')}?text=Hi%20GK%20WhizWheel%20${encodeURIComponent(pickupStore.city || pickupStore.name)}%20Hub,%20I%20have%20a%20question%20regarding%20my%20checkout%20for%20${encodeURIComponent(vehicleTitle)}.`;
+    const whatsappContactUrl = `https://wa.me/91${(pickupStore.phone || '8660989586').replace(/\D/g, '')}?text=Hi%20GK%20WhizWheel%20${encodeURIComponent(branchCity)}%20Hub,%20I%20have%20a%20question%20regarding%20my%20checkout%20for%20${encodeURIComponent(vehicleTitle)}.`;
+    const displayTotal = activeQuote ? Number(activeQuote.total_amount || 0) : null;
+
+    const scrollToCheckoutAction = () => {
+        const panel = document.getElementById('checkout-form-panel');
+        if (!panel) return;
+        const buttons = panel.querySelectorAll('button');
+        const payBtn = Array.from(buttons).find((btn) =>
+            /proceed|pay|phonepe|verify|continue/i.test(btn.textContent || '') && !btn.disabled
+        );
+        if (payBtn) {
+            payBtn.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        } else {
+            panel.scrollIntoView({ behavior: 'smooth' });
+        }
+    };
 
     return (
         <AppLayout>
             <Head title={`Secure Bike Checkout | ${vehicleTitle} | GK WhizWheel`} />
+
+            {/* MOBILE BREADCRUMB BAR (< 768px) */}
+            <nav className="md:hidden px-3.5 py-2 text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5 border-b border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/60 overflow-x-auto whitespace-nowrap">
+                <Link href="/" className="hover:text-slate-800 dark:hover:text-white">Home</Link>
+                <span>›</span>
+                <Link href={`/${branchSlug || 'honnavar'}`} className="hover:text-slate-800 dark:hover:text-white">{branchCity}</Link>
+                <span>›</span>
+                <Link href={`/${branchSlug || 'honnavar'}/services/bikes`} className="hover:text-slate-800 dark:hover:text-white">Bike Rentals</Link>
+                <span>›</span>
+                <span className="font-semibold text-slate-900 dark:text-white">Checkout</span>
+            </nav>
 
             <Box
                 component="main"
                 sx={{
                     bgcolor: isDark ? '#0B1120' : '#F8FAFC',
                     minHeight: '90vh',
-                    py: { xs: 3, md: 5 },
+                    pt: { xs: 2, md: 4 },
+                    pb: { xs: 14, md: 6 },
                     borderBottom: 1,
                     borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#E2E8F0',
                 }}
             >
-                <Container maxWidth="xl" sx={{ px: { xs: 2, sm: 3, md: 4 } }}>
-                    {/* Top Header & Breadcrumbs Strip */}
-                    <Box sx={{ mb: 3 }}>
+                <Container maxWidth="xl" sx={{ px: { xs: 1.75, sm: 3, md: 4 } }}>
+                    {/* MOBILE COMPACT SUMMARY CARD (< 768px) */}
+                    <div className="md:hidden mb-3 p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+                        <div className="flex items-center gap-3">
+                            <img
+                                src={vehicleImage}
+                                alt={vehicleTitle}
+                                className="w-20 h-16 rounded-xl object-cover bg-slate-100 dark:bg-slate-800 shrink-0"
+                                onError={(e) => {
+                                    e.currentTarget.onerror = null;
+                                    e.currentTarget.src = getServicePlaceholder('bikes');
+                                }}
+                            />
+                            <div className="flex-1 min-w-0">
+                                <div className="flex items-start justify-between gap-2">
+                                    <h1 className="text-sm font-extrabold text-slate-900 dark:text-white truncate">
+                                        {vehicleTitle}
+                                    </h1>
+                                    <Link
+                                        href={backUrl}
+                                        className="text-[11px] font-bold text-teal-700 dark:text-sky-400 shrink-0"
+                                    >
+                                        Edit
+                                    </Link>
+                                </div>
+                                <div className="text-[11px] font-semibold text-slate-600 dark:text-slate-300 mt-0.5 truncate">
+                                    {formatShortDay(startDate)}, {tripDuration.pickupTime12} → {formatShortDay(endDate)}, {tripDuration.returnTime12} · {tripDuration.days} Day{tripDuration.days > 1 ? 's' : ''}
+                                </div>
+                                <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                                    {pickupStore.name}
+                                </div>
+                                {displayTotal !== null && (
+                                    <div className="mt-1 flex items-center justify-between gap-2">
+                                        <span className="text-sm font-black text-amber-600 dark:text-amber-400">
+                                            ₹{displayTotal.toLocaleString('en-IN')}{' '}
+                                            <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                                                Incl. all taxes
+                                            </span>
+                                        </span>
+                                        <button
+                                            type="button"
+                                            onClick={() => setShowMobileBreakup((v) => !v)}
+                                            className="text-[11px] font-bold text-teal-700 dark:text-sky-400"
+                                        >
+                                            {showMobileBreakup ? 'Hide Breakup' : 'View Fare & Tax Breakup'}
+                                        </button>
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+
+                        <Collapse in={showMobileBreakup}>
+                            <div className="mt-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+                                <TaxBreakupRows quote={activeQuote} isDark={isDark} />
+                            </div>
+                        </Collapse>
+                    </div>
+
+                    {/* DESKTOP HEADER & BREADCRUMBS (>= 768px) */}
+                    <Box className="hidden md:block" sx={{ mb: 3 }}>
                         <Breadcrumbs aria-label="breadcrumb" sx={{ fontSize: '0.85rem', mb: 1.5 }}>
                             <Link href="/" style={{ color: isDark ? '#94A3B8' : '#64748B', textDecoration: 'none' }}>
                                 Home
                             </Link>
-                            <Link href="/services/bikes" style={{ color: isDark ? '#94A3B8' : '#64748B', textDecoration: 'none' }}>
-                                Bike Rentals
+                            <Link href={`/${branchSlug || 'honnavar'}/services/bikes`} style={{ color: isDark ? '#94A3B8' : '#64748B', textDecoration: 'none' }}>
+                                {branchCity} Bike Rentals
                             </Link>
-                            <Typography sx={{ fontSize: '0.85rem', color: isDark ? '#CBD5E1' : '#334155', fontWeight: 600 }}>
-                                {pickupStore.city || pickupStore.name}
-                            </Typography>
                             <Typography sx={{ fontSize: '0.85rem', color: isDark ? '#38BDF8' : '#0D9488', fontWeight: 750 }}>
-                                Secure Checkout
+                                Checkout
                             </Typography>
                         </Breadcrumbs>
 
-                        <Box
-                            sx={{
-                                display: 'flex',
-                                flexDirection: { xs: 'column', md: 'row' },
-                                alignItems: { xs: 'flex-start', md: 'center' },
-                                justifyContent: 'space-between',
-                                gap: 2,
-                            }}
-                        >
+                        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2 }}>
                             <Box>
                                 <Button
                                     component={Link}
@@ -174,7 +283,7 @@ export default function BikeCheckout({
                                     component="h1"
                                     sx={{
                                         fontWeight: 900,
-                                        fontSize: { xs: '1.75rem', sm: '2.25rem' },
+                                        fontSize: '2.1rem',
                                         color: isDark ? '#F8FAFC' : '#0F172A',
                                         letterSpacing: '-0.025em',
                                     }}
@@ -183,47 +292,31 @@ export default function BikeCheckout({
                                 </Typography>
                             </Box>
 
-                            {/* SSL Encryption & Security Pill */}
-                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                                <Chip
-                                    icon={<LockIcon sx={{ fontSize: '0.95rem !important', color: '#10B981 !important' }} />}
-                                    label="256-Bit SSL Encrypted Checkout"
-                                    size="small"
-                                    sx={{
-                                        fontWeight: 750,
-                                        fontSize: '0.75rem',
-                                        bgcolor: isDark ? 'rgba(16, 185, 129, 0.12)' : '#ECFDF5',
-                                        color: isDark ? '#34D399' : '#059669',
-                                        border: 1,
-                                        borderColor: isDark ? 'rgba(16, 185, 129, 0.25)' : '#A7F3D0',
-                                    }}
-                                />
-                                <Chip
-                                    icon={<VerifiedUserIcon sx={{ fontSize: '0.95rem !important', color: '#F59E0B !important' }} />}
-                                    label="100% Legal Commercial Fleet"
-                                    size="small"
-                                    sx={{
-                                        fontWeight: 750,
-                                        fontSize: '0.75rem',
-                                        bgcolor: isDark ? 'rgba(245, 158, 11, 0.12)' : '#FEF3C7',
-                                        color: isDark ? '#FBBF24' : '#D97706',
-                                        border: 1,
-                                        borderColor: isDark ? 'rgba(245, 158, 11, 0.25)' : '#FDE68A',
-                                    }}
-                                />
-                            </Box>
+                            <Chip
+                                icon={<LockIcon sx={{ fontSize: '0.95rem !important', color: '#10B981 !important' }} />}
+                                label="256-Bit SSL Encrypted Checkout"
+                                size="small"
+                                sx={{
+                                    fontWeight: 750,
+                                    fontSize: '0.75rem',
+                                    bgcolor: isDark ? 'rgba(16, 185, 129, 0.12)' : '#ECFDF5',
+                                    color: isDark ? '#34D399' : '#059669',
+                                    border: 1,
+                                    borderColor: isDark ? 'rgba(16, 185, 129, 0.25)' : '#A7F3D0',
+                                }}
+                            />
                         </Box>
                     </Box>
 
-                    {/* Main Checkout Grid (Grid v2) */}
-                    <Grid container spacing={{ xs: 3, lg: 4 }} alignItems="flex-start">
-                        {/* Left Column (8 cols): Interactive Checkout Form & Payment Gateway */}
-                        <Grid size={{ xs: 12, lg: 8 }} sx={{ order: { xs: 2, lg: 1 } }}>
+                    {/* MAIN CHECKOUT 7/5 GRID */}
+                    <Grid container spacing={{ xs: 2.5, md: 4 }} alignItems="flex-start">
+                        {/* Left Column (7 cols): Rider Verification & Payment Options */}
+                        <Grid size={{ xs: 12, md: 7 }}>
                             {isLoading && (
                                 <Paper
                                     elevation={0}
                                     sx={{
-                                        p: 6,
+                                        p: 5,
                                         borderRadius: 4,
                                         textAlign: 'center',
                                         bgcolor: isDark ? '#131D2F' : '#FFFFFF',
@@ -231,12 +324,9 @@ export default function BikeCheckout({
                                         borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#E2E8F0',
                                     }}
                                 >
-                                    <CircularProgress size={36} sx={{ color: isDark ? '#38BDF8' : '#0F766E', mb: 2 }} />
-                                    <Typography variant="h6" sx={{ fontWeight: 800, color: isDark ? '#F8FAFC' : '#0F172A', mb: 0.5 }}>
-                                        Verifying fleet availability and server tariffs…
-                                    </Typography>
-                                    <Typography variant="body2" sx={{ color: isDark ? '#94A3B8' : '#64748B' }}>
-                                        Securing real-time allocation for {vehicleTitle} at {pickupStore.name}.
+                                    <CircularProgress size={32} sx={{ color: isDark ? '#38BDF8' : '#0F766E', mb: 1.5 }} />
+                                    <Typography variant="subtitle1" sx={{ fontWeight: 800, color: isDark ? '#F8FAFC' : '#0F172A' }}>
+                                        Verifying fleet availability and tariffs…
                                     </Typography>
                                 </Paper>
                             )}
@@ -244,23 +334,20 @@ export default function BikeCheckout({
                             {isError && (
                                 <Alert
                                     severity="error"
-                                    sx={{
-                                        mb: 3,
-                                        borderRadius: 3,
-                                        fontWeight: 650,
-                                    }}
+                                    sx={{ mb: 3, borderRadius: 3, fontWeight: 650 }}
                                     action={
                                         <Button component={Link} href={backUrl} color="inherit" size="small" sx={{ fontWeight: 750 }}>
                                             Edit Selection
                                         </Button>
                                     }
                                 >
-                                    {error?.message || 'The rental quote could not be loaded. Please check your chosen dates or pick another model.'}
+                                    {error?.message || 'The rental quote could not be loaded. Please check your chosen dates.'}
                                 </Alert>
                             )}
 
                             {ready && (
                                 <Box
+                                    id="checkout-form-panel"
                                     sx={{
                                         borderRadius: 4,
                                         overflow: 'hidden',
@@ -285,7 +372,7 @@ export default function BikeCheckout({
                                         returnStore={returnStore}
                                         selectedAddons={selectedAddons}
                                         couponCode={couponCode}
-                                        quote={quote}
+                                        quote={activeQuote}
                                         initialPickupPointId={pickupPointId}
                                         initialReturnPointId={returnPointId}
                                         pickupTime={pickupTime}
@@ -295,306 +382,138 @@ export default function BikeCheckout({
                             )}
                         </Grid>
 
-                        {/* Right Column (4 cols): Sticky Trip Itinerary & Reassurance Summary */}
-                        <Grid size={{ xs: 12, lg: 4 }} sx={{ order: { xs: 1, lg: 2 } }}>
-                            <Box sx={{ position: { lg: 'sticky' }, top: { lg: 95 }, display: 'flex', flexDirection: 'column', gap: 3 }}>
-                                {/* Vehicle & Itinerary Summary Card */}
-                                <Paper
-                                    elevation={0}
+                        {/* Right Column (5 cols, Desktop >= 768px): Sticky Trip & Fare Summary */}
+                        <Grid size={{ xs: 12, md: 5 }} className="hidden md:block">
+                            <Paper
+                                elevation={0}
+                                sx={{
+                                    position: 'sticky',
+                                    top: 95,
+                                    borderRadius: 4,
+                                    overflow: 'hidden',
+                                    bgcolor: isDark ? '#131D2F' : '#FFFFFF',
+                                    border: 1,
+                                    borderColor: isDark ? 'rgba(255, 255, 255, 0.1)' : '#E2E8F0',
+                                    boxShadow: isDark
+                                        ? '0 12px 28px -6px rgba(0, 0, 0, 0.4)'
+                                        : '0 12px 28px -6px rgba(15, 118, 110, 0.08)',
+                                }}
+                            >
+                                <Box
                                     sx={{
-                                        borderRadius: 4,
+                                        width: '100%',
+                                        aspectRatio: '16 / 10',
                                         overflow: 'hidden',
-                                        bgcolor: isDark ? '#131D2F' : '#FFFFFF',
-                                        border: 1,
-                                        borderColor: isDark ? 'rgba(255, 255, 255, 0.1)' : '#E2E8F0',
-                                        boxShadow: isDark
-                                            ? '0 12px 28px -6px rgba(0, 0, 0, 0.4)'
-                                            : '0 12px 28px -6px rgba(15, 118, 110, 0.08)',
-                                    }}
-                                >
-                                    {/* Full-width Vehicle Showcase Hero */}
-                                    <Box
-                                        sx={{
-                                            position: 'relative',
-                                            width: '100%',
-                                            height: { xs: 200, sm: 220 },
-                                            overflow: 'hidden',
-                                            bgcolor: isDark ? '#0B1120' : '#E2E8F0',
-                                            display: 'flex',
-                                            alignItems: 'center',
-                                            justifyContent: 'center',
-                                            borderBottom: 1,
-                                            borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#E2E8F0',
-                                        }}
-                                    >
-                                        <Box
-                                            component="img"
-                                            src={vehicleImage}
-                                            alt={vehicleTitle}
-                                            sx={{
-                                                width: '100%',
-                                                height: '100%',
-                                                objectFit: 'cover',
-                                                objectPosition: 'center',
-                                                transition: 'transform 0.5s cubic-bezier(0.4, 0, 0.2, 1)',
-                                                '&:hover': { transform: 'scale(1.04)' },
-                                            }}
-                                            onError={(e) => {
-                                                e.currentTarget.onerror = null;
-                                                e.currentTarget.src = getServicePlaceholder('bikes');
-                                            }}
-                                        />
-
-                                        {/* Floating Category Pill */}
-                                        <Chip
-                                            label={bike.category_name || 'Scooter'}
-                                            size="small"
-                                            sx={{
-                                                position: 'absolute',
-                                                top: 12,
-                                                left: 12,
-                                                fontWeight: 800,
-                                                fontSize: '0.72rem',
-                                                bgcolor: 'rgba(15, 23, 42, 0.78)',
-                                                color: '#FFFFFF',
-                                                backdropFilter: 'blur(8px)',
-                                                border: 1,
-                                                borderColor: 'rgba(255, 255, 255, 0.15)',
-                                            }}
-                                        />
-
-                                        {/* Floating Verified Fleet Pill */}
-                                        <Chip
-                                            icon={<CheckCircleIcon sx={{ fontSize: '0.85rem !important', color: '#10B981 !important' }} />}
-                                            label="Verified Fleet"
-                                            size="small"
-                                            sx={{
-                                                position: 'absolute',
-                                                top: 12,
-                                                right: 12,
-                                                fontWeight: 800,
-                                                fontSize: '0.72rem',
-                                                bgcolor: 'rgba(15, 23, 42, 0.78)',
-                                                color: '#FFFFFF',
-                                                backdropFilter: 'blur(8px)',
-                                                border: 1,
-                                                borderColor: 'rgba(255, 255, 255, 0.15)',
-                                            }}
-                                        />
-                                    </Box>
-
-                                    <Box sx={{ p: { xs: 2.5, sm: 3 } }}>
-                                        {/* Vehicle Info */}
-                                        <Box sx={{ mb: 2 }}>
-                                            <Typography variant="caption" sx={{ textTransform: 'uppercase', fontWeight: 850, color: isDark ? '#94A3B8' : '#64748B' }}>
-                                                {bike.brand || 'GK Fleet'}
-                                            </Typography>
-                                            <Typography variant="h6" sx={{ fontWeight: 850, color: isDark ? '#F8FAFC' : '#0F172A', mb: 1 }}>
-                                                {bike.model_name || bike.name}
-                                            </Typography>
-
-                                            {/* Specs Badges */}
-                                            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.8 }}>
-                                                <Chip
-                                                    icon={<LocalGasStationIcon sx={{ fontSize: '0.85rem !important' }} />}
-                                                    label={bike.fuel_type || 'Petrol'}
-                                                    size="small"
-                                                    sx={{ fontSize: '0.72rem', fontWeight: 750 }}
-                                                />
-                                                <Chip
-                                                    icon={<SpeedIcon sx={{ fontSize: '0.85rem !important' }} />}
-                                                    label={bike.transmission || 'Automatic'}
-                                                    size="small"
-                                                    sx={{ fontSize: '0.72rem', fontWeight: 750 }}
-                                                />
-                                            </Box>
-                                        </Box>
-
-                                        <Divider sx={{ my: 2, borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#F1F5F9' }} />
-
-                                        {/* Trip Schedule Details */}
-                                        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, mb: 2.5 }}>
-                                            <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.2 }}>
-                                                <LocationOnIcon sx={{ color: isDark ? '#38BDF8' : '#0F766E', fontSize: 20, mt: 0.2 }} />
-                                                <Box>
-                                                    <Typography variant="caption" sx={{ color: isDark ? '#94A3B8' : '#64748B', display: 'block' }}>
-                                                        Pickup Location & Time:
-                                                    </Typography>
-                                                    <Typography variant="body2" sx={{ fontWeight: 800, color: isDark ? '#F8FAFC' : '#0F172A' }}>
-                                                        {pickupStore.name} ({pickupStore.city})
-                                                    </Typography>
-                                                    <Typography variant="caption" sx={{ color: isDark ? '#CBD5E1' : '#475569', fontWeight: 650 }}>
-                                                        {startDate} at {tripDuration.pickupTime12}
-                                                    </Typography>
-                                                </Box>
-                                            </Box>
-
-                                            <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.2 }}>
-                                                <LocationOnIcon sx={{ color: '#F59E0B', fontSize: 20, mt: 0.2 }} />
-                                                <Box>
-                                                    <Typography variant="caption" sx={{ color: isDark ? '#94A3B8' : '#64748B', display: 'block' }}>
-                                                        Return Location & Time:
-                                                    </Typography>
-                                                    <Typography variant="body2" sx={{ fontWeight: 800, color: isDark ? '#F8FAFC' : '#0F172A' }}>
-                                                        {returnStore.name} ({returnStore.city})
-                                                    </Typography>
-                                                    <Typography variant="caption" sx={{ color: isDark ? '#CBD5E1' : '#475569', fontWeight: 650 }}>
-                                                        {endDate} at {tripDuration.returnTime12}
-                                                    </Typography>
-                                                </Box>
-                                            </Box>
-
-                                            {/* Duration Pill */}
-                                            <Paper
-                                                elevation={0}
-                                                sx={{
-                                                    p: 1.25,
-                                                    borderRadius: 2,
-                                                    bgcolor: isDark ? 'rgba(56, 189, 248, 0.08)' : '#F0FDFA',
-                                                    border: 1,
-                                                    borderColor: isDark ? 'rgba(56, 189, 248, 0.2)' : '#CCFBF1',
-                                                    display: 'flex',
-                                                    justifyContent: 'space-between',
-                                                    alignItems: 'center',
-                                                }}
-                                            >
-                                                <Typography variant="caption" sx={{ fontWeight: 800, color: isDark ? '#38BDF8' : '#0F766E' }}>
-                                                    Total Trip Duration:
-                                                </Typography>
-                                                <Typography variant="body2" sx={{ fontWeight: 850, color: '#F59E0B' }}>
-                                                    {tripDuration.label}
-                                                </Typography>
-                                            </Paper>
-
-                                            {/* Live Tariff & Tax-Inclusive GST Summary */}
-                                            {quote && (
-                                                <Paper
-                                                    elevation={0}
-                                                    sx={{
-                                                        p: 1.5,
-                                                        borderRadius: 2,
-                                                        bgcolor: isDark ? 'rgba(16, 185, 129, 0.06)' : '#F0FDF4',
-                                                        border: 1,
-                                                        borderColor: isDark ? 'rgba(16, 185, 129, 0.2)' : '#BBF7D0',
-                                                    }}
-                                                >
-                                                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 0.5 }}>
-                                                        <Typography variant="caption" sx={{ color: isDark ? '#94A3B8' : '#64748B' }}>
-                                                            Taxable Base (SAC {quote.sac_code || quote.price_breakdown_json?.bike_gst?.sac_code || '9973'}):
-                                                        </Typography>
-                                                        <Typography variant="body2" sx={{ fontWeight: 700, color: isDark ? '#F8FAFC' : '#0F172A' }}>
-                                                            ₹{Number(quote.taxable_amount ?? quote.price_breakdown_json?.bike_gst?.taxable_amount ?? quote.base_amount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
-                                                        </Typography>
-                                                    </Box>
-                                                    {quote.price_breakdown_json?.bike_gst?.status === 'configured' && (() => {
-                                                        const gstRate = Number(quote.gst_rate ?? quote.price_breakdown_json?.bike_gst?.gst_rate_percent ?? 18);
-                                                        const cgst = Number(quote.cgst_amount ?? quote.price_breakdown_json?.bike_gst?.cgst_amount ?? 0);
-                                                        const sgst = Number(quote.sgst_amount ?? quote.price_breakdown_json?.bike_gst?.sgst_amount ?? 0);
-                                                        return (
-                                                            <>
-                                                                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 0.25 }}>
-                                                                    <Typography variant="caption" sx={{ color: isDark ? '#34D399' : '#059669', fontWeight: 650 }}>
-                                                                        Included CGST ({(gstRate / 2).toFixed(gstRate % 2 === 0 ? 0 : 1)}%):
-                                                                    </Typography>
-                                                                    <Typography variant="caption" sx={{ fontWeight: 700, color: isDark ? '#34D399' : '#059669' }}>
-                                                                        ₹{cgst.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
-                                                                    </Typography>
-                                                                </Box>
-                                                                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 0.5 }}>
-                                                                    <Typography variant="caption" sx={{ color: isDark ? '#34D399' : '#059669', fontWeight: 650 }}>
-                                                                        Included SGST ({(gstRate / 2).toFixed(gstRate % 2 === 0 ? 0 : 1)}%):
-                                                                    </Typography>
-                                                                    <Typography variant="caption" sx={{ fontWeight: 700, color: isDark ? '#34D399' : '#059669' }}>
-                                                                        ₹{sgst.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
-                                                                    </Typography>
-                                                                </Box>
-                                                            </>
-                                                        );
-                                                    })()}
-                                                    <Divider sx={{ my: 0.8, borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#DCFCE7' }} />
-                                                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                                        <Typography variant="caption" sx={{ fontWeight: 850, color: isDark ? '#F8FAFC' : '#0F172A' }}>
-                                                            Total Payable (Incl. All Taxes):
-                                                        </Typography>
-                                                        <Typography variant="subtitle1" sx={{ fontWeight: 900, color: '#F59E0B' }}>
-                                                            ₹{Number(quote.total_amount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
-                                                        </Typography>
-                                                    </Box>
-                                                </Paper>
-                                            )}
-                                        </Box>
-
-                                        <Divider sx={{ my: 2, borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#F1F5F9' }} />
-
-                                        {/* 4 Inclusions Checkmarks */}
-                                        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.2 }}>
-                                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                                                <CheckCircleIcon sx={{ color: '#10B981', fontSize: 17 }} />
-                                                <Typography variant="caption" sx={{ fontWeight: 700, color: isDark ? '#CBD5E1' : '#334155' }}>
-                                                    Zero Security Deposit (Instant Digital KYC)
-                                                </Typography>
-                                            </Box>
-                                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                                                <CheckCircleIcon sx={{ color: '#10B981', fontSize: 17 }} />
-                                                <Typography variant="caption" sx={{ fontWeight: 700, color: isDark ? '#CBD5E1' : '#334155' }}>
-                                                    2 Sanitized ISI Helmets (Rider & Pillion Free)
-                                                </Typography>
-                                            </Box>
-                                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                                                <CheckCircleIcon sx={{ color: '#10B981', fontSize: 17 }} />
-                                                <Typography variant="caption" sx={{ fontWeight: 700, color: isDark ? '#CBD5E1' : '#334155' }}>
-                                                    Comprehensive Commercial Fleet Insurance
-                                                </Typography>
-                                            </Box>
-                                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                                                <CheckCircleIcon sx={{ color: '#10B981', fontSize: 17 }} />
-                                                <Typography variant="caption" sx={{ fontWeight: 700, color: isDark ? '#CBD5E1' : '#334155' }}>
-                                                    24/7 Roadside Rescue across Coastal Highway
-                                                </Typography>
-                                            </Box>
-                                        </Box>
-                                    </Box>
-                                </Paper>
-
-                                {/* Payment Gateways & Concierge Card */}
-                                <Paper
-                                    elevation={0}
-                                    sx={{
-                                        p: 2.5,
-                                        borderRadius: 3.5,
-                                        bgcolor: isDark ? '#131D2F' : '#FFFFFF',
-                                        border: 1,
+                                        bgcolor: isDark ? '#0B1120' : '#F1F5F9',
+                                        borderBottom: 1,
                                         borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#E2E8F0',
                                     }}
                                 >
-                                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.5 }}>
-                                        <PaymentIcon sx={{ color: isDark ? '#38BDF8' : '#0F766E', fontSize: 20 }} />
-                                        <Typography variant="subtitle2" sx={{ fontWeight: 850, color: isDark ? '#F8FAFC' : '#0F172A' }}>
-                                            PhonePe Payment Gateway
-                                        </Typography>
-                                    </Box>
-                                    <Typography variant="caption" sx={{ color: isDark ? '#94A3B8' : '#64748B', display: 'block', mb: 2, lineHeight: 1.5 }}>
-                                        Instant confirmation via UPI (Google Pay, PhonePe, Paytm, BHIM), Debit/Credit Cards & NetBanking.
+                                    <Box
+                                        component="img"
+                                        src={vehicleImage}
+                                        alt={vehicleTitle}
+                                        sx={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                                        onError={(e) => {
+                                            e.currentTarget.onerror = null;
+                                            e.currentTarget.src = getServicePlaceholder('bikes');
+                                        }}
+                                    />
+                                </Box>
+
+                                <Box sx={{ p: 3 }}>
+                                    <Typography variant="caption" sx={{ textTransform: 'uppercase', fontWeight: 850, color: isDark ? '#94A3B8' : '#64748B' }}>
+                                        {bike.brand || 'GK Fleet'} · {bike.category_name || 'Scooter'}
+                                    </Typography>
+                                    <Typography variant="h6" sx={{ fontWeight: 900, color: isDark ? '#F8FAFC' : '#0F172A', mb: 2 }}>
+                                        {bike.model_name || bike.name}
                                     </Typography>
 
-                                    <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 1, mb: 2 }}>
-                                        <Chip icon={<QrCode2Icon />} label="PhonePe UPI" size="small" sx={{ fontSize: '0.72rem', fontWeight: 700 }} />
-                                        <Chip icon={<CreditCardIcon />} label="All Cards" size="small" sx={{ fontSize: '0.72rem', fontWeight: 700 }} />
-                                        <Chip icon={<AccountBalanceIcon />} label="NetBanking" size="small" sx={{ fontSize: '0.72rem', fontWeight: 700 }} />
+                                    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, mb: 2.5 }}>
+                                        <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.2 }}>
+                                            <LocationOnIcon sx={{ color: isDark ? '#38BDF8' : '#0F766E', fontSize: 20, mt: 0.2 }} />
+                                            <Box>
+                                                <Typography variant="caption" sx={{ color: isDark ? '#94A3B8' : '#64748B', display: 'block' }}>
+                                                    Pickup
+                                                </Typography>
+                                                <Typography variant="body2" sx={{ fontWeight: 800, color: isDark ? '#F8FAFC' : '#0F172A' }}>
+                                                    {pickupStore.name} ({pickupStore.city})
+                                                </Typography>
+                                                <Typography variant="caption" sx={{ color: isDark ? '#CBD5E1' : '#475569', fontWeight: 650 }}>
+                                                    {formatShortDay(startDate)} at {tripDuration.pickupTime12}
+                                                </Typography>
+                                            </Box>
+                                        </Box>
+
+                                        <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.2 }}>
+                                            <LocationOnIcon sx={{ color: '#F59E0B', fontSize: 20, mt: 0.2 }} />
+                                            <Box>
+                                                <Typography variant="caption" sx={{ color: isDark ? '#94A3B8' : '#64748B', display: 'block' }}>
+                                                    Return
+                                                </Typography>
+                                                <Typography variant="body2" sx={{ fontWeight: 800, color: isDark ? '#F8FAFC' : '#0F172A' }}>
+                                                    {returnStore.name} ({returnStore.city})
+                                                </Typography>
+                                                <Typography variant="caption" sx={{ color: isDark ? '#CBD5E1' : '#475569', fontWeight: 650 }}>
+                                                    {formatShortDay(endDate)} at {tripDuration.returnTime12} · {tripDuration.label}
+                                                </Typography>
+                                            </Box>
+                                        </Box>
                                     </Box>
 
-                                    <Divider sx={{ my: 1.5, borderColor: isDark ? 'rgba(255, 255, 255, 0.06)' : '#F1F5F9' }} />
+                                    {activeQuote && (
+                                        <Paper
+                                            elevation={0}
+                                            sx={{
+                                                p: 2,
+                                                borderRadius: 2.5,
+                                                bgcolor: isDark ? 'rgba(245, 158, 11, 0.08)' : '#FFFBEB',
+                                                border: 1,
+                                                borderColor: isDark ? 'rgba(245, 158, 11, 0.25)' : '#FDE68A',
+                                            }}
+                                        >
+                                            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                                <Box>
+                                                    <Typography variant="body2" sx={{ fontWeight: 850, color: isDark ? '#F8FAFC' : '#0F172A' }}>
+                                                        Total Payable
+                                                    </Typography>
+                                                    <Typography variant="caption" sx={{ color: isDark ? '#94A3B8' : '#64748B' }}>
+                                                        Incl. all taxes
+                                                    </Typography>
+                                                </Box>
+                                                <Typography variant="h5" sx={{ fontWeight: 900, color: '#F59E0B' }}>
+                                                    ₹{Number(activeQuote.total_amount).toLocaleString('en-IN')}
+                                                </Typography>
+                                            </Box>
 
-                                    {/* Direct Concierge Contact */}
+                                            <Button
+                                                size="small"
+                                                onClick={() => setShowDesktopBreakup((v) => !v)}
+                                                endIcon={
+                                                    <ExpandMoreIcon
+                                                        sx={{
+                                                            transform: showDesktopBreakup ? 'rotate(180deg)' : 'none',
+                                                            transition: 'transform 0.2s',
+                                                        }}
+                                                    />
+                                                }
+                                                sx={{ px: 0, mt: 0.75, textTransform: 'none', fontWeight: 750, fontSize: '0.78rem' }}
+                                            >
+                                                Tax &amp; Fare Breakup
+                                            </Button>
+
+                                            <Collapse in={showDesktopBreakup}>
+                                                <TaxBreakupRows quote={activeQuote} isDark={isDark} />
+                                            </Collapse>
+                                        </Paper>
+                                    )}
+
+                                    <Divider sx={{ my: 2, borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#F1F5F9' }} />
+
                                     <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                        <Box>
-                                            <Typography variant="caption" sx={{ color: isDark ? '#94A3B8' : '#64748B', display: 'block' }}>
-                                                Need Booking Help?
-                                            </Typography>
-                                            <Typography variant="caption" sx={{ fontWeight: 800, color: isDark ? '#F8FAFC' : '#0F172A' }}>
-                                                {pickupStore.phone || '8660989586'}
-                                            </Typography>
-                                        </Box>
+                                        <Typography variant="caption" sx={{ fontWeight: 700, color: isDark ? '#94A3B8' : '#64748B' }}>
+                                            ₹0 Deposit · 2 Free Helmets
+                                        </Typography>
                                         <Button
                                             component="a"
                                             href={whatsappContactUrl}
@@ -602,22 +521,36 @@ export default function BikeCheckout({
                                             rel="noreferrer"
                                             size="small"
                                             startIcon={<WhatsAppIcon sx={{ color: '#10B981 !important' }} />}
-                                            sx={{
-                                                textTransform: 'none',
-                                                fontWeight: 800,
-                                                fontSize: '0.78rem',
-                                                color: '#10B981',
-                                            }}
+                                            sx={{ textTransform: 'none', fontWeight: 800, fontSize: '0.78rem', color: '#10B981' }}
                                         >
-                                            WhatsApp →
+                                            Need Help?
                                         </Button>
                                     </Box>
-                                </Paper>
-                            </Box>
+                                </Box>
+                            </Paper>
                         </Grid>
                     </Grid>
                 </Container>
             </Box>
+
+            {/* STICKY MOBILE PAY BAR (< 768px) */}
+            <div className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-t border-slate-200 dark:border-slate-800 px-3.5 py-2.5 flex items-center justify-between gap-3">
+                <div>
+                    <div className="text-lg font-black text-amber-600 dark:text-amber-400 leading-tight">
+                        {displayTotal !== null ? `₹${displayTotal.toLocaleString('en-IN')}` : 'Check Fare'}
+                    </div>
+                    <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                        Incl. all taxes
+                    </div>
+                </div>
+                <button
+                    type="button"
+                    onClick={scrollToCheckoutAction}
+                    className="h-11 px-6 rounded-xl font-bold text-sm bg-amber-500 hover:bg-amber-600 text-slate-950 shadow-sm shrink-0"
+                >
+                    Pay Now →
+                </button>
+            </div>
         </AppLayout>
     );
 }

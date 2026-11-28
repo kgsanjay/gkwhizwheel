@@ -9,7 +9,11 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\BikeResource;
 use App\Models\Bike;
 use App\Models\BikeModel;
+use App\Models\PickupPoint;
 use App\Models\Store;
+use App\Services\BikeBookingPayments;
+use App\Services\BookingLocationFees;
+use App\Services\PricingService;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
@@ -104,10 +108,56 @@ final class BikeCheckoutWebController extends Controller
                 'weekend_rate' => (float) $weekendRate,
             ];
             $backUrl = '/services/bikes/models/'.$model->id.'/'.\Illuminate\Support\Str::slug($model->brand.' '.$model->name);
+
+            $initialQuote = null;
+            $repBike = $model->bikes()
+                ->where('status', \App\Enums\BikeStatus::AVAILABLE)
+                ->orderByRaw('CASE WHEN current_store_id = ? THEN 0 ELSE 1 END', [$pickup->id])
+                ->orderBy('id')
+                ->first() ?? $model->bikes()->orderBy('id')->first();
+
+            if ($repBike) {
+                try {
+                    $q = app(PricingService::class)->calculateQuote(
+                        bike: $repBike,
+                        startDate: $params['start_date'],
+                        endDate: $params['end_date'],
+                        pickupStore: $pickup,
+                        returnStore: $return,
+                        pickupTime: $params['pickup_time'] ?? '09:00',
+                        returnTime: $params['return_time'] ?? '09:00'
+                    );
+
+                    $pickupPt = ! empty($params['pickup_point_id'])
+                        ? PickupPoint::find((int) $params['pickup_point_id'])
+                        : null;
+                    $returnPt = ! empty($params['return_point_id'])
+                        ? PickupPoint::find((int) $params['return_point_id'])
+                        : null;
+
+                    if ($pickupPt || $returnPt) {
+                        $fees = app(BookingLocationFees::class)->forSelection([
+                            'pickup_point' => $pickupPt,
+                            'return_point' => $returnPt,
+                        ]);
+                        $q['total_amount'] = round((float) $q['total_amount'] + (float) $fees['location_fee_amount'], 2);
+                        $q['price_breakdown_json'] = [
+                            ...$q['price_breakdown_json'],
+                            ...$fees,
+                            'total_amount' => $q['total_amount'],
+                        ];
+                    }
+
+                    $initialQuote = BikeBookingPayments::waiveDeposit($q);
+                } catch (\Throwable) {
+                    $initialQuote = null;
+                }
+            }
         } else {
             $unit = Bike::with(['category', 'images'])->findOrFail((int) $params['bike_id']);
             $bike = (new BikeResource($unit))->resolve();
             $backUrl = '/services/bikes/'.$unit->id;
+            $initialQuote = null;
         }
 
         // Preserve the selected route, points, dates and times if a customer edits the trip.
@@ -117,10 +167,18 @@ final class BikeCheckoutWebController extends Controller
             'start_date' => $params['start_date'],
             'end_date' => $params['end_date'],
         ];
-        if (! empty($params['pickup_point_id'])) $backParams['pickup_point_id'] = $params['pickup_point_id'];
-        if (! empty($params['return_point_id'])) $backParams['return_point_id'] = $params['return_point_id'];
-        if (! empty($params['pickup_time'])) $backParams['pickup_time'] = $params['pickup_time'];
-        if (! empty($params['return_time'])) $backParams['return_time'] = $params['return_time'];
+        if (! empty($params['pickup_point_id'])) {
+            $backParams['pickup_point_id'] = $params['pickup_point_id'];
+        }
+        if (! empty($params['return_point_id'])) {
+            $backParams['return_point_id'] = $params['return_point_id'];
+        }
+        if (! empty($params['pickup_time'])) {
+            $backParams['pickup_time'] = $params['pickup_time'];
+        }
+        if (! empty($params['return_time'])) {
+            $backParams['return_time'] = $params['return_time'];
+        }
 
         $backUrl .= '?'.http_build_query($backParams);
 
@@ -141,6 +199,7 @@ final class BikeCheckoutWebController extends Controller
                 'quantity' => (int) $addon['quantity'],
             ], $addons),
             'backUrl' => $backUrl,
+            'initialQuote' => $initialQuote,
         ]);
     }
 }
