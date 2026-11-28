@@ -99,10 +99,13 @@ class CustomerAccountWebController extends Controller
         $completedCount = $bikeCompletedCount + $serviceCompletedCount;
         $cancelledCount = $bikeCancelledCount + $serviceCancelledCount + $serviceEnquiries->filter(fn ($e) => $e->status === 'cancelled')->count();
 
-        $featuredBikes = \App\Models\Bike::with(['category', 'currentStore', 'images'])
+        $featuredBikes = \App\Models\Bike::with(['category', 'currentStore', 'images', 'bikeModel'])
             ->where('status', \App\Enums\BikeStatus::AVAILABLE)
+            ->take(9)
+            ->get()
+            ->unique(fn ($b) => $b->bike_model_id ?: $b->id)
             ->take(3)
-            ->get();
+            ->values();
 
         $isKycVerified = $user->kycDocuments()->where('verified', true)->exists();
         $hasKycUploaded = $user->kycDocuments()->exists();

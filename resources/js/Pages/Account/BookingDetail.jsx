@@ -237,7 +237,16 @@ export default function AccountBookingDetail({ booking, qrDataUri }) {
         <AppLayout>
             <Head title={`Booking #${booking.booking_reference} - GK WhizWheel`} />
 
-            <Container maxWidth="lg" sx={{ py: { xs: 3, sm: 5 } }}>
+            {/* MOBILE BREADCRUMB BAR (< 768px) */}
+            <nav className="md:hidden px-3.5 py-2 text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5 border-b border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/60 overflow-x-auto whitespace-nowrap">
+                <Link href="/" className="hover:text-slate-800 dark:hover:text-white">Home</Link>
+                <span>›</span>
+                <Link href="/account" className="hover:text-slate-800 dark:hover:text-white">My Bookings</Link>
+                <span>›</span>
+                <span className="font-semibold text-slate-900 dark:text-white">#{booking.booking_reference}</span>
+            </nav>
+
+            <Container maxWidth="lg" sx={{ pt: { xs: 2.5, sm: 5 }, pb: { xs: 14, sm: 6 } }}>
                 {flash?.success && (
                     <Alert severity="success" sx={{ mb: 2.5, borderRadius: 2.5, fontWeight: 650 }}>
                         {flash.success}
