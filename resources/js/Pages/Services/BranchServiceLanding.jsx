@@ -97,6 +97,7 @@ export default function BranchServiceLanding({
 
     // Quick Spec Modal State
     const [selectedModelForModal, setSelectedModelForModal] = useState(null);
+    const [mobileTripOpen, setMobileTripOpen] = useState(false);
 
     // Rental Duration Calculation (Live Engine)
     const rentalDuration = useMemo(() => {
@@ -444,7 +445,7 @@ export default function BranchServiceLanding({
     ];
 
     return (
-        <AppLayout>
+        <AppLayout compactMobileFooter>
             <PageHead
                 title={seo.title || `Bike & Scooter Rentals in ${branch.city || branch.name} | GK WhizWheel`}
                 description={seo.description || `Rent verified bikes and scooters in ${branch.city || branch.name}. 100% yellow-board legal fleet, zero security deposit, 2 free helmets & 24/7 coastal road rescue.`}
@@ -630,9 +631,87 @@ export default function BranchServiceLanding({
                 }}
             >
                 <Box sx={{ maxWidth: 1400, mx: 'auto' }}>
+                    {/* Mobile Compact App Header & Collapsible Trip Bar (< 768px) */}
+                    <Box className="md:hidden" sx={{ mb: mobileTripOpen ? 2 : 0 }}>
+                        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1.5 }}>
+                            <Box>
+                                <Typography
+                                    component="h1"
+                                    sx={{
+                                        fontWeight: 900,
+                                        fontSize: '1.35rem',
+                                        lineHeight: 1.15,
+                                        letterSpacing: '-0.02em',
+                                        color: isDark ? '#F8FAFC' : '#0F172A',
+                                    }}
+                                >
+                                    {branch.city || branch.name} Bike Rentals
+                                </Typography>
+                                <Typography variant="caption" sx={{ color: isDark ? '#94A3B8' : '#64748B', fontWeight: 650 }}>
+                                    Zero Deposit · Instant Booking
+                                </Typography>
+                            </Box>
+                            <Chip
+                                label={`${filteredInventory.length} Ready`}
+                                size="small"
+                                sx={{
+                                    fontWeight: 800,
+                                    fontSize: '0.72rem',
+                                    bgcolor: isDark ? 'rgba(16, 185, 129, 0.15)' : '#ECFDF5',
+                                    color: isDark ? '#34D399' : '#059669',
+                                }}
+                            />
+                        </Box>
+
+                        <Paper
+                            elevation={0}
+                            sx={{
+                                px: 1.5,
+                                py: 1,
+                                borderRadius: 2.5,
+                                bgcolor: isDark ? '#131D2F' : '#FFFFFF',
+                                border: 1,
+                                borderColor: isDark ? 'rgba(255, 255, 255, 0.1)' : '#E2E8F0',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'space-between',
+                                gap: 1,
+                            }}
+                        >
+                            <Box sx={{ minWidth: 0, flex: 1 }}>
+                                <Typography
+                                    variant="caption"
+                                    noWrap
+                                    sx={{ display: 'block', fontWeight: 750, color: isDark ? '#F8FAFC' : '#0F172A', fontSize: '0.78rem' }}
+                                >
+                                    Pickup: {(pickupPoints.find((p) => String(p.id) === String(selectedPickupPointId))?.name) || branch.name}
+                                </Typography>
+                                <Typography variant="caption" sx={{ color: isDark ? '#94A3B8' : '#64748B', fontWeight: 600, fontSize: '0.72rem' }}>
+                                    {rentalDuration.days} Day{rentalDuration.days > 1 ? 's' : ''} ({rentalDuration.hours}h) · {pickupDate}
+                                </Typography>
+                            </Box>
+                            <Button
+                                size="small"
+                                variant="outlined"
+                                onClick={() => setMobileTripOpen((v) => !v)}
+                                sx={{
+                                    textTransform: 'none',
+                                    fontWeight: 800,
+                                    fontSize: '0.76rem',
+                                    borderRadius: 2,
+                                    px: 1.5,
+                                    py: 0.4,
+                                    flexShrink: 0,
+                                }}
+                            >
+                                {mobileTripOpen ? 'Done' : 'Change'}
+                            </Button>
+                        </Paper>
+                    </Box>
+
                     <Grid container spacing={{ xs: 4, lg: 6 }} alignItems="flex-start">
-                        {/* Left Column (7 cols): Local Brand Context & Trust Badges */}
-                        <Grid size={{ xs: 12, lg: 7 }}>
+                        {/* Left Column (7 cols): Local Brand Context & Trust Badges (Desktop >= 768px) */}
+                        <Grid size={{ xs: 12, lg: 7 }} className="hidden md:block">
                             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                                 {/* Hub Live Status Badge */}
                                 <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
@@ -852,7 +931,7 @@ export default function BranchServiceLanding({
                         </Grid>
 
                         {/* Right Column (5 cols): Dynamic Sticky Trip Planner Widget */}
-                        <Grid size={{ xs: 12, lg: 5 }}>
+                        <Grid size={{ xs: 12, lg: 5 }} className={mobileTripOpen ? 'block' : 'hidden md:block'}>
                             <Paper
                                 elevation={isDark ? 8 : 4}
                                 sx={{
@@ -1297,11 +1376,136 @@ export default function BranchServiceLanding({
 
                                 return (
                                     <Grid key={item.id} size={{ xs: 12, sm: 6, lg: 4 }}>
+                                        {/* Mobile Compact Horizontal App Card (< 768px) */}
+                                        <Paper
+                                            elevation={0}
+                                            className="flex md:hidden items-center gap-3"
+                                            sx={{
+                                                p: 1.5,
+                                                borderRadius: 3,
+                                                bgcolor: isDark ? '#131D2F' : '#FFFFFF',
+                                                border: 1,
+                                                borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#E2E8F0',
+                                                boxShadow: isDark
+                                                    ? '0 4px 14px rgba(0, 0, 0, 0.3)'
+                                                    : '0 2px 12px rgba(15, 118, 110, 0.06)',
+                                            }}
+                                        >
+                                            <Box
+                                                component="img"
+                                                src={item.image_url || getServicePlaceholder('bikes')}
+                                                alt={item.name}
+                                                loading="lazy"
+                                                onClick={() => setSelectedModelForModal(item)}
+                                                onError={(e) => {
+                                                    e.currentTarget.onerror = null;
+                                                    e.currentTarget.src = getServicePlaceholder('bikes');
+                                                }}
+                                                className="w-28 h-24 rounded-xl object-cover shrink-0 cursor-pointer"
+                                                sx={{ bgcolor: isDark ? '#0B1120' : '#E2E8F0' }}
+                                            />
+                                            <Box className="flex-1 min-w-0 flex flex-col justify-between gap-2">
+                                                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 1 }}>
+                                                    <Box sx={{ minWidth: 0 }}>
+                                                        <Typography
+                                                            noWrap
+                                                            onClick={() => setSelectedModelForModal(item)}
+                                                            sx={{
+                                                                fontWeight: 850,
+                                                                fontSize: '0.98rem',
+                                                                color: isDark ? '#F8FAFC' : '#0F172A',
+                                                                lineHeight: 1.25,
+                                                                cursor: 'pointer',
+                                                            }}
+                                                        >
+                                                            {item.name}
+                                                        </Typography>
+                                                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.6, mt: 0.3 }}>
+                                                            <Box
+                                                                sx={{
+                                                                    width: 7,
+                                                                    height: 7,
+                                                                    borderRadius: '50%',
+                                                                    bgcolor: !isAvailable ? '#EF4444' : item.available_now === 1 ? '#F59E0B' : '#10B981',
+                                                                }}
+                                                            />
+                                                            <Typography
+                                                                variant="caption"
+                                                                sx={{
+                                                                    fontWeight: 700,
+                                                                    fontSize: '0.72rem',
+                                                                    color: !isAvailable
+                                                                        ? (isDark ? '#F87171' : '#DC2626')
+                                                                        : (isDark ? '#34D399' : '#059669'),
+                                                                }}
+                                                            >
+                                                                {isAvailable ? `${item.available_now} left` : 'Booked'}
+                                                            </Typography>
+                                                        </Box>
+                                                    </Box>
+
+                                                    <Box sx={{ textAlign: 'right', flexShrink: 0 }}>
+                                                        <Typography
+                                                            sx={{
+                                                                fontWeight: 900,
+                                                                fontSize: '1.05rem',
+                                                                lineHeight: 1.1,
+                                                                color: pricing.isWeekendApplied ? '#F59E0B' : (isDark ? '#F8FAFC' : '#0F172A'),
+                                                            }}
+                                                        >
+                                                            ₹{pricing.dailyRateToDisplay.toLocaleString('en-IN')}/d
+                                                        </Typography>
+                                                        <Typography variant="caption" sx={{ display: 'block', fontSize: '0.62rem', color: isDark ? '#94A3B8' : '#64748B', fontWeight: 600 }}>
+                                                            Incl. all taxes
+                                                        </Typography>
+                                                    </Box>
+                                                </Box>
+
+                                                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1 }}>
+                                                    <Box
+                                                        sx={{
+                                                            px: 1,
+                                                            py: 0.35,
+                                                            borderRadius: 1.5,
+                                                            bgcolor: isDark ? 'rgba(16, 185, 129, 0.12)' : '#ECFDF5',
+                                                            color: isDark ? '#34D399' : '#065F46',
+                                                            fontSize: '0.68rem',
+                                                            fontWeight: 750,
+                                                        }}
+                                                    >
+                                                        ₹0 Deposit
+                                                    </Box>
+                                                    <Button
+                                                        variant="contained"
+                                                        size="small"
+                                                        disabled={!isAvailable}
+                                                        onClick={() => handleProceedToCheckout(item)}
+                                                        className="h-9 px-4 rounded-lg"
+                                                        sx={{
+                                                            textTransform: 'none',
+                                                            fontWeight: 850,
+                                                            fontSize: '0.8rem',
+                                                            bgcolor: isDark ? '#38BDF8' : '#0F766E',
+                                                            color: isDark ? '#0F172A' : '#FFFFFF',
+                                                            boxShadow: 'none',
+                                                            '&.Mui-disabled': {
+                                                                bgcolor: isDark ? 'rgba(148, 163, 184, 0.14)' : '#E2E8F0',
+                                                                color: isDark ? '#94A3B8' : '#64748B',
+                                                            },
+                                                        }}
+                                                    >
+                                                        {isAvailable ? 'Book →' : 'Booked'}
+                                                    </Button>
+                                                </Box>
+                                            </Box>
+                                        </Paper>
+
+                                        {/* Desktop Fleet Card (>= 768px) */}
                                         <Card
                                             elevation={0}
+                                            className="hidden md:flex"
                                             sx={{
                                                 height: '100%',
-                                                display: 'flex',
                                                 flexDirection: 'column',
                                                 justifyContent: 'space-between',
                                                 borderRadius: 4,
@@ -1798,7 +2002,60 @@ export default function BranchServiceLanding({
                         </Typography>
                     </Box>
 
-                    <Grid container spacing={3}>
+                    {/* Mobile Swipeable Scenic Rides (< 768px) */}
+                    <Box className="flex md:hidden overflow-x-auto snap-x gap-3 no-scrollbar pb-2">
+                        {localDestinations.map((dest, idx) => (
+                            <Paper
+                                key={idx}
+                                elevation={0}
+                                className="min-w-[260px] snap-start shrink-0"
+                                sx={{
+                                    p: 2,
+                                    borderRadius: 3,
+                                    bgcolor: isDark ? '#131D2F' : '#FFFFFF',
+                                    border: 1,
+                                    borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#E2E8F0',
+                                    display: 'flex',
+                                    flexDirection: 'column',
+                                    justifyContent: 'space-between',
+                                }}
+                            >
+                                <Box>
+                                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
+                                        <Chip
+                                            label={dest.tag}
+                                            size="small"
+                                            sx={{
+                                                fontWeight: 800,
+                                                fontSize: '0.68rem',
+                                                bgcolor: isDark ? 'rgba(56, 189, 248, 0.12)' : '#EFF6FF',
+                                                color: isDark ? '#38BDF8' : '#1D4ED8',
+                                            }}
+                                        />
+                                        <Typography variant="caption" sx={{ fontWeight: 800, color: '#F59E0B' }}>
+                                            {dest.duration}
+                                        </Typography>
+                                    </Box>
+                                    <Typography variant="subtitle1" sx={{ fontWeight: 850, fontSize: '0.96rem', color: isDark ? '#F8FAFC' : '#0F172A', mb: 0.5 }}>
+                                        {dest.name}
+                                    </Typography>
+                                    <Typography variant="caption" sx={{ color: isDark ? '#94A3B8' : '#64748B', lineHeight: 1.45, display: 'block' }}>
+                                        {dest.highlight}
+                                    </Typography>
+                                </Box>
+                                <Box sx={{ pt: 1.5, mt: 1.5, borderTop: 1, borderColor: isDark ? 'rgba(255, 255, 255, 0.06)' : '#F1F5F9', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                                    <Typography variant="caption" sx={{ fontWeight: 750, color: isDark ? '#CBD5E1' : '#334155' }}>
+                                        {dest.distance}
+                                    </Typography>
+                                    <Typography variant="caption" sx={{ fontWeight: 800, color: isDark ? '#38BDF8' : '#0F766E' }}>
+                                        NH66 →
+                                    </Typography>
+                                </Box>
+                            </Paper>
+                        ))}
+                    </Box>
+
+                    <Grid container spacing={3} className="hidden md:flex">
                         {localDestinations.map((dest, idx) => (
                             <Grid key={idx} size={{ xs: 12, sm: 6, md: 4 }}>
                                 <Paper
@@ -1894,7 +2151,50 @@ export default function BranchServiceLanding({
                                 </Typography>
                             </Box>
 
-                            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                            {/* Mobile Swipeable Pickup Points (< 768px) */}
+                            <Box className="flex md:hidden overflow-x-auto snap-x gap-3 no-scrollbar pb-2">
+                                {pickupPoints.map((point) => {
+                                    const deliveryFee = Number(point.delivery_fee || point.pickup_fee || 0);
+                                    return (
+                                        <Paper
+                                            key={point.id}
+                                            elevation={0}
+                                            className="min-w-[240px] snap-start shrink-0"
+                                            sx={{
+                                                p: 2,
+                                                borderRadius: 3,
+                                                bgcolor: isDark ? '#131D2F' : '#F8FAFC',
+                                                border: 1,
+                                                borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#E2E8F0',
+                                            }}
+                                        >
+                                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8, mb: 0.5 }}>
+                                                <LocationOnIcon sx={{ color: isDark ? '#38BDF8' : '#0F766E', fontSize: 18 }} />
+                                                <Typography variant="body2" noWrap sx={{ fontWeight: 800, color: isDark ? '#F8FAFC' : '#0F172A' }}>
+                                                    {point.name}
+                                                </Typography>
+                                            </Box>
+                                            <Typography variant="caption" noWrap sx={{ color: isDark ? '#94A3B8' : '#64748B', display: 'block', mb: 1 }}>
+                                                {point.address_line || point.landmark || branch.address_line || 'Main Hub'}
+                                            </Typography>
+                                            <Chip
+                                                label={deliveryFee > 0 ? `+₹${deliveryFee} Delivery` : 'Free Hub Handover'}
+                                                size="small"
+                                                sx={{
+                                                    fontWeight: 800,
+                                                    fontSize: '0.68rem',
+                                                    bgcolor: deliveryFee > 0
+                                                        ? (isDark ? 'rgba(245, 158, 11, 0.15)' : '#FEF3C7')
+                                                        : (isDark ? 'rgba(16, 185, 129, 0.15)' : '#ECFDF5'),
+                                                    color: deliveryFee > 0 ? '#F59E0B' : '#059669',
+                                                }}
+                                            />
+                                        </Paper>
+                                    );
+                                })}
+                            </Box>
+
+                            <Box className="hidden md:flex flex-col gap-4">
                                 {pickupPoints.map((point) => {
                                     const deliveryFee = Number(point.delivery_fee || point.pickup_fee || 0);
                                     const returnFee = Number(point.return_fee || 0);
@@ -1973,7 +2273,38 @@ export default function BranchServiceLanding({
                                 </Typography>
                             </Box>
 
-                            <Grid container spacing={2}>
+                            {/* Mobile 2x2 Compact Inclusions Pill Grid (< 768px) */}
+                            <Box className="grid grid-cols-2 gap-2 md:hidden">
+                                {(service.inclusions || [
+                                    { title: '2 Clean ISI Helmets', desc: 'Sanitized helmets for rider and pillion included with every rental.' },
+                                    { title: 'Comprehensive Insurance', desc: 'Covered under commercial fleet insurance policies.' },
+                                    { title: '24/7 Roadside Assistance', desc: 'Instant dispatch across Uttara Kannada coastal highways.' },
+                                    { title: 'Zero Hidden Charges', desc: 'Tariffs shown include all local maintenance and service taxes.' },
+                                ]).slice(0, 4).map((inc, i) => (
+                                    <Paper
+                                        key={i}
+                                        elevation={0}
+                                        sx={{
+                                            px: 1.25,
+                                            py: 1,
+                                            borderRadius: 2.5,
+                                            bgcolor: isDark ? '#131D2F' : '#F8FAFC',
+                                            border: 1,
+                                            borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#E2E8F0',
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            gap: 0.75,
+                                        }}
+                                    >
+                                        <CheckCircleIcon sx={{ color: '#10B981', fontSize: 16, flexShrink: 0 }} />
+                                        <Typography variant="caption" sx={{ fontWeight: 750, color: isDark ? '#F8FAFC' : '#0F172A', fontSize: '0.72rem', lineHeight: 1.25 }}>
+                                            {inc.title}
+                                        </Typography>
+                                    </Paper>
+                                ))}
+                            </Box>
+
+                            <Grid container spacing={2} className="hidden md:flex">
                                 {(service.inclusions || [
                                     { title: '2 Clean ISI Helmets', desc: 'Sanitized helmets for rider and pillion included with every rental.' },
                                     { title: 'Comprehensive Insurance', desc: 'Covered under commercial fleet insurance policies.' },

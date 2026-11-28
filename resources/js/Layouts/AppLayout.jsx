@@ -157,7 +157,7 @@ const servicesList = [
     },
 ];
 
-export default function AppLayout({ children, fullWidth = false, noFooterMargin = false }) {
+export default function AppLayout({ children, fullWidth = false, noFooterMargin = false, compactMobileFooter = false }) {
     const { auth, flash, public_branches: publicBranches = [], site_settings: siteSettings = {} } = usePage().props;
     const { url = '/' } = usePage();
     const { mode, toggleColorMode } = useColorMode();
@@ -2232,6 +2232,7 @@ export default function AppLayout({ children, fullWidth = false, noFooterMargin 
             {/* Clean Editorial Coastal Footer */}
             <Box
                 component="footer"
+                className={compactMobileFooter ? 'hidden md:block' : undefined}
                 sx={{
                     bgcolor: '#0A0F1C',
                     color: '#CBD5E1',
@@ -2587,6 +2588,45 @@ export default function AppLayout({ children, fullWidth = false, noFooterMargin 
                     </Box>
                 </Box>
             </Box>
+
+            {compactMobileFooter && (
+                <Box
+                    component="footer"
+                    className="flex md:hidden items-center justify-between gap-2"
+                    sx={{
+                        bgcolor: '#0A0F1C',
+                        color: '#94A3B8',
+                        borderTop: '1px solid rgba(255, 255, 255, 0.08)',
+                        px: 2,
+                        pt: 2,
+                        pb: 'calc(84px + env(safe-area-inset-bottom, 16px))',
+                    }}
+                >
+                    <Typography variant="caption" sx={{ fontSize: '0.72rem' }}>
+                        © {new Date().getFullYear()} GK WhizWheels
+                    </Typography>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                        <Typography
+                            component="a"
+                            href={`https://wa.me/${(activeBranch.whatsapp || activeBranch.phone || primaryWhatsappDigits).replace(/\D/g, '')}`}
+                            target="_blank"
+                            rel="noreferrer"
+                            variant="caption"
+                            sx={{ color: '#34D399', fontWeight: 700, textDecoration: 'none', fontSize: '0.72rem' }}
+                        >
+                            WhatsApp
+                        </Typography>
+                        <Typography
+                            component="a"
+                            href={`tel:${(activeBranch.phone || '8660989586').replace(/\s+/g, '')}`}
+                            variant="caption"
+                            sx={{ color: '#38BDF8', fontWeight: 700, textDecoration: 'none', fontSize: '0.72rem' }}
+                        >
+                            Call Hub
+                        </Typography>
+                    </Box>
+                </Box>
+            )}
 
             {/* Native Mobile App Dock (5-Tab Persistent Navigation) */}
             <Box
