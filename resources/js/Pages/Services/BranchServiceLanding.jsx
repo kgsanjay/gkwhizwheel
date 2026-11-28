@@ -97,7 +97,21 @@ export default function BranchServiceLanding({
 
     // Quick Spec Modal State
     const [selectedModelForModal, setSelectedModelForModal] = useState(null);
-    const [mobileTripOpen, setMobileTripOpen] = useState(false);
+
+    const handlePickupDateChange = (nextDate) => {
+        if (!nextDate) return;
+        const clamped = nextDate < today ? today : nextDate;
+        setPickupDate(clamped);
+        if (!returnDate || returnDate < clamped) {
+            setReturnDate(clamped);
+        }
+    };
+
+    const handleReturnDateChange = (nextDate) => {
+        if (!nextDate) return;
+        const minReturn = pickupDate || today;
+        setReturnDate(nextDate < minReturn ? minReturn : nextDate);
+    };
 
     // Rental Duration Calculation (Live Engine)
     const rentalDuration = useMemo(() => {
@@ -455,6 +469,197 @@ export default function BranchServiceLanding({
                 description={seo.description || `Rent verified bikes and scooters in ${branch.city || branch.name}. 100% yellow-board legal fleet, zero security deposit, 2 free helmets & 24/7 coastal road rescue.`}
             />
 
+            {/* MOBILE BREADCRUMBS (< 768px) */}
+            <Box
+                component="nav"
+                aria-label="Mobile breadcrumb"
+                className="px-3 py-2 text-xs flex items-center gap-1.5 border-b md:hidden"
+                sx={{
+                    bgcolor: isDark ? 'rgba(15, 23, 42, 0.7)' : 'rgba(248, 250, 252, 0.7)',
+                    borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#F1F5F9',
+                    color: isDark ? '#94A3B8' : '#64748B',
+                }}
+            >
+                <Link href="/" style={{ color: 'inherit', textDecoration: 'none' }}>
+                    Home
+                </Link>
+                <span>›</span>
+                <Link href={`/${branch.slug}`} style={{ color: 'inherit', textDecoration: 'none' }}>
+                    {branch.city || branch.name}
+                </Link>
+                <span>›</span>
+                <Typography component="span" sx={{ fontSize: '0.75rem', fontWeight: 700, color: isDark ? '#38BDF8' : '#0F766E' }}>
+                    {service.short_title || 'Bike Rentals'}
+                </Typography>
+            </Box>
+
+            {/* MOBILE FULL BOOKING FORM (< 768px) */}
+            <Box
+                className="mx-3 mt-3 p-3.5 rounded-2xl border shadow-sm md:hidden"
+                sx={{
+                    bgcolor: isDark ? '#131D2F' : '#FFFFFF',
+                    borderColor: isDark ? 'rgba(255, 255, 255, 0.1)' : '#E2E8F0',
+                }}
+            >
+                <Box className="flex flex-col gap-2.5">
+                    <Box>
+                        <Typography variant="caption" sx={{ display: 'block', fontWeight: 750, mb: 0.4, color: isDark ? '#CBD5E1' : '#334155' }}>
+                            Pickup Point
+                        </Typography>
+                        <select
+                            aria-label="Pickup Point"
+                            value={selectedPickupPointId}
+                            onChange={(e) => setSelectedPickupPointId(e.target.value)}
+                            className="w-full h-10 px-3 rounded-xl border text-sm font-medium outline-none"
+                            style={{
+                                backgroundColor: isDark ? '#0B1120' : '#F8FAFC',
+                                borderColor: isDark ? 'rgba(255,255,255,0.14)' : '#CBD5E1',
+                                color: isDark ? '#F8FAFC' : '#0F172A',
+                            }}
+                        >
+                            {pickupPoints.map((point) => {
+                                const pFee = Number(point.delivery_fee || point.pickup_fee || 0);
+                                return (
+                                    <option key={point.id} value={point.id}>
+                                        {point.name} ({pFee > 0 ? `+₹${pFee}` : 'Free'})
+                                    </option>
+                                );
+                            })}
+                        </select>
+                    </Box>
+
+                    <Box>
+                        <Typography variant="caption" sx={{ display: 'block', fontWeight: 750, mb: 0.4, color: isDark ? '#CBD5E1' : '#334155' }}>
+                            Drop-off / Return Point
+                        </Typography>
+                        <select
+                            aria-label="Drop-off / Return Point"
+                            value={selectedReturnPointId}
+                            onChange={(e) => setSelectedReturnPointId(e.target.value)}
+                            className="w-full h-10 px-3 rounded-xl border text-sm font-medium outline-none"
+                            style={{
+                                backgroundColor: isDark ? '#0B1120' : '#F8FAFC',
+                                borderColor: isDark ? 'rgba(255,255,255,0.14)' : '#CBD5E1',
+                                color: isDark ? '#F8FAFC' : '#0F172A',
+                            }}
+                        >
+                            {pickupPoints.map((point) => {
+                                const rFee = Number(point.return_fee || 0);
+                                return (
+                                    <option key={point.id} value={point.id}>
+                                        {point.name} ({rFee > 0 ? `+₹${rFee}` : 'Standard'})
+                                    </option>
+                                );
+                            })}
+                        </select>
+                    </Box>
+
+                    <Box className="grid grid-cols-2 gap-2">
+                        <Box className="min-w-0">
+                            <Typography variant="caption" sx={{ display: 'block', fontWeight: 750, mb: 0.4, color: isDark ? '#CBD5E1' : '#334155' }}>
+                                Start Date
+                            </Typography>
+                            <input
+                                type="date"
+                                aria-label="Start Date"
+                                value={pickupDate}
+                                min={today}
+                                onChange={(e) => handlePickupDateChange(e.target.value)}
+                                className="w-full h-10 px-2.5 rounded-xl border text-sm font-medium outline-none"
+                                style={{
+                                    backgroundColor: isDark ? '#0B1120' : '#F8FAFC',
+                                    borderColor: isDark ? 'rgba(255,255,255,0.14)' : '#CBD5E1',
+                                    color: isDark ? '#F8FAFC' : '#0F172A',
+                                }}
+                            />
+                        </Box>
+                        <Box className="min-w-0">
+                            <Typography variant="caption" sx={{ display: 'block', fontWeight: 750, mb: 0.4, color: isDark ? '#CBD5E1' : '#334155' }}>
+                                Start Time
+                            </Typography>
+                            <input
+                                type="time"
+                                aria-label="Start Time"
+                                value={pickupTime}
+                                onChange={(e) => setPickupTime(e.target.value)}
+                                className="w-full h-10 px-2.5 rounded-xl border text-sm font-medium outline-none"
+                                style={{
+                                    backgroundColor: isDark ? '#0B1120' : '#F8FAFC',
+                                    borderColor: isDark ? 'rgba(255,255,255,0.14)' : '#CBD5E1',
+                                    color: isDark ? '#F8FAFC' : '#0F172A',
+                                }}
+                            />
+                        </Box>
+                    </Box>
+
+                    <Box className="grid grid-cols-2 gap-2">
+                        <Box className="min-w-0">
+                            <Typography variant="caption" sx={{ display: 'block', fontWeight: 750, mb: 0.4, color: isDark ? '#CBD5E1' : '#334155' }}>
+                                Return Date
+                            </Typography>
+                            <input
+                                type="date"
+                                aria-label="Return Date"
+                                value={returnDate}
+                                min={pickupDate || today}
+                                onChange={(e) => handleReturnDateChange(e.target.value)}
+                                className="w-full h-10 px-2.5 rounded-xl border text-sm font-medium outline-none"
+                                style={{
+                                    backgroundColor: isDark ? '#0B1120' : '#F8FAFC',
+                                    borderColor: isDark ? 'rgba(255,255,255,0.14)' : '#CBD5E1',
+                                    color: isDark ? '#F8FAFC' : '#0F172A',
+                                }}
+                            />
+                        </Box>
+                        <Box className="min-w-0">
+                            <Typography variant="caption" sx={{ display: 'block', fontWeight: 750, mb: 0.4, color: isDark ? '#CBD5E1' : '#334155' }}>
+                                Return Time
+                            </Typography>
+                            <input
+                                type="time"
+                                aria-label="Return Time"
+                                value={returnTime}
+                                onChange={(e) => setReturnTime(e.target.value)}
+                                className="w-full h-10 px-2.5 rounded-xl border text-sm font-medium outline-none"
+                                style={{
+                                    backgroundColor: isDark ? '#0B1120' : '#F8FAFC',
+                                    borderColor: isDark ? 'rgba(255,255,255,0.14)' : '#CBD5E1',
+                                    color: isDark ? '#F8FAFC' : '#0F172A',
+                                }}
+                            />
+                        </Box>
+                    </Box>
+
+                    <Box className="flex items-center justify-between text-xs pt-0.5">
+                        <Typography variant="caption" sx={{ fontWeight: 750, color: isDark ? '#38BDF8' : '#0F766E' }}>
+                            Duration: {rentalDuration.label}
+                        </Typography>
+                        <Typography variant="caption" sx={{ fontWeight: 750, color: totalLocationFee > 0 ? '#F59E0B' : '#10B981' }}>
+                            {totalLocationFee > 0 ? `Delivery: +₹${totalLocationFee}` : 'Free Hub Pickup'}
+                        </Typography>
+                    </Box>
+
+                    <Button
+                        fullWidth
+                        variant="contained"
+                        onClick={scrollToFleet}
+                        sx={{
+                            py: 1.1,
+                            borderRadius: 2.5,
+                            fontWeight: 850,
+                            fontSize: '0.9rem',
+                            textTransform: 'none',
+                            bgcolor: '#F59E0B',
+                            color: '#0F172A',
+                            boxShadow: 'none',
+                            '&:hover': { bgcolor: '#D97706' },
+                        }}
+                    >
+                        Search Available Bikes ({filteredInventory.length}) →
+                    </Button>
+                </Box>
+            </Box>
+
             {/* TOP BAR: Breadcrumbs & Coastal Hub Switcher */}
             <Box
                 className="hidden md:block"
@@ -620,9 +825,10 @@ export default function BranchServiceLanding({
                 </Box>
             </Box>
 
-            {/* HERO SECTION: 2-Column Responsive Layout */}
+            {/* HERO SECTION: 2-Column Responsive Layout (Desktop >= 768px) */}
             <Box
                 component="section"
+                className="hidden md:block"
                 sx={{
                     width: '100%',
                     position: 'relative',
@@ -632,55 +838,11 @@ export default function BranchServiceLanding({
                         : 'radial-gradient(ellipse at top left, rgba(13, 148, 136, 0.08), transparent 70%), #F8FAFC',
                     borderBottom: 1,
                     borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#E2E8F0',
-                    py: { xs: 1.5, sm: 4, md: 8 },
-                    px: { xs: 1.5, sm: 3, md: 4 },
+                    py: { xs: 4, sm: 6, md: 8 },
+                    px: { xs: 2, sm: 3, md: 4 },
                 }}
             >
                 <Box sx={{ maxWidth: 1400, mx: 'auto' }}>
-                    {/* Mobile Compact Single-Row Trip Bar (< 768px) */}
-                    <Box className="md:hidden" sx={{ mb: mobileTripOpen ? 1.5 : 0 }}>
-                        <Paper
-                            elevation={0}
-                            sx={{
-                                px: 1.5,
-                                py: 0.85,
-                                borderRadius: 2.5,
-                                bgcolor: isDark ? '#131D2F' : '#FFFFFF',
-                                border: 1,
-                                borderColor: isDark ? 'rgba(255, 255, 255, 0.1)' : '#E2E8F0',
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'space-between',
-                                gap: 1,
-                            }}
-                        >
-                            <Typography
-                                variant="caption"
-                                noWrap
-                                sx={{ fontWeight: 750, color: isDark ? '#F8FAFC' : '#0F172A', fontSize: '0.78rem', minWidth: 0, flex: 1 }}
-                            >
-                                {(pickupPoints.find((p) => String(p.id) === String(selectedPickupPointId))?.name) || branch.name} · {rentalDuration.days} Day ({rentalDuration.hours}h)
-                            </Typography>
-                            <Button
-                                size="small"
-                                variant="outlined"
-                                onClick={() => setMobileTripOpen((v) => !v)}
-                                sx={{
-                                    textTransform: 'none',
-                                    fontWeight: 800,
-                                    fontSize: '0.74rem',
-                                    borderRadius: 2,
-                                    px: 1.25,
-                                    py: 0.25,
-                                    minWidth: 0,
-                                    flexShrink: 0,
-                                }}
-                            >
-                                {mobileTripOpen ? 'Done' : 'Change'}
-                            </Button>
-                        </Paper>
-                    </Box>
-
                     <Grid container spacing={{ xs: 4, lg: 6 }} alignItems="flex-start">
                         {/* Left Column (7 cols): Local Brand Context & Trust Badges (Desktop >= 768px) */}
                         <Grid size={{ xs: 12, lg: 7 }} className="hidden md:block">
@@ -903,7 +1065,7 @@ export default function BranchServiceLanding({
                         </Grid>
 
                         {/* Right Column (5 cols): Dynamic Sticky Trip Planner Widget */}
-                        <Grid size={{ xs: 12, lg: 5 }} className={mobileTripOpen ? 'block' : 'hidden md:block'}>
+                        <Grid size={{ xs: 12, lg: 5 }}>
                             <Paper
                                 elevation={isDark ? 8 : 4}
                                 sx={{
@@ -1020,9 +1182,8 @@ export default function BranchServiceLanding({
                                                 size="small"
                                                 label="Pickup Date"
                                                 value={pickupDate}
-                                                onChange={(e) => setPickupDate(e.target.value)}
-                                                inputProps={{ min: today }}
-                                                slotProps={{ inputLabel: { shrink: true } }}
+                                                onChange={(e) => handlePickupDateChange(e.target.value)}
+                                                slotProps={{ htmlInput: { min: today }, inputLabel: { shrink: true } }}
                                             />
                                         </Grid>
                                         <Grid size={{ xs: 6 }}>
@@ -1032,9 +1193,8 @@ export default function BranchServiceLanding({
                                                 size="small"
                                                 label="Return Date"
                                                 value={returnDate}
-                                                onChange={(e) => setReturnDate(e.target.value)}
-                                                inputProps={{ min: pickupDate || today }}
-                                                slotProps={{ inputLabel: { shrink: true } }}
+                                                onChange={(e) => handleReturnDateChange(e.target.value)}
+                                                slotProps={{ htmlInput: { min: pickupDate || today }, inputLabel: { shrink: true } }}
                                             />
                                         </Grid>
                                     </Grid>

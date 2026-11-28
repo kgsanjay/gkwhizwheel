@@ -43,7 +43,6 @@ import LogoutIcon from '@mui/icons-material/Logout';
 import ReceiptLongIcon from '@mui/icons-material/ReceiptLong';
 import AdminPanelSettingsIcon from '@mui/icons-material/AdminPanelSettings';
 import MenuIcon from '@mui/icons-material/Menu';
-import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import CloseIcon from '@mui/icons-material/Close';
 import HomeIcon from '@mui/icons-material/Home';
 import TwoWheelerIcon from '@mui/icons-material/TwoWheeler';
@@ -582,49 +581,21 @@ export default function AppLayout({ children, fullWidth = false, noFooterMargin 
             >
                 {mobileHeaderTitle && (
                     <Box
-                        className="flex md:hidden h-[52px] px-3 items-center justify-between gap-2"
+                        className="flex md:hidden h-14 px-3 items-center justify-between gap-2"
                         sx={{ width: '100%' }}
                     >
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, minWidth: 0, flex: 1 }}>
-                            <IconButton
-                                size="small"
-                                aria-label="Go back"
-                                onClick={() => {
-                                    if (typeof window !== 'undefined' && window.history.length > 1) {
-                                        window.history.back();
-                                    } else {
-                                        router.visit('/');
-                                    }
-                                }}
-                                sx={{ p: 0.6, color: isDark ? '#F8FAFC' : '#0F172A', flexShrink: 0 }}
-                            >
-                                <ArrowBackIcon sx={{ fontSize: 20 }} />
-                            </IconButton>
-                            <Typography
-                                noWrap
-                                sx={{
-                                    fontWeight: 850,
-                                    fontSize: '0.92rem',
-                                    color: isDark ? '#F8FAFC' : '#0F172A',
-                                    letterSpacing: '-0.01em',
-                                }}
-                            >
-                                {mobileHeaderTitle}
-                            </Typography>
-                            {mobileHeaderBadge && (
-                                <Chip
-                                    label={mobileHeaderBadge}
-                                    size="small"
-                                    sx={{
-                                        height: 20,
-                                        fontWeight: 800,
-                                        fontSize: '0.66rem',
-                                        flexShrink: 0,
-                                        bgcolor: isDark ? 'rgba(16, 185, 129, 0.16)' : '#ECFDF5',
-                                        color: isDark ? '#34D399' : '#059669',
-                                    }}
-                                />
-                            )}
+                        <Box
+                            component={Link}
+                            href="/"
+                            aria-label="G.K. WhizWheel Home"
+                            sx={{ display: 'inline-flex', alignItems: 'center', textDecoration: 'none', flexShrink: 0 }}
+                        >
+                            <Box
+                                component="img"
+                                src="/images/whizwheel-logo.png"
+                                alt="G.K. WhizWheel"
+                                className="h-8 w-auto object-contain"
+                            />
                         </Box>
 
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, flexShrink: 0 }}>
@@ -635,14 +606,14 @@ export default function AppLayout({ children, fullWidth = false, noFooterMargin 
                                     aria-label="Select active hub"
                                     endIcon={<KeyboardArrowDownIcon sx={{ fontSize: 13 }} />}
                                     sx={{
-                                        py: 0.3,
+                                        py: 0.4,
                                         px: 1,
                                         minWidth: 0,
                                         borderRadius: 2,
                                         bgcolor: isDark ? 'rgba(245, 158, 11, 0.14)' : '#FEF3C7',
                                         border: isDark ? '1px solid rgba(245, 158, 11, 0.32)' : '1px solid #FDE68A',
                                         color: isDark ? '#FBBF24' : '#92400E',
-                                        fontSize: '0.72rem',
+                                        fontSize: '0.74rem',
                                         fontWeight: 800,
                                         textTransform: 'none',
                                         whiteSpace: 'nowrap',
@@ -657,13 +628,13 @@ export default function AppLayout({ children, fullWidth = false, noFooterMargin 
                                 aria-expanded={mobileDrawerOpen}
                                 size="small"
                                 sx={{
-                                    p: 0.6,
+                                    p: 0.65,
                                     borderRadius: 1.5,
                                     border: isDark ? '1px solid rgba(255, 255, 255, 0.12)' : '1px solid #E2E8F0',
                                     color: isDark ? '#F8FAFC' : '#0F172A',
                                 }}
                             >
-                                <MenuIcon sx={{ fontSize: 20 }} />
+                                <MenuIcon sx={{ fontSize: 22 }} />
                             </IconButton>
                         </Box>
                     </Box>
