@@ -906,7 +906,7 @@ export default function BranchServiceLanding({
                 </Box>
             </Box>
 
-            {/* HERO SECTION: 2-Column Responsive Layout (Desktop >= 768px) */}
+            {/* HERO SECTION: Balanced Horizontal Layout (Desktop >= 768px) */}
             <Box
                 component="section"
                 className="hidden md:block"
@@ -915,324 +915,282 @@ export default function BranchServiceLanding({
                     position: 'relative',
                     overflow: 'hidden',
                     background: isDark
-                        ? 'radial-gradient(ellipse at top left, rgba(15, 118, 110, 0.25), transparent 70%), #0B1120'
-                        : 'radial-gradient(ellipse at top left, rgba(13, 148, 136, 0.08), transparent 70%), #F8FAFC',
+                        ? 'radial-gradient(ellipse at top center, rgba(15, 118, 110, 0.22), transparent 70%), #0B1120'
+                        : 'radial-gradient(ellipse at top center, rgba(13, 148, 136, 0.08), transparent 70%), #F8FAFC',
                     borderBottom: 1,
                     borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#E2E8F0',
-                    py: { xs: 4, sm: 5, md: 5 },
-                    px: { xs: 2, sm: 3, md: 4 },
+                    py: { md: 4 },
+                    px: { md: 4 },
                 }}
             >
                 <Box sx={{ maxWidth: 1400, mx: 'auto' }}>
-                    <Grid container spacing={{ xs: 4, lg: 6 }} alignItems="center">
-                        {/* Left Column (7 cols): Crisp Headline & Trust Micro-Strip (Desktop >= 768px) */}
-                        <Grid size={{ xs: 12, lg: 7 }} className="hidden md:block">
-                            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                                {/* Hub Live Status Badge */}
-                                <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
-                                    <Chip
-                                        icon={<TwoWheelerIcon sx={{ fontSize: '1.1rem !important' }} />}
-                                        label={
-                                            service.slug === 'bikes' && fleetInventorySummary.totalUnits > 0
-                                                ? `${branch.city || branch.name} Fleet Hub • ${fleetInventorySummary.availableUnits} of ${fleetInventorySummary.totalUnits} Bikes Available`
-                                                : `${branch.city || branch.name} Fleet Hub • ${inventory.length} Models Ready`
-                                        }
-                                        sx={{
-                                            fontWeight: 800,
-                                            fontSize: '0.8rem',
-                                            bgcolor: isDark ? 'rgba(56, 189, 248, 0.15)' : '#F0FDFA',
-                                            color: isDark ? '#38BDF8' : '#0F766E',
-                                            border: 1,
-                                            borderColor: isDark ? 'rgba(56, 189, 248, 0.3)' : '#99F6E4',
-                                        }}
-                                    />
-                                </Box>
+                    {/* Centered Hero Header + Trust Micro-Strip */}
+                    <Box sx={{ textAlign: 'center', mb: 3 }}>
+                        <Chip
+                            icon={<TwoWheelerIcon sx={{ fontSize: '1.05rem !important' }} />}
+                            label={
+                                service.slug === 'bikes' && fleetInventorySummary.totalUnits > 0
+                                    ? `${branch.city || branch.name} Fleet Hub • ${fleetInventorySummary.availableUnits} of ${fleetInventorySummary.totalUnits} Bikes Available`
+                                    : `${branch.city || branch.name} Fleet Hub • ${inventory.length} Models Ready`
+                            }
+                            sx={{
+                                mb: 1.5,
+                                fontWeight: 800,
+                                fontSize: '0.78rem',
+                                bgcolor: isDark ? 'rgba(56, 189, 248, 0.15)' : '#F0FDFA',
+                                color: isDark ? '#38BDF8' : '#0F766E',
+                                border: 1,
+                                borderColor: isDark ? 'rgba(56, 189, 248, 0.3)' : '#99F6E4',
+                            }}
+                        />
 
-                                {/* Main Headline */}
-                                <Typography
-                                    component="h1"
-                                    variant="h2"
-                                    sx={{
-                                        fontWeight: 900,
-                                        fontSize: { xs: '2.1rem', sm: '2.6rem', md: '3.1rem' },
-                                        lineHeight: 1.12,
-                                        letterSpacing: '-0.035em',
-                                        color: isDark ? '#F8FAFC' : '#0F172A',
-                                    }}
-                                >
-                                    Self-Drive Bike & Scooter Rentals in{' '}
-                                    <Box
-                                        component="span"
-                                        sx={{
-                                            color: isDark ? '#38BDF8' : '#0D9488',
-                                            textDecoration: 'underline',
-                                            textDecorationColor: '#F59E0B',
-                                            textUnderlineOffset: '6px',
-                                        }}
-                                    >
-                                        {branch.city || branch.name}
-                                    </Box>
-                                </Typography>
-
-                                {/* Compact Single-Line Trust Strip */}
-                                <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 2, pt: 0.5, color: isDark ? '#34D399' : '#047857', fontWeight: 750, fontSize: '0.92rem' }}>
-                                    <span>✓ ₹0 Deposit</span>
-                                    <span>·</span>
-                                    <span>✓ 2 Free ISI Helmets</span>
-                                    <span>·</span>
-                                    <span>✓ Commercial RTO Fleet</span>
-                                    <span>·</span>
-                                    <span>✓ Instant Booking</span>
-                                </Box>
-                            </Box>
-                        </Grid>
-
-                        {/* Right Column (5 cols): Dynamic Sticky Trip Planner Widget */}
-                        <Grid size={{ xs: 12, lg: 5 }}>
-                            <Paper
-                                elevation={isDark ? 8 : 4}
+                        <Typography
+                            component="h1"
+                            variant="h2"
+                            sx={{
+                                fontWeight: 900,
+                                fontSize: { md: '2.5rem', lg: '2.9rem' },
+                                lineHeight: 1.12,
+                                letterSpacing: '-0.03em',
+                                color: isDark ? '#F8FAFC' : '#0F172A',
+                                mb: 1.2,
+                            }}
+                        >
+                            Self-Drive Bike & Scooter Rentals in{' '}
+                            <Box
+                                component="span"
                                 sx={{
-                                    p: { xs: 2.5, sm: 3.5 },
-                                    borderRadius: 4,
-                                    bgcolor: isDark ? '#131D2F' : '#FFFFFF',
-                                    border: 1,
-                                    borderColor: isDark ? 'rgba(255, 255, 255, 0.12)' : '#E2E8F0',
-                                    boxShadow: isDark
-                                        ? '0 20px 40px -15px rgba(0, 0, 0, 0.5)'
-                                        : '0 20px 40px -15px rgba(15, 118, 110, 0.12)',
+                                    color: isDark ? '#38BDF8' : '#0D9488',
+                                    textDecoration: 'underline',
+                                    textDecorationColor: '#F59E0B',
+                                    textUnderlineOffset: '6px',
                                 }}
                             >
-                                {/* Widget Header */}
-                                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2.5, pb: 2, borderBottom: 1, borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#F1F5F9' }}>
-                                    <Box>
-                                        <Typography variant="caption" sx={{ textTransform: 'uppercase', fontWeight: 850, letterSpacing: '0.06em', color: isDark ? '#38BDF8' : '#0D9488' }}>
-                                            Trip Planner & Rate Engine
-                                        </Typography>
-                                        <Typography variant="h6" sx={{ fontWeight: 850, color: isDark ? '#F8FAFC' : '#0F172A' }}>
-                                            {branch.city || branch.name} Hub Reservation
-                                        </Typography>
-                                    </Box>
-                                    <Chip
-                                        label={`${filteredInventory.length} Available`}
-                                        size="small"
-                                        sx={{
-                                            fontWeight: 800,
-                                            fontSize: '0.75rem',
-                                            bgcolor: isDark ? 'rgba(16, 185, 129, 0.15)' : '#ECFDF5',
-                                            color: isDark ? '#34D399' : '#059669',
-                                        }}
-                                    />
+                                {branch.city || branch.name}
+                            </Box>
+                        </Typography>
+
+                        <Box sx={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', gap: 2, color: isDark ? '#34D399' : '#047857', fontWeight: 750, fontSize: '0.88rem' }}>
+                            <span>✓ ₹0 Deposit</span>
+                            <span>·</span>
+                            <span>✓ 2 Free ISI Helmets</span>
+                            <span>·</span>
+                            <span>✓ Commercial RTO Fleet</span>
+                            <span>·</span>
+                            <span>✓ Instant Booking</span>
+                        </Box>
+                    </Box>
+
+                    {/* Full-Width Horizontal Trip Planner Bar */}
+                    <Paper
+                        elevation={isDark ? 8 : 4}
+                        sx={{
+                            p: 2.5,
+                            borderRadius: 4,
+                            bgcolor: isDark ? '#131D2F' : '#FFFFFF',
+                            border: 1,
+                            borderColor: isDark ? 'rgba(255, 255, 255, 0.12)' : '#E2E8F0',
+                            boxShadow: isDark
+                                ? '0 20px 40px -15px rgba(0, 0, 0, 0.5)'
+                                : '0 20px 40px -15px rgba(15, 118, 110, 0.12)',
+                        }}
+                    >
+                        {/* 6-Field Horizontal Row */}
+                        <Box
+                            sx={{
+                                display: 'grid',
+                                gridTemplateColumns: { md: 'repeat(3, 1fr)', lg: '1.45fr 1.45fr 1fr 0.9fr 1fr 0.9fr' },
+                                gap: 1.5,
+                            }}
+                        >
+                            <TextField
+                                select
+                                fullWidth
+                                size="small"
+                                label={`Pickup Point (${branch.city || branch.name})`}
+                                value={selectedPickupPointId}
+                                onChange={(e) => setSelectedPickupPointId(e.target.value)}
+                                slotProps={{
+                                    input: {
+                                        startAdornment: (
+                                            <InputAdornment position="start">
+                                                <LocationOnIcon sx={{ color: isDark ? '#38BDF8' : '#0F766E', fontSize: 18 }} />
+                                            </InputAdornment>
+                                        ),
+                                    },
+                                }}
+                            >
+                                {pickupPoints.map((point) => {
+                                    const pFee = Number(point.delivery_fee || point.pickup_fee || 0);
+                                    return (
+                                        <MenuItem key={point.id} value={point.id}>
+                                            <Box sx={{ display: 'flex', justifyContent: 'space-between', width: '100%', alignItems: 'center' }}>
+                                                <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                                                    {point.name}
+                                                </Typography>
+                                                <Typography variant="caption" sx={{ fontWeight: 750, color: pFee > 0 ? '#F59E0B' : '#10B981', ml: 1 }}>
+                                                    {pFee > 0 ? `+₹${pFee}` : 'Free'}
+                                                </Typography>
+                                            </Box>
+                                        </MenuItem>
+                                    );
+                                })}
+                            </TextField>
+
+                            <TextField
+                                select
+                                fullWidth
+                                size="small"
+                                label="Return Point"
+                                value={selectedReturnPointId}
+                                onChange={(e) => setSelectedReturnPointId(e.target.value)}
+                                slotProps={{
+                                    input: {
+                                        startAdornment: (
+                                            <InputAdornment position="start">
+                                                <NavigationIcon sx={{ color: isDark ? '#F59E0B' : '#D97706', fontSize: 17 }} />
+                                            </InputAdornment>
+                                        ),
+                                    },
+                                }}
+                            >
+                                {pickupPoints.map((point) => {
+                                    const rFee = Number(point.return_fee || 0);
+                                    return (
+                                        <MenuItem key={point.id} value={point.id}>
+                                            <Box sx={{ display: 'flex', justifyContent: 'space-between', width: '100%', alignItems: 'center' }}>
+                                                <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                                                    {point.name}
+                                                </Typography>
+                                                <Typography variant="caption" sx={{ fontWeight: 750, color: rFee > 0 ? '#F59E0B' : '#10B981', ml: 1 }}>
+                                                    {rFee > 0 ? `+₹${rFee}` : 'Standard'}
+                                                </Typography>
+                                            </Box>
+                                        </MenuItem>
+                                    );
+                                })}
+                            </TextField>
+
+                            <TextField
+                                fullWidth
+                                type="date"
+                                size="small"
+                                label="Pickup Date"
+                                value={pickupDate}
+                                onChange={(e) => handlePickupDateChange(e.target.value)}
+                                slotProps={{ htmlInput: { min: today }, inputLabel: { shrink: true } }}
+                            />
+
+                            <TextField
+                                fullWidth
+                                type="time"
+                                size="small"
+                                label="Pickup Time"
+                                value={pickupTime}
+                                onChange={(e) => setPickupTime(e.target.value)}
+                                slotProps={{ inputLabel: { shrink: true } }}
+                            />
+
+                            <TextField
+                                fullWidth
+                                type="date"
+                                size="small"
+                                label="Return Date"
+                                value={returnDate}
+                                onChange={(e) => handleReturnDateChange(e.target.value)}
+                                slotProps={{ htmlInput: { min: pickupDate || today }, inputLabel: { shrink: true } }}
+                            />
+
+                            <TextField
+                                fullWidth
+                                type="time"
+                                size="small"
+                                label="Return Time"
+                                value={returnTime}
+                                onChange={(e) => setReturnTime(e.target.value)}
+                                slotProps={{ inputLabel: { shrink: true } }}
+                            />
+                        </Box>
+
+                        {/* Bottom Bar: Presets + Duration/Delivery + Primary CTA */}
+                        <Box
+                            sx={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'space-between',
+                                flexWrap: 'wrap',
+                                gap: 2,
+                                mt: 2,
+                                pt: 2,
+                                borderTop: 1,
+                                borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#F1F5F9',
+                            }}
+                        >
+                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
+                                <Typography variant="caption" sx={{ fontWeight: 750, color: isDark ? '#94A3B8' : '#64748B' }}>
+                                    Presets:
+                                </Typography>
+                                <Chip
+                                    label="23h Day Trip"
+                                    size="small"
+                                    onClick={() => handlePresetSelection('24h')}
+                                    clickable
+                                    sx={{ fontSize: '0.72rem', fontWeight: 700 }}
+                                />
+                                <Chip
+                                    label="48h 2-Day Ride"
+                                    size="small"
+                                    onClick={() => handlePresetSelection('48h')}
+                                    clickable
+                                    sx={{ fontSize: '0.72rem', fontWeight: 700 }}
+                                />
+                                <Chip
+                                    label="3-Day Coastal Tour"
+                                    size="small"
+                                    onClick={() => handlePresetSelection('weekend')}
+                                    clickable
+                                    sx={{ fontSize: '0.72rem', fontWeight: 700 }}
+                                />
+                            </Box>
+
+                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 3, flexWrap: 'wrap' }}>
+                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                                    <Typography variant="caption" sx={{ color: isDark ? '#94A3B8' : '#64748B' }}>
+                                        Duration:{' '}
+                                        <Box component="strong" sx={{ color: isDark ? '#38BDF8' : '#0F766E' }}>
+                                            {rentalDuration.label}
+                                        </Box>
+                                    </Typography>
+                                    <Typography variant="caption" sx={{ color: isDark ? '#94A3B8' : '#64748B' }}>
+                                        Delivery:{' '}
+                                        <Box component="strong" sx={{ color: totalLocationFee > 0 ? '#F59E0B' : '#10B981' }}>
+                                            {totalLocationFee > 0 ? `+₹${totalLocationFee}` : 'Free'}
+                                        </Box>
+                                    </Typography>
                                 </Box>
 
-                                {/* Location Selectors */}
-                                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                                    {/* Pickup Location */}
-                                    <TextField
-                                        select
-                                        fullWidth
-                                        size="small"
-                                        label={`Pickup Point (${branch.city || branch.name})`}
-                                        value={selectedPickupPointId}
-                                        onChange={(e) => setSelectedPickupPointId(e.target.value)}
-                                        slotProps={{
-                                            input: {
-                                                startAdornment: (
-                                                    <InputAdornment position="start">
-                                                        <LocationOnIcon sx={{ color: isDark ? '#38BDF8' : '#0F766E', fontSize: 20 }} />
-                                                    </InputAdornment>
-                                                ),
-                                            },
-                                        }}
-                                    >
-                                        {pickupPoints.map((point) => {
-                                            const pFee = Number(point.delivery_fee || point.pickup_fee || 0);
-                                            return (
-                                                <MenuItem key={point.id} value={point.id}>
-                                                    <Box sx={{ display: 'flex', justifyContent: 'space-between', width: '100%', alignItems: 'center' }}>
-                                                        <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                                                            {point.name}
-                                                        </Typography>
-                                                        <Typography variant="caption" sx={{ fontWeight: 750, color: pFee > 0 ? '#F59E0B' : '#10B981', ml: 1 }}>
-                                                            {pFee > 0 ? `+₹${pFee}` : 'Free Hub Pickup'}
-                                                        </Typography>
-                                                    </Box>
-                                                </MenuItem>
-                                            );
-                                        })}
-                                    </TextField>
-
-                                    {/* Return Location */}
-                                    <TextField
-                                        select
-                                        fullWidth
-                                        size="small"
-                                        label="Return Point"
-                                        value={selectedReturnPointId}
-                                        onChange={(e) => setSelectedReturnPointId(e.target.value)}
-                                        slotProps={{
-                                            input: {
-                                                startAdornment: (
-                                                    <InputAdornment position="start">
-                                                        <NavigationIcon sx={{ color: isDark ? '#F59E0B' : '#D97706', fontSize: 18 }} />
-                                                    </InputAdornment>
-                                                ),
-                                            },
-                                        }}
-                                    >
-                                        {pickupPoints.map((point) => {
-                                            const rFee = Number(point.return_fee || 0);
-                                            return (
-                                                <MenuItem key={point.id} value={point.id}>
-                                                    <Box sx={{ display: 'flex', justifyContent: 'space-between', width: '100%', alignItems: 'center' }}>
-                                                        <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                                                            {point.name}
-                                                        </Typography>
-                                                        <Typography variant="caption" sx={{ fontWeight: 750, color: rFee > 0 ? '#F59E0B' : '#10B981', ml: 1 }}>
-                                                            {rFee > 0 ? `+₹${rFee}` : 'Standard Return'}
-                                                        </Typography>
-                                                    </Box>
-                                                </MenuItem>
-                                            );
-                                        })}
-                                    </TextField>
-
-                                    {/* Dates: Pickup & Return */}
-                                    <Grid container spacing={1.5}>
-                                        <Grid size={{ xs: 6 }}>
-                                            <TextField
-                                                fullWidth
-                                                type="date"
-                                                size="small"
-                                                label="Pickup Date"
-                                                value={pickupDate}
-                                                onChange={(e) => handlePickupDateChange(e.target.value)}
-                                                slotProps={{ htmlInput: { min: today }, inputLabel: { shrink: true } }}
-                                            />
-                                        </Grid>
-                                        <Grid size={{ xs: 6 }}>
-                                            <TextField
-                                                fullWidth
-                                                type="date"
-                                                size="small"
-                                                label="Return Date"
-                                                value={returnDate}
-                                                onChange={(e) => handleReturnDateChange(e.target.value)}
-                                                slotProps={{ htmlInput: { min: pickupDate || today }, inputLabel: { shrink: true } }}
-                                            />
-                                        </Grid>
-                                    </Grid>
-
-                                    {/* Times: Pickup & Return */}
-                                    <Grid container spacing={1.5}>
-                                        <Grid size={{ xs: 6 }}>
-                                            <TextField
-                                                fullWidth
-                                                type="time"
-                                                size="small"
-                                                label="Pickup Time"
-                                                value={pickupTime}
-                                                onChange={(e) => setPickupTime(e.target.value)}
-                                                slotProps={{ inputLabel: { shrink: true } }}
-                                            />
-                                        </Grid>
-                                        <Grid size={{ xs: 6 }}>
-                                            <TextField
-                                                fullWidth
-                                                type="time"
-                                                size="small"
-                                                label="Return Time"
-                                                value={returnTime}
-                                                onChange={(e) => setReturnTime(e.target.value)}
-                                                slotProps={{ inputLabel: { shrink: true } }}
-                                            />
-                                        </Grid>
-                                    </Grid>
-
-                                    {/* Quick Date Preset Chips */}
-                                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
-                                        <Typography variant="caption" sx={{ fontWeight: 750, color: isDark ? '#94A3B8' : '#64748B' }}>
-                                            Presets:
-                                        </Typography>
-                                        <Chip
-                                            label="23h Day Trip"
-                                            size="small"
-                                            onClick={() => handlePresetSelection('24h')}
-                                            clickable
-                                            sx={{ fontSize: '0.72rem', fontWeight: 700 }}
-                                        />
-                                        <Chip
-                                            label="48h 2-Day Ride"
-                                            size="small"
-                                            onClick={() => handlePresetSelection('48h')}
-                                            clickable
-                                            sx={{ fontSize: '0.72rem', fontWeight: 700 }}
-                                        />
-                                        <Chip
-                                            label="3-Day Coastal Tour"
-                                            size="small"
-                                            onClick={() => handlePresetSelection('weekend')}
-                                            clickable
-                                            sx={{ fontSize: '0.72rem', fontWeight: 700 }}
-                                        />
-                                    </Box>
-
-                                    {/* Live Duration and Surcharge Summary Box */}
-                                    <Paper
-                                        elevation={0}
-                                        sx={{
-                                            p: 1.5,
-                                            borderRadius: 2.5,
-                                            bgcolor: isDark ? 'rgba(11, 17, 32, 0.6)' : '#F8FAFC',
-                                            border: 1,
-                                            borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#E2E8F0',
-                                            display: 'flex',
-                                            justifyContent: 'space-between',
-                                            alignItems: 'center',
-                                        }}
-                                    >
-                                        <Box>
-                                            <Typography variant="caption" sx={{ color: isDark ? '#94A3B8' : '#64748B', display: 'block' }}>
-                                                Rental Duration:
-                                            </Typography>
-                                            <Typography variant="body2" sx={{ fontWeight: 850, color: isDark ? '#38BDF8' : '#0F766E' }}>
-                                                {rentalDuration.label}
-                                            </Typography>
-                                        </Box>
-                                        <Box sx={{ textAlign: 'right' }}>
-                                            <Typography variant="caption" sx={{ color: isDark ? '#94A3B8' : '#64748B', display: 'block' }}>
-                                                Delivery Surcharge:
-                                            </Typography>
-                                            <Typography variant="body2" sx={{ fontWeight: 850, color: totalLocationFee > 0 ? '#F59E0B' : '#10B981' }}>
-                                                {totalLocationFee > 0 ? `+₹${totalLocationFee}` : 'Free'}
-                                            </Typography>
-                                        </Box>
-                                    </Paper>
-
-                                    {/* Primary CTA Button */}
-                                    <Button
-                                        fullWidth
-                                        variant="contained"
-                                        size="large"
-                                        onClick={scrollToFleet}
-                                        endIcon={<ArrowForwardIcon />}
-                                        sx={{
-                                            py: 1.5,
-                                            borderRadius: 3,
-                                            fontWeight: 850,
-                                            fontSize: '0.98rem',
-                                            textTransform: 'none',
-                                            bgcolor: '#F59E0B',
-                                            color: '#0F172A',
-                                            '&:hover': { bgcolor: '#D97706' },
-                                            boxShadow: '0 8px 20px -4px rgba(245, 158, 11, 0.4)',
-                                        }}
-                                    >
-                                        Browse Available Bikes ({filteredInventory.length}) ↓
-                                    </Button>
-                                </Box>
-                            </Paper>
-                        </Grid>
-                    </Grid>
+                                <Button
+                                    variant="contained"
+                                    onClick={scrollToFleet}
+                                    endIcon={<ArrowForwardIcon />}
+                                    sx={{
+                                        px: 3,
+                                        py: 1.1,
+                                        borderRadius: 2.5,
+                                        fontWeight: 850,
+                                        fontSize: '0.92rem',
+                                        textTransform: 'none',
+                                        bgcolor: '#F59E0B',
+                                        color: '#0F172A',
+                                        '&:hover': { bgcolor: '#D97706' },
+                                        boxShadow: '0 8px 20px -4px rgba(245, 158, 11, 0.4)',
+                                    }}
+                                >
+                                    Browse Available Bikes ({filteredInventory.length}) ↓
+                                </Button>
+                            </Box>
+                        </Box>
+                    </Paper>
                 </Box>
             </Box>
 
