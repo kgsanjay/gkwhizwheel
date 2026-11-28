@@ -8,7 +8,12 @@ use App\Enums\BikeStatus;
 use App\Enums\StoreStatus;
 use App\Http\Controllers\Controller;
 use App\Models\BikeModel;
+use App\Models\PickupPoint;
 use App\Models\Store;
+use App\Services\BikeBookingPayments;
+use App\Services\BookingLocationFees;
+use App\Services\PricingService;
+use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -66,6 +71,77 @@ class BikeModelWebController extends Controller
             ],
         ])->all();
 
+        $defaultStoreId = (int) ($params['pickup_store_id'] ?? $stores->first()?->id ?? 0);
+        $returnStoreId = (int) ($params['return_store_id'] ?? $defaultStoreId);
+        $istToday = Carbon::now('Asia/Kolkata')->toDateString();
+        $istTomorrow = Carbon::now('Asia/Kolkata')->addDay()->toDateString();
+        $quoteStart = $params['start_date'] ?? $istToday;
+        $quoteEnd = $params['end_date'] ?? ($quoteStart > $istTomorrow ? $quoteStart : $istTomorrow);
+        $quotePickupTime = $params['pickup_time'] ?? '09:00';
+        $quoteReturnTime = $params['return_time'] ?? '08:00';
+
+        $initialQuote = null;
+        if ($defaultStoreId > 0) {
+            $pickupStoreModel = $stores->firstWhere('id', $defaultStoreId);
+            $returnStoreModel = $stores->firstWhere('id', $returnStoreId) ?? $pickupStoreModel;
+            $repBike = $model->bikes()
+                ->where('status', BikeStatus::AVAILABLE)
+                ->orderByRaw('CASE WHEN current_store_id = ? THEN 0 ELSE 1 END', [$defaultStoreId])
+                ->orderBy('id')
+                ->first() ?? $model->bikes()->orderBy('id')->first();
+
+            if ($repBike && $pickupStoreModel && $returnStoreModel) {
+                try {
+                    $quote = app(PricingService::class)->calculateQuote(
+                        bike: $repBike,
+                        startDate: $quoteStart,
+                        endDate: $quoteEnd,
+                        pickupStore: $pickupStoreModel,
+                        returnStore: $returnStoreModel,
+                        pickupTime: $quotePickupTime,
+                        returnTime: $quoteReturnTime
+                    );
+
+                    $pickupPt = ! empty($params['pickup_point_id'])
+                        ? PickupPoint::find((int) $params['pickup_point_id'])
+                        : null;
+                    $returnPt = ! empty($params['return_point_id'])
+                        ? PickupPoint::find((int) $params['return_point_id'])
+                        : null;
+
+                    if ($pickupPt || $returnPt) {
+                        $fees = app(BookingLocationFees::class)->forSelection([
+                            'pickup_point' => $pickupPt,
+                            'return_point' => $returnPt,
+                        ]);
+                        $quote['total_amount'] = round((float) $quote['total_amount'] + (float) $fees['location_fee_amount'], 2);
+                        $quote['price_breakdown_json'] = [
+                            ...$quote['price_breakdown_json'],
+                            ...$fees,
+                            'total_amount' => $quote['total_amount'],
+                        ];
+                    }
+
+                    $quote = BikeBookingPayments::waiveDeposit($quote);
+                    $initialQuote = [
+                        'pickup_store_id' => (string) $defaultStoreId,
+                        'return_store_id' => (string) $returnStoreModel->id,
+                        'pickup_point_id' => $pickupPt ? (string) $pickupPt->id : '',
+                        'return_point_id' => $returnPt ? (string) $returnPt->id : '',
+                        'start_date' => $quoteStart,
+                        'end_date' => $quoteEnd,
+                        'pickup_time' => $quotePickupTime,
+                        'return_time' => $quoteReturnTime,
+                        'total_amount' => (float) $quote['total_amount'],
+                        'days' => (int) ($quote['price_breakdown_json']['days'] ?? 1),
+                        'daily_breakdown' => $quote['price_breakdown_json']['daily_breakdown'] ?? [],
+                    ];
+                } catch (\Throwable) {
+                    $initialQuote = null;
+                }
+            }
+        }
+
         return Inertia::render('Bikes/ModelShow', [
             'model' => [
                 'id' => $model->id,
@@ -109,6 +185,7 @@ class BikeModelWebController extends Controller
                 ])->values()->all(),
             ])->values()->all(),
             'initialFilters' => $params,
+            'initialQuote' => $initialQuote,
         ]);
     }
 }

@@ -81,7 +81,7 @@ function FieldLabel({ children, required = false, isDark = false }) {
     );
 }
 
-export default function ModelShow({ model, stores = [], initialFilters = {} }) {
+export default function ModelShow({ model, stores = [], initialFilters = {}, initialQuote = null }) {
     const { mode } = useColorMode();
     const isDark = mode === 'dark';
 
@@ -203,15 +203,69 @@ export default function ModelShow({ model, stores = [], initialFilters = {} }) {
         retry: false,
     });
 
+    const handleStartDateChange = (nextDate) => {
+        if (!nextDate) return;
+        const clamped = nextDate < today ? today : nextDate;
+        setStartDate(clamped);
+        if (!endDate || endDate < clamped) {
+            setEndDate(clamped);
+        }
+    };
+
+    const handleEndDateChange = (nextDate) => {
+        if (!nextDate) return;
+        const minReturn = startDate || today;
+        setEndDate(nextDate < minReturn ? minReturn : nextDate);
+    };
+
     const availability = data?.data?.[0] || null;
     const branchPricing = model.branch_prices?.[pickupId] || null;
     const weekdayRate = branchPricing?.weekday_rate ?? model.indicative_daily_rate;
     const weekendRate = branchPricing?.weekend_rate ?? (weekdayRate !== null ? Math.round(weekdayRate * 1.2) : null);
 
+    const daySplit = useMemo(() => {
+        if (!startDate || !endDate) return { weekdayDays: 1, weekendDays: 0 };
+        const startDt = new Date(`${startDate}T${pickupTime || '09:00'}:00`);
+        const endDt = new Date(`${endDate}T${returnTime || '08:00'}:00`);
+        const totalDays = rentalSlot.days || 1;
+        let weekendDays = 0;
+        let weekdayDays = 0;
+        for (let i = 0; i < totalDays; i++) {
+            const cur = new Date(startDt.getTime() + i * 24 * 60 * 60 * 1000);
+            const dayOfWeek = Number.isNaN(cur.getTime()) ? new Date(`${startDate}T12:00:00`).getDay() : cur.getDay();
+            if (dayOfWeek === 5 || dayOfWeek === 6 || dayOfWeek === 0) {
+                weekendDays += 1;
+            } else {
+                weekdayDays += 1;
+            }
+        }
+        return { weekdayDays, weekendDays, valid: !Number.isNaN(endDt.getTime()) };
+    }, [startDate, endDate, pickupTime, returnTime, rentalSlot.days]);
+
+    const isWeekendApplied = daySplit.weekendDays > 0 && weekendRate !== null;
+    const activeDailyRate = isWeekendApplied ? weekendRate : weekdayRate;
+
     const pickupFee = Number(selectedPickupPoint?.pickup_fee ?? selectedPickupPoint?.delivery_fee ?? 0);
     const returnFee = Number(selectedReturnPoint?.return_fee ?? selectedReturnPoint?.delivery_fee ?? 0);
     const locationSurcharge = pickupFee + returnFee;
-    const estimatedRental = weekdayRate !== null ? weekdayRate * rentalSlot.days + locationSurcharge : null;
+
+    const matchesInitialQuote = Boolean(
+        initialQuote &&
+        initialQuote.pickup_store_id === pickupId &&
+        initialQuote.return_store_id === returnId &&
+        initialQuote.pickup_point_id === pickupPointId &&
+        initialQuote.return_point_id === returnPointId &&
+        initialQuote.start_date === startDate &&
+        initialQuote.end_date === endDate &&
+        initialQuote.pickup_time === pickupTime &&
+        initialQuote.return_time === returnTime
+    );
+
+    const estimatedRental = matchesInitialQuote
+        ? initialQuote.total_amount
+        : weekdayRate !== null
+            ? (daySplit.weekdayDays * weekdayRate) + (daySplit.weekendDays * (weekendRate ?? weekdayRate)) + locationSurcharge
+            : null;
 
     const canonical = `https://whizwheels.in${model.canonical_path}`;
     const branchSlug = pickupStore?.slug || (pickupStore?.city || pickupStore?.name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -485,7 +539,7 @@ export default function ModelShow({ model, stores = [], initialFilters = {} }) {
                                         </Typography>
                                     </Box>
 
-                                    {weekdayRate !== null && (
+                                    {activeDailyRate !== null && (
                                         <Box
                                             sx={{
                                                 textAlign: { xs: 'left', sm: 'right' },
@@ -498,24 +552,26 @@ export default function ModelShow({ model, stores = [], initialFilters = {} }) {
                                             }}
                                         >
                                             <Typography variant="h5" fontWeight={900} sx={{ color: priceText, lineHeight: 1.1 }}>
-                                                ₹{Number(weekdayRate).toLocaleString('en-IN')}
+                                                ₹{Number(activeDailyRate).toLocaleString('en-IN')}
                                                 <Typography
                                                     component="span"
                                                     variant="caption"
                                                     sx={{ ml: 0.5, fontWeight: 700, color: 'text.secondary' }}
                                                 >
-                                                    / 23 hr
+                                                    / day
                                                 </Typography>
                                             </Typography>
-                                            {weekendRate !== null && weekendRate !== weekdayRate && (
-                                                <Typography
-                                                    variant="caption"
-                                                    color="text.secondary"
-                                                    sx={{ display: 'block', mt: 0.25, fontWeight: 600 }}
-                                                >
-                                                    Weekend: ₹{Number(weekendRate).toLocaleString('en-IN')}/day
-                                                </Typography>
-                                            )}
+                                            <Typography
+                                                variant="caption"
+                                                sx={{ display: 'block', mt: 0.25, fontWeight: 700, color: isWeekendApplied ? accentText : 'text.secondary' }}
+                                            >
+                                                {isWeekendApplied ? 'Weekend Tariff' : 'Weekday Tariff'}
+                                                {weekendRate !== null && weekdayRate !== null && weekendRate !== weekdayRate
+                                                    ? (isWeekendApplied
+                                                        ? ` · Weekday: ₹${Number(weekdayRate).toLocaleString('en-IN')}/d`
+                                                        : ` · Weekend: ₹${Number(weekendRate).toLocaleString('en-IN')}/d`)
+                                                    : ''}
+                                            </Typography>
                                         </Box>
                                     )}
                                 </Box>
@@ -551,13 +607,6 @@ export default function ModelShow({ model, stores = [], initialFilters = {} }) {
                                         variant="outlined"
                                         sx={{ fontWeight: 700 }}
                                     />
-                                    <Chip
-                                        icon={<AccessTimeIcon sx={{ fontSize: 16 }} />}
-                                        label="23 Hr Standard Slot"
-                                        size="small"
-                                        variant="outlined"
-                                        sx={{ fontWeight: 700 }}
-                                    />
                                 </Box>
 
                                 <Typography color="text.secondary" sx={{ lineHeight: 1.7, mb: 3, fontSize: '0.95rem' }}>
@@ -566,66 +615,37 @@ export default function ModelShow({ model, stores = [], initialFilters = {} }) {
 
                                 <Divider sx={{ my: 2.5, borderColor: borderCol }} />
 
-                                {/* Included Benefits Strip */}
-                                <Grid container spacing={2}>
-                                    {[
-                                        {
-                                            icon: <QrCode2Icon sx={{ fontSize: 20, color: priceText }} />,
-                                            bg: isDark ? 'rgba(245, 158, 11, 0.14)' : '#FEF3C7',
-                                            title: 'Express QR Handover',
-                                            desc: 'Show your confirmation QR at the hub for instant key & helmet pickup.',
-                                        },
-                                        {
-                                            icon: <VerifiedUserIcon sx={{ fontSize: 20, color: '#059669' }} />,
-                                            bg: isDark ? 'rgba(16, 185, 129, 0.14)' : '#D1FAE5',
-                                            title: 'Road-Ready Fleet',
-                                            desc: 'Active RC, Insurance & PUC verified before every handover.',
-                                        },
-                                        {
-                                            icon: <CheckCircleIcon sx={{ fontSize: 20, color: '#0284C7' }} />,
-                                            bg: isDark ? 'rgba(14, 165, 233, 0.14)' : '#E0F2FE',
-                                            title: 'Book with ₹100 Advance',
-                                            desc: 'Lock your bike online now and settle the balance before pickup.',
-                                        },
-                                    ].map((item) => (
-                                        <Grid key={item.title} size={{ xs: 12, sm: 4 }}>
-                                            <Paper
-                                                elevation={0}
-                                                sx={{
-                                                    p: 2,
-                                                    height: '100%',
-                                                    borderRadius: 2.5,
-                                                    bgcolor: subtleBg,
-                                                    border: 1,
-                                                    borderColor: borderCol,
-                                                }}
-                                            >
-                                                <Box
-                                                    sx={{
-                                                        width: 36,
-                                                        height: 36,
-                                                        borderRadius: 2,
-                                                        bgcolor: item.bg,
-                                                        display: 'grid',
-                                                        placeItems: 'center',
-                                                        mb: 1.25,
-                                                    }}
-                                                >
-                                                    {item.icon}
-                                                </Box>
-                                                <Typography variant="subtitle2" fontWeight={800} sx={{ mb: 0.4 }}>
-                                                    {item.title}
-                                                </Typography>
-                                                <Typography variant="caption" color="text.secondary" sx={{ lineHeight: 1.5, display: 'block' }}>
-                                                    {item.desc}
-                                                </Typography>
-                                            </Paper>
-                                        </Grid>
-                                    ))}
-                                </Grid>
+                                {/* Compact Single-Row Trust Strip */}
+                                <Box
+                                    sx={{
+                                        display: 'flex',
+                                        flexWrap: 'wrap',
+                                        alignItems: 'center',
+                                        gap: { xs: 1.5, sm: 2.5 },
+                                        px: 2,
+                                        py: 1.25,
+                                        borderRadius: 2.5,
+                                        bgcolor: subtleBg,
+                                        border: 1,
+                                        borderColor: borderCol,
+                                    }}
+                                >
+                                    <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75 }}>
+                                        <SecurityIcon sx={{ fontSize: 17, color: '#059669' }} />
+                                        <Typography variant="caption" fontWeight={800}>₹0 Security Deposit</Typography>
+                                    </Box>
+                                    <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75 }}>
+                                        <VerifiedUserIcon sx={{ fontSize: 17, color: '#059669' }} />
+                                        <Typography variant="caption" fontWeight={800}>Active RC &amp; Insurance</Typography>
+                                    </Box>
+                                    <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75 }}>
+                                        <CheckCircleIcon sx={{ fontSize: 17, color: '#0284C7' }} />
+                                        <Typography variant="caption" fontWeight={800}>₹100 Advance Hold</Typography>
+                                    </Box>
+                                </Box>
 
-                                <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 2.5, lineHeight: 1.5 }}>
-                                    All displayed fares are inclusive of GST ({model.gst_rate ?? 18}% under SAC {model.sac_code || '9973'}). Exact taxable base, CGST/SGST split, and any route fees are shown before payment.
+                                <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 2, lineHeight: 1.5 }}>
+                                    All prices include taxes &amp; 2 complimentary helmets.
                                 </Typography>
                             </CardContent>
                         </Card>
@@ -649,24 +669,8 @@ export default function ModelShow({ model, stores = [], initialFilters = {} }) {
                         >
                             <CardContent sx={{ p: { xs: 2.5, sm: 3 } }}>
                                 {/* Card Header */}
-                                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1, mb: 0.5 }}>
-                                    <Typography variant="h5" fontWeight={900}>
-                                        Configure Your Trip
-                                    </Typography>
-                                    <Chip
-                                        label={rentalSlot.slotLabel}
-                                        size="small"
-                                        sx={{
-                                            fontWeight: 800,
-                                            bgcolor: isDark ? 'rgba(245, 158, 11, 0.16)' : '#FEF3C7',
-                                            color: accentText,
-                                            border: 1,
-                                            borderColor: isDark ? 'rgba(245, 158, 11, 0.3)' : '#FDE68A',
-                                        }}
-                                    />
-                                </Box>
-                                <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                                    Choose pickup/return hubs, dates, and exact times to check live availability.
+                                <Typography variant="h5" fontWeight={900} sx={{ mb: 2 }}>
+                                    Configure Your Trip
                                 </Typography>
 
                                 <Stack spacing={2}>
@@ -777,13 +781,7 @@ export default function ModelShow({ model, stores = [], initialFilters = {} }) {
                                                         size="small"
                                                         hiddenLabel
                                                         value={startDate}
-                                                        onChange={(e) => {
-                                                            const next = e.target.value;
-                                                            setStartDate(next);
-                                                            if (endDate && next && endDate < next) {
-                                                                setEndDate(next);
-                                                            }
-                                                        }}
+                                                        onChange={(e) => handleStartDateChange(e.target.value)}
                                                         slotProps={{ htmlInput: { min: today } }}
                                                         sx={inputSx}
                                                     />
@@ -878,7 +876,7 @@ export default function ModelShow({ model, stores = [], initialFilters = {} }) {
                                                         size="small"
                                                         hiddenLabel
                                                         value={endDate}
-                                                        onChange={(e) => setEndDate(e.target.value)}
+                                                        onChange={(e) => handleEndDateChange(e.target.value)}
                                                         slotProps={{ htmlInput: { min: startDate || today } }}
                                                         sx={inputSx}
                                                     />
@@ -1023,13 +1021,6 @@ export default function ModelShow({ model, stores = [], initialFilters = {} }) {
                                     >
                                         Continue to Secure Checkout
                                     </Button>
-
-                                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, justifyContent: 'center' }}>
-                                        <LocationOnIcon sx={{ fontSize: 15, color: 'text.secondary' }} />
-                                        <Typography variant="caption" color="text.secondary" textAlign="center">
-                                            Instant hold via PhonePe, UPI & Cards · Zero password friction
-                                        </Typography>
-                                    </Box>
                                 </Stack>
                             </CardContent>
                         </Card>
@@ -1064,8 +1055,8 @@ export default function ModelShow({ model, stores = [], initialFilters = {} }) {
                         <Typography variant="subtitle1" fontWeight={900} sx={{ color: priceText, lineHeight: 1.15 }}>
                             {estimatedRental !== null
                                 ? `₹${Number(estimatedRental).toLocaleString('en-IN')}`
-                                : weekdayRate !== null
-                                    ? `₹${Number(weekdayRate).toLocaleString('en-IN')}`
+                                : activeDailyRate !== null
+                                    ? `₹${Number(activeDailyRate).toLocaleString('en-IN')}`
                                     : 'Check Fare'}
                             <Typography component="span" variant="caption" color="text.secondary" sx={{ ml: 0.5 }}>
                                 {estimatedRental !== null ? 'Incl. all taxes' : '/ day (incl. taxes)'}
