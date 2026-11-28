@@ -968,6 +968,8 @@ export default function BikesIndex({ categories: initialCategories = [], stores:
                                             >
                                                 {/* Bike Photo Showcase */}
                                                 <Box
+                                                    component={Link}
+                                                    href={detailUrl}
                                                     sx={{
                                                         height: 220,
                                                         width: '100%',
@@ -977,6 +979,7 @@ export default function BikesIndex({ categories: initialCategories = [], stores:
                                                         display: 'flex',
                                                         alignItems: 'center',
                                                         justifyContent: 'center',
+                                                        textDecoration: 'none',
                                                     }}
                                                 >
                                                     {imageSrc ? (
@@ -1073,13 +1076,17 @@ export default function BikesIndex({ categories: initialCategories = [], stores:
 
                                                     <Typography
                                                         variant="h5"
-                                                        component="h3"
+                                                        component={Link}
+                                                        href={detailUrl}
                                                         sx={{
+                                                            display: 'block',
+                                                            textDecoration: 'none',
                                                             fontWeight: 850,
                                                             color: primaryTextColor,
                                                             mb: 1,
                                                             fontSize: '1.25rem',
                                                             lineHeight: 1.3,
+                                                            '&:hover': { color: '#F59E0B' },
                                                         }}
                                                     >
                                                         {bike.brand} {bike.model_name}
@@ -1093,53 +1100,64 @@ export default function BikesIndex({ categories: initialCategories = [], stores:
                                                         </Typography>
                                                     </Box>
 
-                                                    {/* Pricing Box (Mon-Thu vs Fri-Sun) */}
-                                                    <Box
-                                                        sx={{
-                                                            bgcolor: isDark ? 'rgba(255, 255, 255, 0.03)' : '#F8FAFC',
-                                                            p: 1.8,
-                                                            borderRadius: 2.5,
-                                                            mb: 2.5,
-                                                            border: isDark ? '1px solid rgba(255, 255, 255, 0.08)' : '1px solid #E2E8F0',
-                                                        }}
-                                                    >
-                                                        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
-                                                            <Typography variant="body2" sx={{ color: secondaryTextColor, fontWeight: 750, fontSize: '0.84rem' }}>
-                                                                Mon – Thu <Box component="span" sx={{ fontSize: '0.72rem', fontWeight: 500 }}>(Weekday)</Box>
-                                                            </Typography>
-                                                            <Typography variant="h6" component="span" sx={{ fontWeight: 950, color: weekdayPriceColor, lineHeight: 1 }}>
-                                                                {weekdayRate == null ? 'Rate on request' : `₹${Number(weekdayRate).toLocaleString('en-IN')}`}{' '}
-                                                                <Typography component="span" variant="caption" sx={{ color: secondaryTextColor, fontWeight: 600 }}>
-                                                                    /day
+                                                    {/* Unified Single-Row Price Block */}
+                                                    <Box sx={{ pt: 1.5, mb: 1.5, borderTop: isDark ? '1px solid rgba(255, 255, 255, 0.08)' : '1px solid #F1F5F9' }}>
+                                                        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1.5, mb: 1.5 }}>
+                                                            <Box>
+                                                                <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 0.4 }}>
+                                                                    <Typography variant="h5" component="span" sx={{ fontWeight: 900, fontSize: '1.5rem', color: primaryTextColor, lineHeight: 1.1 }}>
+                                                                        {weekdayRate == null ? 'Rate on request' : `₹${Number(weekdayRate).toLocaleString('en-IN')}`}
+                                                                    </Typography>
+                                                                    {weekdayRate != null && (
+                                                                        <Typography variant="body2" sx={{ color: secondaryTextColor, fontWeight: 600 }}>
+                                                                            / day
+                                                                        </Typography>
+                                                                    )}
+                                                                </Box>
+                                                                <Typography variant="caption" sx={{ display: 'block', color: secondaryTextColor, fontSize: '0.72rem', fontWeight: 600, mt: 0.25 }}>
+                                                                    Incl. all taxes
                                                                 </Typography>
-                                                            </Typography>
+                                                            </Box>
+
+                                                            {weekendRate != null && Number(weekendRate) !== Number(weekdayRate) && (
+                                                                <Chip
+                                                                    size="small"
+                                                                    label={`Weekend: ₹${Number(weekendRate).toLocaleString('en-IN')}/day`}
+                                                                    sx={{
+                                                                        height: 24,
+                                                                        fontSize: '0.7rem',
+                                                                        fontWeight: 700,
+                                                                        bgcolor: isDark ? 'rgba(255, 255, 255, 0.06)' : '#F1F5F9',
+                                                                        color: isDark ? '#CBD5E1' : '#475569',
+                                                                        border: 1,
+                                                                        borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#E2E8F0',
+                                                                    }}
+                                                                />
+                                                            )}
                                                         </Box>
 
-                                                        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
-                                                            <Typography variant="body2" sx={{ color: secondaryTextColor, fontWeight: 750, fontSize: '0.84rem' }}>
-                                                                Fri – Sun <Box component="span" sx={{ fontSize: '0.72rem', fontWeight: 500 }}>(Weekend)</Box>
-                                                            </Typography>
-                                                            <Typography variant="h6" component="span" sx={{ fontWeight: 950, color: weekendPriceColor, lineHeight: 1 }}>
-                                                                {weekendRate == null ? 'Rate on request' : `₹${Number(weekendRate).toLocaleString('en-IN')}`}{' '}
-                                                                <Typography component="span" variant="caption" sx={{ color: secondaryTextColor, fontWeight: 600 }}>
-                                                                    /day
-                                                                </Typography>
-                                                            </Typography>
-                                                        </Box>
-
-                                                        <Divider sx={{ my: 1, borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#E2E8F0' }} />
-
-                                                        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                                            <Typography variant="caption" sx={{ color: isDark ? '#34D399' : '#059669', fontWeight: 800 }}>
-                                                                ✓ Zero Deposit Option
-                                                            </Typography>
-                                                            <Typography variant="caption" sx={{ color: secondaryTextColor, fontWeight: 600 }}>
-                                                                Select pickup time and location
+                                                        {/* Full-Width Trust Strip */}
+                                                        <Box
+                                                            sx={{
+                                                                display: 'flex',
+                                                                alignItems: 'center',
+                                                                justifyContent: 'center',
+                                                                width: '100%',
+                                                                px: 1.5,
+                                                                py: 0.7,
+                                                                borderRadius: 2,
+                                                                bgcolor: isDark ? 'rgba(16, 185, 129, 0.12)' : '#ECFDF5',
+                                                                border: 1,
+                                                                borderColor: isDark ? 'rgba(16, 185, 129, 0.25)' : '#A7F3D0',
+                                                            }}
+                                                        >
+                                                            <Typography variant="caption" sx={{ color: isDark ? '#34D399' : '#065F46', fontWeight: 750, fontSize: '0.74rem' }}>
+                                                                ✓ ₹0 Deposit · Free Cancellation
                                                             </Typography>
                                                         </Box>
                                                     </Box>
 
-                                                    {/* Primary Booking Button */}
+                                                    {/* Primary Booking Button + Compact Details Link */}
                                                     <Button
                                                         component={Link}
                                                         href={detailUrl}
@@ -1163,7 +1181,24 @@ export default function BikesIndex({ categories: initialCategories = [], stores:
                                                             },
                                                         }}
                                                     >
-                                                        Book Now
+                                                        Book This Bike
+                                                    </Button>
+                                                    <Button
+                                                        component={Link}
+                                                        href={detailUrl}
+                                                        variant="text"
+                                                        size="small"
+                                                        fullWidth
+                                                        sx={{
+                                                            mt: 0.6,
+                                                            py: 0.4,
+                                                            fontWeight: 700,
+                                                            fontSize: '0.76rem',
+                                                            textTransform: 'none',
+                                                            color: secondaryTextColor,
+                                                        }}
+                                                    >
+                                                        View Details &amp; Schedule
                                                     </Button>
                                                 </CardContent>
                                             </Card>

@@ -1567,125 +1567,82 @@ export default function BranchServiceLanding({
 
                                                 {/* Pricing & Booking Area */}
                                                 <Box sx={{ pt: 2, borderTop: 1, borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#F1F5F9' }}>
-                                                    {/* Daily Tariff and Trip Total Row */}
-                                                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', mb: 1.5 }}>
+                                                    {/* Unified Single-Row Price Block */}
+                                                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1.5, mb: 1.5 }}>
                                                         <Box>
-                                                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8, mb: 0.3 }}>
+                                                            <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 0.5 }}>
                                                                 <Typography
-                                                                    variant="caption"
-                                                                    sx={{
-                                                                        color: isDark ? '#94A3B8' : '#64748B',
-                                                                        display: 'block',
-                                                                        fontWeight: 750,
-                                                                        fontSize: '0.72rem',
-                                                                        textTransform: 'uppercase',
-                                                                        letterSpacing: '0.04em',
-                                                                    }}
-                                                                >
-                                                                    {pricing.rateTypeLabel}
-                                                                </Typography>
-                                                                <Chip
-                                                                    label={pricing.isPureWeekend ? 'Fri–Sun' : pricing.isPureWeekday ? 'Mon–Thu' : 'Mixed'}
-                                                                    size="small"
-                                                                    sx={{
-                                                                        height: 18,
-                                                                        fontSize: '0.62rem',
-                                                                        fontWeight: 800,
-                                                                        bgcolor: pricing.isWeekendApplied
-                                                                            ? (isDark ? 'rgba(245, 158, 11, 0.2)' : '#FEF3C7')
-                                                                            : (isDark ? 'rgba(56, 189, 248, 0.15)' : '#E0F2FE'),
-                                                                        color: pricing.isWeekendApplied
-                                                                            ? (isDark ? '#F59E0B' : '#B45309')
-                                                                            : (isDark ? '#38BDF8' : '#0369A1'),
-                                                                    }}
-                                                                />
-                                                            </Box>
-                                                            <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 0.4 }}>
-                                                                <Typography
-                                                                    variant="h4"
+                                                                    variant="h5"
                                                                     component="span"
                                                                     sx={{
                                                                         fontWeight: 900,
+                                                                        fontSize: '1.5rem',
                                                                         color: pricing.isWeekendApplied
                                                                             ? '#F59E0B'
-                                                                            : (isDark ? '#38BDF8' : '#0F766E'),
-                                                                        lineHeight: 1,
+                                                                            : (isDark ? '#F8FAFC' : '#0F172A'),
+                                                                        lineHeight: 1.1,
                                                                     }}
                                                                 >
                                                                     ₹{pricing.dailyRateToDisplay.toLocaleString('en-IN')}
                                                                 </Typography>
-                                                                <Typography variant="caption" sx={{ color: isDark ? '#94A3B8' : '#64748B', fontWeight: 700 }}>
+                                                                <Typography variant="body2" sx={{ color: isDark ? '#94A3B8' : '#64748B', fontWeight: 600 }}>
                                                                     / day
                                                                 </Typography>
                                                             </Box>
-                                                        </Box>
-
-                                                        <Box sx={{ textAlign: 'right' }}>
                                                             <Typography
                                                                 variant="caption"
                                                                 sx={{
-                                                                    color: isDark ? '#94A3B8' : '#64748B',
                                                                     display: 'block',
-                                                                    fontWeight: 750,
+                                                                    color: isDark ? '#94A3B8' : '#64748B',
                                                                     fontSize: '0.72rem',
-                                                                    textTransform: 'uppercase',
-                                                                    letterSpacing: '0.04em',
+                                                                    fontWeight: 600,
+                                                                    mt: 0.25,
                                                                 }}
                                                             >
-                                                                Trip Total ({pricing.days} Day{pricing.days > 1 ? 's' : ''})
+                                                                Incl. all taxes
                                                             </Typography>
-                                                            <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
-                                                                <Typography
-                                                                    variant="h6"
-                                                                    component="span"
-                                                                    sx={{
-                                                                        fontWeight: 900,
-                                                                        color: pricing.isWeekendApplied ? '#F59E0B' : (isDark ? '#38BDF8' : '#0F766E'),
-                                                                        lineHeight: 1,
-                                                                    }}
-                                                                >
-                                                                    ₹{pricing.totalWithGst.toLocaleString('en-IN')}
-                                                                </Typography>
-                                                                <Typography
-                                                                    variant="caption"
-                                                                    sx={{
-                                                                        color: isDark ? '#94A3B8' : '#64748B',
-                                                                        fontSize: '0.66rem',
-                                                                        fontWeight: 650,
-                                                                        mt: 0.2,
-                                                                    }}
-                                                                >
-                                                                    Incl. all taxes ({pricing.gstRate}% GST)
-                                                                </Typography>
-                                                            </Box>
                                                         </Box>
+
+                                                        {item.weekend_rate && Number(item.weekend_rate) !== Number(item.weekday_rate) && (
+                                                            <Chip
+                                                                size="small"
+                                                                label={
+                                                                    pricing.isWeekendApplied
+                                                                        ? `Weekday: ₹${Number(item.weekday_rate).toLocaleString('en-IN')}/day`
+                                                                        : `Weekend: ₹${Number(item.weekend_rate).toLocaleString('en-IN')}/day`
+                                                                }
+                                                                sx={{
+                                                                    height: 24,
+                                                                    fontSize: '0.7rem',
+                                                                    fontWeight: 700,
+                                                                    bgcolor: isDark ? 'rgba(255, 255, 255, 0.06)' : '#F1F5F9',
+                                                                    color: isDark ? '#CBD5E1' : '#475569',
+                                                                    border: 1,
+                                                                    borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#E2E8F0',
+                                                                }}
+                                                            />
+                                                        )}
                                                     </Box>
 
-                                                    {/* Inclusions Micro-Pill */}
+                                                    {/* Full-Width Trust Strip */}
                                                     <Box
                                                         sx={{
                                                             display: 'flex',
                                                             alignItems: 'center',
-                                                            justifyContent: 'space-between',
-                                                            px: 1.25,
+                                                            justifyContent: 'center',
+                                                            width: '100%',
+                                                            px: 1.5,
                                                             py: 0.7,
-                                                            mb: 2,
+                                                            mb: 1.5,
                                                             borderRadius: 2,
-                                                            bgcolor: isDark ? 'rgba(56, 189, 248, 0.06)' : '#F0FDFA',
+                                                            bgcolor: isDark ? 'rgba(16, 185, 129, 0.12)' : '#ECFDF5',
                                                             border: 1,
-                                                            borderColor: isDark ? 'rgba(56, 189, 248, 0.18)' : '#CCFBF1',
+                                                            borderColor: isDark ? 'rgba(16, 185, 129, 0.25)' : '#A7F3D0',
                                                         }}
                                                     >
-                                                        <Typography variant="caption" sx={{ fontWeight: 750, color: isDark ? '#38BDF8' : '#0F766E', fontSize: '0.72rem' }}>
-                                                            ✓ ₹0 Deposit • Free Cancellation
+                                                        <Typography variant="caption" sx={{ fontWeight: 750, color: isDark ? '#34D399' : '#065F46', fontSize: '0.74rem' }}>
+                                                            ✓ ₹0 Deposit · Free Cancellation
                                                         </Typography>
-                                                        {item.weekend_rate && item.weekend_rate > item.weekday_rate && (
-                                                            <Typography variant="caption" sx={{ color: isDark ? '#94A3B8' : '#64748B', fontSize: '0.68rem', fontWeight: 600 }}>
-                                                                {pricing.isWeekendApplied
-                                                                    ? `W/D: ₹${Number(item.weekday_rate).toLocaleString('en-IN')}/d (Mon–Thu)`
-                                                                    : `W/E: ₹${Number(item.weekend_rate).toLocaleString('en-IN')}/d (Fri–Sun)`}
-                                                            </Typography>
-                                                        )}
                                                     </Box>
 
                                                     {/* Action Buttons: Full-width Primary CTA + Specs Trigger */}

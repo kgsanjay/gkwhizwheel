@@ -1709,7 +1709,11 @@ export default function Welcome({ categories = [], stores = [] , availableItems 
                                                 },
                                             }}
                                         >
-                                            <Box sx={{ position: 'relative', height: 160, bgcolor: isDark ? '#1F2937' : '#E2E8F0' }}>
+                                            <Box
+                                                component={Link}
+                                                href={bookHref}
+                                                sx={{ position: 'relative', height: 160, bgcolor: isDark ? '#1F2937' : '#E2E8F0', display: 'block', textDecoration: 'none' }}
+                                            >
                                                 <Box
                                                     component="img"
                                                     src={img}
@@ -1752,25 +1756,68 @@ export default function Welcome({ categories = [], stores = [] , availableItems 
                                                 <Typography variant="caption" sx={{ color: isDark ? '#38BDF8' : '#0284C7', fontWeight: 800, textTransform: 'uppercase', fontSize: '0.7rem' }}>
                                                     {bike.category?.name || 'Two-Wheeler'}
                                                 </Typography>
-                                                <Typography variant="subtitle1" sx={{ fontWeight: 800, color: isDark ? '#FFFFFF' : '#0F172A', lineHeight: 1.3, mb: 1.5 }}>
+                                                <Typography
+                                                    variant="subtitle1"
+                                                    component={Link}
+                                                    href={bookHref}
+                                                    sx={{
+                                                        display: 'block',
+                                                        textDecoration: 'none',
+                                                        fontWeight: 800,
+                                                        color: isDark ? '#FFFFFF' : '#0F172A',
+                                                        lineHeight: 1.3,
+                                                        mb: 1.5,
+                                                        '&:hover': { color: '#F59E0B' },
+                                                    }}
+                                                >
                                                     {bike.brand} {bike.model_name}
                                                 </Typography>
 
-                                                <Box sx={{ mt: 'auto', mb: 2, p: 1.2, borderRadius: 2, bgcolor: isDark ? 'rgba(255,255,255,0.03)' : '#F8FAFC', border: isDark ? '1px solid rgba(255,255,255,0.06)' : '1px solid #E2E8F0' }}>
-                                                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 0.5 }}>
-                                                        <Typography variant="caption" sx={{ color: isDark ? '#94A3B8' : '#64748B', fontWeight: 700 }}>
-                                                            Mon–Thu:
-                                                        </Typography>
-                                                        <Typography variant="body2" sx={{ fontWeight: 900, color: isDark ? '#F59E0B' : '#B45309' }}>
-                                                            ₹{Number(weekday).toLocaleString('en-IN')}/day
-                                                        </Typography>
+                                                <Box sx={{ mt: 'auto', pt: 1.5, borderTop: isDark ? '1px solid rgba(255,255,255,0.08)' : '1px solid #F1F5F9' }}>
+                                                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1, mb: 1.25 }}>
+                                                        <Box>
+                                                            <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 0.4 }}>
+                                                                <Typography variant="h5" component="span" sx={{ fontWeight: 900, fontSize: '1.5rem', color: isDark ? '#F8FAFC' : '#0F172A', lineHeight: 1.1 }}>
+                                                                    ₹{Number(weekday).toLocaleString('en-IN')}
+                                                                </Typography>
+                                                                <Typography variant="caption" sx={{ color: isDark ? '#94A3B8' : '#64748B', fontWeight: 600 }}>
+                                                                    / day
+                                                                </Typography>
+                                                            </Box>
+                                                            <Typography variant="caption" sx={{ display: 'block', color: isDark ? '#94A3B8' : '#64748B', fontSize: '0.7rem', fontWeight: 600 }}>
+                                                                Incl. all taxes
+                                                            </Typography>
+                                                        </Box>
+                                                        {Number(weekend) !== Number(weekday) && (
+                                                            <Chip
+                                                                size="small"
+                                                                label={`Weekend: ₹${Number(weekend).toLocaleString('en-IN')}/day`}
+                                                                sx={{
+                                                                    height: 22,
+                                                                    fontSize: '0.68rem',
+                                                                    fontWeight: 700,
+                                                                    bgcolor: isDark ? 'rgba(255,255,255,0.06)' : '#F1F5F9',
+                                                                    color: isDark ? '#CBD5E1' : '#475569',
+                                                                }}
+                                                            />
+                                                        )}
                                                     </Box>
-                                                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                                        <Typography variant="caption" sx={{ color: isDark ? '#94A3B8' : '#64748B', fontWeight: 700 }}>
-                                                            Fri–Sun:
-                                                        </Typography>
-                                                        <Typography variant="body2" sx={{ fontWeight: 900, color: isDark ? '#38BDF8' : '#0369A1' }}>
-                                                            ₹{Number(weekend).toLocaleString('en-IN')}/day
+                                                    <Box
+                                                        sx={{
+                                                            display: 'flex',
+                                                            justifyContent: 'center',
+                                                            width: '100%',
+                                                            px: 1,
+                                                            py: 0.6,
+                                                            mb: 1.25,
+                                                            borderRadius: 1.5,
+                                                            bgcolor: isDark ? 'rgba(16, 185, 129, 0.12)' : '#ECFDF5',
+                                                            border: 1,
+                                                            borderColor: isDark ? 'rgba(16, 185, 129, 0.25)' : '#A7F3D0',
+                                                        }}
+                                                    >
+                                                        <Typography variant="caption" sx={{ fontWeight: 750, color: isDark ? '#34D399' : '#065F46', fontSize: '0.72rem' }}>
+                                                            ✓ ₹0 Deposit · Free Cancellation
                                                         </Typography>
                                                     </Box>
                                                 </Box>
