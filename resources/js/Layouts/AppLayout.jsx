@@ -581,7 +581,7 @@ export default function AppLayout({ children, fullWidth = false, noFooterMargin 
             >
                 {/* Unified Mobile Header (< 768px): Logo | Branch Dropdown | Theme | Menu */}
                 <Box
-                    className="flex md:hidden h-[60px] px-3 items-center justify-between gap-2 border-b"
+                    className="flex md:hidden h-[68px] px-3 items-center justify-between gap-2 border-b"
                     sx={{
                         width: '100%',
                         bgcolor: isDark ? '#0F172A' : '#FFFFFF',
@@ -598,7 +598,7 @@ export default function AppLayout({ children, fullWidth = false, noFooterMargin 
                             component="img"
                             src="/images/whizwheel-logo.png"
                             alt="G.K. WhizWheel"
-                            className="h-9 sm:h-10 w-auto max-w-[140px] object-contain shrink-0"
+                            className="h-12 sm:h-14 w-auto max-w-[175px] sm:max-w-[205px] object-contain shrink-0"
                         />
                     </Box>
 
