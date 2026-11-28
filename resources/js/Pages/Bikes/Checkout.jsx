@@ -536,8 +536,8 @@ export default function BikeCheckout({
                 </Container>
             </Box>
 
-            {/* STICKY MOBILE PAY BAR (< 768px) */}
-            <div className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-t border-slate-200 dark:border-slate-800 px-3.5 py-2.5 flex items-center justify-between gap-3">
+            {/* STICKY MOBILE PAY BAR (< 768px, positioned above 5-tab AppLayout nav) */}
+            <div className="md:hidden fixed bottom-16 left-0 right-0 z-[1190] bg-white/95 dark:bg-slate-900/95 backdrop-blur border-t border-slate-200 dark:border-slate-800 px-3.5 py-2.5 flex items-center justify-between gap-3 shadow-lg">
                 <div>
                     <div className="text-lg font-black text-amber-600 dark:text-amber-400 leading-tight">
                         {stickyPayAmount !== null ? `₹${Number(stickyPayAmount).toLocaleString('en-IN')}` : 'Check Fare'}

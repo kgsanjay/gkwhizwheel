@@ -654,11 +654,21 @@ export default function ModelShow({ model, stores = [], initialFilters = {}, ini
                             {isLoading ? 'Checking…' : !timeWindowValid ? 'Invalid time' : availability?.is_available ? 'Ready to book' : 'Unavailable'}
                         </span>
                     </div>
+
+                    {/* Inline Book CTA inside Mobile Trip Form */}
+                    <button
+                        type="button"
+                        disabled={!datesValid || isLoading || !availability?.is_available || isError}
+                        onClick={beginBooking}
+                        className="w-full h-11 px-5 rounded-xl font-bold text-sm bg-amber-500 hover:bg-amber-600 disabled:opacity-50 text-slate-950 shadow-sm"
+                    >
+                        {isLoading ? 'Checking availability…' : `Book Now · ₹${Number(estimatedRental ?? activeDailyRate ?? 0).toLocaleString('en-IN')} →`}
+                    </button>
                 </div>
             </Box>
 
-            {/* STICKY MOBILE CHECKOUT ACTION BAR (< 768px) */}
-            <div className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-t border-slate-200 dark:border-slate-800 px-3.5 py-2.5 flex items-center justify-between gap-3">
+            {/* STICKY MOBILE CHECKOUT ACTION BAR (< 768px, positioned above 5-tab AppLayout nav) */}
+            <div className="md:hidden fixed bottom-16 left-0 right-0 z-[1190] bg-white/95 dark:bg-slate-900/95 backdrop-blur border-t border-slate-200 dark:border-slate-800 px-3.5 py-2.5 flex items-center justify-between gap-3 shadow-lg">
                 <div>
                     <div className="text-lg font-black text-amber-600 dark:text-amber-400 leading-tight">
                         {estimatedRental !== null ? `₹${Number(estimatedRental).toLocaleString('en-IN')}` : 'Check Fare'}
