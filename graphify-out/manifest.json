@@ -576,8 +576,8 @@
     "semantic_hash": ""
   },
   "app/Http/Controllers/Web/BranchServiceLandingWebController.php": {
-    "mtime": 1795967503.7086272,
-    "seen": 1795967854.0734642,
+    "mtime": 1795971178.7434976,
+    "seen": 1795975020.9971871,
     "ast_hash": "b8ffbe31a9e0a167e65ada911bdcacd2",
     "semantic_hash": ""
   },
@@ -636,9 +636,9 @@
     "semantic_hash": ""
   },
   "app/Http/Middleware/HandleInertiaRequests.php": {
-    "mtime": 1794796369.3312924,
-    "seen": 1794797127.365649,
-    "ast_hash": "b0349a8032c679809e7dbf5492220603",
+    "mtime": 1795974810.919773,
+    "seen": 1795975020.997196,
+    "ast_hash": "32fbc75856e9ebde642bc123285f08b4",
     "semantic_hash": ""
   },
   "app/Http/Middleware/SecurityHeaders.php": {
@@ -2340,9 +2340,9 @@
     "semantic_hash": ""
   },
   "resources/js/Layouts/AppLayout.jsx": {
-    "mtime": 1795967505.99399,
-    "seen": 1795967854.073673,
-    "ast_hash": "360accb7e26f641a41ca5fa946b6bdac",
+    "mtime": 1795974888.7142477,
+    "seen": 1795975020.997392,
+    "ast_hash": "fc8783320b66e2ac86efc4822b3fba5a",
     "semantic_hash": ""
   },
   "resources/js/Pages/About.jsx": {
@@ -4872,8 +4872,8 @@
     "semantic_hash": ""
   },
   "resources/js/Pages/Services/BranchServiceLandingDesktop.jsx": {
-    "mtime": 1795967723.0224452,
-    "seen": 1795967854.073737,
+    "mtime": 1795971178.9951065,
+    "seen": 1795975020.9974558,
     "ast_hash": "d191341fdcb567bb4640d462ffd7ccf1",
     "semantic_hash": ""
   },
@@ -5061,6 +5061,12 @@
     "mtime": 1795850967.5143502,
     "seen": 1795967854.0739489,
     "ast_hash": "9d39afe1a0117a6cf75e7282d7a90702",
+    "semantic_hash": ""
+  },
+  "tests/Feature/DynamicBranchServiceBarTest.php": {
+    "mtime": 1795974912.1503587,
+    "seen": 1795975020.997535,
+    "ast_hash": "6965617afe4595a196f3cf6be403311a",
     "semantic_hash": ""
   },
   "package-lock.json": {

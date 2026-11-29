@@ -41,7 +41,7 @@ class HandleInertiaRequests extends Middleware
             ->where('status', \App\Enums\StoreStatus::ACTIVE)
             ->orderBy('id')
             ->get()
-            ->map(fn (\App\Models\Store $store): array => $this->formatBranch($store))
+            ->map(fn (\App\Models\Store $store): array => self::formatBranch($store))
             ->values()
             ->all();
 
@@ -49,7 +49,7 @@ class HandleInertiaRequests extends Middleware
             ...parent::share($request),
             'site_settings' => fn () => \App\Models\SiteSetting::getAllSettings(),
             'public_branches' => $publicBranches,
-            'activeBranch' => fn () => $this->resolveActiveBranch($request),
+            'activeBranch' => fn () => self::resolveActiveBranch($request),
             'auth' => [
                 'user' => ($webUser = \Illuminate\Support\Facades\Auth::guard('web')->user() ?? ($request->is('admin*') ? \Illuminate\Support\Facades\Auth::guard('admin')->user() : null)) ? $this->formatUser($webUser) : null,
                 'admin' => ($adminUser = \Illuminate\Support\Facades\Auth::guard('admin')->user()) ? $this->formatUser($adminUser) : null,
@@ -123,7 +123,7 @@ class HandleInertiaRequests extends Middleware
      *
      * @return array<string, mixed>|null
      */
-    protected function resolveActiveBranch(Request $request): ?array
+    public static function resolveActiveBranch(Request $request): ?array
     {
         $stores = \App\Models\Store::query()
             ->where('status', \App\Enums\StoreStatus::ACTIVE)
@@ -169,7 +169,7 @@ class HandleInertiaRequests extends Middleware
             return null;
         }
 
-        $formatted = $this->formatBranch($store);
+        $formatted = self::formatBranch($store);
 
         if ($explicitStore && $request->hasSession()) {
             $request->session()->put('active_branch', $formatted['slug']);
@@ -183,11 +183,11 @@ class HandleInertiaRequests extends Middleware
      *
      * @return array<string, mixed>
      */
-    protected function formatBranch(\App\Models\Store $store): array
+    public static function formatBranch(\App\Models\Store $store): array
     {
         $slug = \Illuminate\Support\Str::slug($store->city ?: $store->name);
         $whatsappDigits = preg_replace('/\D/', '', (string) ($store->whatsapp ?: $store->phone));
-        $enabledServices = $this->resolveEnabledServicesForStore($store, $slug);
+        $enabledServices = self::resolveEnabledServicesForStore($store, $slug);
 
         return [
             'id' => $store->id,
@@ -216,7 +216,7 @@ class HandleInertiaRequests extends Middleware
      *
      * @return array<int, array<string, string>>
      */
-    protected function resolveEnabledServicesForStore(\App\Models\Store $store, string $branchSlug): array
+    public static function resolveEnabledServicesForStore(\App\Models\Store $store, string $branchSlug): array
     {
         $rawServices = $store->services;
         if (! is_array($rawServices) || $rawServices === []) {
