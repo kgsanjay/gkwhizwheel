@@ -16,6 +16,7 @@ use App\Notifications\BookingConfirmationNotification;
 use App\Notifications\PaymentReceiptNotification;
 use App\Services\QrCodeService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
@@ -26,7 +27,7 @@ class BookingWebController extends Controller
     /**
      * Display the booking confirmation page.
      */
-    public function confirmation(int $id, Request $request, QrCodeService $qrCodeService): Response
+    public function confirmation(int $id, Request $request, QrCodeService $qrCodeService): Response|RedirectResponse
     {
         $booking = Booking::with([
             'bike.images',
@@ -43,7 +44,11 @@ class BookingWebController extends Controller
 
         // Enforce authorization if user is logged into web session
         if ($currentUser === null) {
-            abort(401, 'Sign in to access your booking documents.');
+            if ($request->expectsJson()) {
+                abort(401, 'Sign in to access your booking documents.');
+            }
+
+            return redirect()->guest(route('login'));
         }
 
         $isOwner = $currentUser->id === $booking->user_id;

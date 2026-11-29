@@ -75,8 +75,11 @@ test('bike confirmation, voucher and printable agreement require booking ownersh
         'price_breakdown_json' => [],
         'idempotency_key' => 'document-access-test-771',
     ]);
+    $this->get("/bookings/{$booking->id}/confirmation")->assertRedirect('/login');
+    $this->actingAs($other)->get("/bookings/{$booking->id}/confirmation")->assertForbidden();
+    auth()->logout();
+
     foreach ([
-        "/bookings/{$booking->id}/confirmation",
         "/bookings/{$booking->id}/voucher",
         "/bookings/{$booking->id}/print",
     ] as $url) {
