@@ -1322,7 +1322,7 @@ export default function BranchServiceLanding({
                                 const mobileDisplayUnit = isBikes ? '/d' : formatPriceUnit(item.price_unit).replace(' ', '');
 
                                 return (
-                                    <Grid key={item.id} size={{ xs: 12, sm: 6, lg: 4 }}>
+                                    <Grid key={item.id} size={{ xs: 12, sm: 6, md: 3 }}>
                                         {/* Mobile Compact Horizontal App Card (< 768px) */}
                                         <Paper
                                             elevation={0}
