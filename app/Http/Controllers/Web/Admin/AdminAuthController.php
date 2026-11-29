@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
@@ -110,9 +111,7 @@ class AdminAuthController extends Controller
         $identifier = $validated['login'];
         $remember = (bool) ($validated['remember'] ?? false);
 
-        $user = User::where('email', $identifier)
-            ->orWhere('phone', $identifier)
-            ->first();
+        $user = $this->findUserByIdentifier($identifier);
 
         $credentials = $user
             ? ['email' => $user->email, 'password' => $validated['password']]
@@ -204,6 +203,11 @@ class AdminAuthController extends Controller
      */
     public function storeCustomer(Request $request): RedirectResponse
     {
+        $rawIdentifier = (string) ($request->input('login') ?? $request->input('identifier') ?? $request->input('customer_identifier') ?? '');
+        if (! $request->has('login') && $rawIdentifier !== '') {
+            $request->merge(['login' => $rawIdentifier]);
+        }
+
         $validated = $request->validate([
             'login' => ['required', 'string'],
             'password' => ['required', 'string'],
@@ -225,9 +229,7 @@ class AdminAuthController extends Controller
         $identifier = $validated['login'];
         $remember = (bool) ($validated['remember'] ?? false);
 
-        $user = User::where('email', $identifier)
-            ->orWhere('phone', $identifier)
-            ->first();
+        $user = $this->findUserByIdentifier($identifier);
 
         $credentials = $user
             ? ['email' => $user->email, 'password' => $validated['password']]
@@ -271,21 +273,21 @@ class AdminAuthController extends Controller
      */
     public function requestCustomerOtp(Request $request): JsonResponse
     {
+        $rawLogin = (string) ($request->input('login') ?? $request->input('identifier') ?? $request->input('customer_identifier') ?? $request->input('phone') ?? $request->input('email') ?? '');
+        if (! $request->has('login') && $rawLogin !== '') {
+            $request->merge(['login' => $rawLogin]);
+        }
+
         $validated = $request->validate([
             'login' => ['required', 'string'],
             'channel' => ['nullable', 'string', 'in:whatsapp,email'],
+            'allow_guest' => ['nullable', 'boolean'],
         ]);
 
         $input = trim((string) $validated['login']);
-        $cleanPhone = preg_replace('/[^0-9]/', '', $input);
-        if (strlen($cleanPhone) === 12 && str_starts_with($cleanPhone, '91')) {
-            $cleanPhone = substr($cleanPhone, 2);
-        } elseif (strlen($cleanPhone) === 11 && str_starts_with($cleanPhone, '0')) {
-            $cleanPhone = substr($cleanPhone, 1);
-        }
-
+        $cleanPhone = $this->normalizeIndianPhone($input);
         $isEmail = filter_var($input, FILTER_VALIDATE_EMAIL) !== false;
-        $isPhone = ! empty($cleanPhone) && strlen($cleanPhone) === 10;
+        $isPhone = $cleanPhone !== null;
 
         if (! $isEmail && ! $isPhone) {
             return response()->json([
@@ -308,21 +310,22 @@ class AdminAuthController extends Controller
             ], 429);
         }
 
-        // Search active customer user by phone or email (never resurrect soft-deleted accounts
-        // and never permit staff/admin accounts to bypass password + 2FA via customer OTP).
-        $user = User::where('role', UserRole::CUSTOMER)
-            ->where(function ($q) use ($isPhone, $cleanPhone, $isEmail, $input): void {
-                if ($isPhone) {
-                    $q->where('phone', $cleanPhone)
-                        ->orWhere('phone', '91' . $cleanPhone)
-                        ->orWhere('phone', '+91' . $cleanPhone);
-                }
-                if ($isEmail) {
-                    $q->orWhere('email', strtolower($input));
-                }
-            })->first();
+        // Never permit staff/admin accounts (even soft-deleted) to bypass password + 2FA via customer OTP.
+        $existingAnyRole = $this->findUserByIdentifier($input, null, true);
+        if ($existingAnyRole !== null && $existingAnyRole->role !== UserRole::CUSTOMER) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Staff and Admin accounts must sign in through the Staff Portal with password and 2FA.',
+                'errors' => [
+                    'login' => ['Staff and Admin accounts must sign in through the Staff Portal.'],
+                ],
+            ], 422);
+        }
 
-        if (! $user) {
+        $user = $this->findUserByIdentifier($input, UserRole::CUSTOMER);
+        $allowGuest = (bool) ($validated['allow_guest'] ?? false);
+
+        if (! $user && ! $allowGuest) {
             return response()->json([
                 'success' => false,
                 'not_found' => true,
@@ -333,7 +336,7 @@ class AdminAuthController extends Controller
             ], 422);
         }
 
-        if ($user->status === UserStatus::BLACKLISTED) {
+        if ($user && $user->status === UserStatus::BLACKLISTED) {
             return response()->json([
                 'success' => false,
                 'message' => 'This account has been suspended or deactivated.',
@@ -344,25 +347,44 @@ class AdminAuthController extends Controller
 
         // Generate 6-digit OTP cached for 10 minutes
         $otp = (string) random_int(100000, 999999);
-        Cache::put("login_otp:{$user->id}", $otp, now()->addMinutes(10));
-        Cache::forget("login_otp_attempts:{$user->id}");
-        Log::info('Customer Login OTP generated', ['user_id' => $user->id]);
+        $challengeId = (string) Str::uuid();
+        $requestedChannel = $validated['channel'] ?? ($isPhone ? 'whatsapp' : 'email');
+
+        Cache::put("login_otp_challenge:{$challengeId}", [
+            'user_id' => $user?->id,
+            'is_new_customer' => $user === null,
+            'phone' => $isPhone ? $cleanPhone : null,
+            'email' => $isEmail ? strtolower($input) : null,
+            'otp' => $otp,
+            'channel' => $requestedChannel,
+        ], now()->addMinutes(10));
+        Cache::forget("login_otp_attempts:challenge:{$challengeId}");
+
+        if ($user) {
+            Cache::put("login_otp:{$user->id}", $otp, now()->addMinutes(10));
+            Cache::forget("login_otp_attempts:{$user->id}");
+        }
+        Log::info('Customer Login OTP generated', ['user_id' => $user?->id, 'is_new_customer' => $user === null]);
 
         try {
-            $user->notify(new OtpNotification($otp));
+            if ($user) {
+                $user->notify(new OtpNotification($otp));
+            } elseif ($requestedChannel === 'whatsapp' && $isPhone) {
+                Notification::route('whatsapp', $cleanPhone)->notify(new OtpNotification($otp));
+            } elseif ($isEmail) {
+                Notification::route('mail', strtolower($input))->notify(new OtpNotification($otp));
+            }
         } catch (\Throwable $e) {
-            Log::warning("Could not dispatch customer login OTP notification for user {$user->id}: " . $e->getMessage());
+            Log::warning('Could not dispatch customer login OTP notification: ' . $e->getMessage());
         }
 
-        $phone = $user->phone ? preg_replace('/[^0-9]/', '', $user->phone) : null;
-        if ($phone && strlen($phone) === 12 && str_starts_with($phone, '91')) {
-            $phone = substr($phone, 2);
-        }
+        $phone = $user?->phone ? $this->normalizeIndianPhone((string) $user->phone) : $cleanPhone;
         $maskedPhone = $phone && strlen($phone) >= 10
             ? '+91 ' . substr($phone, 0, 2) . '******' . substr($phone, -2)
             : null;
 
-        $effectiveEmail = (! empty($user->email) && ! str_ends_with($user->email, '@whizwheels.local')) ? $user->email : null;
+        $rawEmail = $user?->email ?? ($isEmail ? strtolower($input) : null);
+        $effectiveEmail = (! empty($rawEmail) && ! str_ends_with($rawEmail, '@whizwheels.local')) ? $rawEmail : null;
         $maskedEmail = null;
         if ($effectiveEmail) {
             $parts = explode('@', $effectiveEmail);
@@ -371,14 +393,15 @@ class AdminAuthController extends Controller
 
         $exposeDebugOtp = app()->environment('testing');
 
-        $requestedChannel = $validated['channel'] ?? ($isPhone ? 'whatsapp' : 'email');
         $message = $requestedChannel === 'whatsapp'
             ? ($maskedPhone ? "Verification code sent to your WhatsApp ({$maskedPhone})." : 'Verification code sent to your WhatsApp.')
             : ($maskedEmail ? "Verification code sent to your Email ({$maskedEmail})." : 'Verification code sent to your Email.');
 
         return response()->json([
             'success' => true,
-            'user_id' => $user->id,
+            'user_id' => $user?->id,
+            'challenge_id' => $challengeId,
+            'is_new_customer' => $user === null,
             'channel' => $requestedChannel,
             'masked_phone' => $maskedPhone,
             'masked_email' => $maskedEmail,
@@ -393,58 +416,160 @@ class AdminAuthController extends Controller
     public function verifyCustomerOtp(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'user_id' => ['required', 'integer', 'exists:users,id'],
+            'challenge_id' => ['nullable', 'string'],
+            'user_id' => ['nullable', 'integer', 'exists:users,id'],
+            'login' => ['nullable', 'string'],
+            'identifier' => ['nullable', 'string'],
+            'customer_identifier' => ['nullable', 'string'],
+            'phone' => ['nullable', 'string'],
+            'email' => ['nullable', 'string'],
+            'name' => ['nullable', 'string', 'max:255'],
             'otp' => ['required', 'string', 'size:6'],
             'remember' => ['nullable', 'boolean'],
         ]);
 
-        $userId = (int) $validated['user_id'];
         $otp = trim((string) $validated['otp']);
-        $attemptKey = "login_otp_attempts:{$userId}";
-        $attempts = (int) Cache::get($attemptKey, 0);
+        $challengeId = isset($validated['challenge_id']) ? trim((string) $validated['challenge_id']) : '';
+        $userId = isset($validated['user_id']) ? (int) $validated['user_id'] : null;
 
-        if ($attempts >= 5) {
-            Cache::forget("login_otp:{$userId}");
-
-            return response()->json([
-                'success' => false,
-                'message' => 'Too many invalid verification attempts. Please request a new code.',
-                'errors' => [
-                    'otp' => ['Too many invalid verification attempts. Please request a new code.'],
-                ],
-            ], 429);
-        }
-
-        $cachedOtp = Cache::get("login_otp:{$userId}");
-
-        if (! is_string($cachedOtp) || $cachedOtp === '' || ! hash_equals($cachedOtp, $otp)) {
-            $nextAttempts = $attempts + 1;
-            Cache::put($attemptKey, $nextAttempts, now()->addMinutes(10));
-            if ($nextAttempts >= 5) {
-                Cache::forget("login_otp:{$userId}");
+        // Resolve user_id from identifier fallback when neither challenge_id nor user_id is given
+        if ($challengeId === '' && $userId === null) {
+            $fallbackIdentifier = (string) ($validated['login'] ?? $validated['identifier'] ?? $validated['customer_identifier'] ?? $validated['phone'] ?? $validated['email'] ?? '');
+            if ($fallbackIdentifier !== '') {
+                $matched = $this->findUserByIdentifier($fallbackIdentifier, UserRole::CUSTOMER);
+                $userId = $matched?->id;
             }
-            Log::warning('Customer Login OTP mismatch', ['user_id' => $userId]);
+        }
 
+        if ($challengeId === '' && $userId === null) {
             return response()->json([
                 'success' => false,
-                'message' => 'Invalid or expired verification code. Please check your WhatsApp or Email, or click Resend Code.',
-                'errors' => [
-                    'otp' => ['Invalid or expired verification code.'],
-                ],
+                'message' => 'Your verification session expired. Please request a new code.',
+                'errors' => ['otp' => ['Your verification session expired. Please request a new code.']],
             ], 422);
         }
 
-        $consumed = Cache::pull("login_otp:{$userId}");
-        Cache::forget($attemptKey);
-        if (! is_string($consumed) || ! hash_equals($consumed, $otp)) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Invalid or expired verification code.',
-                'errors' => ['otp' => ['Invalid or expired verification code.']],
-            ], 422);
+        $isNewCustomer = false;
+        $user = null;
+
+        if ($challengeId !== '') {
+            $attemptKey = "login_otp_attempts:challenge:{$challengeId}";
+            $attempts = (int) Cache::get($attemptKey, 0);
+
+            if ($attempts >= 5) {
+                Cache::forget("login_otp_challenge:{$challengeId}");
+
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Too many invalid verification attempts. Please request a new code.',
+                    'errors' => ['otp' => ['Too many invalid verification attempts. Please request a new code.']],
+                ], 429);
+            }
+
+            $challenge = Cache::get("login_otp_challenge:{$challengeId}");
+            $cachedOtp = is_array($challenge) ? ($challenge['otp'] ?? null) : null;
+
+            if (! is_string($cachedOtp) || $cachedOtp === '' || ! hash_equals($cachedOtp, $otp)) {
+                $nextAttempts = $attempts + 1;
+                Cache::put($attemptKey, $nextAttempts, now()->addMinutes(10));
+                if ($nextAttempts >= 5) {
+                    Cache::forget("login_otp_challenge:{$challengeId}");
+                }
+                Log::warning('Customer Login OTP mismatch', ['challenge_id' => $challengeId]);
+
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Invalid or expired verification code. Please check your WhatsApp or Email, or click Resend Code.',
+                    'errors' => ['otp' => ['Invalid or expired verification code.']],
+                ], 422);
+            }
+
+            $consumed = Cache::pull("login_otp_challenge:{$challengeId}");
+            Cache::forget($attemptKey);
+            if (! is_array($consumed) || ! is_string($consumed['otp'] ?? null) || ! hash_equals((string) $consumed['otp'], $otp)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Invalid or expired verification code.',
+                    'errors' => ['otp' => ['Invalid or expired verification code.']],
+                ], 422);
+            }
+
+            if (! empty($consumed['user_id'])) {
+                $user = User::where('role', UserRole::CUSTOMER)->findOrFail((int) $consumed['user_id']);
+                Cache::forget("login_otp:{$user->id}");
+                Cache::forget("login_otp_attempts:{$user->id}");
+            } else {
+                $phone = $consumed['phone'] ?? null;
+                $email = $consumed['email'] ?? null;
+                $lookup = $phone ?: (string) $email;
+                $user = $lookup !== '' ? $this->findUserByIdentifier($lookup, UserRole::CUSTOMER) : null;
+
+                if (! $user) {
+                    $isNewCustomer = true;
+                    $guestName = trim((string) ($validated['name'] ?? ''));
+                    if ($guestName === '') {
+                        $guestName = $phone ? ('Rider ' . substr($phone, -4)) : 'WhizWheel Rider';
+                    }
+
+                    $user = User::create([
+                        'name' => $guestName,
+                        'phone' => $phone,
+                        'email' => $email ?: ($phone . '@whizwheels.local'),
+                        'password' => Hash::make(Str::random(32)),
+                        'role' => UserRole::CUSTOMER,
+                        'status' => UserStatus::ACTIVE,
+                        'whatsapp_opt_in' => true,
+                    ]);
+                }
+            }
+        } else {
+            $attemptKey = "login_otp_attempts:{$userId}";
+            $attempts = (int) Cache::get($attemptKey, 0);
+
+            if ($attempts >= 5) {
+                Cache::forget("login_otp:{$userId}");
+
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Too many invalid verification attempts. Please request a new code.',
+                    'errors' => [
+                        'otp' => ['Too many invalid verification attempts. Please request a new code.'],
+                    ],
+                ], 429);
+            }
+
+            $cachedOtp = Cache::get("login_otp:{$userId}");
+
+            if (! is_string($cachedOtp) || $cachedOtp === '' || ! hash_equals($cachedOtp, $otp)) {
+                $nextAttempts = $attempts + 1;
+                Cache::put($attemptKey, $nextAttempts, now()->addMinutes(10));
+                if ($nextAttempts >= 5) {
+                    Cache::forget("login_otp:{$userId}");
+                }
+                Log::warning('Customer Login OTP mismatch', ['user_id' => $userId]);
+
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Invalid or expired verification code. Please check your WhatsApp or Email, or click Resend Code.',
+                    'errors' => [
+                        'otp' => ['Invalid or expired verification code.'],
+                    ],
+                ], 422);
+            }
+
+            $consumed = Cache::pull("login_otp:{$userId}");
+            Cache::forget($attemptKey);
+            if (! is_string($consumed) || ! hash_equals($consumed, $otp)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Invalid or expired verification code.',
+                    'errors' => ['otp' => ['Invalid or expired verification code.']],
+                ], 422);
+            }
+
+            $user = User::where('role', UserRole::CUSTOMER)->findOrFail($userId);
         }
 
-        $user = User::where('role', UserRole::CUSTOMER)->findOrFail($userId);
         if ($user->status === UserStatus::BLACKLISTED) {
             return response()->json([
                 'success' => false,
@@ -467,6 +592,7 @@ class AdminAuthController extends Controller
         return response()->json([
             'success' => true,
             'status' => 'authenticated',
+            'is_new_customer' => $isNewCustomer,
             'redirect_url' => $redirectUrl,
             'csrf_token' => csrf_token(),
             'message' => 'Verified and signed in successfully.',
@@ -745,6 +871,14 @@ class AdminAuthController extends Controller
      */
     public function storeRegister(Request $request): RedirectResponse
     {
+        $normalizedPhone = $this->normalizeIndianPhone((string) $request->input('phone', ''));
+        if ($normalizedPhone !== null) {
+            $request->merge(['phone' => $normalizedPhone]);
+        }
+        if ($request->has('email')) {
+            $request->merge(['email' => strtolower(trim((string) $request->input('email')))]);
+        }
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
@@ -753,10 +887,23 @@ class AdminAuthController extends Controller
             'whatsapp_opt_in' => ['nullable', 'boolean'],
         ]);
 
+        if ($normalizedPhone === null) {
+            throw ValidationException::withMessages([
+                'phone' => 'Please enter a valid 10-digit Indian mobile number.',
+            ]);
+        }
+
+        $existingByPhone = $this->findUserByIdentifier($normalizedPhone);
+        if ($existingByPhone !== null) {
+            throw ValidationException::withMessages([
+                'phone' => 'The phone has already been taken.',
+            ]);
+        }
+
         $user = User::create([
             'name' => $validated['name'],
             'email' => $validated['email'],
-            'phone' => $validated['phone'],
+            'phone' => $normalizedPhone,
             'password' => Hash::make($validated['password']),
             'role' => UserRole::CUSTOMER,
             'status' => UserStatus::ACTIVE,
@@ -767,6 +914,57 @@ class AdminAuthController extends Controller
         $request->session()->regenerate();
 
         return redirect()->route('account.index')->with('success', 'Account created successfully! Welcome to GK WhizWheels.');
+    }
+
+    /**
+     * Normalize Indian mobile numbers (+91, 91, 0, or 10-digit) to a 10-digit string.
+     */
+    private function normalizeIndianPhone(string $input): ?string
+    {
+        $digits = preg_replace('/[^0-9]/', '', $input) ?? '';
+        if (strlen($digits) === 12 && str_starts_with($digits, '91')) {
+            $digits = substr($digits, 2);
+        } elseif (strlen($digits) === 11 && str_starts_with($digits, '0')) {
+            $digits = substr($digits, 1);
+        }
+
+        return strlen($digits) === 10 ? $digits : null;
+    }
+
+    /**
+     * Find a user by email or any Indian phone format (+91, 91, 0, 10-digit).
+     */
+    private function findUserByIdentifier(string $identifier, ?UserRole $role = null, bool $withTrashed = false): ?User
+    {
+        $input = trim($identifier);
+        if ($input === '') {
+            return null;
+        }
+
+        $cleanPhone = $this->normalizeIndianPhone($input);
+        $isEmail = filter_var($input, FILTER_VALIDATE_EMAIL) !== false;
+
+        $query = $withTrashed ? User::withTrashed() : User::query();
+        if ($role !== null) {
+            $query->where('role', $role);
+        }
+
+        return $query->where(function ($q) use ($isEmail, $input, $cleanPhone): void {
+            if ($isEmail) {
+                $q->whereRaw('LOWER(email) = ?', [strtolower($input)]);
+            } else {
+                $q->where('email', $input);
+            }
+
+            if ($cleanPhone !== null) {
+                $q->orWhere('phone', $cleanPhone)
+                    ->orWhere('phone', '91' . $cleanPhone)
+                    ->orWhere('phone', '+91' . $cleanPhone)
+                    ->orWhere('phone', '0' . $cleanPhone);
+            } else {
+                $q->orWhere('phone', $input);
+            }
+        })->first();
     }
 
     /**

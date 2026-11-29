@@ -100,6 +100,7 @@ export default function CustomerLogin({ status = null, initialTab = 0 }) {
     const [otpPhoneInput, setOtpPhoneInput] = useState('');
     const [otpEmailInput, setOtpEmailInput] = useState('');
     const [otpRemember, setOtpRemember] = useState(true);
+    const [otpGuestName, setOtpGuestName] = useState('');
     const [otpValue, setOtpValue] = useState('');
     const [otpData, setOtpData] = useState(null);
     const [otpRequestLoading, setOtpRequestLoading] = useState(false);
@@ -145,7 +146,9 @@ export default function CustomerLogin({ status = null, initialTab = 0 }) {
         try {
             const res = await axios.post('/login/otp/request', {
                 login: input,
+                identifier: input,
                 channel: activeChannel,
+                allow_guest: true,
             });
             if (res.data?.success) {
                 setOtpData(res.data);
@@ -154,6 +157,7 @@ export default function CustomerLogin({ status = null, initialTab = 0 }) {
                 }
                 setOtpStep('verify');
                 setOtpValue('');
+                setOtpGuestName('');
                 setResendTimer(30);
             } else {
                 setOtpError(res.data?.message || 'Failed to send verification code.');
@@ -180,9 +184,14 @@ export default function CustomerLogin({ status = null, initialTab = 0 }) {
         setOtpError(null);
 
         try {
+            const activeInput = ((otpChannel === 'whatsapp' ? otpPhoneInput : otpEmailInput) || loginForm.data.login || '').trim();
             const res = await axios.post('/login/otp/verify', {
                 user_id: otpData?.user_id,
+                challenge_id: otpData?.challenge_id,
+                identifier: activeInput,
+                login: activeInput,
                 otp: otpValue.trim(),
+                name: otpGuestName.trim() || undefined,
                 remember: otpRemember,
             });
 
@@ -1276,6 +1285,43 @@ export default function CustomerLogin({ status = null, initialTab = 0 }) {
                                             )}
                                         </Box>
                                     </Box>
+
+                                    {/* Optional 1-Step Name for New Customers */}
+                                    {otpData?.is_new_customer && (
+                                        <Box sx={{ mb: 2 }}>
+                                            <Typography
+                                                component="label"
+                                                htmlFor="otp-guest-name"
+                                                sx={{
+                                                    display: 'block',
+                                                    fontSize: '0.825rem',
+                                                    fontWeight: 700,
+                                                    color: isDark ? '#E2E8F0' : '#1E293B',
+                                                    mb: 0.75,
+                                                }}
+                                            >
+                                                Your Name (New Account)
+                                            </Typography>
+                                            <TextField
+                                                fullWidth
+                                                id="otp-guest-name"
+                                                name="otp_guest_name"
+                                                autoComplete="name"
+                                                value={otpGuestName}
+                                                onChange={(e) => setOtpGuestName(e.target.value)}
+                                                placeholder="e.g. Rahul Sharma"
+                                                slotProps={{
+                                                    input: {
+                                                        startAdornment: (
+                                                            <InputAdornment position="start">
+                                                                <PersonIcon sx={{ color: isDark ? '#64748B' : '#94A3B8' }} />
+                                                            </InputAdornment>
+                                                        ),
+                                                    },
+                                                }}
+                                            />
+                                        </Box>
+                                    )}
 
                                     {/* 6-digit OTP Field */}
                                     <Box sx={{ mb: 2.5 }}>
