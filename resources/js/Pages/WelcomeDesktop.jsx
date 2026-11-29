@@ -6,6 +6,7 @@ import { Link, router, usePage } from '@inertiajs/react';
 import AppLayout from '../Layouts/AppLayout';
 import PageHead from '../Components/SEO/PageHead';
 import BranchDynamicSections from '../Components/Home/BranchDynamicSections';
+import UnifiedServiceSearchDesktop from '../Components/Search/UnifiedServiceSearchDesktop';
 import blogArticles from '../data/blogArticles.json';
 import {
     Box,
@@ -278,6 +279,7 @@ export default function Welcome({
     branchServices = [],
     featuredBikes = [],
     featuredOtherServices = [],
+    pickupPoints = [],
 }) {
     const { public_branches: publicBranches = [], site_settings: siteSettings = {} } = usePage().props;
     const dynamicPrimaryPhone = siteSettings.primary_phone || publicBranches[0]?.phone || stores[0]?.phone || '+918660989586';
@@ -1275,55 +1277,23 @@ export default function Welcome({
                     </Box>
 
             {/* =========================================================================
-                1.5 ALL-IN-ONE SEARCH & INSTANT BOOKING HUB (Directly Bridging Hero)
+                1.5 UNIFIED MULTI-SERVICE SEARCH & BRANCH SELECTOR (Directly Bridging Hero)
             ========================================================================== */}
             {(() => {
                 const effectiveBranch = serverActiveBranch || activeBranch;
                 const effectiveBranchSlug = effectiveBranch?.slug || 'honnavar';
-                const enabledTabList = (Array.isArray(branchServices) && branchServices.length > 0
-                    ? branchServices
-                    : (Array.isArray(effectiveBranch?.enabled_services) ? effectiveBranch.enabled_services : []));
-                const slugToQuickId = {
-                    bikes: 'two_wheelers',
-                    cabs: 'taxi',
-                    homestays: 'homestay',
-                    rooms: 'homestay',
-                    boating: 'boating',
-                    scuba: 'scuba',
-                    guide: 'guide',
-                    tours: 'tours',
-                };
-                const quickIdToSlug = {
-                    two_wheelers: 'bikes',
-                    taxi: 'cabs',
-                    homestay: 'homestays',
-                    boating: 'boating',
-                    scuba: 'scuba',
-                    guide: 'guide',
-                    tours: 'tours',
-                };
-                const syncedTabs = enabledTabList.map((svc) => {
-                    const qId = slugToQuickId[svc.slug] || svc.slug;
-                    const base = QUICK_BOOK_SERVICES.find((q) => q.id === qId) || QUICK_BOOK_SERVICES[0];
-                    return {
-                        ...base,
-                        id: svc.slug,
-                        slug: svc.slug,
-                        label: svc.label || base.label,
-                        href: svc.url || `/${effectiveBranchSlug}/services/${svc.slug}`,
-                    };
-                });
-                const currentSlug = quickIdToSlug[activeBookingTab] || activeBookingTab;
-                const activeServiceTab = syncedTabs.find((s) => s.slug === currentSlug) || syncedTabs[0] || QUICK_BOOK_SERVICES[0];
-                const isBikeTab = activeServiceTab.slug === 'bikes' || activeServiceTab.id === 'two_wheelers';
-                const tabItems = featuredOtherServices.filter((item) => item.service_slug === activeServiceTab.slug);
+                const branchPickupPoints = pickupPoints.filter(
+                    (p) => !effectiveBranch?.id || Number(p.store_id) === Number(effectiveBranch.id)
+                );
+                const currentSlug = ({ two_wheelers: 'bikes', taxi: 'cabs', homestay: 'homestays' }[activeBookingTab] || activeBookingTab || 'bikes');
+                const enabledSlugs = (effectiveBranch?.enabled_services || []).map((s) => s.slug);
+                const resolvedSlug = enabledSlugs.includes(currentSlug) ? currentSlug : (enabledSlugs[0] || 'bikes');
 
-                const handleBranchChange = (targetStoreId) => {
-                    const target = (branches.length > 0 ? branches : branchList).find((b) => String(b.id) === String(targetStoreId));
-                    if (!target) return;
-                    const targetSlug = target.slug || String(target.city || target.name || 'honnavar').toLowerCase();
-                    setSearchStore(target.id);
-                    handleBranchSwitch(target.id);
+                const handleBranchSelect = (targetBranch) => {
+                    if (!targetBranch) return;
+                    const targetSlug = targetBranch.slug || String(targetBranch.city || targetBranch.name || 'honnavar').toLowerCase();
+                    setSearchStore(targetBranch.id);
+                    handleBranchSwitch(targetBranch.id);
                     router.get('/', {
                         branch: targetSlug,
                         start_date: startDate || today,
@@ -1335,9 +1305,8 @@ export default function Welcome({
                     });
                 };
 
-                const handleUnifiedSubmit = (e) => {
-                    e.preventDefault();
-                    if (isBikeTab) {
+                const handleSearchSubmit = () => {
+                    if (resolvedSlug === 'bikes') {
                         router.get('/', {
                             branch: effectiveBranchSlug,
                             start_date: startDate || today,
@@ -1366,365 +1335,47 @@ export default function Welcome({
                             mx: 'auto',
                             px: { xs: 2, sm: 3, md: 4 },
                             mt: { xs: -3.5, md: -5 },
-                            mb: { xs: 5, md: 7.5 },
+                            mb: { xs: 5, md: 6 },
                             position: 'relative',
                             zIndex: 2,
                         }}
                     >
-                        <Paper
-                            elevation={0}
-                            sx={{
-                                borderRadius: 4,
-                                overflow: 'hidden',
-                                bgcolor: isDark ? 'rgba(15, 23, 42, 0.96)' : '#FFFFFF',
-                                backdropFilter: 'blur(16px)',
-                                border: isDark ? '1px solid rgba(255, 255, 255, 0.14)' : '1px solid #CBD5E1',
-                                boxShadow: isDark
-                                    ? '0 24px 48px -12px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.08)'
-                                    : '0 22px 48px -14px rgba(15, 23, 42, 0.14)',
+                        <UnifiedServiceSearchDesktop
+                            activeBranch={effectiveBranch}
+                            branches={branches.length > 0 ? branches : branchList}
+                            activeServiceSlug={resolvedSlug}
+                            onSelectService={(slug) => setActiveBookingTab(slug)}
+                            onSelectBranch={handleBranchSelect}
+                            showServiceTabs={true}
+                            showBranchSelector={true}
+                            pickupPoints={branchPickupPoints}
+                            selectedPickupPointId={searchStore || branchPickupPoints[0]?.id || ''}
+                            setSelectedPickupPointId={(val) => setSearchStore(val)}
+                            selectedReturnPointId={branchPickupPoints[0]?.id || ''}
+                            pickupDate={startDate}
+                            onPickupDateChange={(next) => {
+                                setStartDate(next);
+                                if (endDate && next > endDate) setEndDate(next);
                             }}
-                        >
-                            {/* Top Coastal Accent Bar */}
-                            <Box
-                                sx={{
-                                    height: 4,
-                                    width: '100%',
-                                    background: 'linear-gradient(90deg, #F59E0B 0%, #FB923C 32%, #0284C7 68%, #10B981 100%)',
-                                }}
-                            />
-
-                            {/* Row 1: Branch-Aware Services Selector Tabs */}
-                            <Box
-                                sx={{
-                                    px: { xs: 1.5, sm: 2.5, md: 3 },
-                                    py: 1.4,
-                                    borderBottom: isDark ? '1px solid rgba(255, 255, 255, 0.08)' : '1px solid #E2E8F0',
-                                    bgcolor: isDark ? 'rgba(7, 13, 25, 0.55)' : '#F8FAFC',
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    justifyContent: 'space-between',
-                                    gap: 1.5,
-                                }}
-                            >
-                                <Box
-                                    role="tablist"
-                                    aria-label="Choose a service to search or book"
-                                    sx={{
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                        gap: 0.85,
-                                        overflowX: 'auto',
-                                        WebkitOverflowScrolling: 'touch',
-                                        scrollbarWidth: 'none',
-                                        '&::-webkit-scrollbar': { display: 'none' },
-                                        flex: 1,
-                                    }}
-                                >
-                                    {syncedTabs.map((svc) => {
-                                        const active = activeServiceTab.slug === svc.slug;
-                                        return (
-                                            <Button
-                                                key={svc.slug}
-                                                role="tab"
-                                                aria-selected={active}
-                                                onClick={() => {
-                                                    setActiveBookingTab(svc.slug);
-                                                    setSelectedServiceOption('');
-                                                }}
-                                                startIcon={svc.icon}
-                                                size="small"
-                                                sx={{
-                                                    flexShrink: 0,
-                                                    whiteSpace: 'nowrap',
-                                                    borderRadius: 9999,
-                                                    px: 1.6,
-                                                    py: 0.75,
-                                                    fontSize: '0.8rem',
-                                                    fontWeight: active ? 800 : 600,
-                                                    textTransform: 'none',
-                                                    bgcolor: active
-                                                        ? (isDark ? 'rgba(245, 158, 11, 0.18)' : '#0F172A')
-                                                        : (isDark ? 'rgba(255, 255, 255, 0.04)' : '#FFFFFF'),
-                                                    color: active
-                                                        ? (isDark ? '#FBBF24' : '#FFFFFF')
-                                                        : (isDark ? '#CBD5E1' : '#334155'),
-                                                    border: active
-                                                        ? `1px solid ${isDark ? '#F59E0B' : '#0F172A'}`
-                                                        : (isDark ? '1px solid rgba(255, 255, 255, 0.1)' : '1px solid #CBD5E1'),
-                                                    '& .MuiButton-startIcon': {
-                                                        color: active ? (isDark ? '#FBBF24' : '#F59E0B') : svc.accent,
-                                                        mr: 0.75,
-                                                    },
-                                                    '&:hover': {
-                                                        borderColor: '#F59E0B',
-                                                        bgcolor: active
-                                                            ? (isDark ? 'rgba(245, 158, 11, 0.24)' : '#1E293B')
-                                                            : (isDark ? 'rgba(245, 158, 11, 0.08)' : '#FFFBEB'),
-                                                    },
-                                                }}
-                                            >
-                                                {svc.label}
-                                            </Button>
-                                        );
-                                    })}
-                                </Box>
-
-                                <Chip
-                                    icon={<LocationOnIcon sx={{ fontSize: '15px !important', color: '#F59E0B !important' }} />}
-                                    label={`${activeBranch?.city || 'Coastal'} Hub Active`}
-                                    size="small"
-                                    sx={{
-                                        display: { xs: 'none', sm: 'inline-flex' },
-                                        flexShrink: 0,
-                                        fontWeight: 800,
-                                        fontSize: '0.75rem',
-                                        bgcolor: isDark ? 'rgba(245, 158, 11, 0.14)' : '#FEF3C7',
-                                        color: isDark ? '#FBBF24' : '#B45309',
-                                        border: '1px solid rgba(245, 158, 11, 0.3)',
-                                    }}
-                                />
-                            </Box>
-
-                            {/* Row 2: Dynamic All-in-One Search & Book Form */}
-                            <Box
-                                component="form"
-                                onSubmit={handleUnifiedSubmit}
-                                sx={{ p: { xs: 2, sm: 2.5, md: 3 } }}
-                            >
-                                <Grid container spacing={1.75} alignItems="center">
-                                    {/* Field 1: Explicit Branch Selector */}
-                                    <Grid size={{ xs: 12, sm: 6, lg: 2.75 }}>
-                                        <TextField
-                                            select
-                                            fullWidth
-                                            size="small"
-                                            label="Branch"
-                                            value={effectiveBranch?.id || activeBranchId}
-                                            onChange={(e) => handleBranchChange(e.target.value)}
-                                        >
-                                            {(branches.length > 0 ? branches : branchList).map((store) => (
-                                                <MenuItem key={store.id} value={store.id}>
-                                                    {store.public_name || store.name}{store.city ? ` · ${store.city}` : ''}
-                                                </MenuItem>
-                                            ))}
-                                        </TextField>
-                                    </Grid>
-
-                                    {/* Field 2: Vehicle Category (Bikes) OR Package / Option (Other Services) */}
-                                    <Grid size={{ xs: 12, sm: 6, lg: 2.75 }}>
-                                        {isBikeTab ? (
-                                            <TextField
-                                                select
-                                                fullWidth
-                                                size="small"
-                                                label="Scooter / Bike Type"
-                                                value={searchCategory}
-                                                onChange={(e) => setSearchCategory(e.target.value)}
-                                            >
-                                                <MenuItem value="">All Scooters &amp; Bikes</MenuItem>
-                                                {categories.map((cat) => (
-                                                    <MenuItem key={cat.id} value={cat.id}>
-                                                        {cat.name}
-                                                    </MenuItem>
-                                                ))}
-                                            </TextField>
-                                        ) : (
-                                            <TextField
-                                                select
-                                                fullWidth
-                                                size="small"
-                                                label={`${activeServiceTab.label} Option`}
-                                                value={selectedServiceOption}
-                                                onChange={(e) => setSelectedServiceOption(e.target.value)}
-                                            >
-                                                <MenuItem value="">All {activeServiceTab.label} Options</MenuItem>
-                                                {tabItems.map((item) => (
-                                                    <MenuItem key={item.id} value={item.id}>
-                                                        {item.name}
-                                                    </MenuItem>
-                                                ))}
-                                            </TextField>
-                                        )}
-                                    </Grid>
-
-                                    {/* Field 3: Start / Trip Date */}
-                                    <Grid size={{ xs: 6, lg: 2 }}>
-                                        <TextField
-                                            type="date"
-                                            fullWidth
-                                            size="small"
-                                            label={isBikeTab ? 'Pickup Date' : (activeServiceTab.id === 'homestay' ? 'Check-In' : 'Preferred Date')}
-                                            value={startDate}
-                                            onChange={(e) => {
-                                                const next = e.target.value;
-                                                setStartDate(next);
-                                                if (endDate && next > endDate) {
-                                                    setEndDate(next);
-                                                }
-                                            }}
-                                            InputLabelProps={{ shrink: true }}
-                                            inputProps={{ min: today }}
-                                        />
-                                    </Grid>
-
-                                    {/* Field 4: Return Date (Bikes/Stays/Tours) OR Group Size (Day Experiences) */}
-                                    <Grid size={{ xs: 6, lg: 2 }}>
-                                        {activeServiceTab.usesReturnDate ? (
-                                            <TextField
-                                                type="date"
-                                                fullWidth
-                                                size="small"
-                                                label={activeServiceTab.id === 'homestay' ? 'Check-Out' : 'Return Date'}
-                                                value={endDate}
-                                                onChange={(e) => setEndDate(e.target.value)}
-                                                InputLabelProps={{ shrink: true }}
-                                                inputProps={{ min: startDate || today }}
-                                            />
-                                        ) : (
-                                            <TextField
-                                                select
-                                                fullWidth
-                                                size="small"
-                                                label="Travelers"
-                                                value={guestCount}
-                                                onChange={(e) => setGuestCount(e.target.value)}
-                                            >
-                                                {['1 Guest', '2 Guests', '3–4 Guests', '5–8 Group', '9+ Group'].map((opt) => (
-                                                    <MenuItem key={opt} value={opt}>
-                                                        {opt}
-                                                    </MenuItem>
-                                                ))}
-                                            </TextField>
-                                        )}
-                                    </Grid>
-
-                                    {/* Field 5: Submit / Action CTAs */}
-                                    <Grid size={{ xs: 12, lg: 2.5 }}>
-                                        <Stack direction="row" spacing={1}>
-                                            <Button
-                                                type="submit"
-                                                fullWidth
-                                                variant="contained"
-                                                startIcon={isBikeTab ? <SearchIcon /> : <CalendarMonthIcon />}
-                                                sx={{
-                                                    py: 1.05,
-                                                    px: 2,
-                                                    fontWeight: 800,
-                                                    fontSize: '0.88rem',
-                                                    borderRadius: 2,
-                                                    bgcolor: '#F59E0B',
-                                                    color: '#0F172A',
-                                                    boxShadow: '0 6px 18px -4px rgba(245, 158, 11, 0.45)',
-                                                    whiteSpace: 'nowrap',
-                                                    '&:hover': { bgcolor: '#D97706' },
-                                                }}
-                                            >
-                                                {isBikeTab ? 'Check Availability →' : 'View Options →'}
-                                            </Button>
-                                            {!isBikeTab && (
-                                                <Button
-                                                    component={Link}
-                                                    href={activeServiceTab.href}
-                                                    variant="outlined"
-                                                    sx={{
-                                                        py: 1.05,
-                                                        px: 1.6,
-                                                        fontWeight: 700,
-                                                        fontSize: '0.82rem',
-                                                        borderRadius: 2,
-                                                        whiteSpace: 'nowrap',
-                                                        flexShrink: 0,
-                                                        borderColor: isDark ? 'rgba(255,255,255,0.22)' : '#CBD5E1',
-                                                        color: isDark ? '#F8FAFC' : '#0F172A',
-                                                        '&:hover': { borderColor: '#F59E0B' },
-                                                    }}
-                                                >
-                                                    Explore
-                                                </Button>
-                                            )}
-                                        </Stack>
-                                    </Grid>
-                                </Grid>
-                            </Box>
-
-                            {/* Row 3: Compact Dynamic Highlight & Direct Desk Strip */}
-                            <Box
-                                sx={{
-                                    px: { xs: 2, sm: 3 },
-                                    py: 1.15,
-                                    bgcolor: isDark ? 'rgba(7, 13, 25, 0.65)' : '#F8FAFC',
-                                    borderTop: isDark ? '1px solid rgba(255, 255, 255, 0.08)' : '1px solid #E2E8F0',
-                                    display: 'flex',
-                                    flexWrap: 'wrap',
-                                    alignItems: 'center',
-                                    justifyContent: 'space-between',
-                                    gap: 1.25,
-                                }}
-                            >
-                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.9, minWidth: 0 }}>
-                                    <VerifiedUserIcon sx={{ fontSize: 16, color: '#10B981', flexShrink: 0 }} />
-                                    <Typography
-                                        variant="caption"
-                                        sx={{
-                                            color: isDark ? '#CBD5E1' : '#334155',
-                                            fontWeight: 600,
-                                            fontSize: { xs: '0.73rem', sm: '0.78rem' },
-                                        }}
-                                    >
-                                        {activeServiceTab.note}
-                                    </Typography>
-                                </Box>
-
-                                <Stack direction="row" spacing={1.75} alignItems="center" sx={{ flexShrink: 0 }}>
-                                    <Typography
-                                        variant="caption"
-                                        sx={{
-                                            color: isDark ? '#34D399' : '#047857',
-                                            fontWeight: 800,
-                                            fontSize: '0.74rem',
-                                        }}
-                                    >
-                                        ● {dynamicOperatingHours}
-                                    </Typography>
-                                    <Box
-                                        component="a"
-                                        href={`tel:${dynamicPrimaryPhone}`}
-                                        sx={{
-                                            display: 'inline-flex',
-                                            alignItems: 'center',
-                                            gap: 0.45,
-                                            color: isDark ? '#FBBF24' : '#B45309',
-                                            fontSize: '0.76rem',
-                                            fontWeight: 700,
-                                            textDecoration: 'none',
-                                            '&:hover': { textDecoration: 'underline' },
-                                        }}
-                                    >
-                                        <PhoneIcon sx={{ fontSize: 13.5 }} />
-                                        {formatBranchPhone(dynamicPrimaryPhone)}
-                                    </Box>
-                                    <Box
-                                        component="a"
-                                        href={`https://wa.me/${dynamicPrimaryWhatsapp}?text=Hi%20GK%20WhizWheels,%20I%20would%20like%20help%20booking%20a%20coastal%20service.`}
-                                        target="_blank"
-                                        rel="noreferrer"
-                                        sx={{
-                                            display: 'inline-flex',
-                                            alignItems: 'center',
-                                            gap: 0.45,
-                                            color: isDark ? '#34D399' : '#047857',
-                                            fontSize: '0.76rem',
-                                            fontWeight: 700,
-                                            textDecoration: 'none',
-                                            '&:hover': { textDecoration: 'underline' },
-                                        }}
-                                    >
-                                        <WhatsAppIcon sx={{ fontSize: 14 }} />
-                                        WhatsApp Desk
-                                    </Box>
-                                </Stack>
-                            </Box>
-                        </Paper>
+                            returnDate={endDate}
+                            onReturnDateChange={(next) => setEndDate(next)}
+                            rentalDuration={{ label: startDate && endDate ? `${Math.max(1, Math.ceil((new Date(endDate) - new Date(startDate)) / 86400000) || 1)} Day(s)` : '1 Day' }}
+                            totalLocationFee={0}
+                            cabPickupLocation={`${effectiveBranch?.city || 'Honnavar'} Hub`}
+                            cabDropLocation={selectedServiceOption}
+                            setCabDropLocation={setSelectedServiceOption}
+                            cabPickupDate={startDate}
+                            setCabPickupDate={setStartDate}
+                            serviceDate={startDate}
+                            setServiceDate={setStartDate}
+                            serviceEndDate={endDate}
+                            setServiceEndDate={setEndDate}
+                            guests={guestCount}
+                            setGuests={setGuestCount}
+                            searchQuery={selectedServiceOption}
+                            setSearchQuery={setSelectedServiceOption}
+                            onSubmit={handleSearchSubmit}
+                        />
                     </Box>
                 );
             })()}

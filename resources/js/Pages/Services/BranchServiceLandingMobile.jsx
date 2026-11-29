@@ -55,6 +55,8 @@ import NavigationIcon from '@mui/icons-material/Navigation';
 
 import AppLayout from '../../Layouts/MobileAppLayout';
 import PageHead from '../../Components/SEO/PageHead';
+import UnifiedServiceSearchDesktop from '../../Components/Search/UnifiedServiceSearchDesktop';
+import UnifiedServiceSearchMobile from '../../Components/Search/UnifiedServiceSearchMobile';
 import { useColorMode } from '../../theme/ColorModeContext';
 import { getServicePlaceholder } from '../../utils/placeholder';
 import { getIstDate } from '../../utils/istDate';
@@ -814,436 +816,42 @@ export default function BranchServiceLanding({
             </Box>
 
             {/* MOBILE SEARCH FORM (< 768px) */}
-            {isCabs ? (
-                <Box
-                    className="mx-3.5 mt-1 p-3.5 rounded-2xl border shadow-sm md:hidden"
-                    sx={{
-                        bgcolor: isDark ? '#131D2F' : '#FFFFFF',
-                        borderColor: isDark ? 'rgba(255, 255, 255, 0.1)' : '#E2E8F0',
-                    }}
-                >
-                    <Box className="flex flex-col gap-2.5">
-                        <Box>
-                            <Typography variant="caption" sx={{ display: 'block', fontWeight: 750, mb: 0.4, color: isDark ? '#CBD5E1' : '#334155' }}>
-                                Trip Type
-                            </Typography>
-                            <select
-                                aria-label="Trip Type"
-                                value={cabTripType}
-                                onChange={(e) => setCabTripType(e.target.value)}
-                                className="w-full h-10 px-3 rounded-xl border text-sm font-medium outline-none"
-                                style={{
-                                    backgroundColor: isDark ? '#0B1120' : '#F8FAFC',
-                                    borderColor: isDark ? 'rgba(255,255,255,0.14)' : '#CBD5E1',
-                                    color: isDark ? '#F8FAFC' : '#0F172A',
-                                }}
-                            >
-                                <option value="local">Local / Point-to-Point</option>
-                                <option value="transfer">Railway / Airport Transfer</option>
-                                <option value="outstation">Outstation</option>
-                            </select>
-                        </Box>
-                        <Box>
-                            <Typography variant="caption" sx={{ display: 'block', fontWeight: 750, mb: 0.4, color: isDark ? '#CBD5E1' : '#334155' }}>
-                                Pickup Location
-                            </Typography>
-                            <input
-                                type="text"
-                                aria-label="Cab Pickup Location"
-                                value={cabPickupLocation}
-                                onChange={(e) => setCabPickupLocation(e.target.value)}
-                                placeholder={`${branchLabel} Hub / Railway Station`}
-                                className="w-full h-10 px-3 rounded-xl border text-sm font-medium outline-none"
-                                style={{
-                                    backgroundColor: isDark ? '#0B1120' : '#F8FAFC',
-                                    borderColor: isDark ? 'rgba(255,255,255,0.14)' : '#CBD5E1',
-                                    color: isDark ? '#F8FAFC' : '#0F172A',
-                                }}
-                            />
-                        </Box>
-                        <Box>
-                            <Typography variant="caption" sx={{ display: 'block', fontWeight: 750, mb: 0.4, color: isDark ? '#CBD5E1' : '#334155' }}>
-                                Drop Location / Destination
-                            </Typography>
-                            <input
-                                type="text"
-                                aria-label="Cab Drop Location"
-                                value={cabDropLocation}
-                                onChange={(e) => setCabDropLocation(e.target.value)}
-                                placeholder="e.g. Gokarna, Murudeshwar, Goa Airport"
-                                className="w-full h-10 px-3 rounded-xl border text-sm font-medium outline-none"
-                                style={{
-                                    backgroundColor: isDark ? '#0B1120' : '#F8FAFC',
-                                    borderColor: isDark ? 'rgba(255,255,255,0.14)' : '#CBD5E1',
-                                    color: isDark ? '#F8FAFC' : '#0F172A',
-                                }}
-                            />
-                        </Box>
-                        <Box className="grid grid-cols-2 gap-2">
-                            <Box className="min-w-0">
-                                <Typography variant="caption" sx={{ display: 'block', fontWeight: 750, mb: 0.4, color: isDark ? '#CBD5E1' : '#334155' }}>
-                                    Pickup Date
-                                </Typography>
-                                <input
-                                    type="date"
-                                    aria-label="Cab Pickup Date"
-                                    value={cabPickupDate}
-                                    min={today}
-                                    onChange={(e) => setCabPickupDate(e.target.value || today)}
-                                    className="w-full h-10 px-2.5 rounded-xl border text-sm font-medium outline-none"
-                                    style={{
-                                        backgroundColor: isDark ? '#0B1120' : '#F8FAFC',
-                                        borderColor: isDark ? 'rgba(255,255,255,0.14)' : '#CBD5E1',
-                                        color: isDark ? '#F8FAFC' : '#0F172A',
-                                    }}
-                                />
-                            </Box>
-                            <Box className="min-w-0">
-                                <Typography variant="caption" sx={{ display: 'block', fontWeight: 750, mb: 0.4, color: isDark ? '#CBD5E1' : '#334155' }}>
-                                    Pickup Time
-                                </Typography>
-                                <input
-                                    type="time"
-                                    aria-label="Cab Pickup Time"
-                                    value={cabPickupTime}
-                                    onChange={(e) => setCabPickupTime(e.target.value)}
-                                    className="w-full h-10 px-2.5 rounded-xl border text-sm font-medium outline-none"
-                                    style={{
-                                        backgroundColor: isDark ? '#0B1120' : '#F8FAFC',
-                                        borderColor: isDark ? 'rgba(255,255,255,0.14)' : '#CBD5E1',
-                                        color: isDark ? '#F8FAFC' : '#0F172A',
-                                    }}
-                                />
-                            </Box>
-                        </Box>
-                        <Button
-                            fullWidth
-                            variant="contained"
-                            onClick={scrollToFleet}
-                            sx={{
-                                py: 1.1,
-                                borderRadius: 2.5,
-                                fontWeight: 850,
-                                fontSize: '0.9rem',
-                                textTransform: 'none',
-                                bgcolor: '#F59E0B',
-                                color: '#0F172A',
-                                boxShadow: 'none',
-                                '&:hover': { bgcolor: '#D97706' },
-                            }}
-                        >
-                            Search Cabs in {branchLabel} →
-                        </Button>
-                    </Box>
-                </Box>
-            ) : !isBikes ? (
-                <Box
-                    className="mx-3.5 mt-1 p-3.5 rounded-2xl border shadow-sm md:hidden"
-                    sx={{
-                        bgcolor: isDark ? '#131D2F' : '#FFFFFF',
-                        borderColor: isDark ? 'rgba(255, 255, 255, 0.1)' : '#E2E8F0',
-                    }}
-                >
-                    <Box className="flex flex-col gap-2.5">
-                        <input
-                            type="text"
-                            aria-label={`Search ${service.short_title || 'options'}`}
-                            value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
-                            placeholder={`Search ${service.short_title || 'packages'} in ${branchLabel}...`}
-                            className="w-full h-10 px-3 rounded-xl border text-sm font-medium outline-none"
-                            style={{
-                                backgroundColor: isDark ? '#0B1120' : '#F8FAFC',
-                                borderColor: isDark ? 'rgba(255,255,255,0.14)' : '#CBD5E1',
-                                color: isDark ? '#F8FAFC' : '#0F172A',
-                            }}
-                        />
-                        <Button
-                            fullWidth
-                            variant="contained"
-                            onClick={scrollToFleet}
-                            sx={{
-                                py: 1.1,
-                                borderRadius: 2.5,
-                                fontWeight: 850,
-                                fontSize: '0.9rem',
-                                textTransform: 'none',
-                                bgcolor: '#F59E0B',
-                                color: '#0F172A',
-                                boxShadow: 'none',
-                                '&:hover': { bgcolor: '#D97706' },
-                            }}
-                        >
-                            Explore {service.short_title || 'Options'} ({filteredInventory.length}) →
-                        </Button>
-                    </Box>
-                </Box>
-            ) : (
-            <Box
-                className="mx-3.5 mt-1 p-3.5 rounded-2xl border shadow-sm md:hidden"
-                sx={{
-                    bgcolor: isDark ? '#131D2F' : '#FFFFFF',
-                    borderColor: isDark ? 'rgba(255, 255, 255, 0.1)' : '#E2E8F0',
-                }}
-            >
-                <Box className="flex flex-col gap-2.5">
-                    <Box ref={pickupDropdownRef} className="relative w-full">
-                        <Typography variant="caption" sx={{ display: 'block', fontWeight: 750, mb: 0.4, color: isDark ? '#CBD5E1' : '#334155' }}>
-                            Pickup Point
-                        </Typography>
-                        {(() => {
-                            const selectedPickup = pickupPoints.find((p) => String(p.id) === String(selectedPickupPointId)) || pickupPoints[0];
-                            const selectedFee = Number(selectedPickup?.delivery_fee || selectedPickup?.pickup_fee || 0);
-                            const isOpen = openMobileDropdown === 'pickup';
-                            return (
-                                <>
-                                    <button
-                                        type="button"
-                                        aria-label="Pickup Point"
-                                        aria-haspopup="listbox"
-                                        aria-expanded={isOpen}
-                                        onClick={() => setOpenMobileDropdown(isOpen ? null : 'pickup')}
-                                        className="w-full h-10 px-3 rounded-xl border text-sm font-medium flex items-center justify-between gap-2 text-left outline-none"
-                                        style={{
-                                            backgroundColor: isDark ? '#0B1120' : '#F8FAFC',
-                                            borderColor: isOpen ? '#0F766E' : (isDark ? 'rgba(255,255,255,0.14)' : '#CBD5E1'),
-                                            color: isDark ? '#F8FAFC' : '#0F172A',
-                                        }}
-                                    >
-                                        <span className="truncate">
-                                            {selectedPickup ? `${selectedPickup.name} (${selectedFee > 0 ? `+₹${selectedFee}` : 'Free'})` : 'Select Pickup Point'}
-                                        </span>
-                                        <ExpandMoreIcon
-                                            sx={{
-                                                fontSize: 18,
-                                                flexShrink: 0,
-                                                color: isDark ? '#94A3B8' : '#64748B',
-                                                transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)',
-                                                transition: 'transform 0.15s ease',
-                                            }}
-                                        />
-                                    </button>
-                                    {isOpen && (
-                                        <Box
-                                            role="listbox"
-                                            className="absolute left-0 right-0 top-full mt-1.5 z-50 max-h-60 overflow-y-auto rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl"
-                                        >
-                                            {pickupPoints.map((point) => {
-                                                const pFee = Number(point.delivery_fee || point.pickup_fee || 0);
-                                                const isSelected = String(point.id) === String(selectedPickupPointId);
-                                                return (
-                                                    <button
-                                                        key={point.id}
-                                                        type="button"
-                                                        role="option"
-                                                        aria-selected={isSelected}
-                                                        onClick={() => {
-                                                            setSelectedPickupPointId(point.id);
-                                                            setOpenMobileDropdown(null);
-                                                        }}
-                                                        className="w-full min-h-[44px] px-3.5 py-2.5 flex items-center justify-between gap-2 text-left text-sm border-b last:border-b-0 border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/70"
-                                                    >
-                                                        <span className="truncate font-medium text-slate-900 dark:text-slate-100">
-                                                            {point.name}
-                                                        </span>
-                                                        <span className="flex items-center gap-1.5 shrink-0">
-                                                            <span className={`text-xs font-bold ${pFee > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
-                                                                {pFee > 0 ? `+₹${pFee}` : 'Free'}
-                                                            </span>
-                                                            {isSelected && <CheckIcon sx={{ fontSize: 16, color: '#0F766E' }} />}
-                                                        </span>
-                                                    </button>
-                                                );
-                                            })}
-                                        </Box>
-                                    )}
-                                </>
-                            );
-                        })()}
-                    </Box>
-
-                    <Box ref={returnDropdownRef} className="relative w-full">
-                        <Typography variant="caption" sx={{ display: 'block', fontWeight: 750, mb: 0.4, color: isDark ? '#CBD5E1' : '#334155' }}>
-                            Drop-off / Return Point
-                        </Typography>
-                        {(() => {
-                            const selectedReturn = pickupPoints.find((p) => String(p.id) === String(selectedReturnPointId)) || pickupPoints[0];
-                            const selectedRFee = Number(selectedReturn?.return_fee || 0);
-                            const isOpen = openMobileDropdown === 'return';
-                            return (
-                                <>
-                                    <button
-                                        type="button"
-                                        aria-label="Drop-off / Return Point"
-                                        aria-haspopup="listbox"
-                                        aria-expanded={isOpen}
-                                        onClick={() => setOpenMobileDropdown(isOpen ? null : 'return')}
-                                        className="w-full h-10 px-3 rounded-xl border text-sm font-medium flex items-center justify-between gap-2 text-left outline-none"
-                                        style={{
-                                            backgroundColor: isDark ? '#0B1120' : '#F8FAFC',
-                                            borderColor: isOpen ? '#0F766E' : (isDark ? 'rgba(255,255,255,0.14)' : '#CBD5E1'),
-                                            color: isDark ? '#F8FAFC' : '#0F172A',
-                                        }}
-                                    >
-                                        <span className="truncate">
-                                            {selectedReturn ? `${selectedReturn.name} (${selectedRFee > 0 ? `+₹${selectedRFee}` : 'Free'})` : 'Select Return Point'}
-                                        </span>
-                                        <ExpandMoreIcon
-                                            sx={{
-                                                fontSize: 18,
-                                                flexShrink: 0,
-                                                color: isDark ? '#94A3B8' : '#64748B',
-                                                transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)',
-                                                transition: 'transform 0.15s ease',
-                                            }}
-                                        />
-                                    </button>
-                                    {isOpen && (
-                                        <Box
-                                            role="listbox"
-                                            className="absolute left-0 right-0 top-full mt-1.5 z-50 max-h-60 overflow-y-auto rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl"
-                                        >
-                                            {pickupPoints.map((point) => {
-                                                const rFee = Number(point.return_fee || 0);
-                                                const isSelected = String(point.id) === String(selectedReturnPointId);
-                                                return (
-                                                    <button
-                                                        key={point.id}
-                                                        type="button"
-                                                        role="option"
-                                                        aria-selected={isSelected}
-                                                        onClick={() => {
-                                                            setSelectedReturnPointId(point.id);
-                                                            setOpenMobileDropdown(null);
-                                                        }}
-                                                        className="w-full min-h-[44px] px-3.5 py-2.5 flex items-center justify-between gap-2 text-left text-sm border-b last:border-b-0 border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/70"
-                                                    >
-                                                        <span className="truncate font-medium text-slate-900 dark:text-slate-100">
-                                                            {point.name}
-                                                        </span>
-                                                        <span className="flex items-center gap-1.5 shrink-0">
-                                                            <span className={`text-xs font-bold ${rFee > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
-                                                                {rFee > 0 ? `+₹${rFee}` : 'Free'}
-                                                            </span>
-                                                            {isSelected && <CheckIcon sx={{ fontSize: 16, color: '#0F766E' }} />}
-                                                        </span>
-                                                    </button>
-                                                );
-                                            })}
-                                        </Box>
-                                    )}
-                                </>
-                            );
-                        })()}
-                    </Box>
-
-                    <Box className="grid grid-cols-2 gap-2">
-                        <Box className="min-w-0">
-                            <Typography variant="caption" sx={{ display: 'block', fontWeight: 750, mb: 0.4, color: isDark ? '#CBD5E1' : '#334155' }}>
-                                Start Date
-                            </Typography>
-                            <input
-                                type="date"
-                                aria-label="Start Date"
-                                value={pickupDate}
-                                min={today}
-                                onChange={(e) => handlePickupDateChange(e.target.value)}
-                                className="w-full h-10 px-2.5 rounded-xl border text-sm font-medium outline-none"
-                                style={{
-                                    backgroundColor: isDark ? '#0B1120' : '#F8FAFC',
-                                    borderColor: isDark ? 'rgba(255,255,255,0.14)' : '#CBD5E1',
-                                    color: isDark ? '#F8FAFC' : '#0F172A',
-                                }}
-                            />
-                        </Box>
-                        <Box className="min-w-0">
-                            <Typography variant="caption" sx={{ display: 'block', fontWeight: 750, mb: 0.4, color: isDark ? '#CBD5E1' : '#334155' }}>
-                                Start Time
-                            </Typography>
-                            <input
-                                type="time"
-                                aria-label="Start Time"
-                                value={pickupTime}
-                                onChange={(e) => setPickupTime(e.target.value)}
-                                className="w-full h-10 px-2.5 rounded-xl border text-sm font-medium outline-none"
-                                style={{
-                                    backgroundColor: isDark ? '#0B1120' : '#F8FAFC',
-                                    borderColor: isDark ? 'rgba(255,255,255,0.14)' : '#CBD5E1',
-                                    color: isDark ? '#F8FAFC' : '#0F172A',
-                                }}
-                            />
-                        </Box>
-                    </Box>
-
-                    <Box className="grid grid-cols-2 gap-2">
-                        <Box className="min-w-0">
-                            <Typography variant="caption" sx={{ display: 'block', fontWeight: 750, mb: 0.4, color: isDark ? '#CBD5E1' : '#334155' }}>
-                                Return Date
-                            </Typography>
-                            <input
-                                type="date"
-                                aria-label="Return Date"
-                                value={returnDate}
-                                min={pickupDate || today}
-                                onChange={(e) => handleReturnDateChange(e.target.value)}
-                                className="w-full h-10 px-2.5 rounded-xl border text-sm font-medium outline-none"
-                                style={{
-                                    backgroundColor: isDark ? '#0B1120' : '#F8FAFC',
-                                    borderColor: isDark ? 'rgba(255,255,255,0.14)' : '#CBD5E1',
-                                    color: isDark ? '#F8FAFC' : '#0F172A',
-                                }}
-                            />
-                        </Box>
-                        <Box className="min-w-0">
-                            <Typography variant="caption" sx={{ display: 'block', fontWeight: 750, mb: 0.4, color: isDark ? '#CBD5E1' : '#334155' }}>
-                                Return Time
-                            </Typography>
-                            <input
-                                type="time"
-                                aria-label="Return Time"
-                                value={returnTime}
-                                onChange={(e) => setReturnTime(e.target.value)}
-                                className="w-full h-10 px-2.5 rounded-xl border text-sm font-medium outline-none"
-                                style={{
-                                    backgroundColor: isDark ? '#0B1120' : '#F8FAFC',
-                                    borderColor: isDark ? 'rgba(255,255,255,0.14)' : '#CBD5E1',
-                                    color: isDark ? '#F8FAFC' : '#0F172A',
-                                }}
-                            />
-                        </Box>
-                    </Box>
-
-                    <Box className="flex items-center justify-between text-xs pt-0.5">
-                        <Typography variant="caption" sx={{ fontWeight: 750, color: isDark ? '#38BDF8' : '#0F766E' }}>
-                            Duration: {rentalDuration.label}
-                        </Typography>
-                        <Typography variant="caption" sx={{ fontWeight: 750, color: totalLocationFee > 0 ? '#F59E0B' : '#10B981' }}>
-                            {totalLocationFee > 0 ? `Delivery: +₹${totalLocationFee}` : 'Free Hub Pickup'}
-                        </Typography>
-                    </Box>
-
-                    <Button
-                        fullWidth
-                        variant="contained"
-                        onClick={scrollToFleet}
-                        sx={{
-                            py: 1.1,
-                            borderRadius: 2.5,
-                            fontWeight: 850,
-                            fontSize: '0.9rem',
-                            textTransform: 'none',
-                            bgcolor: '#F59E0B',
-                            color: '#0F172A',
-                            boxShadow: 'none',
-                            '&:hover': { bgcolor: '#D97706' },
-                        }}
-                    >
-                        Search Available Bikes ({filteredInventory.length}) →
-                    </Button>
-                </Box>
+            <Box className="mx-3.5 mt-1 md:hidden">
+                <UnifiedServiceSearchMobile
+                    activeBranch={branch}
+                    activeServiceSlug={serviceSlug}
+                    showServiceTabs={false}
+                    showBranchSelector={false}
+                    pickupPoints={pickupPoints}
+                    selectedPickupPointId={selectedPickupPointId}
+                    setSelectedPickupPointId={setSelectedPickupPointId}
+                    selectedReturnPointId={selectedReturnPointId}
+                    setSelectedReturnPointId={setSelectedReturnPointId}
+                    pickupDate={pickupDate}
+                    onPickupDateChange={handlePickupDateChange}
+                    returnDate={returnDate}
+                    onReturnDateChange={handleReturnDateChange}
+                    pickupTime={pickupTime}
+                    setPickupTime={setPickupTime}
+                    returnTime={returnTime}
+                    setReturnTime={setReturnTime}
+                    rentalDuration={rentalDuration}
+                    totalLocationFee={totalLocationFee}
+                    cabTripType={cabTripType}
+                    setCabTripType={setCabTripType}
+                    cabPickupLocation={cabPickupLocation}
+                    setCabPickupLocation={setCabPickupLocation}
+                    cabDropLocation={cabDropLocation}
+                    setCabDropLocation={setCabDropLocation}
+                    cabPickupDate={cabPickupDate}
+                    setCabPickupDate={setCabPickupDate}
+                    cabPickupTime={cabPickupTime}
+                    setCabPickupTime={setCabPickupTime}
+                    searchQuery={searchQuery}
+                    setSearchQuery={setSearchQuery}
+                    onSubmit={scrollToFleet}
+                />
             </Box>
-            )}
-
             {/* TOP BAR: Breadcrumbs & Coastal Hub Switcher */}
             <Box
                 className="hidden md:block"
@@ -1448,405 +1056,41 @@ export default function BranchServiceLanding({
                     </Box>
 
                     {/* Full-Width Horizontal Trip Planner Bar */}
-                    <Paper
-                        elevation={isDark ? 8 : 4}
-                        sx={{
-                            p: 2.5,
-                            borderRadius: 4,
-                            bgcolor: isDark ? '#131D2F' : '#FFFFFF',
-                            border: 1,
-                            borderColor: isDark ? 'rgba(255, 255, 255, 0.12)' : '#E2E8F0',
-                            boxShadow: isDark
-                                ? '0 20px 40px -15px rgba(0, 0, 0, 0.5)'
-                                : '0 20px 40px -15px rgba(15, 118, 110, 0.12)',
-                        }}
-                    >
-                        {isCabs ? (
-                            <>
-                                <Box
-                                    sx={{
-                                        display: 'grid',
-                                        gridTemplateColumns: { md: 'repeat(3, 1fr)', lg: '1.15fr 1.35fr 1.45fr 0.95fr 0.85fr' },
-                                        gap: 1.5,
-                                    }}
-                                >
-                                    <TextField
-                                        select
-                                        fullWidth
-                                        size="small"
-                                        label="Trip Type"
-                                        value={cabTripType}
-                                        onChange={(e) => setCabTripType(e.target.value)}
-                                    >
-                                        <MenuItem value="local">Local / Point-to-Point</MenuItem>
-                                        <MenuItem value="transfer">Railway / Airport Transfer</MenuItem>
-                                        <MenuItem value="outstation">Outstation</MenuItem>
-                                    </TextField>
-
-                                    <TextField
-                                        fullWidth
-                                        size="small"
-                                        label="Pickup Location"
-                                        value={cabPickupLocation}
-                                        onChange={(e) => setCabPickupLocation(e.target.value)}
-                                        placeholder={`${branchLabel} Hub / Railway Station`}
-                                        slotProps={{
-                                            input: {
-                                                startAdornment: (
-                                                    <InputAdornment position="start">
-                                                        <LocationOnIcon sx={{ color: isDark ? '#38BDF8' : '#0F766E', fontSize: 18 }} />
-                                                    </InputAdornment>
-                                                ),
-                                            },
-                                        }}
-                                    />
-
-                                    <TextField
-                                        fullWidth
-                                        size="small"
-                                        label="Drop Location / Destination"
-                                        value={cabDropLocation}
-                                        onChange={(e) => setCabDropLocation(e.target.value)}
-                                        placeholder="e.g. Gokarna, Murudeshwar, Goa Airport"
-                                        slotProps={{
-                                            input: {
-                                                startAdornment: (
-                                                    <InputAdornment position="start">
-                                                        <NavigationIcon sx={{ color: '#F59E0B', fontSize: 18 }} />
-                                                    </InputAdornment>
-                                                ),
-                                            },
-                                        }}
-                                    />
-
-                                    <TextField
-                                        fullWidth
-                                        type="date"
-                                        size="small"
-                                        label="Pickup Date"
-                                        value={cabPickupDate}
-                                        onChange={(e) => setCabPickupDate(e.target.value || today)}
-                                        slotProps={{ htmlInput: { min: today }, inputLabel: { shrink: true } }}
-                                    />
-
-                                    <TextField
-                                        fullWidth
-                                        type="time"
-                                        size="small"
-                                        label="Pickup Time"
-                                        value={cabPickupTime}
-                                        onChange={(e) => setCabPickupTime(e.target.value)}
-                                        slotProps={{ inputLabel: { shrink: true } }}
-                                    />
-                                </Box>
-
-                                <Box
-                                    sx={{
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                        justifyContent: 'space-between',
-                                        flexWrap: 'wrap',
-                                        gap: 2,
-                                        mt: 2,
-                                        pt: 2,
-                                        borderTop: 1,
-                                        borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#F1F5F9',
-                                    }}
-                                >
-                                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
-                                        <Typography variant="caption" sx={{ fontWeight: 750, color: isDark ? '#94A3B8' : '#64748B' }}>
-                                            Quick Trip:
-                                        </Typography>
-                                        <Chip
-                                            label="Railway Station Transfer"
-                                            size="small"
-                                            onClick={() => {
-                                                setCabTripType('transfer');
-                                                setCabPickupLocation(`${branchLabel} Railway Station`);
-                                            }}
-                                            clickable
-                                            sx={{ fontSize: '0.72rem', fontWeight: 700 }}
-                                        />
-                                        <Chip
-                                            label="Gokarna / Murudeshwar Day Trip"
-                                            size="small"
-                                            onClick={() => {
-                                                setCabTripType('outstation');
-                                                setCabDropLocation('Gokarna & Murudeshwar');
-                                            }}
-                                            clickable
-                                            sx={{ fontSize: '0.72rem', fontWeight: 700 }}
-                                        />
-                                        <Chip
-                                            label="Airport Drop (IXE / GOI)"
-                                            size="small"
-                                            onClick={() => {
-                                                setCabTripType('transfer');
-                                                setCabDropLocation('Mangalore / Goa Airport');
-                                            }}
-                                            clickable
-                                            sx={{ fontSize: '0.72rem', fontWeight: 700 }}
-                                        />
-                                    </Box>
-
-                                    <Button
-                                        variant="contained"
-                                        onClick={scrollToFleet}
-                                        endIcon={<ArrowForwardIcon />}
-                                        sx={{
-                                            px: 3,
-                                            py: 1.1,
-                                            borderRadius: 2.5,
-                                            fontWeight: 850,
-                                            fontSize: '0.92rem',
-                                            textTransform: 'none',
-                                            bgcolor: '#F59E0B',
-                                            color: '#0F172A',
-                                            '&:hover': { bgcolor: '#D97706' },
-                                            boxShadow: '0 8px 20px -4px rgba(245, 158, 11, 0.4)',
-                                        }}
-                                    >
-                                        Search Cabs in {branchLabel} →
-                                    </Button>
-                                </Box>
-                            </>
-                        ) : !isBikes ? (
-                            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, flexWrap: 'wrap' }}>
-                                <TextField
-                                    size="small"
-                                    placeholder={`Search ${service.short_title || 'packages'} in ${branchLabel}...`}
-                                    value={searchQuery}
-                                    onChange={(e) => setSearchQuery(e.target.value)}
-                                    sx={{ flex: 1, minWidth: 260 }}
-                                    slotProps={{
-                                        input: {
-                                            startAdornment: (
-                                                <InputAdornment position="start">
-                                                    <SearchIcon sx={{ color: isDark ? '#94A3B8' : '#64748B', fontSize: 18 }} />
-                                                </InputAdornment>
-                                            ),
-                                        },
-                                    }}
-                                />
-                                <Button
-                                    variant="contained"
-                                    onClick={scrollToFleet}
-                                    endIcon={<ArrowForwardIcon />}
-                                    sx={{
-                                        px: 3,
-                                        py: 1.1,
-                                        borderRadius: 2.5,
-                                        fontWeight: 850,
-                                        fontSize: '0.92rem',
-                                        textTransform: 'none',
-                                        bgcolor: '#F59E0B',
-                                        color: '#0F172A',
-                                        '&:hover': { bgcolor: '#D97706' },
-                                    }}
-                                >
-                                    Browse {service.short_title || 'Options'} ({filteredInventory.length}) ↓
-                                </Button>
-                            </Box>
-                        ) : (
-                        <>
-                        {/* 6-Field Horizontal Row */}
-                        <Box
-                            sx={{
-                                display: 'grid',
-                                gridTemplateColumns: { md: 'repeat(3, 1fr)', lg: '1.45fr 1.45fr 1fr 0.9fr 1fr 0.9fr' },
-                                gap: 1.5,
-                            }}
-                        >
-                            <TextField
-                                select
-                                fullWidth
-                                size="small"
-                                label={`Pickup Point (${branch.city || branch.name})`}
-                                value={selectedPickupPointId}
-                                onChange={(e) => setSelectedPickupPointId(e.target.value)}
-                                slotProps={{
-                                    input: {
-                                        startAdornment: (
-                                            <InputAdornment position="start">
-                                                <LocationOnIcon sx={{ color: isDark ? '#38BDF8' : '#0F766E', fontSize: 18 }} />
-                                            </InputAdornment>
-                                        ),
-                                    },
-                                }}
-                            >
-                                {pickupPoints.map((point) => {
-                                    const pFee = Number(point.delivery_fee || point.pickup_fee || 0);
-                                    return (
-                                        <MenuItem key={point.id} value={point.id}>
-                                            <Box sx={{ display: 'flex', justifyContent: 'space-between', width: '100%', alignItems: 'center' }}>
-                                                <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                                                    {point.name}
-                                                </Typography>
-                                                <Typography variant="caption" sx={{ fontWeight: 750, color: pFee > 0 ? '#F59E0B' : '#10B981', ml: 1 }}>
-                                                    {pFee > 0 ? `+₹${pFee}` : 'Free'}
-                                                </Typography>
-                                            </Box>
-                                        </MenuItem>
-                                    );
-                                })}
-                            </TextField>
-
-                            <TextField
-                                select
-                                fullWidth
-                                size="small"
-                                label="Return Point"
-                                value={selectedReturnPointId}
-                                onChange={(e) => setSelectedReturnPointId(e.target.value)}
-                                slotProps={{
-                                    input: {
-                                        startAdornment: (
-                                            <InputAdornment position="start">
-                                                <NavigationIcon sx={{ color: isDark ? '#F59E0B' : '#D97706', fontSize: 17 }} />
-                                            </InputAdornment>
-                                        ),
-                                    },
-                                }}
-                            >
-                                {pickupPoints.map((point) => {
-                                    const rFee = Number(point.return_fee || 0);
-                                    return (
-                                        <MenuItem key={point.id} value={point.id}>
-                                            <Box sx={{ display: 'flex', justifyContent: 'space-between', width: '100%', alignItems: 'center' }}>
-                                                <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                                                    {point.name}
-                                                </Typography>
-                                                <Typography variant="caption" sx={{ fontWeight: 750, color: rFee > 0 ? '#F59E0B' : '#10B981', ml: 1 }}>
-                                                    {rFee > 0 ? `+₹${rFee}` : 'Standard'}
-                                                </Typography>
-                                            </Box>
-                                        </MenuItem>
-                                    );
-                                })}
-                            </TextField>
-
-                            <TextField
-                                fullWidth
-                                type="date"
-                                size="small"
-                                label="Pickup Date"
-                                value={pickupDate}
-                                onChange={(e) => handlePickupDateChange(e.target.value)}
-                                slotProps={{ htmlInput: { min: today }, inputLabel: { shrink: true } }}
-                            />
-
-                            <TextField
-                                fullWidth
-                                type="time"
-                                size="small"
-                                label="Pickup Time"
-                                value={pickupTime}
-                                onChange={(e) => setPickupTime(e.target.value)}
-                                slotProps={{ inputLabel: { shrink: true } }}
-                            />
-
-                            <TextField
-                                fullWidth
-                                type="date"
-                                size="small"
-                                label="Return Date"
-                                value={returnDate}
-                                onChange={(e) => handleReturnDateChange(e.target.value)}
-                                slotProps={{ htmlInput: { min: pickupDate || today }, inputLabel: { shrink: true } }}
-                            />
-
-                            <TextField
-                                fullWidth
-                                type="time"
-                                size="small"
-                                label="Return Time"
-                                value={returnTime}
-                                onChange={(e) => setReturnTime(e.target.value)}
-                                slotProps={{ inputLabel: { shrink: true } }}
-                            />
-                        </Box>
-
-                        {/* Bottom Bar: Presets + Duration/Delivery + Primary CTA */}
-                        <Box
-                            sx={{
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'space-between',
-                                flexWrap: 'wrap',
-                                gap: 2,
-                                mt: 2,
-                                pt: 2,
-                                borderTop: 1,
-                                borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#F1F5F9',
-                            }}
-                        >
-                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
-                                <Typography variant="caption" sx={{ fontWeight: 750, color: isDark ? '#94A3B8' : '#64748B' }}>
-                                    Presets:
-                                </Typography>
-                                <Chip
-                                    label="23h Day Trip"
-                                    size="small"
-                                    onClick={() => handlePresetSelection('24h')}
-                                    clickable
-                                    sx={{ fontSize: '0.72rem', fontWeight: 700 }}
-                                />
-                                <Chip
-                                    label="48h 2-Day Ride"
-                                    size="small"
-                                    onClick={() => handlePresetSelection('48h')}
-                                    clickable
-                                    sx={{ fontSize: '0.72rem', fontWeight: 700 }}
-                                />
-                                <Chip
-                                    label="3-Day Coastal Tour"
-                                    size="small"
-                                    onClick={() => handlePresetSelection('weekend')}
-                                    clickable
-                                    sx={{ fontSize: '0.72rem', fontWeight: 700 }}
-                                />
-                            </Box>
-
-                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 3, flexWrap: 'wrap' }}>
-                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                                    <Typography variant="caption" sx={{ color: isDark ? '#94A3B8' : '#64748B' }}>
-                                        Duration:{' '}
-                                        <Box component="strong" sx={{ color: isDark ? '#38BDF8' : '#0F766E' }}>
-                                            {rentalDuration.label}
-                                        </Box>
-                                    </Typography>
-                                    <Typography variant="caption" sx={{ color: isDark ? '#94A3B8' : '#64748B' }}>
-                                        Delivery:{' '}
-                                        <Box component="strong" sx={{ color: totalLocationFee > 0 ? '#F59E0B' : '#10B981' }}>
-                                            {totalLocationFee > 0 ? `+₹${totalLocationFee}` : 'Free'}
-                                        </Box>
-                                    </Typography>
-                                </Box>
-
-                                <Button
-                                    variant="contained"
-                                    onClick={scrollToFleet}
-                                    endIcon={<ArrowForwardIcon />}
-                                    sx={{
-                                        px: 3,
-                                        py: 1.1,
-                                        borderRadius: 2.5,
-                                        fontWeight: 850,
-                                        fontSize: '0.92rem',
-                                        textTransform: 'none',
-                                        bgcolor: '#F59E0B',
-                                        color: '#0F172A',
-                                        '&:hover': { bgcolor: '#D97706' },
-                                        boxShadow: '0 8px 20px -4px rgba(245, 158, 11, 0.4)',
-                                    }}
-                                >
-                                    Browse Available Bikes ({filteredInventory.length}) ↓
-                                </Button>
-                            </Box>
-                        </Box>
-                        </>
-                        )}
-                    </Paper>
+                    <UnifiedServiceSearchDesktop
+                        activeBranch={branch}
+                        activeServiceSlug={serviceSlug}
+                        showServiceTabs={false}
+                        showBranchSelector={false}
+                        pickupPoints={pickupPoints}
+                        selectedPickupPointId={selectedPickupPointId}
+                        setSelectedPickupPointId={setSelectedPickupPointId}
+                        selectedReturnPointId={selectedReturnPointId}
+                        setSelectedReturnPointId={setSelectedReturnPointId}
+                        pickupDate={pickupDate}
+                        onPickupDateChange={handlePickupDateChange}
+                        returnDate={returnDate}
+                        onReturnDateChange={handleReturnDateChange}
+                        pickupTime={pickupTime}
+                        setPickupTime={setPickupTime}
+                        returnTime={returnTime}
+                        setReturnTime={setReturnTime}
+                        rentalDuration={rentalDuration}
+                        totalLocationFee={totalLocationFee}
+                        onPresetSelection={handlePresetSelection}
+                        cabTripType={cabTripType}
+                        setCabTripType={setCabTripType}
+                        cabPickupLocation={cabPickupLocation}
+                        setCabPickupLocation={setCabPickupLocation}
+                        cabDropLocation={cabDropLocation}
+                        setCabDropLocation={setCabDropLocation}
+                        cabPickupDate={cabPickupDate}
+                        setCabPickupDate={setCabPickupDate}
+                        cabPickupTime={cabPickupTime}
+                        setCabPickupTime={setCabPickupTime}
+                        searchQuery={searchQuery}
+                        setSearchQuery={setSearchQuery}
+                        onSubmit={scrollToFleet}
+                    />
                 </Box>
             </Box>
 

@@ -1,0 +1,633 @@
+import React from 'react';
+import {
+    Box,
+    Paper,
+    TextField,
+    MenuItem,
+    Button,
+    Chip,
+    Typography,
+    InputAdornment,
+} from '@mui/material';
+import LocationOnIcon from '@mui/icons-material/LocationOn';
+import NavigationIcon from '@mui/icons-material/Navigation';
+import SearchIcon from '@mui/icons-material/Search';
+import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
+import TwoWheelerIcon from '@mui/icons-material/TwoWheeler';
+import DirectionsCarIcon from '@mui/icons-material/DirectionsCar';
+import HouseIcon from '@mui/icons-material/House';
+import SailingIcon from '@mui/icons-material/Sailing';
+import ScubaDivingIcon from '@mui/icons-material/ScubaDiving';
+import HikingIcon from '@mui/icons-material/Hiking';
+import CardTravelIcon from '@mui/icons-material/CardTravel';
+
+import { useColorMode } from '../../theme/ColorModeContext';
+import { getIstDate } from '../../utils/istDate';
+
+const SERVICE_ICONS = {
+    bikes: <TwoWheelerIcon sx={{ fontSize: 17 }} />,
+    cabs: <DirectionsCarIcon sx={{ fontSize: 17 }} />,
+    homestays: <HouseIcon sx={{ fontSize: 17 }} />,
+    rooms: <HouseIcon sx={{ fontSize: 17 }} />,
+    boating: <SailingIcon sx={{ fontSize: 17 }} />,
+    scuba: <ScubaDivingIcon sx={{ fontSize: 17 }} />,
+    guide: <HikingIcon sx={{ fontSize: 17 }} />,
+    tours: <CardTravelIcon sx={{ fontSize: 17 }} />,
+};
+
+export default function UnifiedServiceSearchDesktop({
+    activeBranch = null,
+    branches = [],
+    activeServiceSlug = 'bikes',
+    onSelectService,
+    onSelectBranch,
+    showServiceTabs = false,
+    showBranchSelector = false,
+    // Bike props
+    pickupPoints = [],
+    selectedPickupPointId = '',
+    setSelectedPickupPointId,
+    selectedReturnPointId = '',
+    setSelectedReturnPointId,
+    pickupDate = '',
+    onPickupDateChange,
+    returnDate = '',
+    onReturnDateChange,
+    pickupTime = '09:00',
+    setPickupTime,
+    returnTime = '08:00',
+    setReturnTime,
+    rentalDuration = { label: '1 Day (Min)' },
+    totalLocationFee = 0,
+    onPresetSelection,
+    // Cab props
+    cabTripType = 'local',
+    setCabTripType,
+    cabPickupLocation = '',
+    setCabPickupLocation,
+    cabDropLocation = '',
+    setCabDropLocation,
+    cabPickupDate = '',
+    setCabPickupDate,
+    cabPickupTime = '09:00',
+    setCabPickupTime,
+    // Other service props
+    serviceDate = '',
+    setServiceDate,
+    serviceEndDate = '',
+    setServiceEndDate,
+    guests = '2',
+    setGuests,
+    searchQuery = '',
+    setSearchQuery,
+    // Submit
+    onSubmit,
+    ctaLabel = '',
+}) {
+    const { mode } = useColorMode();
+    const isDark = mode === 'dark';
+    const today = getIstDate(0);
+
+    const branchLabel = activeBranch?.city || activeBranch?.name || 'Honnavar';
+    const enabledServices = Array.isArray(activeBranch?.enabled_services) ? activeBranch.enabled_services : [];
+    const activeSvc = enabledServices.find((s) => s.slug === activeServiceSlug) || { slug: activeServiceSlug, label: 'Bike Rentals' };
+
+    const isBikes = activeServiceSlug === 'bikes';
+    const isCabs = activeServiceSlug === 'cabs';
+    const usesCheckOut = activeServiceSlug === 'homestays' || activeServiceSlug === 'rooms' || activeServiceSlug === 'tours';
+
+    const resolvedCta = ctaLabel || (
+        isBikes
+            ? `Search Bikes in ${branchLabel} →`
+            : isCabs
+                ? `Search Cabs in ${branchLabel} →`
+                : `Search ${activeSvc.label || 'Options'} in ${branchLabel} →`
+    );
+
+    return (
+        <Paper
+            elevation={isDark ? 8 : 4}
+            sx={{
+                borderRadius: 4,
+                overflow: 'hidden',
+                bgcolor: isDark ? '#131D2F' : '#FFFFFF',
+                border: 1,
+                borderColor: isDark ? 'rgba(255, 255, 255, 0.12)' : '#E2E8F0',
+                boxShadow: isDark
+                    ? '0 20px 40px -15px rgba(0, 0, 0, 0.5)'
+                    : '0 20px 40px -15px rgba(15, 118, 110, 0.12)',
+            }}
+        >
+            {/* Top Bar: Selectable Service Tabs (1:1 with activeBranch.enabled_services) + Explicit Branch Selector */}
+            {(showServiceTabs || showBranchSelector) && (
+                <Box
+                    sx={{
+                        px: 2.5,
+                        py: 1.5,
+                        bgcolor: isDark ? 'rgba(7, 13, 25, 0.55)' : '#F8FAFC',
+                        borderBottom: 1,
+                        borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#E2E8F0',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: 2,
+                        flexWrap: 'wrap',
+                    }}
+                >
+                    {showServiceTabs && (
+                        <Box
+                            role="tablist"
+                            aria-label="Select a service"
+                            sx={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: 0.9,
+                                overflowX: 'auto',
+                                scrollbarWidth: 'none',
+                                '&::-webkit-scrollbar': { display: 'none' },
+                                flex: 1,
+                            }}
+                        >
+                            {enabledServices.map((svc) => {
+                                const selected = svc.slug === activeServiceSlug;
+                                return (
+                                    <Button
+                                        key={svc.slug}
+                                        role="tab"
+                                        aria-selected={selected}
+                                        onClick={() => onSelectService?.(svc.slug)}
+                                        startIcon={SERVICE_ICONS[svc.slug]}
+                                        size="small"
+                                        sx={{
+                                            flexShrink: 0,
+                                            whiteSpace: 'nowrap',
+                                            borderRadius: 9999,
+                                            px: 1.75,
+                                            py: 0.75,
+                                            fontSize: '0.82rem',
+                                            fontWeight: selected ? 800 : 600,
+                                            textTransform: 'none',
+                                            bgcolor: selected
+                                                ? (isDark ? '#38BDF8' : '#0F172A')
+                                                : (isDark ? 'rgba(255, 255, 255, 0.04)' : '#FFFFFF'),
+                                            color: selected
+                                                ? (isDark ? '#0F172A' : '#FFFFFF')
+                                                : (isDark ? '#CBD5E1' : '#334155'),
+                                            border: 1,
+                                            borderColor: selected
+                                                ? (isDark ? '#38BDF8' : '#0F172A')
+                                                : (isDark ? 'rgba(255, 255, 255, 0.12)' : '#CBD5E1'),
+                                            '& .MuiButton-startIcon': {
+                                                color: selected ? (isDark ? '#0F172A' : '#F59E0B') : '#F59E0B',
+                                            },
+                                        }}
+                                    >
+                                        {svc.label}
+                                    </Button>
+                                );
+                            })}
+                        </Box>
+                    )}
+
+                    {showBranchSelector && branches.length > 0 && (
+                        <TextField
+                            select
+                            size="small"
+                            label="Branch Hub"
+                            value={activeBranch?.id || ''}
+                            onChange={(e) => {
+                                const found = branches.find((b) => String(b.id) === String(e.target.value));
+                                if (found) onSelectBranch?.(found);
+                            }}
+                            sx={{ minWidth: 215, flexShrink: 0 }}
+                            slotProps={{
+                                input: {
+                                    startAdornment: (
+                                        <InputAdornment position="start">
+                                            <LocationOnIcon sx={{ color: '#F59E0B', fontSize: 18 }} />
+                                        </InputAdornment>
+                                    ),
+                                },
+                            }}
+                        >
+                            {branches.map((b) => (
+                                <MenuItem key={b.id} value={b.id}>
+                                    {b.name || `${b.city} Hub`}
+                                </MenuItem>
+                            ))}
+                        </TextField>
+                    )}
+                </Box>
+            )}
+
+            {/* Form Body */}
+            <Box sx={{ p: 2.5 }}>
+                {isBikes ? (
+                    <>
+                        <Box
+                            sx={{
+                                display: 'grid',
+                                gridTemplateColumns: { md: 'repeat(3, 1fr)', lg: '1.45fr 1.45fr 1fr 0.9fr 1fr 0.9fr' },
+                                gap: 1.5,
+                            }}
+                        >
+                            <TextField
+                                select
+                                fullWidth
+                                size="small"
+                                label={`Pickup Point (${branchLabel})`}
+                                value={selectedPickupPointId}
+                                onChange={(e) => setSelectedPickupPointId?.(e.target.value)}
+                                slotProps={{
+                                    input: {
+                                        startAdornment: (
+                                            <InputAdornment position="start">
+                                                <LocationOnIcon sx={{ color: isDark ? '#38BDF8' : '#0F766E', fontSize: 18 }} />
+                                            </InputAdornment>
+                                        ),
+                                    },
+                                }}
+                            >
+                                {pickupPoints.map((point) => {
+                                    const pFee = Number(point.delivery_fee || point.pickup_fee || 0);
+                                    return (
+                                        <MenuItem key={point.id} value={point.id}>
+                                            <Box sx={{ display: 'flex', justifyContent: 'space-between', width: '100%', alignItems: 'center' }}>
+                                                <Typography variant="body2" sx={{ fontWeight: 600 }}>{point.name}</Typography>
+                                                <Typography variant="caption" sx={{ fontWeight: 750, color: pFee > 0 ? '#F59E0B' : '#10B981', ml: 1 }}>
+                                                    {pFee > 0 ? `+₹${pFee}` : 'Free'}
+                                                </Typography>
+                                            </Box>
+                                        </MenuItem>
+                                    );
+                                })}
+                            </TextField>
+
+                            <TextField
+                                select
+                                fullWidth
+                                size="small"
+                                label="Return Point"
+                                value={selectedReturnPointId}
+                                onChange={(e) => setSelectedReturnPointId?.(e.target.value)}
+                                slotProps={{
+                                    input: {
+                                        startAdornment: (
+                                            <InputAdornment position="start">
+                                                <LocationOnIcon sx={{ color: '#F59E0B', fontSize: 18 }} />
+                                            </InputAdornment>
+                                        ),
+                                    },
+                                }}
+                            >
+                                {pickupPoints.map((point) => {
+                                    const rFee = Number(point.return_fee || 0);
+                                    return (
+                                        <MenuItem key={point.id} value={point.id}>
+                                            <Box sx={{ display: 'flex', justifyContent: 'space-between', width: '100%', alignItems: 'center' }}>
+                                                <Typography variant="body2" sx={{ fontWeight: 600 }}>{point.name}</Typography>
+                                                <Typography variant="caption" sx={{ fontWeight: 750, color: rFee > 0 ? '#F59E0B' : '#10B981', ml: 1 }}>
+                                                    {rFee > 0 ? `+₹${rFee}` : 'Free'}
+                                                </Typography>
+                                            </Box>
+                                        </MenuItem>
+                                    );
+                                })}
+                            </TextField>
+
+                            <TextField
+                                fullWidth
+                                type="date"
+                                size="small"
+                                label="Pickup Date"
+                                value={pickupDate}
+                                onChange={(e) => onPickupDateChange?.(e.target.value)}
+                                slotProps={{ htmlInput: { min: today }, inputLabel: { shrink: true } }}
+                            />
+
+                            <TextField
+                                fullWidth
+                                type="time"
+                                size="small"
+                                label="Pickup Time"
+                                value={pickupTime}
+                                onChange={(e) => setPickupTime?.(e.target.value)}
+                                slotProps={{ inputLabel: { shrink: true } }}
+                            />
+
+                            <TextField
+                                fullWidth
+                                type="date"
+                                size="small"
+                                label="Return Date"
+                                value={returnDate}
+                                onChange={(e) => onReturnDateChange?.(e.target.value)}
+                                slotProps={{ htmlInput: { min: pickupDate || today }, inputLabel: { shrink: true } }}
+                            />
+
+                            <TextField
+                                fullWidth
+                                type="time"
+                                size="small"
+                                label="Return Time"
+                                value={returnTime}
+                                onChange={(e) => setReturnTime?.(e.target.value)}
+                                slotProps={{ inputLabel: { shrink: true } }}
+                            />
+                        </Box>
+
+                        <Box
+                            sx={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'space-between',
+                                flexWrap: 'wrap',
+                                gap: 2,
+                                mt: 2,
+                                pt: 2,
+                                borderTop: 1,
+                                borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#F1F5F9',
+                            }}
+                        >
+                            {onPresetSelection ? (
+                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
+                                    <Typography variant="caption" sx={{ fontWeight: 750, color: isDark ? '#94A3B8' : '#64748B' }}>
+                                        Presets:
+                                    </Typography>
+                                    <Chip label="23h Day Trip" size="small" onClick={() => onPresetSelection('24h')} clickable sx={{ fontSize: '0.72rem', fontWeight: 700 }} />
+                                    <Chip label="48h 2-Day Ride" size="small" onClick={() => onPresetSelection('48h')} clickable sx={{ fontSize: '0.72rem', fontWeight: 700 }} />
+                                    <Chip label="3-Day Coastal Tour" size="small" onClick={() => onPresetSelection('weekend')} clickable sx={{ fontSize: '0.72rem', fontWeight: 700 }} />
+                                </Box>
+                            ) : <Box />}
+
+                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 3, flexWrap: 'wrap' }}>
+                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                                    <Typography variant="caption" sx={{ color: isDark ? '#94A3B8' : '#64748B' }}>
+                                        Duration:{' '}
+                                        <Box component="strong" sx={{ color: isDark ? '#38BDF8' : '#0F766E' }}>
+                                            {rentalDuration.label}
+                                        </Box>
+                                    </Typography>
+                                    <Typography variant="caption" sx={{ color: isDark ? '#94A3B8' : '#64748B' }}>
+                                        Delivery:{' '}
+                                        <Box component="strong" sx={{ color: totalLocationFee > 0 ? '#F59E0B' : '#10B981' }}>
+                                            {totalLocationFee > 0 ? `+₹${totalLocationFee}` : 'Free'}
+                                        </Box>
+                                    </Typography>
+                                </Box>
+
+                                <Button
+                                    variant="contained"
+                                    onClick={onSubmit}
+                                    endIcon={<ArrowForwardIcon />}
+                                    sx={{
+                                        px: 3,
+                                        py: 1.1,
+                                        borderRadius: 2.5,
+                                        fontWeight: 850,
+                                        fontSize: '0.92rem',
+                                        textTransform: 'none',
+                                        bgcolor: '#F59E0B',
+                                        color: '#0F172A',
+                                        '&:hover': { bgcolor: '#D97706' },
+                                        boxShadow: '0 8px 20px -4px rgba(245, 158, 11, 0.4)',
+                                    }}
+                                >
+                                    {resolvedCta}
+                                </Button>
+                            </Box>
+                        </Box>
+                    </>
+                ) : isCabs ? (
+                    <>
+                        <Box
+                            sx={{
+                                display: 'grid',
+                                gridTemplateColumns: { md: 'repeat(3, 1fr)', lg: '1.15fr 1.35fr 1.45fr 0.95fr 0.85fr' },
+                                gap: 1.5,
+                            }}
+                        >
+                            <TextField
+                                select
+                                fullWidth
+                                size="small"
+                                label="Trip Type"
+                                value={cabTripType}
+                                onChange={(e) => setCabTripType?.(e.target.value)}
+                            >
+                                <MenuItem value="local">Local / Point-to-Point</MenuItem>
+                                <MenuItem value="transfer">Railway / Airport Transfer</MenuItem>
+                                <MenuItem value="outstation">Outstation</MenuItem>
+                            </TextField>
+
+                            <TextField
+                                fullWidth
+                                size="small"
+                                label="Pickup Location"
+                                value={cabPickupLocation}
+                                onChange={(e) => setCabPickupLocation?.(e.target.value)}
+                                placeholder={`${branchLabel} Hub / Railway Station`}
+                                slotProps={{
+                                    input: {
+                                        startAdornment: (
+                                            <InputAdornment position="start">
+                                                <LocationOnIcon sx={{ color: isDark ? '#38BDF8' : '#0F766E', fontSize: 18 }} />
+                                            </InputAdornment>
+                                        ),
+                                    },
+                                }}
+                            />
+
+                            <TextField
+                                fullWidth
+                                size="small"
+                                label="Drop Location / Destination"
+                                value={cabDropLocation}
+                                onChange={(e) => setCabDropLocation?.(e.target.value)}
+                                placeholder="e.g. Gokarna, Murudeshwar, Goa Airport"
+                                slotProps={{
+                                    input: {
+                                        startAdornment: (
+                                            <InputAdornment position="start">
+                                                <NavigationIcon sx={{ color: '#F59E0B', fontSize: 18 }} />
+                                            </InputAdornment>
+                                        ),
+                                    },
+                                }}
+                            />
+
+                            <TextField
+                                fullWidth
+                                type="date"
+                                size="small"
+                                label="Pickup Date"
+                                value={cabPickupDate}
+                                onChange={(e) => setCabPickupDate?.(e.target.value || today)}
+                                slotProps={{ htmlInput: { min: today }, inputLabel: { shrink: true } }}
+                            />
+
+                            <TextField
+                                fullWidth
+                                type="time"
+                                size="small"
+                                label="Pickup Time"
+                                value={cabPickupTime}
+                                onChange={(e) => setCabPickupTime?.(e.target.value)}
+                                slotProps={{ inputLabel: { shrink: true } }}
+                            />
+                        </Box>
+
+                        <Box
+                            sx={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'space-between',
+                                flexWrap: 'wrap',
+                                gap: 2,
+                                mt: 2,
+                                pt: 2,
+                                borderTop: 1,
+                                borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#F1F5F9',
+                            }}
+                        >
+                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
+                                <Typography variant="caption" sx={{ fontWeight: 750, color: isDark ? '#94A3B8' : '#64748B' }}>
+                                    Quick Trip:
+                                </Typography>
+                                <Chip
+                                    label="Railway Station Transfer"
+                                    size="small"
+                                    onClick={() => {
+                                        setCabTripType?.('transfer');
+                                        setCabPickupLocation?.(`${branchLabel} Railway Station`);
+                                    }}
+                                    clickable
+                                    sx={{ fontSize: '0.72rem', fontWeight: 700 }}
+                                />
+                                <Chip
+                                    label="Gokarna / Murudeshwar Day Trip"
+                                    size="small"
+                                    onClick={() => {
+                                        setCabTripType?.('outstation');
+                                        setCabDropLocation?.('Gokarna & Murudeshwar');
+                                    }}
+                                    clickable
+                                    sx={{ fontSize: '0.72rem', fontWeight: 700 }}
+                                />
+                                <Chip
+                                    label="Airport Drop (IXE / GOI)"
+                                    size="small"
+                                    onClick={() => {
+                                        setCabTripType?.('transfer');
+                                        setCabDropLocation?.('Mangalore / Goa Airport');
+                                    }}
+                                    clickable
+                                    sx={{ fontSize: '0.72rem', fontWeight: 700 }}
+                                />
+                            </Box>
+
+                            <Button
+                                variant="contained"
+                                onClick={onSubmit}
+                                endIcon={<ArrowForwardIcon />}
+                                sx={{
+                                    px: 3,
+                                    py: 1.1,
+                                    borderRadius: 2.5,
+                                    fontWeight: 850,
+                                    fontSize: '0.92rem',
+                                    textTransform: 'none',
+                                    bgcolor: '#F59E0B',
+                                    color: '#0F172A',
+                                    '&:hover': { bgcolor: '#D97706' },
+                                    boxShadow: '0 8px 20px -4px rgba(245, 158, 11, 0.4)',
+                                }}
+                            >
+                                {resolvedCta}
+                            </Button>
+                        </Box>
+                    </>
+                ) : (
+                    <Box
+                        sx={{
+                            display: 'grid',
+                            gridTemplateColumns: usesCheckOut
+                                ? { md: '1.4fr 1fr 1fr 0.8fr auto' }
+                                : { md: '1.5fr 1fr 0.9fr auto' },
+                            gap: 1.5,
+                            alignItems: 'center',
+                        }}
+                    >
+                        <TextField
+                            fullWidth
+                            size="small"
+                            placeholder={`Search ${activeSvc.label || 'packages'} in ${branchLabel}...`}
+                            value={searchQuery}
+                            onChange={(e) => setSearchQuery?.(e.target.value)}
+                            slotProps={{
+                                input: {
+                                    startAdornment: (
+                                        <InputAdornment position="start">
+                                            <SearchIcon sx={{ color: isDark ? '#94A3B8' : '#64748B', fontSize: 18 }} />
+                                        </InputAdornment>
+                                    ),
+                                },
+                            }}
+                        />
+                        <TextField
+                            fullWidth
+                            type="date"
+                            size="small"
+                            label={usesCheckOut ? 'Check-In' : 'Preferred Date'}
+                            value={serviceDate || today}
+                            onChange={(e) => setServiceDate?.(e.target.value || today)}
+                            slotProps={{ htmlInput: { min: today }, inputLabel: { shrink: true } }}
+                        />
+                        {usesCheckOut && (
+                            <TextField
+                                fullWidth
+                                type="date"
+                                size="small"
+                                label="Check-Out"
+                                value={serviceEndDate || today}
+                                onChange={(e) => setServiceEndDate?.(e.target.value || serviceDate || today)}
+                                slotProps={{ htmlInput: { min: serviceDate || today }, inputLabel: { shrink: true } }}
+                            />
+                        )}
+                        <TextField
+                            select
+                            fullWidth
+                            size="small"
+                            label="Guests"
+                            value={guests}
+                            onChange={(e) => setGuests?.(e.target.value)}
+                        >
+                            {['1', '2', '3', '4', '6', '8', '12'].map((n) => (
+                                <MenuItem key={n} value={n}>{n} {n === '1' ? 'Guest' : 'Guests'}</MenuItem>
+                            ))}
+                        </TextField>
+                        <Button
+                            variant="contained"
+                            onClick={onSubmit}
+                            endIcon={<ArrowForwardIcon />}
+                            sx={{
+                                px: 3,
+                                py: 1.1,
+                                borderRadius: 2.5,
+                                fontWeight: 850,
+                                fontSize: '0.92rem',
+                                textTransform: 'none',
+                                bgcolor: '#F59E0B',
+                                color: '#0F172A',
+                                whiteSpace: 'nowrap',
+                                '&:hover': { bgcolor: '#D97706' },
+                            }}
+                        >
+                            {resolvedCta}
+                        </Button>
+                    </Box>
+                )}
+            </Box>
+        </Paper>
+    );
+}

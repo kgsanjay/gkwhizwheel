@@ -1,36 +1,15 @@
-import React, { useState, useMemo, useEffect, useRef } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { Link, router } from '@inertiajs/react';
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import CheckIcon from '@mui/icons-material/Check';
-import LocationOnIcon from '@mui/icons-material/LocationOn';
 import PhoneIcon from '@mui/icons-material/Phone';
 import WhatsAppIcon from '@mui/icons-material/WhatsApp';
 import DirectionsIcon from '@mui/icons-material/Directions';
-import TwoWheelerIcon from '@mui/icons-material/TwoWheeler';
-import DirectionsCarIcon from '@mui/icons-material/DirectionsCar';
-import HouseIcon from '@mui/icons-material/House';
-import SailingIcon from '@mui/icons-material/Sailing';
-import ScubaDivingIcon from '@mui/icons-material/ScubaDiving';
-import HikingIcon from '@mui/icons-material/Hiking';
-import CardTravelIcon from '@mui/icons-material/CardTravel';
-import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 
 import MobileAppLayout from '../Layouts/MobileAppLayout';
 import PageHead from '../Components/SEO/PageHead';
+import UnifiedServiceSearchMobile from '../Components/Search/UnifiedServiceSearchMobile';
 import { useColorMode } from '../theme/ColorModeContext';
 import { getIstDate } from '../utils/istDate';
 import { getServicePlaceholder } from '../utils/placeholder';
-
-const SERVICE_ICONS = {
-    bikes: <TwoWheelerIcon sx={{ fontSize: 16 }} />,
-    cabs: <DirectionsCarIcon sx={{ fontSize: 16 }} />,
-    homestays: <HouseIcon sx={{ fontSize: 16 }} />,
-    rooms: <HouseIcon sx={{ fontSize: 16 }} />,
-    boating: <SailingIcon sx={{ fontSize: 16 }} />,
-    scuba: <ScubaDivingIcon sx={{ fontSize: 16 }} />,
-    guide: <HikingIcon sx={{ fontSize: 16 }} />,
-    tours: <CardTravelIcon sx={{ fontSize: 16 }} />,
-};
 
 export default function WelcomeMobile({
     activeBranch = null,
@@ -68,6 +47,7 @@ export default function WelcomeMobile({
         [pickupPoints, activeBranch?.id]
     );
     const [pickupPointId, setPickupPointId] = useState(branchPickupPoints[0]?.id || '');
+    const [returnPointId, setReturnPointId] = useState(branchPickupPoints[0]?.id || '');
     const [pickupDate, setPickupDate] = useState(filters.start_date || today);
     const [returnDate, setReturnDate] = useState(filters.end_date || tomorrow);
     const [pickupTime, setPickupTime] = useState(filters.pickup_time || '09:00');
@@ -75,41 +55,57 @@ export default function WelcomeMobile({
 
     useEffect(() => {
         setPickupPointId(branchPickupPoints[0]?.id || '');
+        setReturnPointId(branchPickupPoints[0]?.id || '');
     }, [branchPickupPoints]);
 
     const [cabTripType, setCabTripType] = useState('local');
-    const [cabDrop, setCabDrop] = useState('');
-    const [cabDate, setCabDate] = useState(today);
-    const [serviceDate, setServiceDate] = useState(today);
-    const [guests, setGuests] = useState('2');
-
-    // Anchored bottom-opening dropdown state
-    const [openDropdown, setOpenDropdown] = useState(null);
-    const dropdownRef = useRef(null);
+    const [cabPickupLocation, setCabPickupLocation] = useState(`${branchLabel} Hub`);
+    const [cabDropLocation, setCabDropLocation] = useState('');
+    const [cabPickupDate, setCabPickupDate] = useState(today);
+    const [cabPickupTime, setCabPickupTime] = useState('09:00');
 
     useEffect(() => {
-        if (!openDropdown) return undefined;
-        const onPointerDown = (e) => {
-            if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
-                setOpenDropdown(null);
-            }
-        };
-        const onKeyDown = (e) => {
-            if (e.key === 'Escape') setOpenDropdown(null);
-        };
-        document.addEventListener('mousedown', onPointerDown);
-        document.addEventListener('touchstart', onPointerDown);
-        document.addEventListener('keydown', onKeyDown);
-        return () => {
-            document.removeEventListener('mousedown', onPointerDown);
-            document.removeEventListener('touchstart', onPointerDown);
-            document.removeEventListener('keydown', onKeyDown);
-        };
-    }, [openDropdown]);
+        setCabPickupLocation(`${branchLabel} Hub`);
+    }, [branchLabel]);
+
+    const [serviceDate, setServiceDate] = useState(today);
+    const [serviceEndDate, setServiceEndDate] = useState(tomorrow);
+    const [guests, setGuests] = useState('2');
+    const [searchQuery, setSearchQuery] = useState('');
+
+    const handlePickupDateChange = (nextDate) => {
+        if (!nextDate) return;
+        const clamped = nextDate < today ? today : nextDate;
+        setPickupDate(clamped);
+        if (!returnDate || returnDate < clamped) {
+            setReturnDate(clamped);
+        }
+    };
+
+    const handleReturnDateChange = (nextDate) => {
+        if (!nextDate) return;
+        const minReturn = pickupDate || today;
+        setReturnDate(nextDate < minReturn ? minReturn : nextDate);
+    };
+
+    const rentalDuration = useMemo(() => {
+        const start = new Date(`${pickupDate}T${pickupTime}`);
+        const end = new Date(`${returnDate}T${returnTime}`);
+        const diffMs = end - start;
+        if (diffMs <= 0) return { label: '1 Day (Min)' };
+        const hours = Math.ceil(diffMs / 3600000);
+        const days = Math.max(1, Math.ceil(hours / 24));
+        return { label: `${days} Day${days > 1 ? 's' : ''} (${hours}h)` };
+    }, [pickupDate, returnDate, pickupTime, returnTime]);
+
+    const totalLocationFee = useMemo(() => {
+        const p = branchPickupPoints.find((pt) => String(pt.id) === String(pickupPointId));
+        const r = branchPickupPoints.find((pt) => String(pt.id) === String(returnPointId));
+        return Number(p?.delivery_fee || p?.pickup_fee || 0) + Number(r?.return_fee || 0);
+    }, [branchPickupPoints, pickupPointId, returnPointId]);
 
     const handleBranchSwitch = (targetBranch) => {
         if (!targetBranch || targetBranch.slug === branchSlug) return;
-        setOpenDropdown(null);
         router.get('/', {
             branch: targetBranch.slug,
             start_date: pickupDate || today,
@@ -123,7 +119,7 @@ export default function WelcomeMobile({
         });
     };
 
-    const handleCheckAvailability = () => {
+    const handleSearchSubmit = () => {
         if (activeTab === 'bikes') {
             router.get('/', {
                 branch: branchSlug,
@@ -144,16 +140,9 @@ export default function WelcomeMobile({
         document.getElementById('mobile-live-fleet')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     };
 
-    const selectedPickupPoint = branchPickupPoints.find((p) => String(p.id) === String(pickupPointId)) || branchPickupPoints[0];
     const whatsappDigits = (activeBranch?.whatsapp_number || activeBranch?.whatsapp || activeBranch?.phone || '918660989586').replace(/\D/g, '');
     const mapsUrl = activeBranch?.google_maps_url
         || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${activeBranch?.name || branchLabel} ${activeBranch?.address_line || ''}`)}`;
-
-    const cabTripOptions = [
-        { value: 'local', label: 'Local / Point-to-Point' },
-        { value: 'transfer', label: 'Railway / Airport Transfer' },
-        { value: 'outstation', label: 'Outstation' },
-    ];
 
     const matchingServiceItems = useMemo(() => {
         if (activeTab === 'bikes') return [];
@@ -171,15 +160,11 @@ export default function WelcomeMobile({
             return_time: returnTime,
         });
         if (pickupPointId) params.set('pickup_point_id', String(pickupPointId));
+        if (returnPointId) params.set('return_point_id', String(returnPointId));
         return `/services/bikes/models/${bike.id}/${bike.slug}?${params.toString()}`;
     };
 
     const surfaceBg = isDark ? 'bg-[#131D2F] border-white/10 text-slate-100' : 'bg-white border-slate-200 text-slate-900';
-    const inputStyle = {
-        backgroundColor: isDark ? '#0B1120' : '#F8FAFC',
-        borderColor: isDark ? 'rgba(255,255,255,0.14)' : '#CBD5E1',
-        color: isDark ? '#F8FAFC' : '#0F172A',
-    };
 
     return (
         <MobileAppLayout fullWidth compactMobileFooter>
@@ -188,262 +173,58 @@ export default function WelcomeMobile({
                 description={`Book verified ${services.map((s) => s.label).join(', ')} in ${branchLabel} with instant QR pass.`}
             />
 
-            {/* COMPACT HERO + SEARCH BAR WITH EXPLICIT BRANCH SELECTOR */}
+            {/* COMPACT HERO + SHARED UNIFIED SERVICE SEARCH */}
             <section className={`px-3.5 pt-3 pb-4 border-b ${isDark ? 'bg-[#0B1120] border-white/10' : 'bg-slate-50 border-slate-200'}`}>
                 <h1 className={`text-[21px] font-extrabold tracking-tight leading-snug ${isDark ? 'text-slate-50' : 'text-slate-900'}`}>
                     Explore {branchLabel} on Your Terms
                 </h1>
-                <p className={`text-xs mt-1 ${isDark ? 'text-emerald-400' : 'text-emerald-700'} font-semibold`}>
+                <p className={`text-xs mt-1 mb-3 ${isDark ? 'text-emerald-400' : 'text-emerald-700'} font-semibold`}>
                     ✓ Instant QR Pass · ✓ Original DL at Hub · ✓ Incl. All Taxes
                 </p>
 
-                {services.length > 0 && (
-                    <div ref={dropdownRef} className={`mt-3 p-3.5 rounded-2xl border shadow-sm ${surfaceBg}`}>
-                        {/* Service Tabs (1:1 with activeBranch.enabled_services) */}
-                        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2.5 mb-2.5 border-b border-slate-200/60">
-                            {services.map((svc) => {
-                                const selected = activeTab === svc.slug;
-                                return (
-                                    <button
-                                        key={svc.slug}
-                                        type="button"
-                                        onClick={() => {
-                                            setActiveTab(svc.slug);
-                                            setOpenDropdown(null);
-                                        }}
-                                        className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border ${
-                                            selected
-                                                ? 'bg-amber-400 text-slate-950 border-amber-400'
-                                                : (isDark ? 'bg-[#0B1120] text-slate-300 border-white/10' : 'bg-slate-50 text-slate-700 border-slate-200')
-                                        }`}
-                                    >
-                                        {SERVICE_ICONS[svc.slug]}
-                                        <span>{svc.label}</span>
-                                    </button>
-                                );
-                            })}
-                        </div>
-
-                        {/* Field 1: Explicit Branch Selector */}
-                        <div className="relative w-full mb-2.5">
-                            <label className={`block text-[11px] font-bold mb-1 ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
-                                Branch
-                            </label>
-                            <button
-                                type="button"
-                                onClick={() => setOpenDropdown(openDropdown === 'branch' ? null : 'branch')}
-                                className="w-full h-11 px-3 rounded-xl border text-base font-medium flex items-center justify-between gap-2 text-left"
-                                style={inputStyle}
-                            >
-                                <span className="truncate flex items-center gap-1.5">
-                                    <LocationOnIcon sx={{ fontSize: 17, color: '#F59E0B' }} />
-                                    {activeBranch?.name || `${branchLabel} Hub`}
-                                </span>
-                                <ExpandMoreIcon sx={{ fontSize: 18, transform: openDropdown === 'branch' ? 'rotate(180deg)' : 'none' }} />
-                            </button>
-                            {openDropdown === 'branch' && (
-                                <div className={`absolute top-full left-0 right-0 mt-1.5 z-50 rounded-xl border shadow-xl ${isDark ? 'bg-slate-900 border-slate-700' : 'bg-white border-slate-200'}`}>
-                                    {branches.map((b) => (
-                                        <button
-                                            key={b.id || b.slug}
-                                            type="button"
-                                            onClick={() => handleBranchSwitch(b)}
-                                            className={`w-full min-h-[44px] px-3 py-2 flex items-center justify-between text-left text-sm border-b last:border-b-0 ${isDark ? 'border-slate-800 text-slate-100' : 'border-slate-100 text-slate-900'}`}
-                                        >
-                                            <span>{b.name || `${b.city} Hub`}</span>
-                                            {b.slug === branchSlug && <CheckIcon sx={{ fontSize: 16, color: '#0F766E' }} />}
-                                        </button>
-                                    ))}
-                                </div>
-                            )}
-                        </div>
-
-                        {activeTab === 'bikes' ? (
-                            <div className="flex flex-col gap-2.5">
-                                <div className="relative w-full">
-                                    <label className={`block text-[11px] font-bold mb-1 ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
-                                        Pickup Hub / Point
-                                    </label>
-                                    <button
-                                        type="button"
-                                        onClick={() => setOpenDropdown(openDropdown === 'pickup' ? null : 'pickup')}
-                                        className="w-full h-11 px-3 rounded-xl border text-base font-medium flex items-center justify-between gap-2 text-left"
-                                        style={inputStyle}
-                                    >
-                                        <span className="truncate">{selectedPickupPoint?.name || activeBranch?.name || `${branchLabel} Hub`}</span>
-                                        <ExpandMoreIcon sx={{ fontSize: 18, transform: openDropdown === 'pickup' ? 'rotate(180deg)' : 'none' }} />
-                                    </button>
-                                    {openDropdown === 'pickup' && branchPickupPoints.length > 0 && (
-                                        <div className={`absolute top-full left-0 right-0 mt-1.5 z-50 max-h-56 overflow-y-auto rounded-xl border shadow-xl ${isDark ? 'bg-slate-900 border-slate-700' : 'bg-white border-slate-200'}`}>
-                                            {branchPickupPoints.map((pt) => (
-                                                <button
-                                                    key={pt.id}
-                                                    type="button"
-                                                    onClick={() => {
-                                                        setPickupPointId(pt.id);
-                                                        setOpenDropdown(null);
-                                                    }}
-                                                    className={`w-full min-h-[44px] px-3 py-2 flex items-center justify-between text-left text-sm border-b last:border-b-0 ${isDark ? 'border-slate-800 text-slate-100' : 'border-slate-100 text-slate-900'}`}
-                                                >
-                                                    <span className="truncate">{pt.name}</span>
-                                                    {String(pt.id) === String(pickupPointId) && <CheckIcon sx={{ fontSize: 16, color: '#0F766E' }} />}
-                                                </button>
-                                            ))}
-                                        </div>
-                                    )}
-                                </div>
-
-                                <div className="grid grid-cols-2 gap-2">
-                                    <div className="min-w-0">
-                                        <label className={`block text-[11px] font-bold mb-1 ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
-                                            Pickup Date
-                                        </label>
-                                        <input
-                                            type="date"
-                                            value={pickupDate}
-                                            min={today}
-                                            onChange={(e) => setPickupDate(e.target.value || today)}
-                                            className="w-full h-11 px-2.5 rounded-xl border text-base font-medium outline-none"
-                                            style={inputStyle}
-                                        />
-                                    </div>
-                                    <div className="min-w-0">
-                                        <label className={`block text-[11px] font-bold mb-1 ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
-                                            Pickup Time
-                                        </label>
-                                        <input
-                                            type="time"
-                                            value={pickupTime}
-                                            onChange={(e) => setPickupTime(e.target.value)}
-                                            className="w-full h-11 px-2.5 rounded-xl border text-base font-medium outline-none"
-                                            style={inputStyle}
-                                        />
-                                    </div>
-                                </div>
-
-                                <div className="grid grid-cols-2 gap-2">
-                                    <div className="min-w-0">
-                                        <label className={`block text-[11px] font-bold mb-1 ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
-                                            Return Date
-                                        </label>
-                                        <input
-                                            type="date"
-                                            value={returnDate}
-                                            min={pickupDate || today}
-                                            onChange={(e) => setReturnDate(e.target.value || pickupDate)}
-                                            className="w-full h-11 px-2.5 rounded-xl border text-base font-medium outline-none"
-                                            style={inputStyle}
-                                        />
-                                    </div>
-                                    <div className="min-w-0">
-                                        <label className={`block text-[11px] font-bold mb-1 ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
-                                            Return Time
-                                        </label>
-                                        <input
-                                            type="time"
-                                            value={returnTime}
-                                            onChange={(e) => setReturnTime(e.target.value)}
-                                            className="w-full h-11 px-2.5 rounded-xl border text-base font-medium outline-none"
-                                            style={inputStyle}
-                                        />
-                                    </div>
-                                </div>
-                            </div>
-                        ) : activeTab === 'cabs' ? (
-                            <div className="flex flex-col gap-2.5">
-                                <div className="relative w-full">
-                                    <label className={`block text-[11px] font-bold mb-1 ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
-                                        Trip Type
-                                    </label>
-                                    <button
-                                        type="button"
-                                        onClick={() => setOpenDropdown(openDropdown === 'cabTrip' ? null : 'cabTrip')}
-                                        className="w-full h-11 px-3 rounded-xl border text-base font-medium flex items-center justify-between gap-2 text-left"
-                                        style={inputStyle}
-                                    >
-                                        <span className="truncate">{cabTripOptions.find((o) => o.value === cabTripType)?.label}</span>
-                                        <ExpandMoreIcon sx={{ fontSize: 18, transform: openDropdown === 'cabTrip' ? 'rotate(180deg)' : 'none' }} />
-                                    </button>
-                                    {openDropdown === 'cabTrip' && (
-                                        <div className={`absolute top-full left-0 right-0 mt-1.5 z-50 rounded-xl border shadow-xl ${isDark ? 'bg-slate-900 border-slate-700' : 'bg-white border-slate-200'}`}>
-                                            {cabTripOptions.map((opt) => (
-                                                <button
-                                                    key={opt.value}
-                                                    type="button"
-                                                    onClick={() => {
-                                                        setCabTripType(opt.value);
-                                                        setOpenDropdown(null);
-                                                    }}
-                                                    className={`w-full min-h-[44px] px-3 py-2 flex items-center justify-between text-left text-sm border-b last:border-b-0 ${isDark ? 'border-slate-800 text-slate-100' : 'border-slate-100 text-slate-900'}`}
-                                                >
-                                                    <span>{opt.label}</span>
-                                                    {opt.value === cabTripType && <CheckIcon sx={{ fontSize: 16, color: '#0F766E' }} />}
-                                                </button>
-                                            ))}
-                                        </div>
-                                    )}
-                                </div>
-
-                                <input
-                                    type="text"
-                                    value={cabDrop}
-                                    onChange={(e) => setCabDrop(e.target.value)}
-                                    placeholder="Drop destination (e.g. Gokarna, Airport)"
-                                    className="w-full h-11 px-3 rounded-xl border text-base font-medium outline-none"
-                                    style={inputStyle}
-                                />
-
-                                <input
-                                    type="date"
-                                    value={cabDate}
-                                    min={today}
-                                    onChange={(e) => setCabDate(e.target.value || today)}
-                                    className="w-full h-11 px-3 rounded-xl border text-base font-medium outline-none"
-                                    style={inputStyle}
-                                />
-                            </div>
-                        ) : (
-                            <div className="grid grid-cols-2 gap-2">
-                                <div className="min-w-0">
-                                    <label className={`block text-[11px] font-bold mb-1 ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
-                                        Preferred Date
-                                    </label>
-                                    <input
-                                        type="date"
-                                        value={serviceDate}
-                                        min={today}
-                                        onChange={(e) => setServiceDate(e.target.value || today)}
-                                        className="w-full h-11 px-2.5 rounded-xl border text-base font-medium outline-none"
-                                        style={inputStyle}
-                                    />
-                                </div>
-                                <div className="min-w-0">
-                                    <label className={`block text-[11px] font-bold mb-1 ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
-                                        Guests
-                                    </label>
-                                    <input
-                                        type="number"
-                                        min="1"
-                                        max="20"
-                                        value={guests}
-                                        onChange={(e) => setGuests(e.target.value)}
-                                        className="w-full h-11 px-3 rounded-xl border text-base font-medium outline-none"
-                                        style={inputStyle}
-                                    />
-                                </div>
-                            </div>
-                        )}
-
-                        <button
-                            type="button"
-                            onClick={handleCheckAvailability}
-                            className="mt-3 w-full h-11 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-extrabold text-sm flex items-center justify-center gap-1.5"
-                        >
-                            <span>{activeTab === 'bikes' ? 'Check Availability' : `View ${services.find((s) => s.slug === activeTab)?.label || 'Options'}`}</span>
-                            <ArrowForwardIcon sx={{ fontSize: 17 }} />
-                        </button>
-                    </div>
-                )}
+                <UnifiedServiceSearchMobile
+                    activeBranch={activeBranch}
+                    branches={branches}
+                    activeServiceSlug={activeTab}
+                    onSelectService={(slug) => setActiveTab(slug)}
+                    onSelectBranch={handleBranchSwitch}
+                    showServiceTabs={true}
+                    showBranchSelector={true}
+                    pickupPoints={branchPickupPoints}
+                    selectedPickupPointId={pickupPointId}
+                    setSelectedPickupPointId={setPickupPointId}
+                    selectedReturnPointId={returnPointId}
+                    setSelectedReturnPointId={setReturnPointId}
+                    pickupDate={pickupDate}
+                    onPickupDateChange={handlePickupDateChange}
+                    returnDate={returnDate}
+                    onReturnDateChange={handleReturnDateChange}
+                    pickupTime={pickupTime}
+                    setPickupTime={setPickupTime}
+                    returnTime={returnTime}
+                    setReturnTime={setReturnTime}
+                    rentalDuration={rentalDuration}
+                    totalLocationFee={totalLocationFee}
+                    cabTripType={cabTripType}
+                    setCabTripType={setCabTripType}
+                    cabPickupLocation={cabPickupLocation}
+                    setCabPickupLocation={setCabPickupLocation}
+                    cabDropLocation={cabDropLocation}
+                    setCabDropLocation={setCabDropLocation}
+                    cabPickupDate={cabPickupDate}
+                    setCabPickupDate={setCabPickupDate}
+                    cabPickupTime={cabPickupTime}
+                    setCabPickupTime={setCabPickupTime}
+                    serviceDate={serviceDate}
+                    setServiceDate={setServiceDate}
+                    serviceEndDate={serviceEndDate}
+                    setServiceEndDate={setServiceEndDate}
+                    guests={guests}
+                    setGuests={setGuests}
+                    searchQuery={searchQuery}
+                    setSearchQuery={setSearchQuery}
+                    onSubmit={handleSearchSubmit}
+                />
             </section>
 
             {/* UNIFIED LIVE FLEET / SERVICE RESULTS */}
