@@ -366,9 +366,15 @@ export default function Welcome({
 
     const [searchStore, setSearchStore] = useState(() => activeBranchId);
     const [searchCategory, setSearchCategory] = useState('');
-    const [activeBookingTab, setActiveBookingTab] = useState('two_wheelers');
+    const [activeBookingTab, setActiveBookingTab] = useState('bikes');
     const [selectedServiceOption, setSelectedServiceOption] = useState('');
-    const [guestCount, setGuestCount] = useState('2 Guests');
+    const [guestCount, setGuestCount] = useState('2');
+    const [stayType, setStayType] = useState('all');
+    const [timeSlot, setTimeSlot] = useState('morning');
+    const [cabTripType, setCabTripType] = useState('local');
+    const [cabDrop, setCabDrop] = useState('');
+    const [pickupTime, setPickupTime] = useState('09:00');
+    const [returnTime, setReturnTime] = useState('08:00');
     const [startDate, setStartDate] = useState(today);
     const [endDate, setEndDate] = useState(dayAfter);
     const [currentSlide, setCurrentSlide] = useState(0);
@@ -413,10 +419,11 @@ export default function Welcome({
     const visibleQuickBookServices = QUICK_BOOK_SERVICES.filter((svc) => activeBranchServices.includes(svc.id));
 
     useEffect(() => {
-        if (visibleQuickBookServices.length > 0 && !visibleQuickBookServices.some((s) => s.id === activeBookingTab)) {
-            setActiveBookingTab(visibleQuickBookServices[0].id);
+        const enabledSlugs = (serverActiveBranch?.enabled_services || activeBranch?.enabled_services || []).map((s) => s.slug);
+        if (enabledSlugs.length > 0 && !enabledSlugs.includes(activeBookingTab)) {
+            setActiveBookingTab(enabledSlugs[0]);
         }
-    }, [activeBranchId, visibleQuickBookServices]);
+    }, [serverActiveBranch?.id, activeBranchId]);
 
     useEffect(() => {
         if (isPaused) return;
@@ -931,6 +938,10 @@ export default function Welcome({
                                                     onClick={() => {
                                                         setCurrentSlide(idx);
                                                         setIsPaused(true);
+                                                        const enabledSlugs = (serverActiveBranch?.enabled_services || []).map((s) => s.slug);
+                                                        if (enabledSlugs.includes(slide.id)) {
+                                                            setActiveBookingTab(slide.id);
+                                                        }
                                                     }}
                                                     sx={{
                                                         fontWeight: isSelected ? 800 : 600,
@@ -1311,6 +1322,8 @@ export default function Welcome({
                             branch: effectiveBranchSlug,
                             start_date: startDate || today,
                             end_date: endDate || startDate || today,
+                            pickup_time: pickupTime,
+                            return_time: returnTime,
                         }, {
                             preserveScroll: true,
                             preserveState: true,
@@ -1321,7 +1334,33 @@ export default function Welcome({
                         });
                         return;
                     }
-                    document.getElementById('live-fleet-catalog')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    if (resolvedSlug === 'cabs') {
+                        const params = new URLSearchParams({
+                            trip_type: cabTripType,
+                            pickup: `${effectiveBranch?.city || 'Honnavar'} Hub`,
+                            date: startDate || today,
+                            time: pickupTime,
+                        });
+                        if (cabDrop) params.set('drop', cabDrop);
+                        router.visit(`/${effectiveBranchSlug}/services/cabs?${params.toString()}`);
+                        return;
+                    }
+                    if (resolvedSlug === 'homestays' || resolvedSlug === 'rooms') {
+                        const params = new URLSearchParams({
+                            check_in: startDate || today,
+                            check_out: endDate || startDate || today,
+                            guests: guestCount || '2',
+                            stay_type: stayType || 'all',
+                        });
+                        router.visit(`/${effectiveBranchSlug}/services/${resolvedSlug}?${params.toString()}`);
+                        return;
+                    }
+                    const params = new URLSearchParams({
+                        date: startDate || today,
+                        slot: timeSlot || 'morning',
+                        guests: guestCount || '2',
+                    });
+                    router.visit(`/${effectiveBranchSlug}/services/${resolvedSlug}?${params.toString()}`);
                 };
 
                 return (
@@ -1359,19 +1398,31 @@ export default function Welcome({
                             }}
                             returnDate={endDate}
                             onReturnDateChange={(next) => setEndDate(next)}
+                            pickupTime={pickupTime}
+                            setPickupTime={setPickupTime}
+                            returnTime={returnTime}
+                            setReturnTime={setReturnTime}
                             rentalDuration={{ label: startDate && endDate ? `${Math.max(1, Math.ceil((new Date(endDate) - new Date(startDate)) / 86400000) || 1)} Day(s)` : '1 Day' }}
                             totalLocationFee={0}
+                            cabTripType={cabTripType}
+                            setCabTripType={setCabTripType}
                             cabPickupLocation={`${effectiveBranch?.city || 'Honnavar'} Hub`}
-                            cabDropLocation={selectedServiceOption}
-                            setCabDropLocation={setSelectedServiceOption}
+                            cabDropLocation={cabDrop}
+                            setCabDropLocation={setCabDrop}
                             cabPickupDate={startDate}
                             setCabPickupDate={setStartDate}
+                            cabPickupTime={pickupTime}
+                            setCabPickupTime={setPickupTime}
                             serviceDate={startDate}
                             setServiceDate={setStartDate}
                             serviceEndDate={endDate}
                             setServiceEndDate={setEndDate}
                             guests={guestCount}
                             setGuests={setGuestCount}
+                            stayType={stayType}
+                            setStayType={setStayType}
+                            timeSlot={timeSlot}
+                            setTimeSlot={setTimeSlot}
                             searchQuery={selectedServiceOption}
                             setSearchQuery={setSelectedServiceOption}
                             onSubmit={handleSearchSubmit}

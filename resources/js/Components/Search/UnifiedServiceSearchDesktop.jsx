@@ -32,7 +32,17 @@ const SERVICE_ICONS = {
     boating: <SailingIcon sx={{ fontSize: 17 }} />,
     scuba: <ScubaDivingIcon sx={{ fontSize: 17 }} />,
     guide: <HikingIcon sx={{ fontSize: 17 }} />,
+    guides: <HikingIcon sx={{ fontSize: 17 }} />,
     tours: <CardTravelIcon sx={{ fontSize: 17 }} />,
+};
+
+const normalizeServiceSlug = (slug) => {
+    const s = String(slug || 'bikes').toLowerCase().trim();
+    if (s === 'two_wheelers' || s === 'two-wheelers') return 'bikes';
+    if (s === 'taxi') return 'cabs';
+    if (s === 'homestay') return 'homestays';
+    if (s === 'guides') return 'guide';
+    return s;
 };
 
 export default function UnifiedServiceSearchDesktop({
@@ -78,6 +88,10 @@ export default function UnifiedServiceSearchDesktop({
     setServiceEndDate,
     guests = '2',
     setGuests,
+    stayType = 'all',
+    setStayType,
+    timeSlot = 'morning',
+    setTimeSlot,
     searchQuery = '',
     setSearchQuery,
     // Submit
@@ -88,13 +102,15 @@ export default function UnifiedServiceSearchDesktop({
     const isDark = mode === 'dark';
     const today = getIstDate(0);
 
+    const normalizedActiveSlug = normalizeServiceSlug(activeServiceSlug);
     const branchLabel = activeBranch?.city || activeBranch?.name || 'Honnavar';
     const enabledServices = Array.isArray(activeBranch?.enabled_services) ? activeBranch.enabled_services : [];
-    const activeSvc = enabledServices.find((s) => s.slug === activeServiceSlug) || { slug: activeServiceSlug, label: 'Bike Rentals' };
+    const activeSvc = enabledServices.find((s) => normalizeServiceSlug(s.slug) === normalizedActiveSlug)
+        || { slug: normalizedActiveSlug, label: 'Bike Rentals' };
 
-    const isBikes = activeServiceSlug === 'bikes';
-    const isCabs = activeServiceSlug === 'cabs';
-    const usesCheckOut = activeServiceSlug === 'homestays' || activeServiceSlug === 'rooms' || activeServiceSlug === 'tours';
+    const isBikes = normalizedActiveSlug === 'bikes';
+    const isCabs = normalizedActiveSlug === 'cabs';
+    const isHomestays = normalizedActiveSlug === 'homestays' || normalizedActiveSlug === 'rooms';
 
     const resolvedCta = ctaLabel || (
         isBikes
@@ -149,13 +165,13 @@ export default function UnifiedServiceSearchDesktop({
                             }}
                         >
                             {enabledServices.map((svc) => {
-                                const selected = svc.slug === activeServiceSlug;
+                                const selected = normalizeServiceSlug(svc.slug) === normalizedActiveSlug;
                                 return (
                                     <Button
                                         key={svc.slug}
                                         role="tab"
                                         aria-selected={selected}
-                                        onClick={() => onSelectService?.(svc.slug)}
+                                        onClick={() => onSelectService?.(normalizeServiceSlug(svc.slug))}
                                         startIcon={SERVICE_ICONS[svc.slug]}
                                         size="small"
                                         sx={{
@@ -547,53 +563,33 @@ export default function UnifiedServiceSearchDesktop({
                             </Button>
                         </Box>
                     </>
-                ) : (
+                ) : isHomestays ? (
                     <Box
                         sx={{
                             display: 'grid',
-                            gridTemplateColumns: usesCheckOut
-                                ? { md: '1.4fr 1fr 1fr 0.8fr auto' }
-                                : { md: '1.5fr 1fr 0.9fr auto' },
+                            gridTemplateColumns: { md: '1fr 1fr 0.9fr 1.2fr auto' },
                             gap: 1.5,
                             alignItems: 'center',
                         }}
                     >
                         <TextField
                             fullWidth
+                            type="date"
                             size="small"
-                            placeholder={`Search ${activeSvc.label || 'packages'} in ${branchLabel}...`}
-                            value={searchQuery}
-                            onChange={(e) => setSearchQuery?.(e.target.value)}
-                            slotProps={{
-                                input: {
-                                    startAdornment: (
-                                        <InputAdornment position="start">
-                                            <SearchIcon sx={{ color: isDark ? '#94A3B8' : '#64748B', fontSize: 18 }} />
-                                        </InputAdornment>
-                                    ),
-                                },
-                            }}
+                            label="Check-In Date"
+                            value={serviceDate || today}
+                            onChange={(e) => setServiceDate?.(e.target.value || today)}
+                            slotProps={{ htmlInput: { min: today }, inputLabel: { shrink: true } }}
                         />
                         <TextField
                             fullWidth
                             type="date"
                             size="small"
-                            label={usesCheckOut ? 'Check-In' : 'Preferred Date'}
-                            value={serviceDate || today}
-                            onChange={(e) => setServiceDate?.(e.target.value || today)}
-                            slotProps={{ htmlInput: { min: today }, inputLabel: { shrink: true } }}
+                            label="Check-Out Date"
+                            value={serviceEndDate || today}
+                            onChange={(e) => setServiceEndDate?.(e.target.value || serviceDate || today)}
+                            slotProps={{ htmlInput: { min: serviceDate || today }, inputLabel: { shrink: true } }}
                         />
-                        {usesCheckOut && (
-                            <TextField
-                                fullWidth
-                                type="date"
-                                size="small"
-                                label="Check-Out"
-                                value={serviceEndDate || today}
-                                onChange={(e) => setServiceEndDate?.(e.target.value || serviceDate || today)}
-                                slotProps={{ htmlInput: { min: serviceDate || today }, inputLabel: { shrink: true } }}
-                            />
-                        )}
                         <TextField
                             select
                             fullWidth
@@ -602,7 +598,82 @@ export default function UnifiedServiceSearchDesktop({
                             value={guests}
                             onChange={(e) => setGuests?.(e.target.value)}
                         >
-                            {['1', '2', '3', '4', '6', '8', '12'].map((n) => (
+                            {['1', '2', '3', '4', '6', '8', '10+'].map((n) => (
+                                <MenuItem key={n} value={n}>{n} {n === '1' ? 'Guest' : 'Guests'}</MenuItem>
+                            ))}
+                        </TextField>
+                        <TextField
+                            select
+                            fullWidth
+                            size="small"
+                            label="Room / Stay Type"
+                            value={stayType}
+                            onChange={(e) => setStayType?.(e.target.value)}
+                        >
+                            <MenuItem value="all">All Stay Types</MenuItem>
+                            <MenuItem value="cottage">Riverfront Cottage</MenuItem>
+                            <MenuItem value="villa">Beachfront Villa</MenuItem>
+                            <MenuItem value="room">AC Deluxe Room</MenuItem>
+                        </TextField>
+                        <Button
+                            variant="contained"
+                            onClick={onSubmit}
+                            endIcon={<ArrowForwardIcon />}
+                            sx={{
+                                px: 3,
+                                py: 1.1,
+                                borderRadius: 2.5,
+                                fontWeight: 850,
+                                fontSize: '0.92rem',
+                                textTransform: 'none',
+                                bgcolor: '#F59E0B',
+                                color: '#0F172A',
+                                whiteSpace: 'nowrap',
+                                '&:hover': { bgcolor: '#D97706' },
+                            }}
+                        >
+                            {resolvedCta}
+                        </Button>
+                    </Box>
+                ) : (
+                    <Box
+                        sx={{
+                            display: 'grid',
+                            gridTemplateColumns: { md: '1fr 1.2fr 0.9fr auto' },
+                            gap: 1.5,
+                            alignItems: 'center',
+                        }}
+                    >
+                        <TextField
+                            fullWidth
+                            type="date"
+                            size="small"
+                            label="Activity Date"
+                            value={serviceDate || today}
+                            onChange={(e) => setServiceDate?.(e.target.value || today)}
+                            slotProps={{ htmlInput: { min: today }, inputLabel: { shrink: true } }}
+                        />
+                        <TextField
+                            select
+                            fullWidth
+                            size="small"
+                            label="Time Slot"
+                            value={timeSlot}
+                            onChange={(e) => setTimeSlot?.(e.target.value)}
+                        >
+                            <MenuItem value="morning">Morning (7:00 AM – 11:00 AM)</MenuItem>
+                            <MenuItem value="afternoon">Afternoon (12:00 PM – 3:00 PM)</MenuItem>
+                            <MenuItem value="sunset">Sunset (4:00 PM – 6:30 PM)</MenuItem>
+                        </TextField>
+                        <TextField
+                            select
+                            fullWidth
+                            size="small"
+                            label="Guests"
+                            value={guests}
+                            onChange={(e) => setGuests?.(e.target.value)}
+                        >
+                            {['1', '2', '3', '4', '6', '8', '12', '15+'].map((n) => (
                                 <MenuItem key={n} value={n}>{n} {n === '1' ? 'Guest' : 'Guests'}</MenuItem>
                             ))}
                         </TextField>

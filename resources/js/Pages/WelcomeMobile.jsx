@@ -71,6 +71,8 @@ export default function WelcomeMobile({
     const [serviceDate, setServiceDate] = useState(today);
     const [serviceEndDate, setServiceEndDate] = useState(tomorrow);
     const [guests, setGuests] = useState('2');
+    const [stayType, setStayType] = useState('all');
+    const [timeSlot, setTimeSlot] = useState('morning');
     const [searchQuery, setSearchQuery] = useState('');
 
     const handlePickupDateChange = (nextDate) => {
@@ -137,7 +139,33 @@ export default function WelcomeMobile({
             });
             return;
         }
-        document.getElementById('mobile-live-fleet')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        if (activeTab === 'cabs') {
+            const params = new URLSearchParams({
+                trip_type: cabTripType,
+                pickup: cabPickupLocation || `${branchLabel} Hub`,
+                date: cabPickupDate || today,
+                time: cabPickupTime,
+            });
+            if (cabDropLocation) params.set('drop', cabDropLocation);
+            router.visit(`/${branchSlug}/services/cabs?${params.toString()}`);
+            return;
+        }
+        if (activeTab === 'homestays' || activeTab === 'rooms') {
+            const params = new URLSearchParams({
+                check_in: serviceDate || today,
+                check_out: serviceEndDate || serviceDate || today,
+                guests: guests || '2',
+                stay_type: stayType || 'all',
+            });
+            router.visit(`/${branchSlug}/services/${activeTab}?${params.toString()}`);
+            return;
+        }
+        const params = new URLSearchParams({
+            date: serviceDate || today,
+            slot: timeSlot || 'morning',
+            guests: guests || '2',
+        });
+        router.visit(`/${branchSlug}/services/${activeTab}?${params.toString()}`);
     };
 
     const whatsappDigits = (activeBranch?.whatsapp_number || activeBranch?.whatsapp || activeBranch?.phone || '918660989586').replace(/\D/g, '');
@@ -221,6 +249,10 @@ export default function WelcomeMobile({
                     setServiceEndDate={setServiceEndDate}
                     guests={guests}
                     setGuests={setGuests}
+                    stayType={stayType}
+                    setStayType={setStayType}
+                    timeSlot={timeSlot}
+                    setTimeSlot={setTimeSlot}
                     searchQuery={searchQuery}
                     setSearchQuery={setSearchQuery}
                     onSubmit={handleSearchSubmit}

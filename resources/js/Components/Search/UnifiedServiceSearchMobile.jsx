@@ -22,7 +22,17 @@ const SERVICE_ICONS = {
     boating: <SailingIcon sx={{ fontSize: 15 }} />,
     scuba: <ScubaDivingIcon sx={{ fontSize: 15 }} />,
     guide: <HikingIcon sx={{ fontSize: 15 }} />,
+    guides: <HikingIcon sx={{ fontSize: 15 }} />,
     tours: <CardTravelIcon sx={{ fontSize: 15 }} />,
+};
+
+const normalizeServiceSlug = (slug) => {
+    const s = String(slug || 'bikes').toLowerCase().trim();
+    if (s === 'two_wheelers' || s === 'two-wheelers') return 'bikes';
+    if (s === 'taxi') return 'cabs';
+    if (s === 'homestay') return 'homestays';
+    if (s === 'guides') return 'guide';
+    return s;
 };
 
 export default function UnifiedServiceSearchMobile({
@@ -67,6 +77,10 @@ export default function UnifiedServiceSearchMobile({
     setServiceEndDate,
     guests = '2',
     setGuests,
+    stayType = 'all',
+    setStayType,
+    timeSlot = 'morning',
+    setTimeSlot,
     searchQuery = '',
     setSearchQuery,
     // Submit
@@ -77,13 +91,15 @@ export default function UnifiedServiceSearchMobile({
     const isDark = mode === 'dark';
     const today = getIstDate(0);
 
+    const normalizedActiveSlug = normalizeServiceSlug(activeServiceSlug);
     const branchLabel = activeBranch?.city || activeBranch?.name || 'Honnavar';
     const enabledServices = Array.isArray(activeBranch?.enabled_services) ? activeBranch.enabled_services : [];
-    const activeSvc = enabledServices.find((s) => s.slug === activeServiceSlug) || { slug: activeServiceSlug, label: 'Bike Rentals' };
+    const activeSvc = enabledServices.find((s) => normalizeServiceSlug(s.slug) === normalizedActiveSlug)
+        || { slug: normalizedActiveSlug, label: 'Bike Rentals' };
 
-    const isBikes = activeServiceSlug === 'bikes';
-    const isCabs = activeServiceSlug === 'cabs';
-    const usesCheckOut = activeServiceSlug === 'homestays' || activeServiceSlug === 'rooms' || activeServiceSlug === 'tours';
+    const isBikes = normalizedActiveSlug === 'bikes';
+    const isCabs = normalizedActiveSlug === 'cabs';
+    const isHomestays = normalizedActiveSlug === 'homestays' || normalizedActiveSlug === 'rooms';
 
     const [openDropdown, setOpenDropdown] = useState(null);
     const containerRef = useRef(null);
@@ -146,13 +162,13 @@ export default function UnifiedServiceSearchMobile({
             {showServiceTabs && enabledServices.length > 0 && (
                 <Box className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2.5 mb-2.5 border-b" sx={{ borderColor: isDark ? 'rgba(255,255,255,0.08)' : '#E2E8F0' }}>
                     {enabledServices.map((svc) => {
-                        const selected = svc.slug === activeServiceSlug;
+                        const selected = normalizeServiceSlug(svc.slug) === normalizedActiveSlug;
                         return (
                             <button
                                 key={svc.slug}
                                 type="button"
                                 onClick={() => {
-                                    onSelectService?.(svc.slug);
+                                    onSelectService?.(normalizeServiceSlug(svc.slug));
                                     setOpenDropdown(null);
                                 }}
                                 className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border ${
@@ -457,20 +473,12 @@ export default function UnifiedServiceSearchMobile({
                             </Box>
                         </Box>
                     </>
-                ) : (
+                ) : isHomestays ? (
                     <>
-                        <input
-                            type="text"
-                            value={searchQuery}
-                            onChange={(e) => setSearchQuery?.(e.target.value)}
-                            placeholder={`Search ${activeSvc.label || 'packages'} in ${branchLabel}...`}
-                            className="w-full h-11 px-3 rounded-xl border text-base font-medium outline-none"
-                            style={inputStyle}
-                        />
                         <Box className="grid grid-cols-2 gap-2">
                             <Box className="min-w-0">
                                 <Typography variant="caption" sx={{ display: 'block', fontWeight: 750, mb: 0.4, color: isDark ? '#CBD5E1' : '#334155' }}>
-                                    {usesCheckOut ? 'Check-In' : 'Preferred Date'}
+                                    Check-In Date
                                 </Typography>
                                 <input
                                     type="date"
@@ -481,36 +489,100 @@ export default function UnifiedServiceSearchMobile({
                                     style={inputStyle}
                                 />
                             </Box>
-                            {usesCheckOut ? (
-                                <Box className="min-w-0">
-                                    <Typography variant="caption" sx={{ display: 'block', fontWeight: 750, mb: 0.4, color: isDark ? '#CBD5E1' : '#334155' }}>
-                                        Check-Out
-                                    </Typography>
-                                    <input
-                                        type="date"
-                                        value={serviceEndDate || today}
-                                        min={serviceDate || today}
-                                        onChange={(e) => setServiceEndDate?.(e.target.value || serviceDate || today)}
-                                        className="w-full h-11 px-2.5 rounded-xl border text-base font-medium outline-none"
-                                        style={inputStyle}
-                                    />
-                                </Box>
-                            ) : (
-                                <Box className="min-w-0">
-                                    <Typography variant="caption" sx={{ display: 'block', fontWeight: 750, mb: 0.4, color: isDark ? '#CBD5E1' : '#334155' }}>
-                                        Guests
-                                    </Typography>
-                                    <input
-                                        type="number"
-                                        min="1"
-                                        max="20"
-                                        value={guests}
-                                        onChange={(e) => setGuests?.(e.target.value)}
-                                        className="w-full h-11 px-3 rounded-xl border text-base font-medium outline-none"
-                                        style={inputStyle}
-                                    />
-                                </Box>
-                            )}
+                            <Box className="min-w-0">
+                                <Typography variant="caption" sx={{ display: 'block', fontWeight: 750, mb: 0.4, color: isDark ? '#CBD5E1' : '#334155' }}>
+                                    Check-Out Date
+                                </Typography>
+                                <input
+                                    type="date"
+                                    value={serviceEndDate || today}
+                                    min={serviceDate || today}
+                                    onChange={(e) => setServiceEndDate?.(e.target.value || serviceDate || today)}
+                                    className="w-full h-11 px-2.5 rounded-xl border text-base font-medium outline-none"
+                                    style={inputStyle}
+                                />
+                            </Box>
+                        </Box>
+                        <Box className="grid grid-cols-2 gap-2">
+                            <Box className="min-w-0">
+                                <Typography variant="caption" sx={{ display: 'block', fontWeight: 750, mb: 0.4, color: isDark ? '#CBD5E1' : '#334155' }}>
+                                    Guests
+                                </Typography>
+                                <select
+                                    value={guests}
+                                    onChange={(e) => setGuests?.(e.target.value)}
+                                    className="w-full h-11 px-2.5 rounded-xl border text-base font-medium outline-none"
+                                    style={inputStyle}
+                                >
+                                    {['1', '2', '3', '4', '6', '8', '10+'].map((n) => (
+                                        <option key={n} value={n}>{n} {n === '1' ? 'Guest' : 'Guests'}</option>
+                                    ))}
+                                </select>
+                            </Box>
+                            <Box className="min-w-0">
+                                <Typography variant="caption" sx={{ display: 'block', fontWeight: 750, mb: 0.4, color: isDark ? '#CBD5E1' : '#334155' }}>
+                                    Stay Type
+                                </Typography>
+                                <select
+                                    value={stayType}
+                                    onChange={(e) => setStayType?.(e.target.value)}
+                                    className="w-full h-11 px-2.5 rounded-xl border text-base font-medium outline-none"
+                                    style={inputStyle}
+                                >
+                                    <option value="all">All Stay Types</option>
+                                    <option value="cottage">Riverfront Cottage</option>
+                                    <option value="villa">Beachfront Villa</option>
+                                    <option value="room">AC Deluxe Room</option>
+                                </select>
+                            </Box>
+                        </Box>
+                    </>
+                ) : (
+                    <>
+                        <Box className="grid grid-cols-2 gap-2">
+                            <Box className="min-w-0">
+                                <Typography variant="caption" sx={{ display: 'block', fontWeight: 750, mb: 0.4, color: isDark ? '#CBD5E1' : '#334155' }}>
+                                    Activity Date
+                                </Typography>
+                                <input
+                                    type="date"
+                                    value={serviceDate || today}
+                                    min={today}
+                                    onChange={(e) => setServiceDate?.(e.target.value || today)}
+                                    className="w-full h-11 px-2.5 rounded-xl border text-base font-medium outline-none"
+                                    style={inputStyle}
+                                />
+                            </Box>
+                            <Box className="min-w-0">
+                                <Typography variant="caption" sx={{ display: 'block', fontWeight: 750, mb: 0.4, color: isDark ? '#CBD5E1' : '#334155' }}>
+                                    Guests
+                                </Typography>
+                                <select
+                                    value={guests}
+                                    onChange={(e) => setGuests?.(e.target.value)}
+                                    className="w-full h-11 px-2.5 rounded-xl border text-base font-medium outline-none"
+                                    style={inputStyle}
+                                >
+                                    {['1', '2', '3', '4', '6', '8', '12', '15+'].map((n) => (
+                                        <option key={n} value={n}>{n} {n === '1' ? 'Guest' : 'Guests'}</option>
+                                    ))}
+                                </select>
+                            </Box>
+                        </Box>
+                        <Box>
+                            <Typography variant="caption" sx={{ display: 'block', fontWeight: 750, mb: 0.4, color: isDark ? '#CBD5E1' : '#334155' }}>
+                                Time Slot
+                            </Typography>
+                            <select
+                                value={timeSlot}
+                                onChange={(e) => setTimeSlot?.(e.target.value)}
+                                className="w-full h-11 px-3 rounded-xl border text-base font-medium outline-none"
+                                style={inputStyle}
+                            >
+                                <option value="morning">Morning (7:00 AM – 11:00 AM)</option>
+                                <option value="afternoon">Afternoon (12:00 PM – 3:00 PM)</option>
+                                <option value="sunset">Sunset (4:00 PM – 6:30 PM)</option>
+                            </select>
                         </Box>
                     </>
                 )}

@@ -71,12 +71,14 @@ export default function BranchDynamicSections({
             : (Array.isArray(activeBranch?.enabled_services) ? activeBranch.enabled_services : [])
     ), [branchServices, activeBranch]);
 
-    const activeServiceObj = services.find((s) => s.slug === activeServiceSlug) || services[0] || { slug: 'bikes', label: 'Bike Rentals' };
+    const normalizedSlug = activeServiceSlug === 'guides' ? 'guide' : activeServiceSlug;
+    const activeServiceObj = services.find((s) => s.slug === normalizedSlug) || services[0] || { slug: 'bikes', label: 'Bike Rentals' };
     const isBikeTab = activeServiceObj.slug === 'bikes';
+    const isCabTab = activeServiceObj.slug === 'cabs';
 
     const matchingServiceItems = useMemo(() => {
         if (isBikeTab) return [];
-        const targetSlug = activeServiceObj.slug === 'rooms' ? 'homestays' : activeServiceObj.slug;
+        const targetSlug = activeServiceObj.slug === 'rooms' ? 'homestays' : (activeServiceObj.slug === 'guides' ? 'guide' : activeServiceObj.slug);
         return featuredOtherServices.filter((item) => item.service_slug === targetSlug);
     }, [isBikeTab, activeServiceObj.slug, featuredOtherServices]);
 
@@ -183,7 +185,9 @@ export default function BranchDynamicSections({
                             <Typography variant="h4" component="h2" sx={{ fontWeight: 900, color: isDark ? '#F8FAFC' : '#0F172A', mt: 0.5 }}>
                                 {isBikeTab
                                     ? `Available Bikes & Scooters at ${activeBranch?.name || branchLabel}`
-                                    : `${activeServiceObj.label} at ${activeBranch?.name || branchLabel}`}
+                                    : isCabTab
+                                        ? `Available Cabs & Taxis at ${activeBranch?.name || branchLabel}`
+                                        : `${activeServiceObj.label} at ${activeBranch?.name || branchLabel}`}
                             </Typography>
                         </Box>
                         <Button
@@ -457,7 +461,7 @@ export default function BranchDynamicSections({
                                                         color: isDark ? '#0F172A' : '#FFFFFF',
                                                     }}
                                                 >
-                                                    Book Now
+                                                    {isCabTab ? 'Book Cab' : 'Book Now'}
                                                 </Button>
                                             </Box>
                                         </CardContent>
