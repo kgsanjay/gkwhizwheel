@@ -304,7 +304,7 @@ export default function AdminDashboard({
 
                     <Button
                         component={Link}
-                        href="/admin/check-in"
+                        href="/staff/scan"
                         variant="outlined"
                         size="small"
                         startIcon={<QrCodeScannerIcon />}
@@ -324,7 +324,7 @@ export default function AdminDashboard({
                             fontSize: '0.82rem',
                         }}
                     >
-                        Ground Scanner
+                        Scan / Lookup Booking QR
                     </Button>
 
                     <Button

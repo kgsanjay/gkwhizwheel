@@ -59,7 +59,7 @@ class BookingWebController extends Controller
         }
 
         $bookingData = (new BookingResource($booking))->resolve();
-        $qrDataUri = $qrCodeService->generateDataUri(route('bookings.confirmation', $booking->id));
+        $qrDataUri = $qrCodeService->generateDataUri(\Illuminate\Support\Facades\URL::signedRoute('staff.scan', ['booking_reference' => $booking->booking_reference]));
         $bookingData['qr_data_uri'] = $qrDataUri;
         $bookingData['qr_code_url'] = route('bookings.qr', $booking->id);
 
@@ -432,7 +432,7 @@ class BookingWebController extends Controller
             abort(403, 'You are not authorized to view this check-in pass.');
         }
 
-        $verificationUrl = route('bookings.confirmation', $booking->id);
+        $verificationUrl = \Illuminate\Support\Facades\URL::signedRoute('staff.scan', ['booking_reference' => $booking->booking_reference]);
         $png = $qrCodeService->generatePng($verificationUrl);
 
         return response($png, 200, [

@@ -63,7 +63,7 @@ class VoucherService
      */
     public function generateBikeVoucherPdf(Booking $booking, bool $stream = false): Response
     {
-        $verificationUrl = route('bookings.confirmation', $booking->id);
+        $verificationUrl = \Illuminate\Support\Facades\URL::signedRoute('staff.scan', ['booking_reference' => $booking->booking_reference]);
         $qrDataUri = $this->qrCodeService->generateDataUri($verificationUrl);
 
         $pdf = Pdf::loadView('vouchers.bike_voucher', [
@@ -83,7 +83,7 @@ class VoucherService
      */
     public function renderBikeVoucherHtml(Booking $booking): View
     {
-        $verificationUrl = route('bookings.confirmation', $booking->id);
+        $verificationUrl = \Illuminate\Support\Facades\URL::signedRoute('staff.scan', ['booking_reference' => $booking->booking_reference]);
         $qrDataUri = $this->qrCodeService->generateDataUri($verificationUrl);
 
         return view('vouchers.bike_voucher', [

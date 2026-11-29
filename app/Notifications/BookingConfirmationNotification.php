@@ -63,7 +63,7 @@ class BookingConfirmationNotification extends Notification
         $startDate = $this->booking->start_date ? \Carbon\Carbon::parse($this->booking->start_date)->toFormattedDateString() : '';
         $endDate = $this->booking->end_date ? \Carbon\Carbon::parse($this->booking->end_date)->toFormattedDateString() : '';
 
-        $qrPng = app(\App\Services\QrCodeService::class)->generatePng(route('bookings.confirmation', $this->booking->id));
+        $qrPng = app(\App\Services\QrCodeService::class)->generatePng(\Illuminate\Support\Facades\URL::signedRoute('staff.scan', ['booking_reference' => $this->booking->booking_reference]));
 
         return (new MailMessage())
             ->subject("Booking Confirmed & Express Check-In Pass - {$this->booking->booking_reference}")

@@ -318,8 +318,8 @@ class AdminCheckInWebController extends Controller
     {
         $code = trim($rawCode);
 
-        // If a full confirmation or print URL was scanned, extract the booking reference
-        if (preg_match('/(?:bookings\/|booking=)([A-Za-z0-9\-_]+)/', $code, $matches)) {
+        // If a full confirmation, scan, or print URL was scanned, extract the booking reference
+        if (preg_match('/(?:staff\/scan\/|bookings\/|booking=)([A-Za-z0-9\-_]+)/', $code, $matches)) {
             $code = $matches[1];
         }
 

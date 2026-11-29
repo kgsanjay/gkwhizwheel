@@ -268,7 +268,7 @@ export default function BookingsIndex({
                 <Stack direction="row" spacing={1.5} sx={{ flexWrap: 'wrap', gap: 1 }}>
                     <Button
                         component={Link}
-                        href="/admin/check-in"
+                        href="/staff/scan"
                         variant="outlined"
                         startIcon={<CheckCircleIcon />}
                         sx={{
@@ -279,7 +279,7 @@ export default function BookingsIndex({
                             color: 'text.primary',
                         }}
                     >
-                        Ground Scanner
+                        Scan / Lookup Booking QR
                     </Button>
                     <Button
                         component={Link}

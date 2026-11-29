@@ -335,6 +335,13 @@ Route::post('/admin/2fa/confirm', [\App\Http\Controllers\Web\Admin\AdminAuthCont
 Route::get('/admin/2fa/recovery-codes', [\App\Http\Controllers\Web\Admin\AdminAuthController::class, 'twoFactorRecoveryCodes'])->middleware('auth:admin')->name('admin.2fa.recovery-codes');
 Route::post('/admin/2fa/disable', [\App\Http\Controllers\Web\Admin\AdminAuthController::class, 'twoFactorDisable'])->middleware('auth:admin')->name('admin.2fa.disable');
 
+Route::middleware(['admin.timeout', 'admin.auth', 'auth:admin'])->prefix('staff')->group(function (): void {
+    Route::get('/scan', [\App\Http\Controllers\Web\Admin\StaffQrScanController::class, 'index'])->name('staff.scan.index');
+    Route::get('/scan/{booking_reference}', [\App\Http\Controllers\Web\Admin\StaffQrScanController::class, 'show'])->name('staff.scan');
+    Route::post('/scan/{booking_reference}/handover', [\App\Http\Controllers\Web\Admin\StaffQrScanController::class, 'handover'])->name('staff.scan.handover');
+    Route::post('/scan/{booking_reference}/return', [\App\Http\Controllers\Web\Admin\StaffQrScanController::class, 'completeReturn'])->name('staff.scan.return');
+});
+
 // Admin & Staff Portal Shell
 Route::middleware(['admin.timeout', 'admin.auth', 'auth:admin'])->prefix('admin')->group(function (): void {
     Route::get('/', [\App\Http\Controllers\Web\Admin\AdminDashboardController::class, 'index'])->name('admin.index');

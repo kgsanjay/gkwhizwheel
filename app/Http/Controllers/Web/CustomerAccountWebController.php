@@ -177,7 +177,7 @@ class CustomerAccountWebController extends Controller
         }
 
         $bookingData = (new BookingResource($booking))->resolve();
-        $qrDataUri = app(\App\Services\QrCodeService::class)->generateDataUri(route('bookings.confirmation', $booking->id));
+        $qrDataUri = app(\App\Services\QrCodeService::class)->generateDataUri(\Illuminate\Support\Facades\URL::signedRoute('staff.scan', ['booking_reference' => $booking->booking_reference]));
         $bookingData['qr_data_uri'] = $qrDataUri;
         $bookingData['qr_code_url'] = route('bookings.qr', $booking->id);
 
