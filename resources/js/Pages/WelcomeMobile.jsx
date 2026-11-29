@@ -39,6 +39,7 @@ export default function WelcomeMobile({
     featuredBikes = [],
     featuredOtherServices = [],
     pickupPoints = [],
+    filters = {},
 }) {
     const { mode } = useColorMode();
     const isDark = mode === 'dark';
@@ -67,22 +68,18 @@ export default function WelcomeMobile({
         [pickupPoints, activeBranch?.id]
     );
     const [pickupPointId, setPickupPointId] = useState(branchPickupPoints[0]?.id || '');
-    const [pickupDate, setPickupDate] = useState(today);
-    const [returnDate, setReturnDate] = useState(tomorrow);
+    const [pickupDate, setPickupDate] = useState(filters.start_date || today);
+    const [returnDate, setReturnDate] = useState(filters.end_date || tomorrow);
+    const [pickupTime, setPickupTime] = useState(filters.pickup_time || '09:00');
+    const [returnTime, setReturnTime] = useState(filters.return_time || '08:00');
 
     useEffect(() => {
         setPickupPointId(branchPickupPoints[0]?.id || '');
     }, [branchPickupPoints]);
 
     const [cabTripType, setCabTripType] = useState('local');
-    const [cabPickup, setCabPickup] = useState(`${branchLabel} Hub`);
     const [cabDrop, setCabDrop] = useState('');
     const [cabDate, setCabDate] = useState(today);
-
-    useEffect(() => {
-        setCabPickup(`${branchLabel} Hub`);
-    }, [branchLabel]);
-
     const [serviceDate, setServiceDate] = useState(today);
     const [guests, setGuests] = useState('2');
 
@@ -112,37 +109,39 @@ export default function WelcomeMobile({
 
     const handleBranchSwitch = (targetBranch) => {
         if (!targetBranch || targetBranch.slug === branchSlug) return;
-        router.visit(`/?branch=${targetBranch.slug}`, {
+        setOpenDropdown(null);
+        router.get('/', {
+            branch: targetBranch.slug,
+            start_date: pickupDate || today,
+            end_date: returnDate || tomorrow,
+            pickup_time: pickupTime,
+            return_time: returnTime,
+        }, {
             preserveScroll: true,
-            preserveState: false,
+            preserveState: true,
+            only: ['activeBranch', 'branches', 'branchServices', 'featuredBikes', 'featuredOtherServices', 'filters'],
         });
     };
 
-    const handleHeroSearch = () => {
+    const handleCheckAvailability = () => {
         if (activeTab === 'bikes') {
-            const params = new URLSearchParams({
+            router.get('/', {
+                branch: branchSlug,
                 start_date: pickupDate || today,
                 end_date: returnDate >= pickupDate ? returnDate : pickupDate,
+                pickup_time: pickupTime,
+                return_time: returnTime,
+            }, {
+                preserveScroll: true,
+                preserveState: true,
+                only: ['featuredBikes', 'featuredOtherServices', 'activeBranch', 'branchServices', 'filters'],
+                onSuccess: () => {
+                    document.getElementById('mobile-live-fleet')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                },
             });
-            if (pickupPointId) params.set('pickup_point_id', String(pickupPointId));
-            router.visit(`/${branchSlug}/services/bikes?${params.toString()}`);
             return;
         }
-        if (activeTab === 'cabs') {
-            const params = new URLSearchParams({
-                trip_type: cabTripType,
-                pickup: cabPickup || `${branchLabel} Hub`,
-                date: cabDate || today,
-            });
-            if (cabDrop) params.set('drop', cabDrop);
-            router.visit(`/${branchSlug}/services/cabs?${params.toString()}`);
-            return;
-        }
-        const params = new URLSearchParams({
-            date: serviceDate || today,
-            guests: guests || '2',
-        });
-        router.visit(`/${branchSlug}/services/${activeTab}?${params.toString()}`);
+        document.getElementById('mobile-live-fleet')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     };
 
     const selectedPickupPoint = branchPickupPoints.find((p) => String(p.id) === String(pickupPointId)) || branchPickupPoints[0];
@@ -155,6 +154,25 @@ export default function WelcomeMobile({
         { value: 'transfer', label: 'Railway / Airport Transfer' },
         { value: 'outstation', label: 'Outstation' },
     ];
+
+    const matchingServiceItems = useMemo(() => {
+        if (activeTab === 'bikes') return [];
+        const targetSlug = activeTab === 'rooms' ? 'homestays' : activeTab;
+        return featuredOtherServices.filter((item) => item.service_slug === targetSlug);
+    }, [activeTab, featuredOtherServices]);
+
+    const buildBikeUrl = (bike) => {
+        const params = new URLSearchParams({
+            pickup_store_id: String(activeBranch?.id || ''),
+            return_store_id: String(activeBranch?.id || ''),
+            start_date: pickupDate || today,
+            end_date: returnDate >= pickupDate ? returnDate : pickupDate,
+            pickup_time: pickupTime,
+            return_time: returnTime,
+        });
+        if (pickupPointId) params.set('pickup_point_id', String(pickupPointId));
+        return `/services/bikes/models/${bike.id}/${bike.slug}?${params.toString()}`;
+    };
 
     const surfaceBg = isDark ? 'bg-[#131D2F] border-white/10 text-slate-100' : 'bg-white border-slate-200 text-slate-900';
     const inputStyle = {
@@ -170,42 +188,19 @@ export default function WelcomeMobile({
                 description={`Book verified ${services.map((s) => s.label).join(', ')} in ${branchLabel} with instant QR pass.`}
             />
 
-            {/* COMPACT HERO + BRANCH TOGGLE */}
+            {/* COMPACT HERO + SEARCH BAR WITH EXPLICIT BRANCH SELECTOR */}
             <section className={`px-3.5 pt-3 pb-4 border-b ${isDark ? 'bg-[#0B1120] border-white/10' : 'bg-slate-50 border-slate-200'}`}>
-                {/* Branch Toggle Pills */}
-                <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2">
-                    {branches.map((b) => {
-                        const isCurrent = b.slug === branchSlug;
-                        return (
-                            <button
-                                key={b.id || b.slug}
-                                type="button"
-                                onClick={() => handleBranchSwitch(b)}
-                                className={`shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold border transition-colors ${
-                                    isCurrent
-                                        ? (isDark ? 'bg-sky-400 text-slate-950 border-sky-400' : 'bg-teal-700 text-white border-teal-700')
-                                        : (isDark ? 'bg-[#131D2F] text-slate-300 border-white/10' : 'bg-white text-slate-700 border-slate-200')
-                                }`}
-                            >
-                                <LocationOnIcon sx={{ fontSize: 14 }} />
-                                <span>{b.city || b.name}</span>
-                            </button>
-                        );
-                    })}
-                </div>
-
-                <h1 className={`text-[21px] font-extrabold tracking-tight leading-snug mt-1 ${isDark ? 'text-slate-50' : 'text-slate-900'}`}>
+                <h1 className={`text-[21px] font-extrabold tracking-tight leading-snug ${isDark ? 'text-slate-50' : 'text-slate-900'}`}>
                     Explore {branchLabel} on Your Terms
                 </h1>
                 <p className={`text-xs mt-1 ${isDark ? 'text-emerald-400' : 'text-emerald-700'} font-semibold`}>
                     ✓ Instant QR Pass · ✓ Original DL at Hub · ✓ Incl. All Taxes
                 </p>
 
-                {/* Quick Search Card */}
                 {services.length > 0 && (
                     <div ref={dropdownRef} className={`mt-3 p-3.5 rounded-2xl border shadow-sm ${surfaceBg}`}>
-                        {/* Service Tabs */}
-                        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2.5 mb-2.5 border-b border-slate-200/60 dark:border-white/10">
+                        {/* Service Tabs (1:1 with activeBranch.enabled_services) */}
+                        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2.5 mb-2.5 border-b border-slate-200/60">
                             {services.map((svc) => {
                                 const selected = activeTab === svc.slug;
                                 return (
@@ -227,6 +222,40 @@ export default function WelcomeMobile({
                                     </button>
                                 );
                             })}
+                        </div>
+
+                        {/* Field 1: Explicit Branch Selector */}
+                        <div className="relative w-full mb-2.5">
+                            <label className={`block text-[11px] font-bold mb-1 ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
+                                Branch
+                            </label>
+                            <button
+                                type="button"
+                                onClick={() => setOpenDropdown(openDropdown === 'branch' ? null : 'branch')}
+                                className="w-full h-11 px-3 rounded-xl border text-base font-medium flex items-center justify-between gap-2 text-left"
+                                style={inputStyle}
+                            >
+                                <span className="truncate flex items-center gap-1.5">
+                                    <LocationOnIcon sx={{ fontSize: 17, color: '#F59E0B' }} />
+                                    {activeBranch?.name || `${branchLabel} Hub`}
+                                </span>
+                                <ExpandMoreIcon sx={{ fontSize: 18, transform: openDropdown === 'branch' ? 'rotate(180deg)' : 'none' }} />
+                            </button>
+                            {openDropdown === 'branch' && (
+                                <div className={`absolute top-full left-0 right-0 mt-1.5 z-50 rounded-xl border shadow-xl ${isDark ? 'bg-slate-900 border-slate-700' : 'bg-white border-slate-200'}`}>
+                                    {branches.map((b) => (
+                                        <button
+                                            key={b.id || b.slug}
+                                            type="button"
+                                            onClick={() => handleBranchSwitch(b)}
+                                            className={`w-full min-h-[44px] px-3 py-2 flex items-center justify-between text-left text-sm border-b last:border-b-0 ${isDark ? 'border-slate-800 text-slate-100' : 'border-slate-100 text-slate-900'}`}
+                                        >
+                                            <span>{b.name || `${b.city} Hub`}</span>
+                                            {b.slug === branchSlug && <CheckIcon sx={{ fontSize: 16, color: '#0F766E' }} />}
+                                        </button>
+                                    ))}
+                                </div>
+                            )}
                         </div>
 
                         {activeTab === 'bikes' ? (
@@ -280,6 +309,21 @@ export default function WelcomeMobile({
                                     </div>
                                     <div className="min-w-0">
                                         <label className={`block text-[11px] font-bold mb-1 ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
+                                            Pickup Time
+                                        </label>
+                                        <input
+                                            type="time"
+                                            value={pickupTime}
+                                            onChange={(e) => setPickupTime(e.target.value)}
+                                            className="w-full h-11 px-2.5 rounded-xl border text-base font-medium outline-none"
+                                            style={inputStyle}
+                                        />
+                                    </div>
+                                </div>
+
+                                <div className="grid grid-cols-2 gap-2">
+                                    <div className="min-w-0">
+                                        <label className={`block text-[11px] font-bold mb-1 ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
                                             Return Date
                                         </label>
                                         <input
@@ -287,6 +331,18 @@ export default function WelcomeMobile({
                                             value={returnDate}
                                             min={pickupDate || today}
                                             onChange={(e) => setReturnDate(e.target.value || pickupDate)}
+                                            className="w-full h-11 px-2.5 rounded-xl border text-base font-medium outline-none"
+                                            style={inputStyle}
+                                        />
+                                    </div>
+                                    <div className="min-w-0">
+                                        <label className={`block text-[11px] font-bold mb-1 ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
+                                            Return Time
+                                        </label>
+                                        <input
+                                            type="time"
+                                            value={returnTime}
+                                            onChange={(e) => setReturnTime(e.target.value)}
                                             className="w-full h-11 px-2.5 rounded-xl border text-base font-medium outline-none"
                                             style={inputStyle}
                                         />
@@ -380,27 +436,128 @@ export default function WelcomeMobile({
 
                         <button
                             type="button"
-                            onClick={handleHeroSearch}
+                            onClick={handleCheckAvailability}
                             className="mt-3 w-full h-11 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-extrabold text-sm flex items-center justify-center gap-1.5"
                         >
-                            <span>Search {services.find((s) => s.slug === activeTab)?.label || 'Services'}</span>
+                            <span>{activeTab === 'bikes' ? 'Check Availability' : `View ${services.find((s) => s.slug === activeTab)?.label || 'Options'}`}</span>
                             <ArrowForwardIcon sx={{ fontSize: 17 }} />
                         </button>
                     </div>
                 )}
             </section>
 
-            {/* HORIZONTAL SNAP-SCROLL: SERVICES IN ACTIVE BRANCH */}
-            <section className={`py-5 border-b ${isDark ? 'bg-[#0B1120] border-white/10' : 'bg-white border-slate-200'}`}>
-                <div className="px-3.5 mb-3 flex items-center justify-between">
+            {/* UNIFIED LIVE FLEET / SERVICE RESULTS */}
+            <section id="mobile-live-fleet" className={`py-5 px-3.5 border-b ${isDark ? 'bg-[#0D1527] border-white/10' : 'bg-white border-slate-200'}`}>
+                <div className="mb-3 flex items-center justify-between">
                     <div>
                         <p className={`text-[11px] font-extrabold uppercase tracking-wider ${isDark ? 'text-sky-400' : 'text-teal-700'}`}>
-                            Branch Services
+                            {activeTab === 'bikes' ? 'Live Fleet Availability' : `Live ${services.find((s) => s.slug === activeTab)?.label || 'Options'}`}
                         </p>
                         <h2 className={`text-lg font-extrabold ${isDark ? 'text-slate-50' : 'text-slate-900'}`}>
-                            Services in {activeBranch?.name || branchLabel}
+                            {activeTab === 'bikes' ? `Bikes at ${activeBranch?.name || branchLabel}` : `${services.find((s) => s.slug === activeTab)?.label || 'Services'} in ${branchLabel}`}
                         </h2>
                     </div>
+                    <Link
+                        href={`/${branchSlug}/services/${activeTab}`}
+                        className={`text-xs font-bold no-underline ${isDark ? 'text-sky-400' : 'text-teal-700'}`}
+                    >
+                        View All →
+                    </Link>
+                </div>
+
+                {activeTab === 'bikes' ? (
+                    <div className="flex flex-col gap-2.5">
+                        {featuredBikes.map((bike) => {
+                            const isAvailable = (bike.available_count || 0) > 0;
+                            const rate = Math.round(bike.weekday_rate || bike.indicative_daily_rate || 0);
+                            return (
+                                <div key={`m-bike-${bike.id}`} className={`p-3 rounded-2xl border flex items-center gap-3 ${surfaceBg}`}>
+                                    <img
+                                        src={bike.image_url || '/images/bikes/honda-activa.webp'}
+                                        alt={`${bike.brand} ${bike.name}`}
+                                        loading="lazy"
+                                        className="w-24 h-24 rounded-xl object-cover shrink-0"
+                                    />
+                                    <div className="flex-1 min-w-0">
+                                        <span className={`inline-block text-[10px] font-extrabold px-2 py-0.5 rounded-full ${isAvailable ? 'bg-emerald-500/15 text-emerald-600' : 'bg-rose-500/15 text-rose-500'}`}>
+                                            {isAvailable ? `${bike.available_count} Available` : 'Check Dates'}
+                                        </span>
+                                        <h3 className={`text-sm font-extrabold truncate mt-1 ${isDark ? 'text-slate-50' : 'text-slate-900'}`}>
+                                            {bike.name}
+                                        </h3>
+                                        <p className={`text-[10px] font-semibold ${isDark ? 'text-emerald-400' : 'text-emerald-700'}`}>
+                                            2 Free Helmets · 0 Deposit
+                                        </p>
+                                        <div className="mt-1.5 flex items-center justify-between gap-2">
+                                            <div>
+                                                <span className={`text-sm font-black ${isDark ? 'text-slate-50' : 'text-slate-900'}`}>
+                                                    ₹{rate.toLocaleString('en-IN')}/d
+                                                </span>
+                                                <span className={`block text-[10px] ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                                                    Incl. all taxes
+                                                </span>
+                                            </div>
+                                            <Link
+                                                href={buildBikeUrl(bike)}
+                                                className={`px-3 py-1.5 rounded-lg text-xs font-extrabold no-underline ${isDark ? 'bg-sky-400 text-slate-950' : 'bg-teal-700 text-white'}`}
+                                            >
+                                                Book This Bike
+                                            </Link>
+                                        </div>
+                                    </div>
+                                </div>
+                            );
+                        })}
+                    </div>
+                ) : (
+                    <div className="flex flex-col gap-2.5">
+                        {matchingServiceItems.map((item) => (
+                            <div key={`m-svc-${item.id}`} className={`p-3 rounded-2xl border flex items-center gap-3 ${surfaceBg}`}>
+                                <img
+                                    src={item.image_url || getServicePlaceholder(item.service_slug)}
+                                    alt={item.name}
+                                    loading="lazy"
+                                    className="w-24 h-20 rounded-xl object-cover shrink-0"
+                                />
+                                <div className="flex-1 min-w-0">
+                                    <p className={`text-[10px] font-bold uppercase ${isDark ? 'text-sky-400' : 'text-teal-700'}`}>
+                                        {item.category || item.service_slug} · Available Now
+                                    </p>
+                                    <h3 className={`text-sm font-extrabold truncate ${isDark ? 'text-slate-50' : 'text-slate-900'}`}>
+                                        {item.name}
+                                    </h3>
+                                    <div className="mt-1.5 flex items-center justify-between gap-2">
+                                        <div>
+                                            <span className={`text-sm font-black ${isDark ? 'text-slate-50' : 'text-slate-900'}`}>
+                                                ₹{Number(item.price_base || 0).toLocaleString('en-IN')}
+                                            </span>
+                                            <span className={`block text-[10px] ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                                                {item.price_unit} · Incl. all taxes
+                                            </span>
+                                        </div>
+                                        <Link
+                                            href={`/services/${item.service_slug}/${item.id}?store_id=${activeBranch?.id || ''}`}
+                                            className={`px-3.5 py-1.5 rounded-lg text-xs font-extrabold no-underline ${isDark ? 'bg-sky-400 text-slate-950' : 'bg-teal-700 text-white'}`}
+                                        >
+                                            Book Now
+                                        </Link>
+                                    </div>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                )}
+            </section>
+
+            {/* HORIZONTAL SNAP-SCROLL: ALL SERVICES AT ACTIVE BRANCH */}
+            <section className={`py-5 border-b ${isDark ? 'bg-[#0B1120] border-white/10' : 'bg-slate-50 border-slate-200'}`}>
+                <div className="px-3.5 mb-3">
+                    <p className={`text-[11px] font-extrabold uppercase tracking-wider ${isDark ? 'text-sky-400' : 'text-teal-700'}`}>
+                        Branch Services
+                    </p>
+                    <h2 className={`text-lg font-extrabold ${isDark ? 'text-slate-50' : 'text-slate-900'}`}>
+                        All Services at {activeBranch?.name || branchLabel}
+                    </h2>
                 </div>
 
                 <div className="flex overflow-x-auto snap-x snap-mandatory gap-3 px-3.5 no-scrollbar">
@@ -435,102 +592,13 @@ export default function WelcomeMobile({
                                     {svc.min_price ? `From ₹${Number(svc.min_price).toLocaleString('en-IN')}` : 'Available'}
                                 </span>
                                 <span className={`text-xs font-bold ${isDark ? 'text-sky-400' : 'text-teal-700'}`}>
-                                    Book →
+                                    Explore →
                                 </span>
                             </div>
                         </Link>
                     ))}
                 </div>
             </section>
-
-            {/* POPULAR FLEET IN ACTIVE BRANCH */}
-            {(featuredBikes.length > 0 || featuredOtherServices.length > 0) && (
-                <section className={`py-5 px-3.5 border-b ${isDark ? 'bg-[#0D1527] border-white/10' : 'bg-slate-50 border-slate-200'}`}>
-                    <div className="mb-3 flex items-center justify-between">
-                        <h2 className={`text-lg font-extrabold ${isDark ? 'text-slate-50' : 'text-slate-900'}`}>
-                            Popular in {branchLabel}
-                        </h2>
-                        <Link
-                            href={`/${branchSlug}/services/bikes`}
-                            className={`text-xs font-bold no-underline ${isDark ? 'text-sky-400' : 'text-teal-700'}`}
-                        >
-                            View All →
-                        </Link>
-                    </div>
-
-                    <div className="flex flex-col gap-2.5">
-                        {featuredBikes.slice(0, 4).map((bike) => (
-                            <div key={`m-bike-${bike.id}`} className={`p-2.5 rounded-2xl border flex items-center gap-3 ${surfaceBg}`}>
-                                <img
-                                    src={bike.image_url || '/images/bikes/honda-activa.webp'}
-                                    alt={`${bike.brand} ${bike.name}`}
-                                    loading="lazy"
-                                    className="w-24 h-20 rounded-xl object-cover shrink-0"
-                                />
-                                <div className="flex-1 min-w-0">
-                                    <p className={`text-[10px] font-bold uppercase ${isDark ? 'text-sky-400' : 'text-teal-700'}`}>
-                                        {bike.brand} · {bike.available_count > 0 ? `${bike.available_count} Available` : 'View Schedule'}
-                                    </p>
-                                    <h3 className={`text-sm font-extrabold truncate ${isDark ? 'text-slate-50' : 'text-slate-900'}`}>
-                                        {bike.name}
-                                    </h3>
-                                    <div className="mt-1.5 flex items-center justify-between gap-2">
-                                        <div>
-                                            <span className={`text-sm font-black ${isDark ? 'text-slate-50' : 'text-slate-900'}`}>
-                                                ₹{Math.round(bike.weekday_rate || bike.indicative_daily_rate || 0).toLocaleString('en-IN')}/d
-                                            </span>
-                                            <span className={`block text-[10px] ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-                                                Incl. all taxes
-                                            </span>
-                                        </div>
-                                        <Link
-                                            href={`/services/bikes/models/${bike.id}/${bike.slug}?pickup_store_id=${activeBranch?.id || ''}`}
-                                            className={`px-3.5 py-1.5 rounded-lg text-xs font-extrabold no-underline ${isDark ? 'bg-sky-400 text-slate-950' : 'bg-teal-700 text-white'}`}
-                                        >
-                                            Book
-                                        </Link>
-                                    </div>
-                                </div>
-                            </div>
-                        ))}
-
-                        {featuredOtherServices.slice(0, 2).map((item) => (
-                            <div key={`m-svc-${item.id}`} className={`p-2.5 rounded-2xl border flex items-center gap-3 ${surfaceBg}`}>
-                                <img
-                                    src={item.image_url || getServicePlaceholder(item.service_slug)}
-                                    alt={item.name}
-                                    loading="lazy"
-                                    className="w-24 h-20 rounded-xl object-cover shrink-0"
-                                />
-                                <div className="flex-1 min-w-0">
-                                    <p className={`text-[10px] font-bold uppercase ${isDark ? 'text-sky-400' : 'text-teal-700'}`}>
-                                        {item.category || item.service_slug} · Available Now
-                                    </p>
-                                    <h3 className={`text-sm font-extrabold truncate ${isDark ? 'text-slate-50' : 'text-slate-900'}`}>
-                                        {item.name}
-                                    </h3>
-                                    <div className="mt-1.5 flex items-center justify-between gap-2">
-                                        <div>
-                                            <span className={`text-sm font-black ${isDark ? 'text-slate-50' : 'text-slate-900'}`}>
-                                                ₹{Number(item.price_base || 0).toLocaleString('en-IN')}
-                                            </span>
-                                            <span className={`block text-[10px] ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-                                                {item.price_unit} · Incl. all taxes
-                                            </span>
-                                        </div>
-                                        <Link
-                                            href={`/services/${item.service_slug}/${item.id}?store_id=${activeBranch?.id || ''}`}
-                                            className={`px-3.5 py-1.5 rounded-lg text-xs font-extrabold no-underline ${isDark ? 'bg-sky-400 text-slate-950' : 'bg-teal-700 text-white'}`}
-                                        >
-                                            Book
-                                        </Link>
-                                    </div>
-                                </div>
-                            </div>
-                        ))}
-                    </div>
-                </section>
-            )}
 
             {/* 3-STEP TRUST STRIP + ACTIVE HUB CONTACT CARD */}
             <section className={`py-5 px-3.5 ${isDark ? 'bg-[#0B1120]' : 'bg-white'}`}>

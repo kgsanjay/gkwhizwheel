@@ -116,11 +116,31 @@ class HomeController extends Controller
             ->orderBy('name')
             ->get();
 
-        // Branch-scoped available unit counts per BikeModel
+        $startDate = $request->query('start_date');
+        $endDate = $request->query('end_date');
+        $pickupTime = $request->query('pickup_time', '09:00');
+        $returnTime = $request->query('return_time', '08:00');
+
+        $bookedBikeIds = (is_string($startDate) && is_string($endDate) && $startDate !== '' && $endDate !== '')
+            ? Booking::query()
+                ->whereIn('status', [
+                    BookingStatus::PENDING_PAYMENT,
+                    BookingStatus::CONFIRMED,
+                    BookingStatus::HANDED_OVER,
+                ])
+                ->whereDate('start_date', '<=', $endDate)
+                ->whereDate('end_date', '>=', $startDate)
+                ->pluck('bike_id')
+                ->filter()
+                ->all()
+            : [];
+
+        // Branch-scoped available unit counts per BikeModel (deduplicated by BikeModel)
         $branchBikeCounts = $activeStoreId
             ? Bike::query()
                 ->where('current_store_id', $activeStoreId)
                 ->where('status', BikeStatus::AVAILABLE)
+                ->when($bookedBikeIds !== [], fn ($q) => $q->whereNotIn('id', $bookedBikeIds))
                 ->selectRaw('bike_model_id, count(*) as total')
                 ->groupBy('bike_model_id')
                 ->pluck('total', 'bike_model_id')
@@ -235,7 +255,6 @@ class HomeController extends Controller
         // Featured non-bike items ONLY for services enabled on activeBranch
         $featuredOtherServices = $branchServiceItems
             ->filter(fn (ServiceItem $item): bool => in_array($item->service_type, $enabledServiceTypes, true))
-            ->take(8)
             ->map(function (ServiceItem $item): array {
                 $slugMap = [
                     'taxi' => 'cabs',
@@ -309,6 +328,13 @@ class HomeController extends Controller
             'availableItems' => $allServiceItems,
             'reviews' => $reviews,
             'liveStats' => $liveStats,
+            'filters' => [
+                'branch' => $activeBranch['slug'] ?? 'honnavar',
+                'start_date' => is_string($startDate) ? $startDate : null,
+                'end_date' => is_string($endDate) ? $endDate : null,
+                'pickup_time' => is_string($pickupTime) ? $pickupTime : '09:00',
+                'return_time' => is_string($returnTime) ? $returnTime : '08:00',
+            ],
         ]);
     }
 }

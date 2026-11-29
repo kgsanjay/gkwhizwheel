@@ -636,8 +636,8 @@
     "semantic_hash": ""
   },
   "app/Http/Middleware/HandleInertiaRequests.php": {
-    "mtime": 1795978072.3535178,
-    "seen": 1795978297.721212,
+    "mtime": 1795978845.9842803,
+    "seen": 1795979097.01878,
     "ast_hash": "41e0bbd18866d8cacd9a782ffd4bba12",
     "semantic_hash": ""
   },
@@ -2826,8 +2826,8 @@
     "semantic_hash": ""
   },
   "routes/web.php": {
-    "mtime": 1795978101.5411837,
-    "seen": 1795978297.7215009,
+    "mtime": 1795978847.6643095,
+    "seen": 1795979097.0190752,
     "ast_hash": "92cccda71305aad430bb7d9dc93c54fc",
     "semantic_hash": ""
   },
@@ -4914,14 +4914,14 @@
     "semantic_hash": ""
   },
   "resources/js/Pages/WelcomeDesktop.jsx": {
-    "mtime": 1795978170.3437912,
-    "seen": 1795978297.721486,
-    "ast_hash": "80ce5416477c7fdf7f4a95749359c3cf",
+    "mtime": 1795979030.7435062,
+    "seen": 1795979097.019059,
+    "ast_hash": "900e70b2ea70317b279327c96e03898a",
     "semantic_hash": ""
   },
   "resources/js/Pages/WelcomeMobile.jsx": {
-    "mtime": 1795978207.8558435,
-    "seen": 1795978297.721486,
+    "mtime": 1795978847.584201,
+    "seen": 1795979097.01906,
     "ast_hash": "e41f032d1f9c31f2ef24fe1e4db682c4",
     "semantic_hash": ""
   },
@@ -5079,6 +5079,12 @@
     "mtime": 1795978239.0143378,
     "seen": 1795978297.7215538,
     "ast_hash": "7eacb4f2ca1377a8347626c2ea9e243f",
+    "semantic_hash": ""
+  },
+  "resources/js/Components/Home/BranchDynamicSections.jsx": {
+    "mtime": 1795978993.5920591,
+    "seen": 1795979097.018979,
+    "ast_hash": "9778c9b04f72f36f710749242b524064",
     "semantic_hash": ""
   },
   "package-lock.json": {

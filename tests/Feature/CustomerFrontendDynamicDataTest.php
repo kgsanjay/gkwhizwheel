@@ -113,6 +113,21 @@ class CustomerFrontendDynamicDataTest extends TestCase
             'daily_rate' => 500,
         ]);
 
+        Bike::create([
+            'home_store_id' => $this->honnavarStore->id,
+            'current_store_id' => $this->honnavarStore->id,
+            'category_id' => $category->id,
+            'bike_model_id' => $model->id,
+            'registration_number' => 'KA-47-AA-2222',
+            'brand' => 'Honda',
+            'model_name' => 'Activa 6G',
+            'fuel_type' => 'petrol',
+            'transmission' => 'automatic',
+            'status' => BikeStatus::AVAILABLE,
+            'hourly_rate' => 60,
+            'daily_rate' => 500,
+        ]);
+
         ServiceItem::create([
             'store_id' => $this->honnavarStore->id,
             'service_type' => 'boating',
@@ -148,8 +163,9 @@ class CustomerFrontendDynamicDataTest extends TestCase
                 ->where('branchServices.0.slug', 'bikes')
                 ->where('branchServices.1.slug', 'cabs')
                 ->where('branchServices.2.slug', 'boating')
+                ->has('featuredBikes', 1)
                 ->where('featuredBikes.0.weekday_rate', 500)
-                ->where('featuredBikes.0.available_count', 1)
+                ->where('featuredBikes.0.available_count', 2)
                 ->has('featuredOtherServices', 1)
                 ->where('featuredOtherServices.0.service_slug', 'boating')
             );

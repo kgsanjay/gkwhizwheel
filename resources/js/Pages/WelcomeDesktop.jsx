@@ -1278,17 +1278,81 @@ export default function Welcome({
                 1.5 ALL-IN-ONE SEARCH & INSTANT BOOKING HUB (Directly Bridging Hero)
             ========================================================================== */}
             {(() => {
-                const activeServiceTab = visibleQuickBookServices.find((s) => s.id === activeBookingTab) || visibleQuickBookServices[0] || QUICK_BOOK_SERVICES[0];
-                const isBikeTab = activeServiceTab.id === 'two_wheelers';
-                const tabItems = publishedServices.filter((item) => item.service_type === activeServiceTab.id);
+                const effectiveBranch = serverActiveBranch || activeBranch;
+                const effectiveBranchSlug = effectiveBranch?.slug || 'honnavar';
+                const enabledTabList = (Array.isArray(branchServices) && branchServices.length > 0
+                    ? branchServices
+                    : (Array.isArray(effectiveBranch?.enabled_services) ? effectiveBranch.enabled_services : []));
+                const slugToQuickId = {
+                    bikes: 'two_wheelers',
+                    cabs: 'taxi',
+                    homestays: 'homestay',
+                    rooms: 'homestay',
+                    boating: 'boating',
+                    scuba: 'scuba',
+                    guide: 'guide',
+                    tours: 'tours',
+                };
+                const quickIdToSlug = {
+                    two_wheelers: 'bikes',
+                    taxi: 'cabs',
+                    homestay: 'homestays',
+                    boating: 'boating',
+                    scuba: 'scuba',
+                    guide: 'guide',
+                    tours: 'tours',
+                };
+                const syncedTabs = enabledTabList.map((svc) => {
+                    const qId = slugToQuickId[svc.slug] || svc.slug;
+                    const base = QUICK_BOOK_SERVICES.find((q) => q.id === qId) || QUICK_BOOK_SERVICES[0];
+                    return {
+                        ...base,
+                        id: svc.slug,
+                        slug: svc.slug,
+                        label: svc.label || base.label,
+                        href: svc.url || `/${effectiveBranchSlug}/services/${svc.slug}`,
+                    };
+                });
+                const currentSlug = quickIdToSlug[activeBookingTab] || activeBookingTab;
+                const activeServiceTab = syncedTabs.find((s) => s.slug === currentSlug) || syncedTabs[0] || QUICK_BOOK_SERVICES[0];
+                const isBikeTab = activeServiceTab.slug === 'bikes' || activeServiceTab.id === 'two_wheelers';
+                const tabItems = featuredOtherServices.filter((item) => item.service_slug === activeServiceTab.slug);
+
+                const handleBranchChange = (targetStoreId) => {
+                    const target = (branches.length > 0 ? branches : branchList).find((b) => String(b.id) === String(targetStoreId));
+                    if (!target) return;
+                    const targetSlug = target.slug || String(target.city || target.name || 'honnavar').toLowerCase();
+                    setSearchStore(target.id);
+                    handleBranchSwitch(target.id);
+                    router.get('/', {
+                        branch: targetSlug,
+                        start_date: startDate || today,
+                        end_date: endDate || today,
+                    }, {
+                        preserveScroll: true,
+                        preserveState: true,
+                        only: ['activeBranch', 'branches', 'branchServices', 'featuredBikes', 'featuredOtherServices', 'filters'],
+                    });
+                };
 
                 const handleUnifiedSubmit = (e) => {
                     e.preventDefault();
                     if (isBikeTab) {
-                        handleSearch(e);
+                        router.get('/', {
+                            branch: effectiveBranchSlug,
+                            start_date: startDate || today,
+                            end_date: endDate || startDate || today,
+                        }, {
+                            preserveScroll: true,
+                            preserveState: true,
+                            only: ['featuredBikes', 'featuredOtherServices', 'activeBranch', 'branchServices', 'filters'],
+                            onSuccess: () => {
+                                document.getElementById('live-fleet-catalog')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                            },
+                        });
                         return;
                     }
-                    handleOpenServiceModal(activeServiceTab.id);
+                    document.getElementById('live-fleet-catalog')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                 };
 
                 return (
@@ -1356,15 +1420,15 @@ export default function Welcome({
                                         flex: 1,
                                     }}
                                 >
-                                    {visibleQuickBookServices.map((svc) => {
-                                        const active = activeServiceTab.id === svc.id;
+                                    {syncedTabs.map((svc) => {
+                                        const active = activeServiceTab.slug === svc.slug;
                                         return (
                                             <Button
-                                                key={svc.id}
+                                                key={svc.slug}
                                                 role="tab"
                                                 aria-selected={active}
                                                 onClick={() => {
-                                                    setActiveBookingTab(svc.id);
+                                                    setActiveBookingTab(svc.slug);
                                                     setSelectedServiceOption('');
                                                 }}
                                                 startIcon={svc.icon}
@@ -1428,20 +1492,17 @@ export default function Welcome({
                                 sx={{ p: { xs: 2, sm: 2.5, md: 3 } }}
                             >
                                 <Grid container spacing={1.75} alignItems="center">
-                                    {/* Field 1: Branch / Pickup Hub */}
+                                    {/* Field 1: Explicit Branch Selector */}
                                     <Grid size={{ xs: 12, sm: 6, lg: 2.75 }}>
                                         <TextField
                                             select
                                             fullWidth
                                             size="small"
-                                            label={isBikeTab ? 'Pickup Branch' : 'Location / Hub'}
-                                            value={searchStore || activeBranchId}
-                                            onChange={(e) => {
-                                                setSearchStore(e.target.value);
-                                                if (e.target.value) handleBranchSwitch(e.target.value);
-                                            }}
+                                            label="Branch"
+                                            value={effectiveBranch?.id || activeBranchId}
+                                            onChange={(e) => handleBranchChange(e.target.value)}
                                         >
-                                            {branchList.map((store) => (
+                                            {(branches.length > 0 ? branches : branchList).map((store) => (
                                                 <MenuItem key={store.id} value={store.id}>
                                                     {store.public_name || store.name}{store.city ? ` · ${store.city}` : ''}
                                                 </MenuItem>
@@ -1558,7 +1619,7 @@ export default function Welcome({
                                                     '&:hover': { bgcolor: '#D97706' },
                                                 }}
                                             >
-                                                {isBikeTab ? 'Search Bikes' : 'Book Now'}
+                                                {isBikeTab ? 'Check Availability →' : 'View Options →'}
                                             </Button>
                                             {!isBikeTab && (
                                                 <Button
@@ -1668,205 +1729,17 @@ export default function Welcome({
                 );
             })()}
 
-            {/* Live Available Fleet Units Preview (Unit-Level Cards with Registration Badges & Rates) */}
-            {activeBookingTab === 'two_wheelers' && apiBikes.length > 0 && (
-                <Box sx={{ maxWidth: '1440px', width: '100%', mx: 'auto', px: { xs: 2, sm: 3, md: 4 }, mb: 7, mt: -2 }}>
-                    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2.5, flexWrap: 'wrap', gap: 1 }}>
-                        <Box>
-                            <Typography variant="h5" component="h3" sx={{ fontWeight: 900, color: isDark ? '#FFFFFF' : '#0F172A', letterSpacing: '-0.02em' }}>
-                                Available {activeBranch?.city || 'Coastal'} Fleet Units
-                            </Typography>
-                            <Typography variant="body2" sx={{ color: isDark ? '#94A3B8' : '#64748B', mt: 0.2 }}>
-                                Verified units ready for immediate booking with zero deposit &amp; transparent tariffs.
-                            </Typography>
-                        </Box>
-                        <Button
-                            component={Link}
-                            href={`/services/bikes?store_id=${searchStore || activeBranchId}&start_date=${startDate}&end_date=${endDate}`}
-                            endIcon={<ArrowForwardIcon />}
-                            sx={{ fontWeight: 700, color: '#F59E0B', textTransform: 'none' }}
-                        >
-                            View All {apiBikes.length} Bikes →
-                        </Button>
-                    </Box>
-
-                    <Grid container spacing={2.5}>
-                        {(() => {
-                            const branchBikes = apiBikes.filter((b) => !searchStore || String(b.current_store_id) === String(searchStore) || String(b.home_store_id) === String(searchStore));
-                            const bikesToShow = branchBikes.length > 0 ? branchBikes : apiBikes;
-                            return bikesToShow.slice(0, 4).map((bike) => {
-                                const weekday = bike.daily_rate ?? bike.weekday_rate ?? bike.category?.base_daily_rate ?? 500;
-                                const weekend = bike.weekend_rate ?? weekday;
-                                const img = bike.primary_image_url || bike.images?.[0]?.image_url || '/images/services/bike-placeholder.jpg';
-                                const bookHref = `/bikes/${bike.id}?start_date=${startDate}&end_date=${endDate}&pickup_store_id=${searchStore || activeBranchId}`;
-
-                                return (
-                                    <Grid size={{ xs: 12, sm: 6, md: 3 }} key={bike.id}>
-                                        <Card
-                                            sx={{
-                                                borderRadius: 3,
-                                                overflow: 'hidden',
-                                                bgcolor: isDark ? '#111827' : '#FFFFFF',
-                                                border: isDark ? '1px solid rgba(255, 255, 255, 0.08)' : '1px solid #E2E8F0',
-                                                transition: 'all 0.2s ease',
-                                                display: 'flex',
-                                                flexDirection: 'column',
-                                                height: '100%',
-                                                '&:hover': {
-                                                    transform: 'translateY(-4px)',
-                                                    borderColor: '#F59E0B',
-                                                    boxShadow: '0 12px 24px rgba(0,0,0,0.12)',
-                                                },
-                                            }}
-                                        >
-                                            <Box
-                                                component={Link}
-                                                href={bookHref}
-                                                sx={{ position: 'relative', height: 160, bgcolor: isDark ? '#1F2937' : '#E2E8F0', display: 'block', textDecoration: 'none' }}
-                                            >
-                                                <Box
-                                                    component="img"
-                                                    src={img}
-                                                    alt={`${bike.brand || ''} ${bike.model_name || 'Bike'}`}
-                                                    sx={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                                                />
-                                                {/* Registration Number badge */}
-                                                <Chip
-                                                    label={bike.registration_number || 'KA-47-REG'}
-                                                    size="small"
-                                                    sx={{
-                                                        position: 'absolute',
-                                                        bottom: 8,
-                                                        left: 8,
-                                                        bgcolor: 'rgba(15, 23, 42, 0.92)',
-                                                        backdropFilter: 'blur(6px)',
-                                                        color: '#F8FAFC',
-                                                        fontSize: '0.72rem',
-                                                        fontFamily: 'monospace',
-                                                        fontWeight: 800,
-                                                        letterSpacing: '0.04em',
-                                                        border: '1px solid rgba(255, 255, 255, 0.2)',
-                                                    }}
-                                                />
-                                                <Chip
-                                                    label={bike.fuel_type === 'electric' ? 'EV' : 'Petrol'}
-                                                    size="small"
-                                                    sx={{
-                                                        position: 'absolute',
-                                                        top: 8,
-                                                        right: 8,
-                                                        bgcolor: 'rgba(15, 23, 42, 0.9)',
-                                                        color: bike.fuel_type === 'electric' ? '#F59E0B' : '#FFFFFF',
-                                                        fontWeight: 800,
-                                                        fontSize: '0.68rem',
-                                                    }}
-                                                />
-                                            </Box>
-                                            <CardContent sx={{ p: 2, flexGrow: 1, display: 'flex', flexDirection: 'column' }}>
-                                                <Typography variant="caption" sx={{ color: isDark ? '#38BDF8' : '#0284C7', fontWeight: 800, textTransform: 'uppercase', fontSize: '0.7rem' }}>
-                                                    {bike.category?.name || 'Two-Wheeler'}
-                                                </Typography>
-                                                <Typography
-                                                    variant="subtitle1"
-                                                    component={Link}
-                                                    href={bookHref}
-                                                    sx={{
-                                                        display: 'block',
-                                                        textDecoration: 'none',
-                                                        fontWeight: 800,
-                                                        color: isDark ? '#FFFFFF' : '#0F172A',
-                                                        lineHeight: 1.3,
-                                                        mb: 1.5,
-                                                        '&:hover': { color: '#F59E0B' },
-                                                    }}
-                                                >
-                                                    {bike.brand} {bike.model_name}
-                                                </Typography>
-
-                                                <Box sx={{ mt: 'auto', pt: 1.5, borderTop: isDark ? '1px solid rgba(255,255,255,0.08)' : '1px solid #F1F5F9' }}>
-                                                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1, mb: 1.25 }}>
-                                                        <Box>
-                                                            <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 0.4 }}>
-                                                                <Typography variant="h5" component="span" sx={{ fontWeight: 900, fontSize: '1.5rem', color: isDark ? '#F8FAFC' : '#0F172A', lineHeight: 1.1 }}>
-                                                                    ₹{Number(weekday).toLocaleString('en-IN')}
-                                                                </Typography>
-                                                                <Typography variant="caption" sx={{ color: isDark ? '#94A3B8' : '#64748B', fontWeight: 600 }}>
-                                                                    / day
-                                                                </Typography>
-                                                            </Box>
-                                                            <Typography variant="caption" sx={{ display: 'block', color: isDark ? '#94A3B8' : '#64748B', fontSize: '0.7rem', fontWeight: 600 }}>
-                                                                Incl. all taxes
-                                                            </Typography>
-                                                        </Box>
-                                                        {Number(weekend) !== Number(weekday) && (
-                                                            <Chip
-                                                                size="small"
-                                                                label={`Weekend: ₹${Number(weekend).toLocaleString('en-IN')}/day`}
-                                                                sx={{
-                                                                    height: 22,
-                                                                    fontSize: '0.68rem',
-                                                                    fontWeight: 700,
-                                                                    bgcolor: isDark ? 'rgba(255,255,255,0.06)' : '#F1F5F9',
-                                                                    color: isDark ? '#CBD5E1' : '#475569',
-                                                                }}
-                                                            />
-                                                        )}
-                                                    </Box>
-                                                    <Box
-                                                        sx={{
-                                                            display: 'flex',
-                                                            justifyContent: 'center',
-                                                            width: '100%',
-                                                            px: 1,
-                                                            py: 0.6,
-                                                            mb: 1.25,
-                                                            borderRadius: 1.5,
-                                                            bgcolor: isDark ? 'rgba(16, 185, 129, 0.12)' : '#ECFDF5',
-                                                            border: 1,
-                                                            borderColor: isDark ? 'rgba(16, 185, 129, 0.25)' : '#A7F3D0',
-                                                        }}
-                                                    >
-                                                        <Typography variant="caption" sx={{ fontWeight: 750, color: isDark ? '#34D399' : '#065F46', fontSize: '0.72rem' }}>
-                                                            ✓ ₹0 Deposit · Free Cancellation
-                                                        </Typography>
-                                                    </Box>
-                                                </Box>
-
-                                                <Button
-                                                    component={Link}
-                                                    href={bookHref}
-                                                    variant="contained"
-                                                    fullWidth
-                                                    size="small"
-                                                    sx={{
-                                                        bgcolor: '#F59E0B',
-                                                        color: '#0F172A',
-                                                        fontWeight: 800,
-                                                        borderRadius: 2,
-                                                        py: 0.9,
-                                                        '&:hover': { bgcolor: '#D97706' },
-                                                    }}
-                                                >
-                                                    Book This Unit
-                                                </Button>
-                                            </CardContent>
-                                        </Card>
-                                    </Grid>
-                                );
-                            });
-                        })()}
-                    </Grid>
-                </Box>
-            )}
-
-
             {/* Dynamic Branch-Scoped Sections Below Hero */}
             <BranchDynamicSections
                 activeBranch={serverActiveBranch || activeBranch}
-                branches={branches}
                 branchServices={branchServices}
                 featuredBikes={featuredBikes}
                 featuredOtherServices={featuredOtherServices}
+                activeServiceSlug={
+                    ({ two_wheelers: 'bikes', taxi: 'cabs', homestay: 'homestays' }[activeBookingTab] || activeBookingTab || 'bikes')
+                }
+                startDate={startDate}
+                endDate={endDate}
             />
 
             {/* Universal Service Booking & Inquiry Modal */}
