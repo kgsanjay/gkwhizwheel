@@ -231,6 +231,7 @@ export default function CustomerLogin({ status = null, initialTab = 0 }) {
                 justifyContent: 'center',
                 py: { xs: 3, sm: 5 },
                 px: { xs: 2, sm: 3 },
+                overflowX: 'hidden',
                 bgcolor: isDark ? '#070D19' : '#F8FAFC',
                 backgroundImage: isDark
                     ? 'radial-gradient(circle at 50% 10%, rgba(245, 158, 11, 0.16) 0%, rgba(11, 19, 43, 0.95) 55%, #070D19 100%)'
@@ -313,7 +314,7 @@ export default function CustomerLogin({ status = null, initialTab = 0 }) {
                 elevation={isDark ? 0 : 4}
                 sx={{
                     width: '100%',
-                    maxWidth: 480,
+                    maxWidth: 448,
                     borderRadius: { xs: 3, sm: 4 },
                     bgcolor: isDark ? 'rgba(15, 23, 42, 0.88)' : '#FFFFFF',
                     backdropFilter: 'blur(20px)',
@@ -322,14 +323,20 @@ export default function CustomerLogin({ status = null, initialTab = 0 }) {
                         ? '0 25px 50px -12px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(245, 158, 11, 0.2)'
                         : '0 20px 45px -10px rgba(15, 23, 42, 0.12)',
                     overflow: 'hidden',
+                    '& .MuiOutlinedInput-root': {
+                        minHeight: 44,
+                    },
+                    '& .MuiInputBase-input': {
+                        fontSize: '1rem',
+                    },
                 }}
             >
                 {/* Brand Header */}
                 <Box
                     sx={{
-                        pt: 3.5,
-                        pb: 2.5,
-                        px: { xs: 3, sm: 4 },
+                        pt: 3,
+                        pb: 2,
+                        px: { xs: 2.5, sm: 3.5 },
                         textAlign: 'center',
                         borderBottom: isDark ? '1px solid rgba(255, 255, 255, 0.06)' : '1px solid #F1F5F9',
                         background: isDark
@@ -337,30 +344,23 @@ export default function CustomerLogin({ status = null, initialTab = 0 }) {
                             : 'linear-gradient(180deg, rgba(248, 250, 252, 0.9) 0%, transparent 100%)',
                     }}
                 >
-                    {/* Brand Text */}
+                    {/* Official Brand Logo */}
                     <Box
                         component={Link}
                         href="/"
                         sx={{
                             display: 'inline-block',
                             textDecoration: 'none',
-                            mb: 1,
+                            mb: 1.25,
                             transition: 'transform 0.2s ease',
                             '&:hover': { transform: 'scale(1.02)' },
                         }}
                     >
-                        <Typography
-                            component="div"
-                            sx={{
-                                fontWeight: 900,
-                                fontSize: { xs: '1.85rem', sm: '2.2rem' },
-                                letterSpacing: '-0.03em',
-                                lineHeight: 1.1,
-                                color: isDark ? '#FFFFFF' : '#0F172A',
-                            }}
-                        >
-                            GK <Box component="span" sx={{ color: '#F59E0B' }}>WhizWheel</Box>
-                        </Typography>
+                        <img
+                            src="/images/whizwheel-logo.png"
+                            alt="G.K. WhizWheel"
+                            className="h-11 w-auto mx-auto object-contain"
+                        />
                     </Box>
 
                     {/* Title & Tagline */}
@@ -370,7 +370,7 @@ export default function CustomerLogin({ status = null, initialTab = 0 }) {
                             fontWeight: 800,
                             color: isDark ? '#F8FAFC' : '#0F172A',
                             letterSpacing: '-0.02em',
-                            fontSize: { xs: '1.35rem', sm: '1.5rem' },
+                            fontSize: { xs: '1.25rem', sm: '1.4rem' },
                         }}
                     >
                         {currentTab === 0 ? 'Customer Sign In' : 'Create Customer Account'}
@@ -381,41 +381,11 @@ export default function CustomerLogin({ status = null, initialTab = 0 }) {
                         sx={{
                             color: isDark ? '#94A3B8' : '#64748B',
                             mt: 0.5,
-                            fontSize: '0.875rem',
+                            fontSize: '0.85rem',
                         }}
                     >
-                        {currentTab === 0
-                            ? 'Access your bike rentals, KYC verification & road trip bookings'
-                            : 'Register to book bikes instantly with zero deposit option'}
+                        Manage bookings, QR passes & instant rentals
                     </Typography>
-
-                    {/* Google Rating Social Proof Badge */}
-                    <Box sx={{ display: 'flex', justifyContent: 'center', mt: 1.5 }}>
-                        <Box
-                            sx={{
-                                display: 'inline-flex',
-                                alignItems: 'center',
-                                gap: 0.75,
-                                py: 0.4,
-                                px: 1.5,
-                                borderRadius: 99,
-                                bgcolor: isDark ? 'rgba(245, 158, 11, 0.12)' : 'rgba(245, 158, 11, 0.1)',
-                                border: '1px solid rgba(245, 158, 11, 0.25)',
-                            }}
-                        >
-                            <StarIcon sx={{ fontSize: 15, color: '#F59E0B' }} />
-                            <Typography
-                                variant="caption"
-                                sx={{
-                                    fontWeight: 700,
-                                    color: isDark ? '#FCD34D' : '#B45309',
-                                    letterSpacing: '0.02em',
-                                }}
-                            >
-                                5.0 ★ (324+ Google Reviews) • Zero Deposit Option
-                            </Typography>
-                        </Box>
-                    </Box>
                 </Box>
 
                 {/* Tab Switcher: Sign In vs Create Account */}
@@ -425,10 +395,10 @@ export default function CustomerLogin({ status = null, initialTab = 0 }) {
                         onChange={(e, val) => setCurrentTab(val)}
                         variant="fullWidth"
                         sx={{
-                            minHeight: 44,
+                            minHeight: 40,
                             bgcolor: isDark ? 'rgba(15, 23, 42, 0.7)' : '#F1F5F9',
                             p: 0.5,
-                            borderRadius: 3,
+                            borderRadius: 9999,
                             '& .MuiTabs-indicator': {
                                 display: 'none',
                             },
@@ -436,13 +406,13 @@ export default function CustomerLogin({ status = null, initialTab = 0 }) {
                     >
                         <Tab
                             label="Sign In"
-                            icon={<PersonIcon sx={{ fontSize: 18 }} />}
+                            icon={<PersonIcon sx={{ fontSize: 17 }} />}
                             iconPosition="start"
                             sx={{
-                                minHeight: 38,
-                                borderRadius: 2.5,
+                                minHeight: 36,
+                                borderRadius: 9999,
                                 fontWeight: 700,
-                                fontSize: '0.875rem',
+                                fontSize: '0.85rem',
                                 textTransform: 'none',
                                 color: isDark ? '#94A3B8' : '#64748B',
                                 transition: 'all 0.2s ease',
@@ -455,13 +425,13 @@ export default function CustomerLogin({ status = null, initialTab = 0 }) {
                         />
                         <Tab
                             label="Create Account"
-                            icon={<PersonAddIcon sx={{ fontSize: 18 }} />}
+                            icon={<PersonAddIcon sx={{ fontSize: 17 }} />}
                             iconPosition="start"
                             sx={{
-                                minHeight: 38,
-                                borderRadius: 2.5,
+                                minHeight: 36,
+                                borderRadius: 9999,
                                 fontWeight: 700,
-                                fontSize: '0.875rem',
+                                fontSize: '0.85rem',
                                 textTransform: 'none',
                                 color: isDark ? '#94A3B8' : '#64748B',
                                 transition: 'all 0.2s ease',
@@ -501,14 +471,15 @@ export default function CustomerLogin({ status = null, initialTab = 0 }) {
                         fullWidth
                         variant="outlined"
                         sx={{
-                            py: 1.25,
-                            borderRadius: 2.5,
-                            fontWeight: 700,
+                            minHeight: 44,
+                            py: 1,
+                            borderRadius: 3,
+                            fontWeight: 600,
                             fontSize: '0.92rem',
                             textTransform: 'none',
                             color: isDark ? '#F8FAFC' : '#1E293B',
                             bgcolor: isDark ? 'rgba(30, 41, 59, 0.7)' : '#FFFFFF',
-                            borderColor: isDark ? 'rgba(255, 255, 255, 0.14)' : '#CBD5E1',
+                            borderColor: isDark ? 'rgba(255, 255, 255, 0.14)' : '#E2E8F0',
                             boxShadow: isDark ? '0 4px 12px rgba(0, 0, 0, 0.25)' : '0 2px 6px rgba(0, 0, 0, 0.05)',
                             display: 'flex',
                             alignItems: 'center',
@@ -578,16 +549,17 @@ export default function CustomerLogin({ status = null, initialTab = 0 }) {
                                         setLoginMethod('password');
                                         setOtpError(null);
                                     }}
-                                    startIcon={<LockOutlinedIcon sx={{ fontSize: 16 }} />}
+                                    startIcon={<LockOutlinedIcon sx={{ fontSize: 15 }} />}
                                     sx={{
                                         borderRadius: 2,
-                                        py: 0.85,
+                                        py: 0.75,
+                                        minHeight: 36,
                                         fontWeight: 700,
-                                        fontSize: '0.85rem',
+                                        fontSize: '0.78rem',
                                         textTransform: 'none',
-                                        bgcolor: loginMethod === 'password' ? (isDark ? '#1E293B' : '#FFFFFF') : 'transparent',
-                                        color: loginMethod === 'password' ? '#F59E0B' : (isDark ? '#94A3B8' : '#64748B'),
-                                        boxShadow: loginMethod === 'password' ? (isDark ? '0 2px 8px rgba(0,0,0,0.3)' : '0 2px 6px rgba(0,0,0,0.06)') : 'none',
+                                        bgcolor: loginMethod === 'password' ? (isDark ? '#1E293B' : '#FFFBEB') : 'transparent',
+                                        color: loginMethod === 'password' ? (isDark ? '#FBBF24' : '#B45309') : (isDark ? '#94A3B8' : '#64748B'),
+                                        boxShadow: loginMethod === 'password' ? (isDark ? '0 2px 8px rgba(0,0,0,0.3)' : '0 1px 3px rgba(180,83,9,0.12)') : 'none',
                                         transition: 'all 0.2s ease',
                                     }}
                                 >
@@ -609,16 +581,17 @@ export default function CustomerLogin({ status = null, initialTab = 0 }) {
                                         }
                                         setOtpError(null);
                                     }}
-                                    startIcon={<SecurityIcon sx={{ fontSize: 16, color: '#F59E0B' }} />}
+                                    startIcon={<SecurityIcon sx={{ fontSize: 15, color: loginMethod === 'otp' ? (isDark ? '#FBBF24' : '#B45309') : '#F59E0B' }} />}
                                     sx={{
                                         borderRadius: 2,
-                                        py: 0.85,
+                                        py: 0.75,
+                                        minHeight: 36,
                                         fontWeight: 700,
-                                        fontSize: '0.85rem',
+                                        fontSize: '0.78rem',
                                         textTransform: 'none',
-                                        bgcolor: loginMethod === 'otp' ? (isDark ? '#1E293B' : '#FFFFFF') : 'transparent',
-                                        color: loginMethod === 'otp' ? '#F59E0B' : (isDark ? '#94A3B8' : '#64748B'),
-                                        boxShadow: loginMethod === 'otp' ? (isDark ? '0 2px 8px rgba(0,0,0,0.3)' : '0 2px 6px rgba(0,0,0,0.06)') : 'none',
+                                        bgcolor: loginMethod === 'otp' ? (isDark ? '#1E293B' : '#FFFBEB') : 'transparent',
+                                        color: loginMethod === 'otp' ? (isDark ? '#FBBF24' : '#B45309') : (isDark ? '#94A3B8' : '#64748B'),
+                                        boxShadow: loginMethod === 'otp' ? (isDark ? '0 2px 8px rgba(0,0,0,0.3)' : '0 1px 3px rgba(180,83,9,0.12)') : 'none',
                                         transition: 'all 0.2s ease',
                                     }}
                                 >
@@ -639,7 +612,7 @@ export default function CustomerLogin({ status = null, initialTab = 0 }) {
                                         <Box>
                                             <Typography
                                                 component="label"
-                                                htmlFor="login"
+                                                htmlFor="customer_login_identifier"
                                                 sx={{
                                                     display: 'block',
                                                     fontSize: '0.825rem',
@@ -652,8 +625,8 @@ export default function CustomerLogin({ status = null, initialTab = 0 }) {
                                             </Typography>
                                             <TextField
                                                 fullWidth
-                                                id="login"
-                                                name="login"
+                                                id="customer_login_identifier"
+                                                name="customer_identifier"
                                                 autoComplete="username"
                                                 autoFocus
                                                 value={loginForm.data.login}
@@ -692,7 +665,7 @@ export default function CustomerLogin({ status = null, initialTab = 0 }) {
                                         <Box>
                                             <Typography
                                                 component="label"
-                                                htmlFor="password"
+                                                htmlFor="customer_login_password"
                                                 sx={{
                                                     display: 'block',
                                                     fontSize: '0.825rem',
@@ -705,9 +678,9 @@ export default function CustomerLogin({ status = null, initialTab = 0 }) {
                                             </Typography>
                                             <TextField
                                                 fullWidth
-                                                name="password"
+                                                name="customer_password"
                                                 type={showLoginPassword ? 'text' : 'password'}
-                                                id="password"
+                                                id="customer_login_password"
                                                 autoComplete="current-password"
                                                 value={loginForm.data.password}
                                                 onChange={(e) => loginForm.setData('password', e.target.value)}
@@ -1729,40 +1702,22 @@ export default function CustomerLogin({ status = null, initialTab = 0 }) {
                         </Box>
                     )}
 
-                    {/* Customer Trust Badges */}
-                    <Divider sx={{ my: 3, borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#E2E8F0' }} />
-
-                    <Stack direction="row" spacing={2} justifyContent="space-around" sx={{ textAlign: 'center' }}>
-                        <Box>
-                            <SecurityIcon sx={{ fontSize: 20, color: '#F59E0B', mb: 0.5 }} />
-                            <Typography variant="caption" display="block" sx={{ fontWeight: 700, color: isDark ? '#F8FAFC' : '#0F172A' }}>
-                                Zero Deposit
-                            </Typography>
-                            <Typography variant="caption" sx={{ color: isDark ? '#64748B' : '#94A3B8', fontSize: '0.72rem' }}>
-                                Option Available
-                            </Typography>
-                        </Box>
-
-                        <Box>
-                            <TwoWheelerIcon sx={{ fontSize: 20, color: '#3B82F6', mb: 0.5 }} />
-                            <Typography variant="caption" display="block" sx={{ fontWeight: 700, color: isDark ? '#F8FAFC' : '#0F172A' }}>
-                                Free Helmets
-                            </Typography>
-                            <Typography variant="caption" sx={{ color: isDark ? '#64748B' : '#94A3B8', fontSize: '0.72rem' }}>
-                                2 Sanitized Sets
-                            </Typography>
-                        </Box>
-
-                        <Box>
-                            <CheckCircleIcon sx={{ fontSize: 20, color: '#22C55E', mb: 0.5 }} />
-                            <Typography variant="caption" display="block" sx={{ fontWeight: 700, color: isDark ? '#F8FAFC' : '#0F172A' }}>
-                                Instant Pickup
-                            </Typography>
-                            <Typography variant="caption" sx={{ color: isDark ? '#64748B' : '#94A3B8', fontSize: '0.72rem' }}>
-                                Station & Palya Rd
-                            </Typography>
-                        </Box>
-                    </Stack>
+                    {/* Customer Trust Strip */}
+                    <Box
+                        className={`mt-6 pt-4 border-t flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-xs font-medium ${
+                            isDark ? 'border-white/10 text-slate-400' : 'border-slate-100 text-slate-500'
+                        }`}
+                    >
+                        <span className="inline-flex items-center gap-1 whitespace-nowrap">
+                            <span className={isDark ? 'text-emerald-400 font-bold' : 'text-emerald-600 font-bold'}>✓</span> ₹0 Security Deposit
+                        </span>
+                        <span className="inline-flex items-center gap-1 whitespace-nowrap">
+                            <span className={isDark ? 'text-emerald-400 font-bold' : 'text-emerald-600 font-bold'}>✓</span> 2 Free Helmets
+                        </span>
+                        <span className="inline-flex items-center gap-1 whitespace-nowrap">
+                            <span className={isDark ? 'text-emerald-400 font-bold' : 'text-emerald-600 font-bold'}>✓</span> Instant Hub Pickup
+                        </span>
+                    </Box>
                 </CardContent>
             </Card>
 
