@@ -7,6 +7,7 @@ import DirectionsIcon from '@mui/icons-material/Directions';
 import MobileAppLayout from '../Layouts/MobileAppLayout';
 import PageHead from '../Components/SEO/PageHead';
 import UnifiedServiceSearchMobile from '../Components/Search/UnifiedServiceSearchMobile';
+import BikeFleetCardMobile from '../Components/Bikes/BikeFleetCardMobile';
 import { useColorMode } from '../theme/ColorModeContext';
 import { getIstDate } from '../utils/istDate';
 import { getServicePlaceholder } from '../utils/placeholder';
@@ -280,47 +281,14 @@ export default function WelcomeMobile({
 
                 {activeTab === 'bikes' ? (
                     <div className="flex flex-col gap-2.5">
-                        {featuredBikes.map((bike) => {
-                            const isAvailable = (bike.available_count || 0) > 0;
-                            const rate = Math.round(bike.weekday_rate || bike.indicative_daily_rate || 0);
-                            return (
-                                <div key={`m-bike-${bike.id}`} className={`p-3 rounded-2xl border flex items-center gap-3 ${surfaceBg}`}>
-                                    <img
-                                        src={bike.image_url || '/images/bikes/honda-activa.webp'}
-                                        alt={`${bike.brand} ${bike.name}`}
-                                        loading="lazy"
-                                        className="w-24 h-24 rounded-xl object-cover shrink-0"
-                                    />
-                                    <div className="flex-1 min-w-0">
-                                        <span className={`inline-block text-[10px] font-extrabold px-2 py-0.5 rounded-full ${isAvailable ? 'bg-emerald-500/15 text-emerald-600' : 'bg-rose-500/15 text-rose-500'}`}>
-                                            {isAvailable ? `${bike.available_count} Available` : 'Check Dates'}
-                                        </span>
-                                        <h3 className={`text-sm font-extrabold truncate mt-1 ${isDark ? 'text-slate-50' : 'text-slate-900'}`}>
-                                            {bike.name}
-                                        </h3>
-                                        <p className={`text-[10px] font-semibold ${isDark ? 'text-emerald-400' : 'text-emerald-700'}`}>
-                                            2 Free Helmets · 0 Deposit
-                                        </p>
-                                        <div className="mt-1.5 flex items-center justify-between gap-2">
-                                            <div>
-                                                <span className={`text-sm font-black ${isDark ? 'text-slate-50' : 'text-slate-900'}`}>
-                                                    ₹{rate.toLocaleString('en-IN')}/d
-                                                </span>
-                                                <span className={`block text-[10px] ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-                                                    Incl. all taxes
-                                                </span>
-                                            </div>
-                                            <Link
-                                                href={buildBikeUrl(bike)}
-                                                className={`px-3 py-1.5 rounded-lg text-xs font-extrabold no-underline ${isDark ? 'bg-sky-400 text-slate-950' : 'bg-teal-700 text-white'}`}
-                                            >
-                                                Book This Bike
-                                            </Link>
-                                        </div>
-                                    </div>
-                                </div>
-                            );
-                        })}
+                        {featuredBikes.map((bike) => (
+                            <BikeFleetCardMobile
+                                key={`m-bike-${bike.id}`}
+                                bike={bike}
+                                detailUrl={buildBikeUrl(bike)}
+                                isDark={isDark}
+                            />
+                        ))}
                     </div>
                 ) : (
                     <div className="flex flex-col gap-2.5">

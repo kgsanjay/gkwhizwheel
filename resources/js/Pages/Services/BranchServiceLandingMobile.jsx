@@ -57,6 +57,8 @@ import AppLayout from '../../Layouts/MobileAppLayout';
 import PageHead from '../../Components/SEO/PageHead';
 import UnifiedServiceSearchDesktop from '../../Components/Search/UnifiedServiceSearchDesktop';
 import UnifiedServiceSearchMobile from '../../Components/Search/UnifiedServiceSearchMobile';
+import BikeFleetCardDesktop from '../../Components/Bikes/BikeFleetCardDesktop';
+import BikeFleetCardMobile from '../../Components/Bikes/BikeFleetCardMobile';
 import { useColorMode } from '../../theme/ColorModeContext';
 import { getServicePlaceholder } from '../../utils/placeholder';
 import { getIstDate } from '../../utils/istDate';
@@ -1320,6 +1322,31 @@ export default function BranchServiceLanding({
                                     : formatUnitPrice(item.price_base);
                                 const displayUnit = isBikes ? '/ day' : formatPriceUnit(item.price_unit);
                                 const mobileDisplayUnit = isBikes ? '/d' : formatPriceUnit(item.price_unit).replace(' ', '');
+
+                                if (isBikes) {
+                                    return (
+                                        <Grid key={item.id} size={{ xs: 12, sm: 6, md: 3 }}>
+                                            <div className="md:hidden">
+                                                <BikeFleetCardMobile
+                                                    bike={item}
+                                                    detailUrl={buildModelDetailUrl(item)}
+                                                    dailyRateOverride={pricing?.dailyRateToDisplay}
+                                                    isDark={isDark}
+                                                />
+                                            </div>
+                                            <div className="hidden md:block h-full">
+                                                <BikeFleetCardDesktop
+                                                    bike={item}
+                                                    detailUrl={buildModelDetailUrl(item)}
+                                                    branchLabel={branch.city || branch.name || 'Honnavar'}
+                                                    dailyRateOverride={pricing?.dailyRateToDisplay}
+                                                    isWeekendApplied={pricing?.isWeekendApplied}
+                                                    isDark={isDark}
+                                                />
+                                            </div>
+                                        </Grid>
+                                    );
+                                }
 
                                 return (
                                     <Grid key={item.id} size={{ xs: 12, sm: 6, md: 3 }}>
