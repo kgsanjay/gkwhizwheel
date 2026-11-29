@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { usePage, Link, router } from '@inertiajs/react';
 import {
     AppBar,
@@ -66,99 +66,30 @@ const SITE_CONTAINER_SX = {
     px: { xs: 2, sm: 3, md: 4 },
 };
 
-const servicesList = [
-    {
-        key: 'two_wheelers',
-        slug: 'bikes',
-        title: 'Bike & Scooter Rentals',
-        shortTitle: 'Bike Rentals',
-        desc: 'Browse listed scooters and motorcycles',
-        href: '/services/bikes',
-        matchPrefixes: ['/services/bikes', '/bikes', '/bike-rentals'],
-        icon: <TwoWheelerIcon sx={{ color: '#F59E0B', fontSize: 22 }} />,
-        badge: 'Browse Fleet',
-    },
-    {
-        key: 'taxi',
-        slug: 'cabs',
-        title: 'Coastal Cabs & Taxis',
-        shortTitle: 'Cabs & Taxis',
-        desc: 'Sedan, SUV & tempo for Gokarna, Murudeshwar & airport',
-        href: '/services/cabs',
-        matchPrefixes: ['/services/cabs'],
-        icon: <DirectionsCarIcon sx={{ color: '#0284C7', fontSize: 22 }} />,
-        badge: 'AC Cabs',
-    },
-    {
-        key: 'homestay',
-        slug: 'homestays',
-        title: 'Homestays & Coastal Rooms',
-        shortTitle: 'Homestays',
-        desc: 'Verified riverside cottages & beachfront villas in Honnavar',
-        href: '/services/homestays',
-        matchPrefixes: ['/services/homestays'],
-        icon: <HouseIcon sx={{ color: '#059669', fontSize: 22 }} />,
-        badge: 'Verified',
-    },
-    {
-        key: 'rooms',
-        slug: 'homestays',
-        title: 'Rooms & Coastal Stays',
-        shortTitle: 'Rooms',
-        desc: 'Temple-view rooms and beachfront coastal lodges in Murudeshwar',
-        href: '/services/homestays',
-        matchPrefixes: ['/services/homestays', '/services/rooms'],
-        icon: <HouseIcon sx={{ color: '#059669', fontSize: 22 }} />,
-        badge: 'Temple & Beach',
-    },
-    {
-        key: 'boating',
-        slug: 'boating',
-        title: 'Sharavathi Backwater Boating',
-        shortTitle: 'Backwater Boating',
-        desc: 'Island cruises, mangrove safari & sunset rides',
-        href: '/services/boating',
-        matchPrefixes: ['/services/boating'],
-        icon: <SailingIcon sx={{ color: '#2563EB', fontSize: 22 }} />,
-        badge: 'Popular',
-    },
-    {
-        key: 'scuba',
-        slug: 'scuba',
-        title: 'Netrani Island Scuba Diving',
-        shortTitle: 'Scuba Diving',
-        desc: 'PADI certified guides & clear coral reef diving',
-        href: '/services/scuba',
-        matchPrefixes: ['/services/scuba'],
-        icon: <ScubaDivingIcon sx={{ color: '#0D9488', fontSize: 22 }} />,
-        badge: 'PADI Cert',
-    },
-    {
-        key: 'guide',
-        slug: 'guide',
-        title: 'Local Travel Guides & Trails',
-        shortTitle: 'Local Guides',
-        desc: 'Native experts for waterfall treks & temple heritage',
-        href: '/services/guide',
-        matchPrefixes: ['/services/guide'],
-        icon: <HikingIcon sx={{ color: '#D97706', fontSize: 22 }} />,
-        badge: 'Native Guides',
-    },
-    {
-        key: 'tours',
-        slug: 'tours',
-        title: 'Custom Tour Packages',
-        shortTitle: 'Tour Packages',
-        desc: 'All-inclusive Karavali coastal combos & customized itineraries',
-        href: '/services/tours',
-        matchPrefixes: ['/services/tours'],
-        icon: <CardTravelIcon sx={{ color: '#7C3AED', fontSize: 22 }} />,
-        badge: 'Best Value',
-    },
-];
+const SERVICE_ICON_MAP = {
+    bikes: <TwoWheelerIcon sx={{ color: '#F59E0B', fontSize: 22 }} />,
+    cabs: <DirectionsCarIcon sx={{ color: '#0284C7', fontSize: 22 }} />,
+    homestays: <HouseIcon sx={{ color: '#059669', fontSize: 22 }} />,
+    rooms: <HouseIcon sx={{ color: '#059669', fontSize: 22 }} />,
+    boating: <SailingIcon sx={{ color: '#2563EB', fontSize: 22 }} />,
+    scuba: <ScubaDivingIcon sx={{ color: '#0D9488', fontSize: 22 }} />,
+    guide: <HikingIcon sx={{ color: '#D97706', fontSize: 22 }} />,
+    tours: <CardTravelIcon sx={{ color: '#7C3AED', fontSize: 22 }} />,
+};
+
+const renderServiceIcon = (svc) => {
+    if (!svc) return null;
+    if (typeof svc.icon === 'string' && SERVICE_ICON_MAP[svc.icon]) {
+        return SERVICE_ICON_MAP[svc.icon];
+    }
+    if (svc.slug && SERVICE_ICON_MAP[svc.slug]) {
+        return SERVICE_ICON_MAP[svc.slug];
+    }
+    return <TwoWheelerIcon sx={{ color: '#F59E0B', fontSize: 22 }} />;
+};
 
 export default function AppLayout({ children, fullWidth = false, noFooterMargin = false, compactMobileFooter = false }) {
-    const { auth, flash, public_branches: publicBranches = [], site_settings: siteSettings = {} } = usePage().props;
+    const { auth, flash, public_branches: publicBranches = [], activeBranch: sharedActiveBranch = null, site_settings: siteSettings = {} } = usePage().props;
     const { url = '/' } = usePage();
     const { mode, toggleColorMode } = useColorMode();
     const isDark = mode === 'dark';
@@ -246,40 +177,14 @@ export default function AppLayout({ children, fullWidth = false, noFooterMargin 
         return () => window.removeEventListener('customerBranchChanged', handleBranchSync);
     }, []);
 
-    const activeBranch = branchFromUrl || publicBranches.find((b) => String(b.id) === String(selectedBranchId)) || publicBranches[0] || null;
+    const activeBranch = branchFromUrl || publicBranches.find((b) => String(b.id) === String(selectedBranchId)) || sharedActiveBranch || publicBranches[0] || null;
     const activeBranchSlug = (activeBranch?.slug || activeBranch?.city || 'honnavar').toLowerCase();
 
-    const isServiceAvailableInBranch = (svc, branch) => {
-        if (!branch) return true;
-        const branchSvcs = branch.services;
-        if (!branchSvcs) return true;
+    const visibleServicesList = Array.isArray(activeBranch?.enabled_services)
+        ? activeBranch.enabled_services
+        : [];
 
-        if (Array.isArray(branchSvcs)) {
-            if (branchSvcs.includes(svc.key) || branchSvcs.includes(svc.slug)) return true;
-            if (svc.slug === 'bikes' && branchSvcs.includes('two_wheelers')) return true;
-            if (svc.slug === 'cabs' && (branchSvcs.includes('taxi') || branchSvcs.includes('cabs'))) return true;
-            if (svc.slug === 'homestays' && (branchSvcs.includes('homestay') || branchSvcs.includes('rooms'))) return true;
-            if (svc.slug === 'tours' && (branchSvcs.includes('tours') || branchSvcs.length === 0)) return true;
-            return false;
-        }
-
-        if (typeof branchSvcs === 'object') {
-            if (branchSvcs[svc.key] !== undefined) return Boolean(branchSvcs[svc.key]);
-            if (branchSvcs[svc.slug] !== undefined) return Boolean(branchSvcs[svc.slug]);
-            if (svc.slug === 'bikes' && branchSvcs.two_wheelers !== undefined) return Boolean(branchSvcs.two_wheelers);
-            if (svc.slug === 'cabs' && (branchSvcs.taxi !== undefined || branchSvcs.cabs !== undefined)) return Boolean(branchSvcs.taxi || branchSvcs.cabs);
-            if (svc.slug === 'homestays' && (branchSvcs.homestay !== undefined || branchSvcs.rooms !== undefined)) {
-                return Boolean(branchSvcs.homestay || branchSvcs.rooms);
-            }
-            return true;
-        }
-
-        return true;
-    };
-
-    const visibleServicesList = servicesList.filter((svc) => isServiceAvailableInBranch(svc, activeBranch));
-
-    const getServiceHref = (svc) => `/${activeBranchSlug}/services/${svc.slug}`;
+    const getServiceHref = (svc) => svc?.url || `/${activeBranchSlug}/services/${svc.slug}`;
 
     const handleOpenBranchMenu = (event) => {
         setBranchMenuAnchor(event.currentTarget);
@@ -304,9 +209,10 @@ export default function AppLayout({ children, fullWidth = false, noFooterMargin 
         if (urlBranchSlug) {
             const newBranchSlug = (branch.slug || branch.city || 'honnavar').toLowerCase();
             const targetServiceSlug = urlServiceSlug || 'bikes';
-            const matchingSvc = servicesList.find((s) => s.slug === targetServiceSlug || s.key === targetServiceSlug);
-            const isAvail = matchingSvc ? isServiceAvailableInBranch(matchingSvc, branch) : true;
-            const finalServiceSlug = isAvail ? targetServiceSlug : 'bikes';
+            const branchServices = Array.isArray(branch.enabled_services) ? branch.enabled_services : [];
+            const matchingSvc = branchServices.find((s) => s.slug === targetServiceSlug);
+            const fallbackSlug = branchServices[0]?.slug || 'bikes';
+            const finalServiceSlug = matchingSvc ? targetServiceSlug : fallbackSlug;
             router.visit(`/${newBranchSlug}/services/${finalServiceSlug}`);
         }
     };
@@ -358,13 +264,21 @@ export default function AppLayout({ children, fullWidth = false, noFooterMargin 
     };
 
 
+    const currentServiceSlug = useMemo(() => {
+        const cleanUrl = (url || '').split('?')[0].toLowerCase();
+        if (urlServiceSlug) return urlServiceSlug;
+        const match = cleanUrl.match(/\/services\/([^/]+)/);
+        if (match) return match[1];
+        if (cleanUrl === '/bikes' || cleanUrl.startsWith('/bikes/')) return 'bikes';
+        return null;
+    }, [url, urlServiceSlug]);
+
     const isServiceLinkActive = (svc) => {
+        if (!svc) return false;
+        if (currentServiceSlug && svc.slug === currentServiceSlug) return true;
         const cleanUrl = (url || '').split('?')[0];
         const branchSpecificHref = getServiceHref(svc);
-        if (cleanUrl === branchSpecificHref || cleanUrl.startsWith(`${branchSpecificHref}/`)) return true;
-        if (cleanUrl === svc.href || cleanUrl.startsWith(`${svc.href}/`)) return true;
-        if (svc.slug && (cleanUrl.endsWith(`/services/${svc.slug}`) || cleanUrl.includes(`/services/${svc.slug}/`))) return true;
-        return svc.matchPrefixes.some((prefix) => cleanUrl === prefix || cleanUrl.startsWith(`${prefix}/`));
+        return cleanUrl === branchSpecificHref || cleanUrl.startsWith(`${branchSpecificHref}/`);
     };
 
     return (
@@ -686,9 +600,9 @@ export default function AppLayout({ children, fullWidth = false, noFooterMargin 
                                     }}
                                 >
                                     <Box component="span" sx={{ display: 'inline-flex', '& svg': { fontSize: 15 } }}>
-                                        {svc.icon}
+                                        {renderServiceIcon(svc)}
                                     </Box>
-                                    <span>{svc.shortTitle}</span>
+                                    <span>{svc.label || svc.shortTitle}</span>
                                 </Link>
                             );
                         })}
@@ -1396,9 +1310,9 @@ export default function AppLayout({ children, fullWidth = false, noFooterMargin 
                                                     '& svg': { fontSize: 17 },
                                                 }}
                                             >
-                                                {svc.icon}
+                                                {renderServiceIcon(svc)}
                                             </Box>
-                                            <span>{svc.shortTitle}</span>
+                                            <span>{svc.label || svc.shortTitle}</span>
                                         </Link>
                                     );
                                 })}
@@ -1436,14 +1350,14 @@ export default function AppLayout({ children, fullWidth = false, noFooterMargin 
                                                 whiteSpace: 'nowrap',
                                             }}
                                         >
-                                            {activeBranch.city || activeBranch.name} Desk
+                                            {activeBranch.name || activeBranch.city} Desk
                                         </Typography>
                                     </Box>
 
                                     <Box
                                         component="a"
                                         href={`tel:${activeBranch.phone || primaryPhone}`}
-                                        aria-label={`Call ${activeBranch.city || 'branch'} desk`}
+                                        aria-label={`Call ${activeBranch.name || activeBranch.city || 'branch'} desk`}
                                         sx={{
                                             display: 'inline-flex',
                                             alignItems: 'center',
@@ -1470,7 +1384,7 @@ export default function AppLayout({ children, fullWidth = false, noFooterMargin 
 
                                     <Box
                                         component="a"
-                                        href={`https://wa.me/${(activeBranch.whatsapp || activeBranch.phone || primaryWhatsappDigits).replace(/\D/g, '')}?text=${encodeURIComponent(`Hi GK WhizWheel ${activeBranch.city || activeBranch.name} Hub, I would like to enquire about your services.`)}`}
+                                        href={`https://wa.me/${(activeBranch.whatsapp_number || activeBranch.whatsapp || activeBranch.phone || primaryWhatsappDigits).replace(/\D/g, '')}?text=${encodeURIComponent(`Hi GK WhizWheel ${activeBranch.name || activeBranch.city} Hub, I would like to enquire about your services.`)}`}
                                         target="_blank"
                                         rel="noopener noreferrer"
                                         aria-label={`WhatsApp ${activeBranch.city || 'branch'} desk`}
@@ -1601,12 +1515,12 @@ export default function AppLayout({ children, fullWidth = false, noFooterMargin 
                                         flexShrink: 0,
                                     }}
                                 >
-                                    {svc.icon}
+                                    {renderServiceIcon(svc)}
                                 </Box>
                                 <Box sx={{ minWidth: 0, flexGrow: 1 }}>
                                     <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1 }}>
                                         <Typography variant="subtitle2" sx={{ fontWeight: 800, fontSize: '0.88rem', color: isDark ? '#FFFFFF' : '#0F172A', lineHeight: 1.25 }}>
-                                            {svc.title}
+                                            {svc.label || svc.title}
                                         </Typography>
                                         {svc.badge && (
                                             <Chip
@@ -2145,10 +2059,10 @@ export default function AppLayout({ children, fullWidth = false, noFooterMargin 
                                             }}
                                         >
                                             <ListItemIcon sx={{ minWidth: 32 }}>
-                                                {svc.icon}
+                                                {renderServiceIcon(svc)}
                                             </ListItemIcon>
                                             <ListItemText
-                                                primary={svc.title}
+                                                primary={svc.label || svc.title}
                                                 secondary={svc.badge}
                                                 primaryTypographyProps={{
                                                     fontWeight: active ? 800 : 600,
@@ -2480,7 +2394,7 @@ export default function AppLayout({ children, fullWidth = false, noFooterMargin 
                                             '&:hover': { color: '#FBBF24' },
                                         }}
                                     >
-                                        {svc.shortTitle || svc.title}
+                                        {svc.label || svc.shortTitle || svc.title}
                                     </Typography>
                                 ))}
                             </Stack>

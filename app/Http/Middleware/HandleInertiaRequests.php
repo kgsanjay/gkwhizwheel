@@ -37,40 +37,19 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
+        $publicBranches = fn () => \App\Models\Store::query()
+            ->where('status', \App\Enums\StoreStatus::ACTIVE)
+            ->orderBy('id')
+            ->get()
+            ->map(fn (\App\Models\Store $store): array => $this->formatBranch($store))
+            ->values()
+            ->all();
+
         return [
             ...parent::share($request),
             'site_settings' => fn () => \App\Models\SiteSetting::getAllSettings(),
-            'public_branches' => fn () => \App\Models\Store::query()
-                ->where('status', \App\Enums\StoreStatus::ACTIVE)
-                ->orderBy('id')
-                ->get()
-                ->pipe(function ($stores) {
-                    return $stores->map(function ($store): array {
-                        $isHonnavar = str_contains(strtolower((string) ($store->city ?: $store->name)), 'honnavar');
-                        $defaultServices = $isHonnavar
-                            ? ['two_wheelers', 'taxi', 'homestay', 'boating', 'guide']
-                            : ['two_wheelers', 'taxi', 'rooms', 'scuba', 'guide'];
-
-                        return [
-                            'id' => $store->id,
-                            'name' => $store->name,
-                            'public_name' => $store->public_name ?? $store->name,
-                            'address_line' => $store->address_line,
-                            'city' => $store->city,
-                            'state' => $store->state,
-                            'pincode' => $store->pincode,
-                            'phone' => $store->phone,
-                            'whatsapp' => $store->whatsapp ?? preg_replace('/\D/', '', (string) $store->phone),
-                            'email' => $store->email ?? 'contact@whizwheels.in',
-                            'operating_hours_label' => $store->operating_hours_label ?? 'Open 24/7',
-                            'latitude' => $store->latitude,
-                            'longitude' => $store->longitude,
-                            'google_maps_url' => $store->google_maps_url,
-                            'slug' => \Illuminate\Support\Str::slug($store->city ?: $store->name),
-                            'services' => $store->services ?? $defaultServices,
-                        ];
-                    })->values()->all();
-                }),
+            'public_branches' => $publicBranches,
+            'activeBranch' => fn () => $this->resolveActiveBranch($request),
             'auth' => [
                 'user' => ($webUser = \Illuminate\Support\Facades\Auth::guard('web')->user() ?? ($request->is('admin*') ? \Illuminate\Support\Facades\Auth::guard('admin')->user() : null)) ? $this->formatUser($webUser) : null,
                 'admin' => ($adminUser = \Illuminate\Support\Facades\Auth::guard('admin')->user()) ? $this->formatUser($adminUser) : null,
@@ -137,5 +116,200 @@ class HandleInertiaRequests extends Middleware
             'has_two_factor_enabled' => $user->hasTwoFactorEnabled(),
             'requires_two_factor' => $user->requiresTwoFactor(),
         ];
+    }
+
+    /**
+     * Resolve the active branch from route, query, session, or default (Honnavar).
+     *
+     * @return array<string, mixed>|null
+     */
+    protected function resolveActiveBranch(Request $request): ?array
+    {
+        $stores = \App\Models\Store::query()
+            ->where('status', \App\Enums\StoreStatus::ACTIVE)
+            ->orderBy('id')
+            ->get();
+
+        if ($stores->isEmpty()) {
+            return null;
+        }
+
+        $routeBranch = $request->route('branch');
+        $queryBranch = $request->query('branch');
+        $firstSegment = $request->segment(1);
+        $sessionBranch = $request->hasSession() ? $request->session()->get('active_branch') : null;
+
+        $findStore = function (?string $candidate) use ($stores): ?\App\Models\Store {
+            if (! is_string($candidate) || trim($candidate) === '') {
+                return null;
+            }
+            $needle = strtolower(trim($candidate));
+
+            return $stores->first(function (\App\Models\Store $s) use ($needle): bool {
+                $citySlug = \Illuminate\Support\Str::slug($s->city ?: $s->name);
+                $nameSlug = \Illuminate\Support\Str::slug($s->name);
+
+                return $citySlug === $needle
+                    || $nameSlug === $needle
+                    || strtolower((string) $s->slug) === $needle
+                    || strtolower((string) $s->city) === $needle;
+            });
+        };
+
+        $explicitStore = $findStore(is_string($routeBranch) ? $routeBranch : null)
+            ?? $findStore(is_string($queryBranch) ? $queryBranch : null)
+            ?? $findStore(is_string($firstSegment) ? $firstSegment : null);
+
+        $store = $explicitStore
+            ?? $findStore(is_string($sessionBranch) ? $sessionBranch : null)
+            ?? $stores->first(fn (\App\Models\Store $s): bool => str_contains(strtolower((string) ($s->city ?: $s->name)), 'honnavar'))
+            ?? $stores->first();
+
+        if (! $store) {
+            return null;
+        }
+
+        $formatted = $this->formatBranch($store);
+
+        if ($explicitStore && $request->hasSession()) {
+            $request->session()->put('active_branch', $formatted['slug']);
+        }
+
+        return $formatted;
+    }
+
+    /**
+     * Format a Store into the shared branch payload with dynamic enabled_services.
+     *
+     * @return array<string, mixed>
+     */
+    protected function formatBranch(\App\Models\Store $store): array
+    {
+        $slug = \Illuminate\Support\Str::slug($store->city ?: $store->name);
+        $whatsappDigits = preg_replace('/\D/', '', (string) ($store->whatsapp ?: $store->phone));
+        $enabledServices = $this->resolveEnabledServicesForStore($store, $slug);
+
+        return [
+            'id' => $store->id,
+            'name' => $store->name,
+            'public_name' => $store->public_name ?? $store->name,
+            'address_line' => $store->address_line,
+            'city' => $store->city,
+            'state' => $store->state,
+            'pincode' => $store->pincode,
+            'phone' => $store->phone,
+            'whatsapp' => $whatsappDigits,
+            'whatsapp_number' => $whatsappDigits,
+            'email' => $store->email ?? 'contact@whizwheels.in',
+            'operating_hours_label' => $store->operating_hours_label ?? 'Open 24/7',
+            'latitude' => $store->latitude,
+            'longitude' => $store->longitude,
+            'google_maps_url' => $store->google_maps_url,
+            'slug' => $slug,
+            'services' => is_array($store->services) ? $store->services : [],
+            'enabled_services' => $enabledServices,
+        ];
+    }
+
+    /**
+     * Build the ordered list of enabled services for a specific Store with no hardcoded fallback.
+     *
+     * @return array<int, array<string, string>>
+     */
+    protected function resolveEnabledServicesForStore(\App\Models\Store $store, string $branchSlug): array
+    {
+        $rawServices = $store->services;
+        if (! is_array($rawServices) || $rawServices === []) {
+            return [];
+        }
+
+        // Normalize both list format (['two_wheelers', 'taxi']) and map format (['two_wheelers' => true])
+        $enabledKeys = [];
+        if (array_is_list($rawServices)) {
+            foreach ($rawServices as $key) {
+                if (is_string($key) && $key !== '') {
+                    $enabledKeys[strtolower(trim($key))] = true;
+                }
+            }
+        } else {
+            foreach ($rawServices as $key => $enabled) {
+                if (is_string($key) && (bool) $enabled) {
+                    $enabledKeys[strtolower(trim($key))] = true;
+                }
+            }
+        }
+
+        $catalog = [
+            [
+                'keys' => ['two_wheelers', 'bikes', 'bike'],
+                'slug' => 'bikes',
+                'label' => 'Bike Rentals',
+                'icon' => 'bikes',
+            ],
+            [
+                'keys' => ['taxi', 'cabs', 'cab'],
+                'slug' => 'cabs',
+                'label' => 'Cabs & Taxis',
+                'icon' => 'cabs',
+            ],
+            [
+                'keys' => ['homestay', 'homestays'],
+                'slug' => 'homestays',
+                'label' => 'Homestays',
+                'icon' => 'homestays',
+            ],
+            [
+                'keys' => ['rooms', 'room'],
+                'slug' => 'rooms',
+                'label' => 'Rooms',
+                'icon' => 'rooms',
+            ],
+            [
+                'keys' => ['boating', 'boat'],
+                'slug' => 'boating',
+                'label' => 'Backwater Boating',
+                'icon' => 'boating',
+            ],
+            [
+                'keys' => ['scuba'],
+                'slug' => 'scuba',
+                'label' => 'Scuba Diving',
+                'icon' => 'scuba',
+            ],
+            [
+                'keys' => ['guide', 'guides'],
+                'slug' => 'guide',
+                'label' => 'Local Guides',
+                'icon' => 'guide',
+            ],
+            [
+                'keys' => ['tours', 'tour'],
+                'slug' => 'tours',
+                'label' => 'Tour Packages',
+                'icon' => 'tours',
+            ],
+        ];
+
+        $result = [];
+        foreach ($catalog as $entry) {
+            $matched = false;
+            foreach ($entry['keys'] as $candidateKey) {
+                if (isset($enabledKeys[$candidateKey])) {
+                    $matched = true;
+                    break;
+                }
+            }
+            if ($matched) {
+                $result[] = [
+                    'slug' => $entry['slug'],
+                    'label' => $entry['label'],
+                    'shortTitle' => $entry['label'],
+                    'icon' => $entry['icon'],
+                    'url' => "/{$branchSlug}/services/{$entry['slug']}",
+                ];
+            }
+        }
+
+        return $result;
     }
 }
