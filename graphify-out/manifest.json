@@ -636,9 +636,9 @@
     "semantic_hash": ""
   },
   "app/Http/Middleware/HandleInertiaRequests.php": {
-    "mtime": 1795974810.919773,
-    "seen": 1795975020.997196,
-    "ast_hash": "32fbc75856e9ebde642bc123285f08b4",
+    "mtime": 1795978072.3535178,
+    "seen": 1795978297.721212,
+    "ast_hash": "41e0bbd18866d8cacd9a782ffd4bba12",
     "semantic_hash": ""
   },
   "app/Http/Middleware/SecurityHeaders.php": {
@@ -2340,8 +2340,8 @@
     "semantic_hash": ""
   },
   "resources/js/Layouts/AppLayout.jsx": {
-    "mtime": 1795974888.7142477,
-    "seen": 1795975020.997392,
+    "mtime": 1795977706.2763965,
+    "seen": 1795978297.7214131,
     "ast_hash": "fc8783320b66e2ac86efc4822b3fba5a",
     "semantic_hash": ""
   },
@@ -2826,9 +2826,9 @@
     "semantic_hash": ""
   },
   "routes/web.php": {
-    "mtime": 1795939199.5057764,
-    "seen": 1795967854.07376,
-    "ast_hash": "10e275dd9fbcddc3379549d74b39ab15",
+    "mtime": 1795978101.5411837,
+    "seen": 1795978297.7215009,
+    "ast_hash": "92cccda71305aad430bb7d9dc93c54fc",
     "semantic_hash": ""
   },
   "tailwind.config.js": {
@@ -4914,15 +4914,15 @@
     "semantic_hash": ""
   },
   "resources/js/Pages/WelcomeDesktop.jsx": {
-    "mtime": 1795940042.1402738,
-    "seen": 1795967854.0737438,
-    "ast_hash": "934683ee9deb7f93be97c8adef11de9e",
+    "mtime": 1795978170.3437912,
+    "seen": 1795978297.721486,
+    "ast_hash": "80ce5416477c7fdf7f4a95749359c3cf",
     "semantic_hash": ""
   },
   "resources/js/Pages/WelcomeMobile.jsx": {
-    "mtime": 1795940383.1778572,
-    "seen": 1795967854.0737438,
-    "ast_hash": "f1a59f9a715f771d0e1f26c6aa4a874f",
+    "mtime": 1795978207.8558435,
+    "seen": 1795978297.721486,
+    "ast_hash": "e41f032d1f9c31f2ef24fe1e4db682c4",
     "semantic_hash": ""
   },
   "resources/js/data/explorePlaces.js": {
@@ -5067,6 +5067,18 @@
     "mtime": 1795974912.1503587,
     "seen": 1795975020.997535,
     "ast_hash": "6965617afe4595a196f3cf6be403311a",
+    "semantic_hash": ""
+  },
+  "app/Http/Controllers/Web/HomeController.php": {
+    "mtime": 1795978099.2043884,
+    "seen": 1795978297.7212071,
+    "ast_hash": "ca1402fa1210689ff5eab752ccbf4f03",
+    "semantic_hash": ""
+  },
+  "tests/Feature/CustomerFrontendDynamicDataTest.php": {
+    "mtime": 1795978239.0143378,
+    "seen": 1795978297.7215538,
+    "ast_hash": "7eacb4f2ca1377a8347626c2ea9e243f",
     "semantic_hash": ""
   },
   "package-lock.json": {
