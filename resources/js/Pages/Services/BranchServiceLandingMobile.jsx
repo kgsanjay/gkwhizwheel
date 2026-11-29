@@ -26,6 +26,7 @@ import {
     useTheme,
 } from '@mui/material';
 import TwoWheelerIcon from '@mui/icons-material/TwoWheeler';
+import DirectionsCarIcon from '@mui/icons-material/DirectionsCar';
 import LocationOnIcon from '@mui/icons-material/LocationOn';
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
@@ -73,6 +74,10 @@ export default function BranchServiceLanding({
     const { mode } = useColorMode();
     const isDark = mode === 'dark';
     const { siteSettings = {}, errors = {} } = usePage().props;
+    const serviceSlug = service?.slug || 'bikes';
+    const isBikes = serviceSlug === 'bikes';
+    const isCabs = serviceSlug === 'cabs';
+    const branchLabel = branch.city || branch.name || 'Honnavar';
 
     // Formatting date helpers (IST to match Laravel app.timezone)
     const getFormattedDate = (offsetDays = 0) => getIstDate(offsetDays);
@@ -89,6 +94,13 @@ export default function BranchServiceLanding({
     const [returnTime, setReturnTime] = useState('08:00');
     const [selectedPickupPointId, setSelectedPickupPointId] = useState(pickupPoints[0]?.id || '');
     const [selectedReturnPointId, setSelectedReturnPointId] = useState(pickupPoints[0]?.id || '');
+
+    // Cab Search State
+    const [cabTripType, setCabTripType] = useState('local');
+    const [cabPickupLocation, setCabPickupLocation] = useState(pickupPoints[0]?.name || `${branchLabel} Hub`);
+    const [cabDropLocation, setCabDropLocation] = useState('');
+    const [cabPickupDate, setCabPickupDate] = useState(today);
+    const [cabPickupTime, setCabPickupTime] = useState('09:00');
 
     // Fleet Filtering & Search State
     const [selectedCategory, setSelectedCategory] = useState('all');
@@ -368,7 +380,39 @@ export default function BranchServiceLanding({
         }
     };
 
+    const formatUnitPrice = (rawPrice) => {
+        const n = Math.round(Number(rawPrice || 0));
+        return n.toLocaleString('en-IN');
+    };
+
+    const formatPriceUnit = (unit) => {
+        if (!unit) return isCabs ? '/ km' : '/ booking';
+        const normalized = String(unit).trim().toLowerCase();
+        if (normalized === 'per km' || normalized === '/km') return '/ km';
+        if (normalized === 'per trip' || normalized === '/trip') return '/ trip';
+        if (normalized === 'per day' || normalized === '/day') return '/ day';
+        if (normalized === 'per night' || normalized === '/night') return '/ night';
+        if (normalized === 'per person' || normalized === '/person') return '/ person';
+        if (normalized === 'per hour' || normalized === '/hour') return '/ hr';
+        if (normalized.startsWith('per ')) return `/ ${normalized.slice(4)}`;
+        return normalized.startsWith('/') ? normalized : `/ ${normalized}`;
+    };
+
     const buildModelDetailUrl = (model) => {
+        if (!isBikes) {
+            const params = new URLSearchParams({
+                store_id: branch.id || '',
+            });
+            if (isCabs) {
+                params.set('trip_type', cabTripType);
+                if (cabPickupLocation) params.set('pickup', cabPickupLocation);
+                if (cabDropLocation) params.set('drop', cabDropLocation);
+                if (cabPickupDate) params.set('date', cabPickupDate);
+                if (cabPickupTime) params.set('time', cabPickupTime);
+            }
+            return `/services/${serviceSlug}/${model.id}?${params.toString()}`;
+        }
+
         const minToday = getIstDate(0);
         const safeStartDate = pickupDate && pickupDate >= minToday ? pickupDate : minToday;
         const safeEndDate = returnDate && returnDate >= safeStartDate ? returnDate : getIstDate(1);
@@ -392,6 +436,11 @@ export default function BranchServiceLanding({
     };
 
     const handleProceedToCheckout = (model) => {
+        if (!isBikes) {
+            router.visit(buildModelDetailUrl(model));
+            return;
+        }
+
         const minToday = getIstDate(0);
         const safeStartDate = pickupDate && pickupDate >= minToday ? pickupDate : minToday;
         const safeEndDate = returnDate && returnDate >= safeStartDate ? returnDate : getIstDate(1);
@@ -409,7 +458,9 @@ export default function BranchServiceLanding({
         router.visit(`/services/bikes/checkout?${queryParams.toString()}`);
     };
 
-    const whatsappConciergeUrl = `https://wa.me/91${(branch.whatsapp || siteSettings.whatsapp_number || '8660989586').replace(/\D/g, '')}?text=Hi%20GK%20WhizWheel%20${encodeURIComponent(branch.city || branch.name)}%20Hub,%20I%20am%20looking%20to%20rent%20a%20bike%20from%20${pickupDate}%20to%20${returnDate}.%20Please%20assist%20me.`;
+    const whatsappConciergeUrl = isCabs
+        ? `https://wa.me/91${(branch.whatsapp || siteSettings.whatsapp_number || '8660989586').replace(/\D/g, '')}?text=${encodeURIComponent(`Hi GK WhizWheel ${branchLabel} Hub, I need a cab (${cabTripType}) from ${cabPickupLocation} to ${cabDropLocation || 'local sightseeing'} on ${cabPickupDate}.`)}`
+        : `https://wa.me/91${(branch.whatsapp || siteSettings.whatsapp_number || '8660989586').replace(/\D/g, '')}?text=Hi%20GK%20WhizWheel%20${encodeURIComponent(branch.city || branch.name)}%20Hub,%20I%20am%20interested%20in%20${encodeURIComponent(service.short_title || 'Bike Rentals')}%20from%20${pickupDate}%20to%20${returnDate}.%20Please%20assist%20me.`;
 
     // Local Scenic Destination Distance Matrix for Honnavar
     const localDestinations = [
@@ -469,39 +520,221 @@ export default function BranchServiceLanding({
         },
     ];
 
-    // Frequently Asked Questions
-    const faqItems = [
-        {
-            q: 'What documents are required to rent a bike in Honnavar?',
-            a: 'You only need a valid original Indian Driving License (for two-wheelers) and an Aadhaar Card / Passport / Voter ID for instant digital KYC. International tourists can present their Passport and International Driving Permit (IDP).',
-        },
-        {
-            q: 'Is a security deposit mandatory?',
-            a: 'No! GK WhizWheel offers Zero Security Deposit for riders with verified DigiLocker / Aadhaar verification. For standard bookings without digital KYC, a minimal refundable deposit applies.',
-        },
-        {
-            q: 'Can I pick up the bike at Honnavar Railway Station or KSRTC Bus Stand?',
-            a: 'Yes, absolutely. We offer doorstep and platform-side delivery to Honnavar Railway Station, KSRTC Bus Stand, and Sharavati Circle with zero hassle.',
-        },
-        {
-            q: 'Can I ride the bike from Honnavar to Gokarna, Murudeshwar, or Jog Falls?',
-            a: 'Yes! All GK WhizWheel bikes carry commercial yellow-board registration and comprehensive commercial insurance, making them 100% road-legal across Karnataka and inter-state border crossings without police interference.',
-        },
-        {
-            q: 'What is included in the rental price?',
-            a: 'Every rental includes: 2 Clean Sanitized ISI-marked Helmets, 24/7 Roadside Assistance, Comprehensive Insurance, Phone Mount, and 24-hour customer support.',
-        },
-        {
-            q: 'What happens in case of a flat tire or mechanical breakdown?',
-            a: 'Our local Honnavar rapid response road-rescue team is on standby 24/7. In the rare event of a puncture or mechanical failure, we dispatch a technician or a replacement bike directly to your location on the coastal highway.',
-        },
-    ];
+    // Popular Cab Routes & Transfers
+    const cabRoutes = useMemo(() => {
+        const isMurudeshwar = branchLabel.toLowerCase().includes('murudeshwar');
+        if (isMurudeshwar) {
+            return [
+                {
+                    name: 'Murudeshwar Station → Temple & Beach',
+                    distance: '4 km',
+                    duration: '10 mins',
+                    tripType: 'transfer',
+                    pickup: 'Murudeshwar Railway Station',
+                    drop: 'Murudeshwar Temple & Beach',
+                    highlight: 'Punctual Konkan Railway station pickup with luggage assistance directly to your resort or temple gate.',
+                    tag: 'Station Transfer',
+                },
+                {
+                    name: 'Murudeshwar → Gokarna & Om Beach',
+                    distance: '78 km',
+                    duration: '1 hr 45 mins',
+                    tripType: 'outstation',
+                    pickup: 'Murudeshwar Hub',
+                    drop: 'Gokarna & Om Beach',
+                    highlight: 'Full-day coastal AC cab covering Mirjan Fort, Kudle Beach, Om Beach, and Mahabaleshwar Temple.',
+                    tag: 'Outstation',
+                },
+                {
+                    name: 'Murudeshwar → Mangalore Airport (IXE)',
+                    distance: '155 km',
+                    duration: '3 hrs 15 mins',
+                    tripType: 'transfer',
+                    pickup: 'Murudeshwar Hub',
+                    drop: 'Mangalore International Airport (IXE)',
+                    highlight: 'Stress-free NH-66 highway airport drop or pickup with 24/7 flight tracking and verified chauffeurs.',
+                    tag: 'Airport Transfer',
+                },
+                {
+                    name: 'Murudeshwar → Jog Falls & Honnavar',
+                    distance: '92 km',
+                    duration: '2 hrs 15 mins',
+                    tripType: 'outstation',
+                    pickup: 'Murudeshwar Hub',
+                    drop: 'Jog Falls',
+                    highlight: 'Scenic Western Ghats day trip covering Sharavathi Valley viewpoints, Eco Beach, and Jog Falls.',
+                    tag: 'Day Package',
+                },
+                {
+                    name: 'Murudeshwar → Goa Airport (GOI / GOX)',
+                    distance: '195 km',
+                    duration: '4 hrs 15 mins',
+                    tripType: 'transfer',
+                    pickup: 'Murudeshwar Hub',
+                    drop: 'Goa Airport (Dabolim / Mopa)',
+                    highlight: 'Comfortable intercity AC sedan or Innova Crysta transfer along the Karwar coastal highway.',
+                    tag: 'Airport Transfer',
+                },
+                {
+                    name: 'Murudeshwar → Kollur Mookambika & Udupi',
+                    distance: '105 km',
+                    duration: '2 hrs 30 mins',
+                    tripType: 'outstation',
+                    pickup: 'Murudeshwar Hub',
+                    drop: 'Kollur Mookambika & Udupi',
+                    highlight: 'Family pilgrimage circuit covering Kollur Mookambika Temple, Maravanthe Beach, and Udupi Sri Krishna Matha.',
+                    tag: 'Pilgrimage',
+                },
+            ];
+        }
+        return [
+            {
+                name: 'Honnavar Station → Sharavathi & Town',
+                distance: '4 km',
+                duration: '10 mins',
+                tripType: 'transfer',
+                pickup: 'Honnavar Railway Station',
+                drop: 'Honnavar Hub / Sharavathi Jetty',
+                highlight: 'Guaranteed Konkan Railway morning & evening platform pickups with clean AC cars and zero wait surcharge.',
+                tag: 'Station Transfer',
+            },
+            {
+                name: 'Honnavar → Murudeshwar & Netrani Jetty',
+                distance: '20 km',
+                duration: '30 mins',
+                tripType: 'local',
+                pickup: 'Honnavar Hub',
+                drop: 'Murudeshwar Temple & Beach',
+                highlight: 'Quick NH-66 coastal transfer to Murudeshwar Gopura, scuba diving jetty, and beachfront stays.',
+                tag: 'Coastal Transfer',
+            },
+            {
+                name: 'Honnavar → Gokarna, Mirjan Fort & Om Beach',
+                distance: '55 km',
+                duration: '1 hr 15 mins',
+                tripType: 'outstation',
+                pickup: 'Honnavar Hub',
+                drop: 'Gokarna & Om Beach',
+                highlight: 'Full-day sightseeing cab covering Mirjan Fort, Kudle Beach, Om Beach, and Paradise Beach trailhead.',
+                tag: 'Outstation',
+            },
+            {
+                name: 'Honnavar → Jog Falls & Yana Caves',
+                distance: '65 km',
+                duration: '1 hr 45 mins',
+                tripType: 'outstation',
+                pickup: 'Honnavar Hub',
+                drop: 'Jog Falls & Yana Caves',
+                highlight: 'Guided Western Ghats circuit with experienced ghat drivers covering Jog Falls, Vibhooti Falls & Yana.',
+                tag: 'Day Package',
+            },
+            {
+                name: 'Honnavar → Mangalore Airport (IXE)',
+                distance: '175 km',
+                duration: '3 hrs 30 mins',
+                tripType: 'transfer',
+                pickup: 'Honnavar Hub',
+                drop: 'Mangalore International Airport (IXE)',
+                highlight: 'Punctual highway airport drops and arrivals with spacious sedans, Ertigas, and Innova Crystas.',
+                tag: 'Airport Transfer',
+            },
+            {
+                name: 'Honnavar → Goa Airport (GOI / GOX)',
+                distance: '175 km',
+                duration: '3 hrs 45 mins',
+                tripType: 'transfer',
+                pickup: 'Honnavar Hub',
+                drop: 'Goa Airport (Dabolim / Mopa)',
+                highlight: 'Seamless Karnataka-Goa coastal highway transfer with transparent inter-state permit handling.',
+                tag: 'Airport Transfer',
+            },
+        ];
+    }, [branchLabel]);
+
+    const handleSelectCabRoute = (route) => {
+        setCabTripType(route.tripType || 'outstation');
+        setCabPickupLocation(route.pickup || `${branchLabel} Hub`);
+        setCabDropLocation(route.drop || '');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    // Frequently Asked Questions (service-aware)
+    const faqItems = useMemo(() => {
+        if (isCabs) {
+            return [
+                {
+                    q: `What is included in the ${branchLabel} cab fare?`,
+                    a: 'Every cab booking includes a clean air-conditioned vehicle, verified local chauffeur, fuel, and standard driver allowance. State border permits, highway tolls, and commercial parking are billed transparently at actuals.',
+                },
+                {
+                    q: `Do you offer ${branchLabel} Railway Station & Airport pickups?`,
+                    a: `Yes! We provide guaranteed punctual pickups at ${branchLabel} Railway Station as well as Mangalore (IXE) and Goa (GOI/GOX) airports with live train and flight tracking.`,
+                },
+                {
+                    q: 'Can I book a cab for Gokarna, Murudeshwar, Jog Falls, or Yana Caves?',
+                    a: 'Yes! Choose Local / Point-to-Point for short transfers or Outstation for full-day coastal and Western Ghats sightseeing packages in Sedan, SUV/Ertiga, Innova Crysta, or Tempo Traveller.',
+                },
+                {
+                    q: 'Are there any hidden charges or surge pricing?',
+                    a: 'No surge pricing. All per-km and package rates are clearly displayed with taxes included before you confirm your booking.',
+                },
+                {
+                    q: 'How are chauffeurs verified?',
+                    a: 'All GK WhizWheel chauffeurs hold commercial yellow-board badges, valid driving licenses, and years of coastal & ghat driving experience around Uttara Kannada.',
+                },
+            ];
+        }
+
+        if (!isBikes) {
+            return [
+                {
+                    q: `How do I book ${service.short_title || 'this service'} in ${branchLabel}?`,
+                    a: `Browse the available ${service.short_title || 'options'} above, click Book Now to review full inclusions and schedule details, and complete your instant reservation online.`,
+                },
+                {
+                    q: 'Are prices inclusive of taxes and fees?',
+                    a: 'Yes, all listed rates are transparent with taxes included and zero hidden surcharges.',
+                },
+                {
+                    q: 'Can I modify or cancel my booking?',
+                    a: `Yes, you can contact our ${branchLabel} desk on WhatsApp or phone for flexible rescheduling and cancellation support.`,
+                },
+            ];
+        }
+
+        return [
+            {
+                q: `What documents are required to rent a bike in ${branchLabel}?`,
+                a: 'You only need a valid original Indian Driving License (for two-wheelers) and a Government ID for physical verification at pickup. International tourists can present their Passport and International Driving Permit (IDP).',
+            },
+            {
+                q: 'Is a security deposit mandatory?',
+                a: 'No! GK WhizWheel offers Zero Security Deposit on standard self-drive bookings.',
+            },
+            {
+                q: `Can I pick up the bike at ${branchLabel} Railway Station or Bus Stand?`,
+                a: `Yes, absolutely. We offer doorstep and platform-side delivery to ${branchLabel} Railway Station and major transit hubs.`,
+            },
+            {
+                q: `Can I ride the bike from ${branchLabel} to Gokarna, Murudeshwar, or Jog Falls?`,
+                a: 'Yes! All GK WhizWheel bikes carry commercial yellow-board registration and comprehensive commercial insurance, making them 100% road-legal across Karnataka.',
+            },
+            {
+                q: 'What is included in the rental price?',
+                a: 'Every rental includes: 2 Clean Sanitized ISI-marked Helmets, 24/7 Roadside Assistance, Comprehensive Insurance, Phone Mount, and 24-hour customer support.',
+            },
+            {
+                q: 'What happens in case of a flat tire or mechanical breakdown?',
+                a: `Our local ${branchLabel} rapid response road-rescue team is on standby 24/7 to dispatch a technician or replacement bike directly to your location.`,
+            },
+        ];
+    }, [isCabs, isBikes, branchLabel, service.short_title]);
 
     return (
         <AppLayout compactMobileFooter>
             <PageHead
-                title={seo.title || `Bike & Scooter Rentals in ${branch.city || branch.name} | GK WhizWheel`}
-                description={seo.description || `Rent verified bikes and scooters in ${branch.city || branch.name}. 100% yellow-board legal fleet, zero security deposit, 2 free helmets & 24/7 coastal road rescue.`}
+                title={seo.title || (isCabs ? `Chauffeur-Driven Cabs & Airport Taxis in ${branchLabel} | GK WhizWheel` : `${service.name || 'Bike & Scooter Rentals'} in ${branchLabel} | GK WhizWheel`)}
+                description={seo.description || service.subheadline || `Book verified ${service.short_title || 'services'} in ${branchLabel} with GK WhizWheel.`}
             />
 
             {/* MOBILE BREADCRUMBS (< 768px) */}
@@ -535,21 +768,217 @@ export default function BranchServiceLanding({
                     className="text-[21px] font-extrabold tracking-tight leading-tight"
                     sx={{ color: isDark ? '#F8FAFC' : '#0F172A' }}
                 >
-                    Self-Drive Bike Rentals in {branch.city || branch.name}
+                    {isBikes
+                        ? `Self-Drive Bike Rentals in ${branchLabel}`
+                        : isCabs
+                            ? `Chauffeur-Driven Cabs & Airport Taxis in ${branchLabel}`
+                            : `${service.name || service.short_title} in ${branchLabel}`}
                 </Typography>
+                {!isBikes && (
+                    <Typography variant="caption" sx={{ display: 'block', mt: 0.5, color: isDark ? '#94A3B8' : '#64748B', lineHeight: 1.4 }}>
+                        {isCabs
+                            ? 'Clean AC cars, verified local drivers, railway/airport transfers & coastal outstation trips.'
+                            : (service.headline || '')}
+                    </Typography>
+                )}
                 <Box
                     className="mt-1 flex items-center flex-wrap gap-2 text-[11px] font-medium"
                     sx={{ color: isDark ? '#34D399' : '#047857' }}
                 >
-                    <span>✓ ₹0 Deposit</span>
-                    <span>·</span>
-                    <span>✓ 2 Free Helmets</span>
-                    <span>·</span>
-                    <span>✓ Instant Booking</span>
+                    {isBikes ? (
+                        <>
+                            <span>✓ ₹0 Deposit</span>
+                            <span>·</span>
+                            <span>✓ 2 Free Helmets</span>
+                            <span>·</span>
+                            <span>✓ Instant Booking</span>
+                        </>
+                    ) : isCabs ? (
+                        <>
+                            <span>✓ AC Fleet</span>
+                            <span>·</span>
+                            <span>✓ Verified Chauffeurs</span>
+                            <span>·</span>
+                            <span>✓ Instant Booking</span>
+                        </>
+                    ) : (
+                        <>
+                            <span>✓ Verified Local Partner</span>
+                            <span>·</span>
+                            <span>✓ Transparent Pricing</span>
+                            <span>·</span>
+                            <span>✓ Instant Booking</span>
+                        </>
+                    )}
                 </Box>
             </Box>
 
-            {/* MOBILE FULL BOOKING FORM (< 768px) */}
+            {/* MOBILE SEARCH FORM (< 768px) */}
+            {isCabs ? (
+                <Box
+                    className="mx-3.5 mt-1 p-3.5 rounded-2xl border shadow-sm md:hidden"
+                    sx={{
+                        bgcolor: isDark ? '#131D2F' : '#FFFFFF',
+                        borderColor: isDark ? 'rgba(255, 255, 255, 0.1)' : '#E2E8F0',
+                    }}
+                >
+                    <Box className="flex flex-col gap-2.5">
+                        <Box>
+                            <Typography variant="caption" sx={{ display: 'block', fontWeight: 750, mb: 0.4, color: isDark ? '#CBD5E1' : '#334155' }}>
+                                Trip Type
+                            </Typography>
+                            <select
+                                aria-label="Trip Type"
+                                value={cabTripType}
+                                onChange={(e) => setCabTripType(e.target.value)}
+                                className="w-full h-10 px-3 rounded-xl border text-sm font-medium outline-none"
+                                style={{
+                                    backgroundColor: isDark ? '#0B1120' : '#F8FAFC',
+                                    borderColor: isDark ? 'rgba(255,255,255,0.14)' : '#CBD5E1',
+                                    color: isDark ? '#F8FAFC' : '#0F172A',
+                                }}
+                            >
+                                <option value="local">Local / Point-to-Point</option>
+                                <option value="transfer">Railway / Airport Transfer</option>
+                                <option value="outstation">Outstation</option>
+                            </select>
+                        </Box>
+                        <Box>
+                            <Typography variant="caption" sx={{ display: 'block', fontWeight: 750, mb: 0.4, color: isDark ? '#CBD5E1' : '#334155' }}>
+                                Pickup Location
+                            </Typography>
+                            <input
+                                type="text"
+                                aria-label="Cab Pickup Location"
+                                value={cabPickupLocation}
+                                onChange={(e) => setCabPickupLocation(e.target.value)}
+                                placeholder={`${branchLabel} Hub / Railway Station`}
+                                className="w-full h-10 px-3 rounded-xl border text-sm font-medium outline-none"
+                                style={{
+                                    backgroundColor: isDark ? '#0B1120' : '#F8FAFC',
+                                    borderColor: isDark ? 'rgba(255,255,255,0.14)' : '#CBD5E1',
+                                    color: isDark ? '#F8FAFC' : '#0F172A',
+                                }}
+                            />
+                        </Box>
+                        <Box>
+                            <Typography variant="caption" sx={{ display: 'block', fontWeight: 750, mb: 0.4, color: isDark ? '#CBD5E1' : '#334155' }}>
+                                Drop Location / Destination
+                            </Typography>
+                            <input
+                                type="text"
+                                aria-label="Cab Drop Location"
+                                value={cabDropLocation}
+                                onChange={(e) => setCabDropLocation(e.target.value)}
+                                placeholder="e.g. Gokarna, Murudeshwar, Goa Airport"
+                                className="w-full h-10 px-3 rounded-xl border text-sm font-medium outline-none"
+                                style={{
+                                    backgroundColor: isDark ? '#0B1120' : '#F8FAFC',
+                                    borderColor: isDark ? 'rgba(255,255,255,0.14)' : '#CBD5E1',
+                                    color: isDark ? '#F8FAFC' : '#0F172A',
+                                }}
+                            />
+                        </Box>
+                        <Box className="grid grid-cols-2 gap-2">
+                            <Box className="min-w-0">
+                                <Typography variant="caption" sx={{ display: 'block', fontWeight: 750, mb: 0.4, color: isDark ? '#CBD5E1' : '#334155' }}>
+                                    Pickup Date
+                                </Typography>
+                                <input
+                                    type="date"
+                                    aria-label="Cab Pickup Date"
+                                    value={cabPickupDate}
+                                    min={today}
+                                    onChange={(e) => setCabPickupDate(e.target.value || today)}
+                                    className="w-full h-10 px-2.5 rounded-xl border text-sm font-medium outline-none"
+                                    style={{
+                                        backgroundColor: isDark ? '#0B1120' : '#F8FAFC',
+                                        borderColor: isDark ? 'rgba(255,255,255,0.14)' : '#CBD5E1',
+                                        color: isDark ? '#F8FAFC' : '#0F172A',
+                                    }}
+                                />
+                            </Box>
+                            <Box className="min-w-0">
+                                <Typography variant="caption" sx={{ display: 'block', fontWeight: 750, mb: 0.4, color: isDark ? '#CBD5E1' : '#334155' }}>
+                                    Pickup Time
+                                </Typography>
+                                <input
+                                    type="time"
+                                    aria-label="Cab Pickup Time"
+                                    value={cabPickupTime}
+                                    onChange={(e) => setCabPickupTime(e.target.value)}
+                                    className="w-full h-10 px-2.5 rounded-xl border text-sm font-medium outline-none"
+                                    style={{
+                                        backgroundColor: isDark ? '#0B1120' : '#F8FAFC',
+                                        borderColor: isDark ? 'rgba(255,255,255,0.14)' : '#CBD5E1',
+                                        color: isDark ? '#F8FAFC' : '#0F172A',
+                                    }}
+                                />
+                            </Box>
+                        </Box>
+                        <Button
+                            fullWidth
+                            variant="contained"
+                            onClick={scrollToFleet}
+                            sx={{
+                                py: 1.1,
+                                borderRadius: 2.5,
+                                fontWeight: 850,
+                                fontSize: '0.9rem',
+                                textTransform: 'none',
+                                bgcolor: '#F59E0B',
+                                color: '#0F172A',
+                                boxShadow: 'none',
+                                '&:hover': { bgcolor: '#D97706' },
+                            }}
+                        >
+                            Search Cabs in {branchLabel} →
+                        </Button>
+                    </Box>
+                </Box>
+            ) : !isBikes ? (
+                <Box
+                    className="mx-3.5 mt-1 p-3.5 rounded-2xl border shadow-sm md:hidden"
+                    sx={{
+                        bgcolor: isDark ? '#131D2F' : '#FFFFFF',
+                        borderColor: isDark ? 'rgba(255, 255, 255, 0.1)' : '#E2E8F0',
+                    }}
+                >
+                    <Box className="flex flex-col gap-2.5">
+                        <input
+                            type="text"
+                            aria-label={`Search ${service.short_title || 'options'}`}
+                            value={searchQuery}
+                            onChange={(e) => setSearchQuery(e.target.value)}
+                            placeholder={`Search ${service.short_title || 'packages'} in ${branchLabel}...`}
+                            className="w-full h-10 px-3 rounded-xl border text-sm font-medium outline-none"
+                            style={{
+                                backgroundColor: isDark ? '#0B1120' : '#F8FAFC',
+                                borderColor: isDark ? 'rgba(255,255,255,0.14)' : '#CBD5E1',
+                                color: isDark ? '#F8FAFC' : '#0F172A',
+                            }}
+                        />
+                        <Button
+                            fullWidth
+                            variant="contained"
+                            onClick={scrollToFleet}
+                            sx={{
+                                py: 1.1,
+                                borderRadius: 2.5,
+                                fontWeight: 850,
+                                fontSize: '0.9rem',
+                                textTransform: 'none',
+                                bgcolor: '#F59E0B',
+                                color: '#0F172A',
+                                boxShadow: 'none',
+                                '&:hover': { bgcolor: '#D97706' },
+                            }}
+                        >
+                            Explore {service.short_title || 'Options'} ({filteredInventory.length}) →
+                        </Button>
+                    </Box>
+                </Box>
+            ) : (
             <Box
                 className="mx-3.5 mt-1 p-3.5 rounded-2xl border shadow-sm md:hidden"
                 sx={{
@@ -813,6 +1242,7 @@ export default function BranchServiceLanding({
                     </Button>
                 </Box>
             </Box>
+            )}
 
             {/* TOP BAR: Breadcrumbs & Coastal Hub Switcher */}
             <Box
@@ -927,11 +1357,13 @@ export default function BranchServiceLanding({
                     {/* Centered Hero Header + Trust Micro-Strip */}
                     <Box sx={{ textAlign: 'center', mb: 3 }}>
                         <Chip
-                            icon={<TwoWheelerIcon sx={{ fontSize: '1.05rem !important' }} />}
+                            icon={isCabs ? <DirectionsCarIcon sx={{ fontSize: '1.05rem !important' }} /> : <TwoWheelerIcon sx={{ fontSize: '1.05rem !important' }} />}
                             label={
-                                service.slug === 'bikes' && fleetInventorySummary.totalUnits > 0
-                                    ? `${branch.city || branch.name} Fleet Hub • ${fleetInventorySummary.availableUnits} of ${fleetInventorySummary.totalUnits} Bikes Available`
-                                    : `${branch.city || branch.name} Fleet Hub • ${inventory.length} Models Ready`
+                                isBikes && fleetInventorySummary.totalUnits > 0
+                                    ? `${branchLabel} Fleet Hub • ${fleetInventorySummary.availableUnits} of ${fleetInventorySummary.totalUnits} Bikes Available`
+                                    : isCabs
+                                        ? `${branchLabel} Cab Hub • ${inventory.length} AC Vehicles Ready`
+                                        : `${branchLabel} Hub • ${inventory.length} Options Available`
                             }
                             sx={{
                                 mb: 1.5,
@@ -956,7 +1388,11 @@ export default function BranchServiceLanding({
                                 mb: 1.2,
                             }}
                         >
-                            Self-Drive Bike & Scooter Rentals in{' '}
+                            {isBikes
+                                ? 'Self-Drive Bike & Scooter Rentals in '
+                                : isCabs
+                                    ? 'Chauffeur-Driven Cabs & Airport Taxis in '
+                                    : `${service.name || service.short_title} in `}
                             <Box
                                 component="span"
                                 sx={{
@@ -966,18 +1402,48 @@ export default function BranchServiceLanding({
                                     textUnderlineOffset: '6px',
                                 }}
                             >
-                                {branch.city || branch.name}
+                                {branchLabel}
                             </Box>
                         </Typography>
 
+                        {!isBikes && (
+                            <Typography variant="body1" sx={{ color: isDark ? '#94A3B8' : '#475569', maxWidth: 740, mx: 'auto', mb: 1.5 }}>
+                                {isCabs
+                                    ? 'Clean AC cars, verified local drivers, railway/airport transfers, and coastal outstation trips.'
+                                    : (service.subheadline || service.headline)}
+                            </Typography>
+                        )}
+
                         <Box sx={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', gap: 2, color: isDark ? '#34D399' : '#047857', fontWeight: 750, fontSize: '0.88rem' }}>
-                            <span>✓ ₹0 Deposit</span>
-                            <span>·</span>
-                            <span>✓ 2 Free ISI Helmets</span>
-                            <span>·</span>
-                            <span>✓ Commercial RTO Fleet</span>
-                            <span>·</span>
-                            <span>✓ Instant Booking</span>
+                            {isBikes ? (
+                                <>
+                                    <span>✓ ₹0 Deposit</span>
+                                    <span>·</span>
+                                    <span>✓ 2 Free ISI Helmets</span>
+                                    <span>·</span>
+                                    <span>✓ Commercial RTO Fleet</span>
+                                    <span>·</span>
+                                    <span>✓ Instant Booking</span>
+                                </>
+                            ) : isCabs ? (
+                                <>
+                                    <span>✓ Clean AC Vehicles</span>
+                                    <span>·</span>
+                                    <span>✓ Verified Chauffeurs</span>
+                                    <span>·</span>
+                                    <span>✓ Station & Airport Pickups</span>
+                                    <span>·</span>
+                                    <span>✓ Transparent Fares</span>
+                                </>
+                            ) : (
+                                <>
+                                    <span>✓ Verified Local Partner</span>
+                                    <span>·</span>
+                                    <span>✓ Transparent Pricing</span>
+                                    <span>·</span>
+                                    <span>✓ Instant Booking</span>
+                                </>
+                            )}
                         </Box>
                     </Box>
 
@@ -995,6 +1461,194 @@ export default function BranchServiceLanding({
                                 : '0 20px 40px -15px rgba(15, 118, 110, 0.12)',
                         }}
                     >
+                        {isCabs ? (
+                            <>
+                                <Box
+                                    sx={{
+                                        display: 'grid',
+                                        gridTemplateColumns: { md: 'repeat(3, 1fr)', lg: '1.15fr 1.35fr 1.45fr 0.95fr 0.85fr' },
+                                        gap: 1.5,
+                                    }}
+                                >
+                                    <TextField
+                                        select
+                                        fullWidth
+                                        size="small"
+                                        label="Trip Type"
+                                        value={cabTripType}
+                                        onChange={(e) => setCabTripType(e.target.value)}
+                                    >
+                                        <MenuItem value="local">Local / Point-to-Point</MenuItem>
+                                        <MenuItem value="transfer">Railway / Airport Transfer</MenuItem>
+                                        <MenuItem value="outstation">Outstation</MenuItem>
+                                    </TextField>
+
+                                    <TextField
+                                        fullWidth
+                                        size="small"
+                                        label="Pickup Location"
+                                        value={cabPickupLocation}
+                                        onChange={(e) => setCabPickupLocation(e.target.value)}
+                                        placeholder={`${branchLabel} Hub / Railway Station`}
+                                        slotProps={{
+                                            input: {
+                                                startAdornment: (
+                                                    <InputAdornment position="start">
+                                                        <LocationOnIcon sx={{ color: isDark ? '#38BDF8' : '#0F766E', fontSize: 18 }} />
+                                                    </InputAdornment>
+                                                ),
+                                            },
+                                        }}
+                                    />
+
+                                    <TextField
+                                        fullWidth
+                                        size="small"
+                                        label="Drop Location / Destination"
+                                        value={cabDropLocation}
+                                        onChange={(e) => setCabDropLocation(e.target.value)}
+                                        placeholder="e.g. Gokarna, Murudeshwar, Goa Airport"
+                                        slotProps={{
+                                            input: {
+                                                startAdornment: (
+                                                    <InputAdornment position="start">
+                                                        <NavigationIcon sx={{ color: '#F59E0B', fontSize: 18 }} />
+                                                    </InputAdornment>
+                                                ),
+                                            },
+                                        }}
+                                    />
+
+                                    <TextField
+                                        fullWidth
+                                        type="date"
+                                        size="small"
+                                        label="Pickup Date"
+                                        value={cabPickupDate}
+                                        onChange={(e) => setCabPickupDate(e.target.value || today)}
+                                        slotProps={{ htmlInput: { min: today }, inputLabel: { shrink: true } }}
+                                    />
+
+                                    <TextField
+                                        fullWidth
+                                        type="time"
+                                        size="small"
+                                        label="Pickup Time"
+                                        value={cabPickupTime}
+                                        onChange={(e) => setCabPickupTime(e.target.value)}
+                                        slotProps={{ inputLabel: { shrink: true } }}
+                                    />
+                                </Box>
+
+                                <Box
+                                    sx={{
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'space-between',
+                                        flexWrap: 'wrap',
+                                        gap: 2,
+                                        mt: 2,
+                                        pt: 2,
+                                        borderTop: 1,
+                                        borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#F1F5F9',
+                                    }}
+                                >
+                                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
+                                        <Typography variant="caption" sx={{ fontWeight: 750, color: isDark ? '#94A3B8' : '#64748B' }}>
+                                            Quick Trip:
+                                        </Typography>
+                                        <Chip
+                                            label="Railway Station Transfer"
+                                            size="small"
+                                            onClick={() => {
+                                                setCabTripType('transfer');
+                                                setCabPickupLocation(`${branchLabel} Railway Station`);
+                                            }}
+                                            clickable
+                                            sx={{ fontSize: '0.72rem', fontWeight: 700 }}
+                                        />
+                                        <Chip
+                                            label="Gokarna / Murudeshwar Day Trip"
+                                            size="small"
+                                            onClick={() => {
+                                                setCabTripType('outstation');
+                                                setCabDropLocation('Gokarna & Murudeshwar');
+                                            }}
+                                            clickable
+                                            sx={{ fontSize: '0.72rem', fontWeight: 700 }}
+                                        />
+                                        <Chip
+                                            label="Airport Drop (IXE / GOI)"
+                                            size="small"
+                                            onClick={() => {
+                                                setCabTripType('transfer');
+                                                setCabDropLocation('Mangalore / Goa Airport');
+                                            }}
+                                            clickable
+                                            sx={{ fontSize: '0.72rem', fontWeight: 700 }}
+                                        />
+                                    </Box>
+
+                                    <Button
+                                        variant="contained"
+                                        onClick={scrollToFleet}
+                                        endIcon={<ArrowForwardIcon />}
+                                        sx={{
+                                            px: 3,
+                                            py: 1.1,
+                                            borderRadius: 2.5,
+                                            fontWeight: 850,
+                                            fontSize: '0.92rem',
+                                            textTransform: 'none',
+                                            bgcolor: '#F59E0B',
+                                            color: '#0F172A',
+                                            '&:hover': { bgcolor: '#D97706' },
+                                            boxShadow: '0 8px 20px -4px rgba(245, 158, 11, 0.4)',
+                                        }}
+                                    >
+                                        Search Cabs in {branchLabel} →
+                                    </Button>
+                                </Box>
+                            </>
+                        ) : !isBikes ? (
+                            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, flexWrap: 'wrap' }}>
+                                <TextField
+                                    size="small"
+                                    placeholder={`Search ${service.short_title || 'packages'} in ${branchLabel}...`}
+                                    value={searchQuery}
+                                    onChange={(e) => setSearchQuery(e.target.value)}
+                                    sx={{ flex: 1, minWidth: 260 }}
+                                    slotProps={{
+                                        input: {
+                                            startAdornment: (
+                                                <InputAdornment position="start">
+                                                    <SearchIcon sx={{ color: isDark ? '#94A3B8' : '#64748B', fontSize: 18 }} />
+                                                </InputAdornment>
+                                            ),
+                                        },
+                                    }}
+                                />
+                                <Button
+                                    variant="contained"
+                                    onClick={scrollToFleet}
+                                    endIcon={<ArrowForwardIcon />}
+                                    sx={{
+                                        px: 3,
+                                        py: 1.1,
+                                        borderRadius: 2.5,
+                                        fontWeight: 850,
+                                        fontSize: '0.92rem',
+                                        textTransform: 'none',
+                                        bgcolor: '#F59E0B',
+                                        color: '#0F172A',
+                                        '&:hover': { bgcolor: '#D97706' },
+                                    }}
+                                >
+                                    Browse {service.short_title || 'Options'} ({filteredInventory.length}) ↓
+                                </Button>
+                            </Box>
+                        ) : (
+                        <>
                         {/* 6-Field Horizontal Row */}
                         <Box
                             sx={{
@@ -1190,6 +1844,8 @@ export default function BranchServiceLanding({
                                 </Button>
                             </Box>
                         </Box>
+                        </>
+                        )}
                     </Paper>
                 </Box>
             </Box>
@@ -1229,7 +1885,11 @@ export default function BranchServiceLanding({
                     >
                         <Box>
                             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.5 }}>
-                                <DirectionsBikeIcon sx={{ color: isDark ? '#38BDF8' : '#0F766E', fontSize: 24 }} />
+                                {isCabs ? (
+                                    <DirectionsCarIcon sx={{ color: isDark ? '#38BDF8' : '#0F766E', fontSize: 24 }} />
+                                ) : (
+                                    <DirectionsBikeIcon sx={{ color: isDark ? '#38BDF8' : '#0F766E', fontSize: 24 }} />
+                                )}
                                 <Typography
                                     variant="caption"
                                     sx={{
@@ -1239,7 +1899,11 @@ export default function BranchServiceLanding({
                                         color: isDark ? '#38BDF8' : '#0F766E',
                                     }}
                                 >
-                                    Real-Time Fleet Availability
+                                    {isBikes
+                                        ? 'Real-Time Fleet Availability'
+                                        : isCabs
+                                            ? 'Live Cab & Transfer Fleet'
+                                            : `Live ${service.short_title || 'Service'} Availability`}
                                 </Typography>
                             </Box>
                             <Typography
@@ -1251,10 +1915,20 @@ export default function BranchServiceLanding({
                                     color: isDark ? '#F8FAFC' : '#0F172A',
                                 }}
                             >
-                                Available Fleet at {branch.city || branch.name} Hub
+                                {isBikes
+                                    ? `Available Fleet at ${branchLabel} Hub`
+                                    : isCabs
+                                        ? `Available Cabs in ${branchLabel}`
+                                        : `Available ${service.short_title || 'Options'} in ${branchLabel}`}
                             </Typography>
                             <Typography variant="body2" sx={{ color: isDark ? '#94A3B8' : '#64748B', mt: 0.5 }}>
-                                Live dynamic tariffs calculated for: <strong>{rentalDuration.label}</strong> (incl. 2 Helmets & Insurance)
+                                {isBikes ? (
+                                    <>Live dynamic tariffs calculated for: <strong>{rentalDuration.label}</strong> (incl. 2 Helmets & Insurance)</>
+                                ) : isCabs ? (
+                                    'Transparent chauffeur-driven tariffs · Fuel, AC & driver allowance included (Incl. all taxes)'
+                                ) : (
+                                    service.headline || `Instant booking & verified local service in ${branchLabel}`
+                                )}
                             </Typography>
                         </Box>
 
@@ -1344,7 +2018,9 @@ export default function BranchServiceLanding({
                             );
                         })}
 
-                        {/* Fuel Filter Chips */}
+                        {/* Fuel Filter Chips (Bikes only) */}
+                        {isBikes && (
+                        <>
                         <Divider orientation="vertical" flexItem sx={{ mx: 1, display: { xs: 'none', sm: 'block' } }} />
                         <Box className="shrink-0" sx={{ display: 'flex', gap: 1 }}>
                             <Chip
@@ -1382,14 +2058,24 @@ export default function BranchServiceLanding({
                                 }}
                             />
                         </Box>
+                        </>
+                        )}
                     </Box>
 
                     {/* FLEET VEHICLE CARDS (Grid v2) */}
                     {filteredInventory.length > 0 ? (
                         <Grid container spacing={3.5}>
                             {filteredInventory.map((item) => {
-                                const pricing = calculateModelTripTotal(item);
-                                const isAvailable = (item.available_now || 0) > 0;
+                                const pricing = isBikes ? calculateModelTripTotal(item) : null;
+                                const isAvailable = isBikes
+                                    ? (item.available_now || 0) > 0
+                                    : (item.is_available !== false && (item.available_now ?? 1) > 0);
+                                const placeholderSrc = getServicePlaceholder(serviceSlug);
+                                const displayPrice = isBikes
+                                    ? pricing.dailyRateToDisplay.toLocaleString('en-IN')
+                                    : formatUnitPrice(item.price_base);
+                                const displayUnit = isBikes ? '/ day' : formatPriceUnit(item.price_unit);
+                                const mobileDisplayUnit = isBikes ? '/d' : formatPriceUnit(item.price_unit).replace(' ', '');
 
                                 return (
                                     <Grid key={item.id} size={{ xs: 12, sm: 6, lg: 4 }}>
@@ -1410,13 +2096,13 @@ export default function BranchServiceLanding({
                                         >
                                             <Box
                                                 component="img"
-                                                src={item.image_url || getServicePlaceholder('bikes')}
+                                                src={item.image_url || placeholderSrc}
                                                 alt={item.name}
                                                 loading="lazy"
-                                                onClick={() => setSelectedModelForModal(item)}
+                                                onClick={() => (isBikes ? setSelectedModelForModal(item) : handleProceedToCheckout(item))}
                                                 onError={(e) => {
                                                     e.currentTarget.onerror = null;
-                                                    e.currentTarget.src = getServicePlaceholder('bikes');
+                                                    e.currentTarget.src = placeholderSrc;
                                                 }}
                                                 className="w-28 h-24 rounded-xl object-cover shrink-0 cursor-pointer"
                                                 sx={{ bgcolor: isDark ? '#0B1120' : '#E2E8F0' }}
@@ -1426,7 +2112,7 @@ export default function BranchServiceLanding({
                                                     <Box sx={{ minWidth: 0 }}>
                                                         <Typography
                                                             noWrap
-                                                            onClick={() => setSelectedModelForModal(item)}
+                                                            onClick={() => (isBikes ? setSelectedModelForModal(item) : handleProceedToCheckout(item))}
                                                             sx={{
                                                                 fontWeight: 850,
                                                                 fontSize: '0.98rem',
@@ -1443,7 +2129,7 @@ export default function BranchServiceLanding({
                                                                     width: 7,
                                                                     height: 7,
                                                                     borderRadius: '50%',
-                                                                    bgcolor: !isAvailable ? '#EF4444' : item.available_now === 1 ? '#F59E0B' : '#10B981',
+                                                                    bgcolor: !isAvailable ? '#EF4444' : (isBikes && item.available_now === 1) ? '#F59E0B' : '#10B981',
                                                                 }}
                                                             />
                                                             <Typography
@@ -1456,7 +2142,9 @@ export default function BranchServiceLanding({
                                                                         : (isDark ? '#34D399' : '#059669'),
                                                                 }}
                                                             >
-                                                                {isAvailable ? `${item.available_now} left` : 'Booked'}
+                                                                {isBikes
+                                                                    ? (isAvailable ? `${item.available_now} left` : 'Booked')
+                                                                    : 'Available Now'}
                                                             </Typography>
                                                         </Box>
                                                     </Box>
@@ -1467,10 +2155,10 @@ export default function BranchServiceLanding({
                                                                 fontWeight: 900,
                                                                 fontSize: '1.05rem',
                                                                 lineHeight: 1.1,
-                                                                color: pricing.isWeekendApplied ? '#F59E0B' : (isDark ? '#F8FAFC' : '#0F172A'),
+                                                                color: (isBikes && pricing?.isWeekendApplied) ? '#F59E0B' : (isDark ? '#F8FAFC' : '#0F172A'),
                                                             }}
                                                         >
-                                                            ₹{pricing.dailyRateToDisplay.toLocaleString('en-IN')}/d
+                                                            ₹{displayPrice}{mobileDisplayUnit}
                                                         </Typography>
                                                         <Typography variant="caption" sx={{ display: 'block', fontSize: '0.62rem', color: isDark ? '#94A3B8' : '#64748B', fontWeight: 600 }}>
                                                             Incl. all taxes
@@ -1490,7 +2178,11 @@ export default function BranchServiceLanding({
                                                             fontWeight: 750,
                                                         }}
                                                     >
-                                                        ₹0 Deposit
+                                                        {isBikes
+                                                            ? '₹0 Deposit'
+                                                            : isCabs
+                                                                ? (item.capacity ? `${item.capacity} Seater AC` : 'AC Chauffeur')
+                                                                : 'Instant Booking'}
                                                     </Box>
                                                     <Button
                                                         variant="contained"
@@ -1511,7 +2203,11 @@ export default function BranchServiceLanding({
                                                             },
                                                         }}
                                                     >
-                                                        {isAvailable ? 'Book →' : 'Booked'}
+                                                        {isBikes
+                                                            ? (isAvailable ? 'Book →' : 'Booked')
+                                                            : isCabs
+                                                                ? 'Book Cab →'
+                                                                : 'Book →'}
                                                     </Button>
                                                 </Box>
                                             </Box>
@@ -1567,7 +2263,7 @@ export default function BranchServiceLanding({
                                                 <Box
                                                     component="img"
                                                     className="bike-card-img"
-                                                    src={item.image_url || getServicePlaceholder('bikes')}
+                                                    src={item.image_url || placeholderSrc}
                                                     alt={item.name}
                                                     loading="lazy"
                                                     sx={{
@@ -1579,7 +2275,7 @@ export default function BranchServiceLanding({
                                                     }}
                                                     onError={(e) => {
                                                         e.currentTarget.onerror = null;
-                                                        e.currentTarget.src = getServicePlaceholder('bikes');
+                                                        e.currentTarget.src = placeholderSrc;
                                                     }}
                                                 />
 
@@ -1626,23 +2322,25 @@ export default function BranchServiceLanding({
                                                                 borderRadius: '50%',
                                                                 bgcolor: !isAvailable
                                                                     ? '#EF4444'
-                                                                    : item.available_now === 1
+                                                                    : (isBikes && item.available_now === 1)
                                                                         ? '#F59E0B'
                                                                         : '#10B981',
                                                                 boxShadow: isAvailable
-                                                                    ? (item.available_now === 1 ? '0 0 8px #F59E0B' : '0 0 8px #10B981')
+                                                                    ? ((isBikes && item.available_now === 1) ? '0 0 8px #F59E0B' : '0 0 8px #10B981')
                                                                     : 'none',
                                                             }}
                                                         />
                                                     }
                                                     label={
-                                                        isAvailable
-                                                            ? (item.physical_units > 0
-                                                                ? `${item.available_now} of ${item.physical_units} Available`
-                                                                : `${item.available_now} Available`)
-                                                            : (item.physical_units > 0
-                                                                ? `0 of ${item.physical_units} Available • Booked`
-                                                                : 'Currently Booked')
+                                                        isBikes
+                                                            ? (isAvailable
+                                                                ? (item.physical_units > 0
+                                                                    ? `${item.available_now} of ${item.physical_units} Available`
+                                                                    : `${item.available_now} Available`)
+                                                                : (item.physical_units > 0
+                                                                    ? `0 of ${item.physical_units} Available • Booked`
+                                                                    : 'Currently Booked'))
+                                                            : 'Available Now'
                                                     }
                                                     size="small"
                                                     sx={{
@@ -1655,13 +2353,13 @@ export default function BranchServiceLanding({
                                                         backdropFilter: 'blur(8px)',
                                                         color: !isAvailable
                                                             ? (isDark ? '#F87171' : '#DC2626')
-                                                            : item.available_now === 1
+                                                            : (isBikes && item.available_now === 1)
                                                                 ? (isDark ? '#FBBF24' : '#D97706')
                                                                 : (isDark ? '#34D399' : '#059669'),
                                                         border: 1,
                                                         borderColor: !isAvailable
                                                             ? 'rgba(239, 68, 68, 0.35)'
-                                                            : item.available_now === 1
+                                                            : (isBikes && item.available_now === 1)
                                                                 ? 'rgba(245, 158, 11, 0.35)'
                                                                 : (isDark ? 'rgba(52, 211, 153, 0.3)' : 'rgba(5, 150, 105, 0.25)'),
                                                         boxShadow: '0 2px 8px rgba(0,0,0,0.12)',
@@ -1720,69 +2418,177 @@ export default function BranchServiceLanding({
 
                                                     {/* Key Specs Pills */}
                                                     <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.8, mb: 2 }}>
-                                                        <Paper
-                                                            elevation={0}
-                                                            sx={{
-                                                                display: 'inline-flex',
-                                                                alignItems: 'center',
-                                                                gap: 0.5,
-                                                                px: 1,
-                                                                py: 0.4,
-                                                                borderRadius: 1.5,
-                                                                bgcolor: isDark ? 'rgba(255, 255, 255, 0.05)' : '#F1F5F9',
-                                                                border: 1,
-                                                                borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#E2E8F0',
-                                                            }}
-                                                        >
-                                                            {item.fuel_type === 'Electric' ? (
-                                                                <ElectricBoltIcon sx={{ fontSize: '0.92rem', color: '#10B981' }} />
-                                                            ) : (
-                                                                <LocalGasStationIcon sx={{ fontSize: '0.92rem', color: '#F59E0B' }} />
-                                                            )}
-                                                            <Typography variant="caption" sx={{ fontWeight: 750, fontSize: '0.72rem', color: isDark ? '#CBD5E1' : '#334155' }}>
-                                                                {item.fuel_type || 'Petrol'}
-                                                            </Typography>
-                                                        </Paper>
+                                                        {isBikes ? (
+                                                            <>
+                                                                <Paper
+                                                                    elevation={0}
+                                                                    sx={{
+                                                                        display: 'inline-flex',
+                                                                        alignItems: 'center',
+                                                                        gap: 0.5,
+                                                                        px: 1,
+                                                                        py: 0.4,
+                                                                        borderRadius: 1.5,
+                                                                        bgcolor: isDark ? 'rgba(255, 255, 255, 0.05)' : '#F1F5F9',
+                                                                        border: 1,
+                                                                        borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#E2E8F0',
+                                                                    }}
+                                                                >
+                                                                    {item.fuel_type === 'Electric' ? (
+                                                                        <ElectricBoltIcon sx={{ fontSize: '0.92rem', color: '#10B981' }} />
+                                                                    ) : (
+                                                                        <LocalGasStationIcon sx={{ fontSize: '0.92rem', color: '#F59E0B' }} />
+                                                                    )}
+                                                                    <Typography variant="caption" sx={{ fontWeight: 750, fontSize: '0.72rem', color: isDark ? '#CBD5E1' : '#334155' }}>
+                                                                        {item.fuel_type || 'Petrol'}
+                                                                    </Typography>
+                                                                </Paper>
 
-                                                        <Paper
-                                                            elevation={0}
-                                                            sx={{
-                                                                display: 'inline-flex',
-                                                                alignItems: 'center',
-                                                                gap: 0.5,
-                                                                px: 1,
-                                                                py: 0.4,
-                                                                borderRadius: 1.5,
-                                                                bgcolor: isDark ? 'rgba(255, 255, 255, 0.05)' : '#F1F5F9',
-                                                                border: 1,
-                                                                borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#E2E8F0',
-                                                            }}
-                                                        >
-                                                            <SpeedIcon sx={{ fontSize: '0.92rem', color: isDark ? '#38BDF8' : '#0284C7' }} />
-                                                            <Typography variant="caption" sx={{ fontWeight: 750, fontSize: '0.72rem', color: isDark ? '#CBD5E1' : '#334155' }}>
-                                                                {item.transmission || 'Automatic'}
-                                                            </Typography>
-                                                        </Paper>
+                                                                <Paper
+                                                                    elevation={0}
+                                                                    sx={{
+                                                                        display: 'inline-flex',
+                                                                        alignItems: 'center',
+                                                                        gap: 0.5,
+                                                                        px: 1,
+                                                                        py: 0.4,
+                                                                        borderRadius: 1.5,
+                                                                        bgcolor: isDark ? 'rgba(255, 255, 255, 0.05)' : '#F1F5F9',
+                                                                        border: 1,
+                                                                        borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#E2E8F0',
+                                                                    }}
+                                                                >
+                                                                    <SpeedIcon sx={{ fontSize: '0.92rem', color: isDark ? '#38BDF8' : '#0284C7' }} />
+                                                                    <Typography variant="caption" sx={{ fontWeight: 750, fontSize: '0.72rem', color: isDark ? '#CBD5E1' : '#334155' }}>
+                                                                        {item.transmission || 'Automatic'}
+                                                                    </Typography>
+                                                                </Paper>
 
-                                                        <Paper
-                                                            elevation={0}
-                                                            sx={{
-                                                                display: 'inline-flex',
-                                                                alignItems: 'center',
-                                                                gap: 0.5,
-                                                                px: 1,
-                                                                py: 0.4,
-                                                                borderRadius: 1.5,
-                                                                bgcolor: isDark ? 'rgba(16, 185, 129, 0.1)' : '#ECFDF5',
-                                                                border: 1,
-                                                                borderColor: isDark ? 'rgba(16, 185, 129, 0.25)' : '#A7F3D0',
-                                                            }}
-                                                        >
-                                                            <CheckCircleIcon sx={{ fontSize: '0.92rem', color: '#10B981' }} />
-                                                            <Typography variant="caption" sx={{ fontWeight: 750, fontSize: '0.72rem', color: isDark ? '#34D399' : '#065F46' }}>
-                                                                2 Free Helmets
-                                                            </Typography>
-                                                        </Paper>
+                                                                <Paper
+                                                                    elevation={0}
+                                                                    sx={{
+                                                                        display: 'inline-flex',
+                                                                        alignItems: 'center',
+                                                                        gap: 0.5,
+                                                                        px: 1,
+                                                                        py: 0.4,
+                                                                        borderRadius: 1.5,
+                                                                        bgcolor: isDark ? 'rgba(16, 185, 129, 0.1)' : '#ECFDF5',
+                                                                        border: 1,
+                                                                        borderColor: isDark ? 'rgba(16, 185, 129, 0.25)' : '#A7F3D0',
+                                                                    }}
+                                                                >
+                                                                    <CheckCircleIcon sx={{ fontSize: '0.92rem', color: '#10B981' }} />
+                                                                    <Typography variant="caption" sx={{ fontWeight: 750, fontSize: '0.72rem', color: isDark ? '#34D399' : '#065F46' }}>
+                                                                        2 Free Helmets
+                                                                    </Typography>
+                                                                </Paper>
+                                                            </>
+                                                        ) : isCabs ? (
+                                                            <>
+                                                                <Paper
+                                                                    elevation={0}
+                                                                    sx={{
+                                                                        display: 'inline-flex',
+                                                                        alignItems: 'center',
+                                                                        gap: 0.5,
+                                                                        px: 1,
+                                                                        py: 0.4,
+                                                                        borderRadius: 1.5,
+                                                                        bgcolor: isDark ? 'rgba(255, 255, 255, 0.05)' : '#F1F5F9',
+                                                                        border: 1,
+                                                                        borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#E2E8F0',
+                                                                    }}
+                                                                >
+                                                                    <DirectionsCarIcon sx={{ fontSize: '0.92rem', color: isDark ? '#38BDF8' : '#0284C7' }} />
+                                                                    <Typography variant="caption" sx={{ fontWeight: 750, fontSize: '0.72rem', color: isDark ? '#CBD5E1' : '#334155' }}>
+                                                                        AC Vehicle
+                                                                    </Typography>
+                                                                </Paper>
+                                                                <Paper
+                                                                    elevation={0}
+                                                                    sx={{
+                                                                        display: 'inline-flex',
+                                                                        alignItems: 'center',
+                                                                        gap: 0.5,
+                                                                        px: 1,
+                                                                        py: 0.4,
+                                                                        borderRadius: 1.5,
+                                                                        bgcolor: isDark ? 'rgba(16, 185, 129, 0.1)' : '#ECFDF5',
+                                                                        border: 1,
+                                                                        borderColor: isDark ? 'rgba(16, 185, 129, 0.25)' : '#A7F3D0',
+                                                                    }}
+                                                                >
+                                                                    <VerifiedIcon sx={{ fontSize: '0.92rem', color: '#10B981' }} />
+                                                                    <Typography variant="caption" sx={{ fontWeight: 750, fontSize: '0.72rem', color: isDark ? '#34D399' : '#065F46' }}>
+                                                                        Verified Chauffeur
+                                                                    </Typography>
+                                                                </Paper>
+                                                                {item.capacity && (
+                                                                    <Paper
+                                                                        elevation={0}
+                                                                        sx={{
+                                                                            display: 'inline-flex',
+                                                                            alignItems: 'center',
+                                                                            gap: 0.5,
+                                                                            px: 1,
+                                                                            py: 0.4,
+                                                                            borderRadius: 1.5,
+                                                                            bgcolor: isDark ? 'rgba(255, 255, 255, 0.05)' : '#F1F5F9',
+                                                                            border: 1,
+                                                                            borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#E2E8F0',
+                                                                        }}
+                                                                    >
+                                                                        <Typography variant="caption" sx={{ fontWeight: 750, fontSize: '0.72rem', color: isDark ? '#CBD5E1' : '#334155' }}>
+                                                                            {item.capacity} Seater
+                                                                        </Typography>
+                                                                    </Paper>
+                                                                )}
+                                                            </>
+                                                        ) : (
+                                                            <>
+                                                                <Paper
+                                                                    elevation={0}
+                                                                    sx={{
+                                                                        display: 'inline-flex',
+                                                                        alignItems: 'center',
+                                                                        gap: 0.5,
+                                                                        px: 1,
+                                                                        py: 0.4,
+                                                                        borderRadius: 1.5,
+                                                                        bgcolor: isDark ? 'rgba(16, 185, 129, 0.1)' : '#ECFDF5',
+                                                                        border: 1,
+                                                                        borderColor: isDark ? 'rgba(16, 185, 129, 0.25)' : '#A7F3D0',
+                                                                    }}
+                                                                >
+                                                                    <VerifiedIcon sx={{ fontSize: '0.92rem', color: '#10B981' }} />
+                                                                    <Typography variant="caption" sx={{ fontWeight: 750, fontSize: '0.72rem', color: isDark ? '#34D399' : '#065F46' }}>
+                                                                        Verified Partner
+                                                                    </Typography>
+                                                                </Paper>
+                                                                {item.duration && (
+                                                                    <Paper
+                                                                        elevation={0}
+                                                                        sx={{
+                                                                            display: 'inline-flex',
+                                                                            alignItems: 'center',
+                                                                            gap: 0.5,
+                                                                            px: 1,
+                                                                            py: 0.4,
+                                                                            borderRadius: 1.5,
+                                                                            bgcolor: isDark ? 'rgba(255, 255, 255, 0.05)' : '#F1F5F9',
+                                                                            border: 1,
+                                                                            borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#E2E8F0',
+                                                                        }}
+                                                                    >
+                                                                        <AccessTimeIcon sx={{ fontSize: '0.92rem', color: '#F59E0B' }} />
+                                                                        <Typography variant="caption" sx={{ fontWeight: 750, fontSize: '0.72rem', color: isDark ? '#CBD5E1' : '#334155' }}>
+                                                                            {item.duration}
+                                                                        </Typography>
+                                                                    </Paper>
+                                                                )}
+                                                            </>
+                                                        )}
                                                     </Box>
                                                 </Box>
 
@@ -1798,16 +2604,16 @@ export default function BranchServiceLanding({
                                                                     sx={{
                                                                         fontWeight: 900,
                                                                         fontSize: '1.5rem',
-                                                                        color: pricing.isWeekendApplied
+                                                                        color: (isBikes && pricing?.isWeekendApplied)
                                                                             ? '#F59E0B'
                                                                             : (isDark ? '#F8FAFC' : '#0F172A'),
                                                                         lineHeight: 1.1,
                                                                     }}
                                                                 >
-                                                                    ₹{pricing.dailyRateToDisplay.toLocaleString('en-IN')}
+                                                                    ₹{displayPrice}
                                                                 </Typography>
                                                                 <Typography variant="body2" sx={{ color: isDark ? '#94A3B8' : '#64748B', fontWeight: 600 }}>
-                                                                    / day
+                                                                    {displayUnit}
                                                                 </Typography>
                                                             </Box>
                                                             <Typography
@@ -1824,7 +2630,7 @@ export default function BranchServiceLanding({
                                                             </Typography>
                                                         </Box>
 
-                                                        {item.weekend_rate && Number(item.weekend_rate) !== Number(item.weekday_rate) && (
+                                                        {isBikes && item.weekend_rate && Number(item.weekend_rate) !== Number(item.weekday_rate) && (
                                                             <Chip
                                                                 size="small"
                                                                 label={
@@ -1862,7 +2668,11 @@ export default function BranchServiceLanding({
                                                         }}
                                                     >
                                                         <Typography variant="caption" sx={{ fontWeight: 750, color: isDark ? '#34D399' : '#065F46', fontSize: '0.74rem' }}>
-                                                            ✓ ₹0 Deposit · Free Cancellation
+                                                            {isBikes
+                                                                ? '✓ ₹0 Deposit · Free Cancellation'
+                                                                : isCabs
+                                                                    ? '✓ AC Vehicle · Verified Chauffeur'
+                                                                    : '✓ Instant Booking · Verified Partner'}
                                                         </Typography>
                                                     </Box>
 
@@ -1898,7 +2708,11 @@ export default function BranchServiceLanding({
                                                                 },
                                                             }}
                                                         >
-                                                            {isAvailable ? 'Book This Bike' : 'Currently Booked (0 Available)'}
+                                                            {isBikes
+                                                                ? (isAvailable ? 'Book This Bike' : 'Currently Booked (0 Available)')
+                                                                : isCabs
+                                                                    ? 'Book Cab'
+                                                                    : 'Book Now'}
                                                         </Button>
 
                                                         <Button
@@ -1975,7 +2789,8 @@ export default function BranchServiceLanding({
                 </Box>
             </Box>
 
-            {/* HONNAVAR SCENIC RIDES & DISTANCE MATRIX SECTION */}
+            {/* SCENIC RIDES OR POPULAR CAB ROUTES SECTION */}
+            {(isBikes || isCabs) && (
             <Box
                 component="section"
                 sx={{
@@ -2000,7 +2815,7 @@ export default function BranchServiceLanding({
                                 mb: 0.5,
                             }}
                         >
-                            Coastal Itinerary Guide
+                            {isCabs ? 'Popular Transfers & Sightseeing' : 'Coastal Itinerary Guide'}
                         </Typography>
                         <Typography
                             variant="h4"
@@ -2012,13 +2827,83 @@ export default function BranchServiceLanding({
                                 mb: 1.5,
                             }}
                         >
-                            Top Scenic Bike Rides from {branch.city || branch.name}
+                            {isCabs
+                                ? `Popular Cab Routes & Transfers from ${branchLabel}`
+                                : `Top Scenic Bike Rides from ${branchLabel}`}
                         </Typography>
                         <Typography variant="body2" sx={{ color: isDark ? '#94A3B8' : '#64748B' }}>
-                            Cruise the scenic Uttara Kannada coastline with absolute freedom. Here are the top destinations easily accessible on our rental fleet.
+                            {isCabs
+                                ? 'Fixed transparent fares with verified local chauffeurs. Tap any route below to pre-fill your cab search.'
+                                : 'Cruise the scenic Uttara Kannada coastline with absolute freedom. Here are the top destinations easily accessible on our rental fleet.'}
                         </Typography>
                     </Box>
 
+                    {isCabs ? (
+                        <Grid container spacing={2.5}>
+                            {cabRoutes.map((route, idx) => (
+                                <Grid key={idx} size={{ xs: 12, sm: 6, md: 4 }}>
+                                    <Paper
+                                        elevation={0}
+                                        sx={{
+                                            height: '100%',
+                                            p: 2.5,
+                                            borderRadius: 3.5,
+                                            bgcolor: isDark ? '#131D2F' : '#FFFFFF',
+                                            border: 1,
+                                            borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#E2E8F0',
+                                            display: 'flex',
+                                            flexDirection: 'column',
+                                            justifyContent: 'space-between',
+                                        }}
+                                    >
+                                        <Box>
+                                            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1.2 }}>
+                                                <Chip
+                                                    label={route.tag}
+                                                    size="small"
+                                                    sx={{
+                                                        fontWeight: 800,
+                                                        fontSize: '0.7rem',
+                                                        bgcolor: isDark ? 'rgba(56, 189, 248, 0.12)' : '#EFF6FF',
+                                                        color: isDark ? '#38BDF8' : '#1D4ED8',
+                                                    }}
+                                                />
+                                                <Typography variant="caption" sx={{ fontWeight: 800, color: '#F59E0B' }}>
+                                                    {route.duration}
+                                                </Typography>
+                                            </Box>
+                                            <Typography variant="h6" sx={{ fontWeight: 850, fontSize: '1.02rem', color: isDark ? '#F8FAFC' : '#0F172A', mb: 0.8 }}>
+                                                {route.name}
+                                            </Typography>
+                                            <Typography variant="body2" sx={{ color: isDark ? '#94A3B8' : '#64748B', lineHeight: 1.55, fontSize: '0.84rem' }}>
+                                                {route.highlight}
+                                            </Typography>
+                                        </Box>
+                                        <Box sx={{ pt: 2, mt: 2, borderTop: 1, borderColor: isDark ? 'rgba(255, 255, 255, 0.06)' : '#F1F5F9', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                                            <Typography variant="caption" sx={{ fontWeight: 750, color: isDark ? '#CBD5E1' : '#334155' }}>
+                                                Distance: <strong>{route.distance}</strong>
+                                            </Typography>
+                                            <Button
+                                                size="small"
+                                                onClick={() => handleSelectCabRoute(route)}
+                                                sx={{
+                                                    textTransform: 'none',
+                                                    fontWeight: 800,
+                                                    fontSize: '0.78rem',
+                                                    color: isDark ? '#38BDF8' : '#0F766E',
+                                                    p: 0,
+                                                    minWidth: 0,
+                                                }}
+                                            >
+                                                Select Route →
+                                            </Button>
+                                        </Box>
+                                    </Paper>
+                                </Grid>
+                            ))}
+                        </Grid>
+                    ) : (
+                    <>
                     {/* Mobile Swipeable Scenic Rides (< 768px) */}
                     <Box className="flex md:hidden overflow-x-auto snap-x snap-mandatory gap-3 px-3.5 -mx-2 pb-2 no-scrollbar">
                         {localDestinations.map((dest, idx) => (
@@ -2157,8 +3042,11 @@ export default function BranchServiceLanding({
                         ))}
                         </Grid>
                     </Box>
+                    </>
+                    )}
                 </Box>
             </Box>
+            )}
 
             {/* PICKUP POINTS & INCLUSIONS SECTION (Mobile Only) */}
             <Box
@@ -2692,10 +3580,16 @@ export default function BranchServiceLanding({
             >
                 <Box>
                     <Typography variant="caption" sx={{ color: isDark ? '#94A3B8' : '#64748B', display: 'block', fontSize: '0.7rem' }}>
-                        Tariffs from <strong style={{ color: isDark ? '#38BDF8' : '#0F766E' }}>₹450/day</strong>
+                        {isBikes ? (
+                            <>Tariffs from <strong style={{ color: isDark ? '#38BDF8' : '#0F766E' }}>₹450/day</strong></>
+                        ) : isCabs ? (
+                            <strong style={{ color: isDark ? '#38BDF8' : '#0F766E' }}>AC Chauffeur Cabs &amp; Transfers</strong>
+                        ) : (
+                            <strong style={{ color: isDark ? '#38BDF8' : '#0F766E' }}>{service.short_title || 'Verified Services'}</strong>
+                        )}
                     </Typography>
                     <Typography variant="body2" sx={{ fontWeight: 850, color: isDark ? '#F8FAFC' : '#0F172A' }}>
-                        {rentalDuration.label}
+                        {isBikes ? rentalDuration.label : `${branchLabel} Hub`}
                     </Typography>
                 </Box>
                 <Button
@@ -2714,7 +3608,7 @@ export default function BranchServiceLanding({
                         '&:hover': { bgcolor: '#D97706' },
                     }}
                 >
-                    Select Bike ↓
+                    {isBikes ? 'Select Bike ↓' : isCabs ? 'Select Cab ↓' : 'Browse Options ↓'}
                 </Button>
             </Box>
         </AppLayout>

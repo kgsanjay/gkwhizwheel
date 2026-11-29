@@ -359,10 +359,12 @@ export default function AppLayout({ children, fullWidth = false, noFooterMargin 
 
 
     const isServiceLinkActive = (svc) => {
+        const cleanUrl = (url || '').split('?')[0];
         const branchSpecificHref = getServiceHref(svc);
-        if (url === branchSpecificHref || url.startsWith(`${branchSpecificHref}/`)) return true;
-        if (url === svc.href || url.startsWith(`${svc.href}/`)) return true;
-        return svc.matchPrefixes.some((prefix) => url === prefix || url.startsWith(`${prefix}/`));
+        if (cleanUrl === branchSpecificHref || cleanUrl.startsWith(`${branchSpecificHref}/`)) return true;
+        if (cleanUrl === svc.href || cleanUrl.startsWith(`${svc.href}/`)) return true;
+        if (svc.slug && (cleanUrl.endsWith(`/services/${svc.slug}`) || cleanUrl.includes(`/services/${svc.slug}/`))) return true;
+        return svc.matchPrefixes.some((prefix) => cleanUrl === prefix || cleanUrl.startsWith(`${prefix}/`));
     };
 
     return (

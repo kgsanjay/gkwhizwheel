@@ -381,18 +381,23 @@ class BranchServiceLandingWebController extends Controller
                 ->orderBy('sort_order')
                 ->get();
 
-            $inventory = $items->map(function (ServiceItem $item): array {
+            $inventory = $items->map(function (ServiceItem $item) use ($canonicalServiceSlug, $serviceConfig): array {
                 return [
                     'id' => $item->id,
                     'name' => $item->name,
                     'category' => $item->category,
+                    'category_name' => $item->category ?: $serviceConfig['short_title'],
+                    'brand' => $item->category ?: $serviceConfig['short_title'],
                     'description' => $item->description,
-                    'price_base' => (float) $item->price_base,
-                    'price_unit' => $item->price_unit ?: 'per booking',
+                    'price_base' => round((float) $item->price_base, 2),
+                    'price_unit' => $item->price_unit ?: ($canonicalServiceSlug === 'cabs' ? 'per km' : 'per booking'),
                     'duration' => $item->duration,
                     'capacity' => $item->capacity,
                     'features' => $item->features ?? [],
-                    'image_url' => $item->primary_image_url ?: '/images/services/boat_tour.jpg',
+                    'available_now' => 1,
+                    'physical_units' => 1,
+                    'is_available' => true,
+                    'image_url' => $item->primary_image_url ?: null,
                 ];
             })->values()->all();
         }

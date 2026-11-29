@@ -328,4 +328,63 @@ class BranchServiceLandingTest extends TestCase
             $this->assertNotNull($secondBike->id);
         }
     }
+
+    public function test_cab_service_landing_returns_available_cab_items_for_honnavar_and_murudeshwar(): void
+    {
+        ServiceItem::create([
+            'store_id' => $this->honnavarStore->id,
+            'service_type' => 'taxi',
+            'name' => 'Swift Dzire AC Sedan',
+            'category' => 'Sedan',
+            'description' => 'Clean AC sedan with verified chauffeur.',
+            'price_base' => 18.00,
+            'price_unit' => 'per km',
+            'capacity' => 4,
+            'status' => 'active',
+            'sort_order' => 1,
+        ]);
+
+        ServiceItem::create([
+            'store_id' => $this->murudeshwarStore->id,
+            'service_type' => 'taxi',
+            'name' => 'Toyota Innova Crysta AC',
+            'category' => 'SUV',
+            'description' => 'Spacious 7-seater SUV for coastal & airport transfers.',
+            'price_base' => 24.00,
+            'price_unit' => 'per km',
+            'capacity' => 7,
+            'status' => 'active',
+            'sort_order' => 2,
+        ]);
+
+        $this->get('/honnavar/services/cabs')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Services/BranchServiceLanding')
+                ->where('branch.slug', 'honnavar')
+                ->where('service.slug', 'cabs')
+                ->where('service.type', 'taxi')
+                ->has('inventory', 1)
+                ->where('inventory.0.name', 'Swift Dzire AC Sedan')
+                ->where('inventory.0.available_now', 1)
+                ->where('inventory.0.is_available', true)
+                ->where('inventory.0.price_unit', 'per km')
+                ->where('inventory.0.capacity', '4')
+            );
+
+        $this->get('/murudeshwar/services/cabs')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Services/BranchServiceLanding')
+                ->where('branch.slug', 'murudeshwar')
+                ->where('service.slug', 'cabs')
+                ->where('service.type', 'taxi')
+                ->has('inventory', 1)
+                ->where('inventory.0.name', 'Toyota Innova Crysta AC')
+                ->where('inventory.0.available_now', 1)
+                ->where('inventory.0.is_available', true)
+                ->where('inventory.0.price_unit', 'per km')
+                ->where('inventory.0.capacity', '7')
+            );
+    }
 }
