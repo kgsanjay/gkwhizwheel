@@ -208,7 +208,7 @@ export default function BranchDynamicSections({
                                 const detailUrl = buildBikeUrl(bike);
 
                                 return (
-                                    <Grid key={`bike-${bike.id}`} size={{ xs: 12, sm: 6, md: 4 }}>
+                                    <Grid key={`bike-${bike.id}`} size={{ xs: 12, sm: 6, md: 3 }}>
                                         <Card
                                             elevation={0}
                                             sx={{
