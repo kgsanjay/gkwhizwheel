@@ -351,6 +351,43 @@ export default function AdminDashboard({
                 </Stack>
             </Box>
 
+            {/* 4-Action Hub Console for Branch Admin / Manager / Staff */}
+            {userRole !== 'super_admin' && (
+                <Grid container spacing={1.5} disableEqualOverflow sx={{ mb: 3 }}>
+                    {[
+                        { label: 'Scan QR / Handover', sub: 'Verify DL & settle balance', href: '/staff/scan', color: '#059669' },
+                        { label: 'Process Return', sub: '1-tap close & free bike', href: '/admin/bookings?status=handed_over', color: '#0284C7' },
+                        { label: 'Quick Walk-In Booking', sub: 'Fast counter reservation', href: '/admin/services/two_wheelers/bookings/create', color: '#D97706' },
+                        { label: 'Live Fleet Toggle', sub: 'Available / Maintenance', href: '/admin/bikes', color: '#7C3AED' },
+                    ].map((action) => (
+                        <Grid key={action.label} size={{ xs: 6, md: 3 }}>
+                            <Box
+                                component={Link}
+                                href={action.href}
+                                sx={{
+                                    display: 'block',
+                                    p: 1.75,
+                                    borderRadius: 2.5,
+                                    bgcolor: 'background.paper',
+                                    border: '1px solid',
+                                    borderColor: 'divider',
+                                    textDecoration: 'none',
+                                    transition: 'all 0.15s ease',
+                                    '&:hover': { borderColor: action.color, transform: 'translateY(-1px)' },
+                                }}
+                            >
+                                <Typography sx={{ fontWeight: 800, fontSize: '0.88rem', color: 'text.primary' }}>
+                                    {action.label}
+                                </Typography>
+                                <Typography sx={{ fontSize: '0.73rem', color: 'text.secondary', mt: 0.25 }}>
+                                    {action.sub}
+                                </Typography>
+                            </Box>
+                        </Grid>
+                    ))}
+                </Grid>
+            )}
+
             {/* Ground Manager Action Queue (Front-and-Center for Staff / Ground Manager) */}
             {userRole === 'staff' && (
                 <Card
@@ -380,7 +417,7 @@ export default function AdminDashboard({
                             </Box>
                             <Button
                                 component={Link}
-                                href="/admin/check-in"
+                                href="/staff/scan"
                                 variant="contained"
                                 size="small"
                                 startIcon={<QrCodeScannerIcon />}
@@ -396,7 +433,7 @@ export default function AdminDashboard({
                                     '&:hover': { bgcolor: isDark ? '#059669' : '#047857' },
                                 }}
                             >
-                                Launch Ground Scanner
+                                Scan QR / Handover
                             </Button>
                         </Box>
 
@@ -427,7 +464,7 @@ export default function AdminDashboard({
                                         {metrics.pending_handovers ?? 0}
                                     </Typography>
                                     <Typography sx={{ fontSize: '0.75rem', color: isDark ? '#FBBF24' : '#D97706', fontWeight: 600, mt: 0.5 }}>
-                                        Inspect documents & handover keys
+                                        Verify physical DL &amp; handover keys
                                     </Typography>
                                 </Box>
                             </Grid>

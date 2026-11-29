@@ -9,7 +9,7 @@ use Tests\TestCase;
 class HeadingHierarchyTest extends TestCase
 {
     private array $pages = [
-        'resources/js/Pages/Welcome.jsx',
+        'resources/js/Pages/WelcomeDesktop.jsx',
         'resources/js/Pages/Services.jsx',
         'resources/js/Pages/Bikes/Index.jsx',
         'resources/js/Pages/Bikes/Show.jsx',

@@ -31,7 +31,7 @@ test('public reviews API is empty when there are no approved customer reviews', 
 
 test('bike listing and marketing pages fetch real fleet and customer review APIs', function (): void {
     $catalog = file_get_contents(resource_path('js/Pages/Bikes/Index.jsx'));
-    $home = file_get_contents(resource_path('js/Pages/Welcome.jsx'));
+    $home = file_get_contents(resource_path('js/Pages/WelcomeDesktop.jsx'));
     $services = file_get_contents(resource_path('js/Pages/Services.jsx'));
 
     expect($catalog)->toContain("apiClient.get('/bikes'")

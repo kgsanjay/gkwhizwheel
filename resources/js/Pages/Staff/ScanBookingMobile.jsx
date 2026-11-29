@@ -1,0 +1,730 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
+import axios from 'axios';
+import AdminLayout from '../../Layouts/AdminLayout';
+import {
+    Alert,
+    Box,
+    Button,
+    Checkbox,
+    CircularProgress,
+    Divider,
+    FormControlLabel,
+    Tab,
+    Tabs,
+    TextField,
+    Typography,
+    useTheme,
+} from '@mui/material';
+import QrCodeScannerIcon from '@mui/icons-material/QrCodeScanner';
+import TwoWheelerIcon from '@mui/icons-material/TwoWheeler';
+import PhoneIcon from '@mui/icons-material/Phone';
+import WhatsAppIcon from '@mui/icons-material/WhatsApp';
+import BadgeIcon from '@mui/icons-material/Badge';
+import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import PaymentsIcon from '@mui/icons-material/Payments';
+import QrCode2Icon from '@mui/icons-material/QrCode2';
+import ContentCopyIcon from '@mui/icons-material/ContentCopy';
+import AssignmentReturnIcon from '@mui/icons-material/AssignmentReturn';
+import SearchIcon from '@mui/icons-material/Search';
+
+const formatInr = (val) => `₹${Number(val || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
+
+const formatDate = (dateStr) => {
+    if (!dateStr) return '—';
+    try {
+        return new Date(dateStr).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+    } catch {
+        return dateStr;
+    }
+};
+
+export default function ScanBooking({ booking = null, pendingPhonepe = null }) {
+    const theme = useTheme();
+    const isDark = theme.palette.mode === 'dark';
+    const { flash } = usePage().props;
+
+    // Scanner & Lookup State
+    const [refInput, setRefInput] = useState('');
+    const [cameraActive, setCameraActive] = useState(false);
+    const [cameraError, setCameraError] = useState('');
+    const videoRef = useRef(null);
+    const streamRef = useRef(null);
+
+    // Handover & Settlement State
+    const [physicalDlVerified, setPhysicalDlVerified] = useState(false);
+    const [settlementMode, setSettlementMode] = useState('phonepe'); // 'phonepe' | 'cash'
+    const [notes, setNotes] = useState('');
+    const [submitting, setSubmitting] = useState(false);
+    const [formError, setFormError] = useState('');
+
+    // Live Balance + PhonePe QR State
+    const initialPaid = Number(booking?.paid_amount ?? 0);
+    const initialTotal = Number(booking?.total_amount ?? 0);
+    const initialBalance = Math.max(0, Number(booking?.balance_due ?? (initialTotal - initialPaid)));
+    const [livePaidAmount, setLivePaidAmount] = useState(initialPaid);
+    const [liveBalanceDue, setLiveBalanceDue] = useState(initialBalance);
+    const [settledViaLabel, setSettledViaLabel] = useState(null);
+    const [phonepeSession, setPhonepeSession] = useState(pendingPhonepe);
+    const [initiatingPhonepe, setInitiatingPhonepe] = useState(false);
+    const [cashConfirming, setCashConfirming] = useState(false);
+    const [copiedLink, setCopiedLink] = useState(false);
+
+    // Return State
+    const [returnOdometer, setReturnOdometer] = useState(
+        booking?.bike?.odometer_reading != null ? String(booking.bike.odometer_reading) : ''
+    );
+    const [returnNotes, setReturnNotes] = useState('');
+
+    useEffect(() => {
+        const p = Number(booking?.paid_amount ?? 0);
+        const t = Number(booking?.total_amount ?? 0);
+        const b = Math.max(0, Number(booking?.balance_due ?? (t - p)));
+        setPhysicalDlVerified(false);
+        setSettlementMode('phonepe');
+        setNotes('');
+        setFormError('');
+        setLivePaidAmount(p);
+        setLiveBalanceDue(b);
+        setSettledViaLabel(null);
+        setPhonepeSession(pendingPhonepe);
+        setReturnOdometer(booking?.bike?.odometer_reading != null ? String(booking.bike.odometer_reading) : '');
+        setReturnNotes('');
+    }, [booking?.id]);
+
+    // Auto-initiate PhonePe QR when booking is confirmed with balance > 0 and PhonePe tab is active
+    useEffect(() => {
+        if (
+            !booking ||
+            booking.status !== 'confirmed' ||
+            liveBalanceDue <= 0 ||
+            settlementMode !== 'phonepe' ||
+            phonepeSession?.qr_data_uri ||
+            initiatingPhonepe
+        ) {
+            return;
+        }
+
+        let cancelled = false;
+        setInitiatingPhonepe(true);
+        axios
+            .post(`/staff/bookings/${booking.id}/initiate-phonepe-balance`)
+            .then((res) => {
+                if (cancelled) return;
+                if (res.data?.already_paid) {
+                    setLiveBalanceDue(0);
+                    setSettledViaLabel('PhonePe (Auto-Verified)');
+                } else if (res.data?.success) {
+                    setPhonepeSession({
+                        transaction_id: res.data.transaction_id,
+                        redirect_url: res.data.redirect_url,
+                        qr_data_uri: res.data.qr_data_uri,
+                    });
+                } else {
+                    setFormError(res.data?.message || 'Unable to generate PhonePe QR.');
+                }
+            })
+            .catch((err) => {
+                if (!cancelled) {
+                    setFormError(err.response?.data?.message || 'Failed to initiate PhonePe QR.');
+                }
+            })
+            .finally(() => {
+                if (!cancelled) setInitiatingPhonepe(false);
+            });
+
+        return () => {
+            cancelled = true;
+        };
+    }, [booking?.id, booking?.status, liveBalanceDue, settlementMode]);
+
+    // Poll PhonePe payment-status every 3 seconds while waiting for customer payment
+    useEffect(() => {
+        if (!booking || booking.status !== 'confirmed' || liveBalanceDue <= 0 || settlementMode !== 'phonepe' || !phonepeSession) {
+            return;
+        }
+
+        const interval = setInterval(async () => {
+            try {
+                const res = await axios.get(`/staff/bookings/${booking.id}/payment-status`);
+                if (res.data?.auto_verified || Number(res.data?.balance_due ?? 1) <= 0) {
+                    setLivePaidAmount(Number(res.data.paid_amount ?? initialTotal));
+                    setLiveBalanceDue(0);
+                    setSettledViaLabel('Paid via PhonePe (Auto-Verified)');
+                    clearInterval(interval);
+                }
+            } catch {
+                // silent poll retry
+            }
+        }, 3000);
+
+        return () => clearInterval(interval);
+    }, [booking?.id, booking?.status, liveBalanceDue, settlementMode, phonepeSession?.transaction_id]);
+
+    // Clean up camera stream on unmount
+    useEffect(() => {
+        return () => {
+            if (streamRef.current) {
+                streamRef.current.getTracks().forEach((t) => t.stop());
+            }
+        };
+    }, []);
+
+    const stopCamera = () => {
+        if (streamRef.current) {
+            streamRef.current.getTracks().forEach((t) => t.stop());
+            streamRef.current = null;
+        }
+        setCameraActive(false);
+    };
+
+    const startCameraScan = async () => {
+        setCameraError('');
+        if (!('BarcodeDetector' in window)) {
+            setCameraError('Live camera QR detection is not supported in this browser. Enter the #BK-... reference below.');
+            return;
+        }
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+            streamRef.current = stream;
+            setCameraActive(true);
+            setTimeout(() => {
+                if (videoRef.current) {
+                    videoRef.current.srcObject = stream;
+                    videoRef.current.play().catch(() => {});
+                    const detector = new window.BarcodeDetector({ formats: ['qr_code'] });
+                    const tick = async () => {
+                        if (!streamRef.current || !videoRef.current) return;
+                        try {
+                            const codes = await detector.detect(videoRef.current);
+                            if (codes.length > 0 && codes[0].rawValue) {
+                                stopCamera();
+                                handleNavigateRef(codes[0].rawValue);
+                                return;
+                            }
+                        } catch {
+                            // keep scanning
+                        }
+                        if (streamRef.current) requestAnimationFrame(tick);
+                    };
+                    requestAnimationFrame(tick);
+                }
+            }, 150);
+        } catch {
+            setCameraError('Unable to access camera. Please allow camera permission or enter #BK-... manually.');
+        }
+    };
+
+    const handleNavigateRef = (raw) => {
+        const val = (raw || refInput).trim();
+        if (!val) return;
+        if (val.startsWith('http://') || val.startsWith('https://')) {
+            try {
+                const url = new URL(val);
+                if (url.pathname.startsWith('/staff/scan/')) {
+                    router.visit(url.pathname + url.search);
+                    return;
+                }
+            } catch {
+                // fallback
+            }
+        }
+        router.get('/staff/scan', { ref: val });
+    };
+
+    const handleConfirmCashReceived = async () => {
+        setFormError('');
+        setCashConfirming(true);
+        try {
+            const res = await axios.post(`/staff/bookings/${booking.id}/confirm-cash-balance`);
+            if (res.data?.success) {
+                setLivePaidAmount(Number(res.data.paid_amount ?? initialTotal));
+                setLiveBalanceDue(0);
+                setSettledViaLabel('Cash Received at Desk');
+            }
+        } catch (err) {
+            setFormError(err.response?.data?.message || 'Unable to confirm cash payment.');
+        } finally {
+            setCashConfirming(false);
+        }
+    };
+
+    const handleHandover = () => {
+        setFormError('');
+        if (!physicalDlVerified) {
+            setFormError('Please confirm the original Driving Licence was physically verified at the desk.');
+            return;
+        }
+        if (liveBalanceDue > 0) {
+            setFormError('Please settle the remaining balance via PhonePe or Cash before handover.');
+            return;
+        }
+
+        setSubmitting(true);
+        router.post(
+            `/staff/scan/${booking.booking_reference}/handover`,
+            {
+                physical_dl_verified: true,
+                notes: notes.trim() || null,
+            },
+            {
+                preserveScroll: true,
+                onSuccess: () => setSubmitting(false),
+                onError: (errors) => {
+                    setSubmitting(false);
+                    setFormError(Object.values(errors)[0] || 'Handover failed. Please verify inputs.');
+                },
+            }
+        );
+    };
+
+    const handleCompleteReturn = () => {
+        setFormError('');
+        setSubmitting(true);
+        router.post(
+            `/staff/scan/${booking.booking_reference}/return`,
+            {
+                odometer_reading: returnOdometer !== '' ? Number(returnOdometer) : null,
+                notes: returnNotes.trim() || null,
+            },
+            {
+                preserveScroll: true,
+                onSuccess: () => setSubmitting(false),
+                onError: (errors) => {
+                    setSubmitting(false);
+                    setFormError(Object.values(errors)[0] || 'Return failed. Please check odometer reading.');
+                },
+            }
+        );
+    };
+
+    const statusBadge = (() => {
+        const s = booking?.status;
+        if (s === 'confirmed') return { label: 'Confirmed · Ready for Pickup', cls: 'bg-emerald-100 text-emerald-800 border-emerald-200' };
+        if (s === 'handed_over') return { label: 'Active Ride', cls: 'bg-sky-100 text-sky-800 border-sky-200' };
+        if (s === 'returned') return { label: 'Returned · Completed', cls: 'bg-slate-100 text-slate-700 border-slate-200' };
+        if (s === 'cancelled') return { label: 'Cancelled', cls: 'bg-rose-100 text-rose-800 border-rose-200' };
+        return { label: s || 'Pending', cls: 'bg-amber-100 text-amber-800 border-amber-200' };
+    })();
+
+    const cleanPhone = (booking?.user?.phone || '').replace(/[^0-9]/g, '').slice(-10);
+    const payLink = phonepeSession?.redirect_url || '';
+    const whatsappPayHref = cleanPhone && payLink
+        ? `https://wa.me/91${cleanPhone}?text=${encodeURIComponent(`Hi ${booking?.user?.name || ''}, please complete the remaining ₹${liveBalanceDue} balance for booking #${booking?.booking_reference} via PhonePe: ${payLink}`)}`
+        : null;
+
+    const cardBg = isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200';
+    const titleText = isDark ? 'text-white' : 'text-slate-900';
+    const mutedText = isDark ? 'text-slate-400' : 'text-slate-500';
+
+    return (
+        <AdminLayout title="QR Scan & Hub Handover">
+            <Head title={booking ? `Scan #${booking.booking_reference} — Hub Handover` : 'Scan Booking QR'} />
+
+            <Box className="max-w-lg mx-auto px-3 py-4 space-y-4">
+                {flash?.success && (
+                    <Alert severity="success" sx={{ borderRadius: 2.5, fontWeight: 700 }}>
+                        {flash.success}
+                    </Alert>
+                )}
+
+                {formError && (
+                    <Alert severity="error" sx={{ borderRadius: 2.5, fontWeight: 600 }}>
+                        {formError}
+                    </Alert>
+                )}
+
+                {/* Quick Scanner / Lookup Bar */}
+                <div className={`rounded-2xl border p-3.5 shadow-sm ${cardBg}`}>
+                    <div className="flex items-center justify-between gap-2 mb-2.5">
+                        <div className="flex items-center gap-2">
+                            <QrCodeScannerIcon sx={{ color: '#F59E0B' }} />
+                            <Typography variant="subtitle1" fontWeight={800} className={titleText}>
+                                Scan / Lookup Booking QR
+                            </Typography>
+                        </div>
+                        <Button
+                            size="small"
+                            variant={cameraActive ? 'outlined' : 'contained'}
+                            color={cameraActive ? 'error' : 'warning'}
+                            onClick={cameraActive ? stopCamera : startCameraScan}
+                            sx={{ textTransform: 'none', fontWeight: 800, borderRadius: 2 }}
+                        >
+                            {cameraActive ? 'Stop Camera' : 'Camera Scan'}
+                        </Button>
+                    </div>
+
+                    {cameraError && (
+                        <Alert severity="info" sx={{ mb: 2, borderRadius: 2, fontSize: '0.8rem' }}>
+                            {cameraError}
+                        </Alert>
+                    )}
+
+                    {cameraActive && (
+                        <Box className="mb-3 rounded-xl overflow-hidden bg-black">
+                            <video ref={videoRef} className="w-full h-56 object-cover" playsInline muted />
+                        </Box>
+                    )}
+
+                    <form
+                        onSubmit={(e) => {
+                            e.preventDefault();
+                            handleNavigateRef();
+                        }}
+                        className="flex gap-2"
+                    >
+                        <TextField
+                            fullWidth
+                            size="small"
+                            value={refInput}
+                            onChange={(e) => setRefInput(e.target.value)}
+                            placeholder="Enter #BK-2026-... or paste QR URL"
+                        />
+                        <Button
+                            type="submit"
+                            variant="contained"
+                            startIcon={<SearchIcon />}
+                            sx={{ textTransform: 'none', fontWeight: 800, borderRadius: 2, px: 2.5, flexShrink: 0 }}
+                        >
+                            Lookup
+                        </Button>
+                    </form>
+                </div>
+
+                {/* Loaded Booking Card */}
+                {booking && (
+                    <>
+                        {/* Booking & Customer Card */}
+                        <div className={`rounded-2xl border p-4 shadow-sm space-y-3 ${cardBg}`}>
+                            <div className="flex items-start justify-between gap-2">
+                                <div>
+                                    <div className={`text-xs font-bold uppercase tracking-wider ${mutedText}`}>
+                                        Booking Reference
+                                    </div>
+                                    <div className={`text-lg font-black ${titleText}`}>
+                                        #{booking.booking_reference}
+                                    </div>
+                                </div>
+                                <span className={`px-2.5 py-1 rounded-full text-xs font-extrabold border ${statusBadge.cls}`}>
+                                    {statusBadge.label}
+                                </span>
+                            </div>
+
+                            <Divider />
+
+                            <div className="flex items-center gap-2 min-w-0">
+                                <TwoWheelerIcon sx={{ color: '#F59E0B' }} />
+                                <div className="min-w-0">
+                                    <div className={`text-sm font-extrabold truncate ${titleText}`}>
+                                        {booking.bike?.brand} {booking.bike?.model || booking.bike?.model_name}
+                                    </div>
+                                    <div className={`text-xs font-bold ${mutedText}`}>
+                                        {booking.bike?.registration_number} • {booking.pickup_store?.name}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className={`text-xs font-semibold ${mutedText}`}>
+                                {formatDate(booking.start_date)} → {formatDate(booking.end_date)}
+                            </div>
+
+                            <Divider />
+
+                            <div className="flex items-center justify-between gap-2 flex-wrap">
+                                <div>
+                                    <div className={`text-sm font-extrabold ${titleText}`}>
+                                        {booking.user?.name || 'Customer'}
+                                    </div>
+                                    <div className={`text-xs ${mutedText}`}>
+                                        {booking.user?.phone || booking.user?.email}
+                                    </div>
+                                </div>
+                                {cleanPhone && (
+                                    <div className="flex items-center gap-2">
+                                        <Button
+                                            component="a"
+                                            href={`tel:+91${cleanPhone}`}
+                                            size="small"
+                                            variant="outlined"
+                                            startIcon={<PhoneIcon />}
+                                            sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2 }}
+                                        >
+                                            Call
+                                        </Button>
+                                        <Button
+                                            component="a"
+                                            href={`https://wa.me/91${cleanPhone}`}
+                                            target="_blank"
+                                            rel="noreferrer"
+                                            size="small"
+                                            variant="outlined"
+                                            color="success"
+                                            startIcon={<WhatsAppIcon />}
+                                            sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2 }}
+                                        >
+                                            WhatsApp
+                                        </Button>
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+
+                        {/* Payment Breakdown Card */}
+                        <div className={`rounded-2xl border p-4 shadow-sm space-y-2 ${cardBg}`}>
+                            <div className="flex items-center justify-between text-sm">
+                                <span className={mutedText}>Total Fare (Incl. taxes)</span>
+                                <span className={`font-bold ${titleText}`}>{formatInr(initialTotal)}</span>
+                            </div>
+                            <div className="flex items-center justify-between text-sm">
+                                <span className={mutedText}>Paid</span>
+                                <span className="font-bold text-emerald-600">{formatInr(livePaidAmount)}</span>
+                            </div>
+                            <Divider />
+                            <div className="flex items-center justify-between pt-1">
+                                <span className={`text-sm font-extrabold ${titleText}`}>Remaining Balance Due</span>
+                                {liveBalanceDue > 0 ? (
+                                    <span className="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 font-black text-base">
+                                        {formatInr(liveBalanceDue)}
+                                    </span>
+                                ) : (
+                                    <span className="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 font-extrabold text-xs">
+                                        {settledViaLabel || 'Paid in Full'}
+                                    </span>
+                                )}
+                            </div>
+                        </div>
+
+                        {/* Handover & Two-Mode Settlement (Confirmed) */}
+                        {booking.status === 'confirmed' && (
+                            <div className={`rounded-2xl border p-4 shadow-sm space-y-4 ${cardBg}`}>
+                                {liveBalanceDue <= 0 && settledViaLabel && (
+                                    <Alert severity="success" sx={{ borderRadius: 2, fontWeight: 800 }}>
+                                        {formatInr(initialTotal)} Settled — {settledViaLabel}
+                                    </Alert>
+                                )}
+
+                                {liveBalanceDue > 0 && (
+                                    <Box className="space-y-3">
+                                        <Typography variant="subtitle2" fontWeight={800} className={titleText}>
+                                            Settle Remaining Balance ({formatInr(liveBalanceDue)})
+                                        </Typography>
+
+                                        <Tabs
+                                            value={settlementMode}
+                                            onChange={(_, val) => setSettlementMode(val)}
+                                            variant="fullWidth"
+                                            sx={{
+                                                bgcolor: isDark ? 'rgba(30, 41, 59, 0.7)' : '#F1F5F9',
+                                                borderRadius: 2,
+                                                minHeight: 42,
+                                                p: 0.5,
+                                                '& .MuiTabs-indicator': { display: 'none' },
+                                            }}
+                                        >
+                                            <Tab
+                                                value="phonepe"
+                                                label="PhonePe QR (Auto)"
+                                                icon={<QrCode2Icon sx={{ fontSize: 16 }} />}
+                                                iconPosition="start"
+                                                sx={{ minHeight: 36, borderRadius: 1.5, textTransform: 'none', fontWeight: 700, '&.Mui-selected': { bgcolor: '#F59E0B', color: '#0F172A' } }}
+                                            />
+                                            <Tab
+                                                value="cash"
+                                                label="Cash at Desk"
+                                                icon={<PaymentsIcon sx={{ fontSize: 16 }} />}
+                                                iconPosition="start"
+                                                sx={{ minHeight: 36, borderRadius: 1.5, textTransform: 'none', fontWeight: 700, '&.Mui-selected': { bgcolor: '#F59E0B', color: '#0F172A' } }}
+                                            />
+                                        </Tabs>
+
+                                        {settlementMode === 'phonepe' && (
+                                            <div className="p-3.5 rounded-xl border border-emerald-200 bg-emerald-50/80 text-center space-y-2.5">
+                                                {initiatingPhonepe ? (
+                                                    <div className="py-6 flex flex-col items-center gap-2 text-slate-700 text-xs font-bold">
+                                                        <CircularProgress size={26} color="success" />
+                                                        <span>Generating PhonePe QR...</span>
+                                                    </div>
+                                                ) : phonepeSession?.qr_data_uri ? (
+                                                    <>
+                                                        <img
+                                                            src={phonepeSession.qr_data_uri}
+                                                            alt="PhonePe Payment QR"
+                                                            className="w-44 h-44 mx-auto bg-white p-2 rounded-xl border border-slate-200"
+                                                        />
+                                                        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-extrabold animate-pulse">
+                                                            <CircularProgress size={12} color="inherit" />
+                                                            <span>Waiting for customer payment ({formatInr(liveBalanceDue)})...</span>
+                                                        </div>
+                                                        <div className="flex items-center justify-center gap-2 pt-1 flex-wrap">
+                                                            {payLink && (
+                                                                <Button
+                                                                    size="small"
+                                                                    variant="outlined"
+                                                                    startIcon={<ContentCopyIcon />}
+                                                                    onClick={() => {
+                                                                        navigator.clipboard?.writeText(payLink);
+                                                                        setCopiedLink(true);
+                                                                        setTimeout(() => setCopiedLink(false), 2000);
+                                                                    }}
+                                                                    sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2, bgcolor: '#FFFFFF' }}
+                                                                >
+                                                                    {copiedLink ? 'Copied Pay Link' : 'Copy Pay Link'}
+                                                                </Button>
+                                                            )}
+                                                            {whatsappPayHref && (
+                                                                <Button
+                                                                    component="a"
+                                                                    href={whatsappPayHref}
+                                                                    target="_blank"
+                                                                    rel="noreferrer"
+                                                                    size="small"
+                                                                    variant="contained"
+                                                                    color="success"
+                                                                    startIcon={<WhatsAppIcon />}
+                                                                    sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2 }}
+                                                                >
+                                                                    Send WhatsApp Pay Link
+                                                                </Button>
+                                                            )}
+                                                        </div>
+                                                    </>
+                                                ) : (
+                                                    <div className="text-xs font-semibold text-slate-600 py-3">
+                                                        PhonePe QR unavailable. Switch to Cash at Desk if needed.
+                                                    </div>
+                                                )}
+                                            </div>
+                                        )}
+
+                                        {settlementMode === 'cash' && (
+                                            <div className="p-3.5 rounded-xl border border-amber-200 bg-amber-50 space-y-2.5">
+                                                <div className="text-sm font-extrabold text-amber-950">
+                                                    Collect {formatInr(liveBalanceDue)} Cash from Rider
+                                                </div>
+                                                <Button
+                                                    fullWidth
+                                                    variant="contained"
+                                                    color="warning"
+                                                    disabled={cashConfirming}
+                                                    onClick={handleConfirmCashReceived}
+                                                    startIcon={cashConfirming ? <CircularProgress size={16} color="inherit" /> : <PaymentsIcon />}
+                                                    sx={{ fontWeight: 800, textTransform: 'none', borderRadius: 2 }}
+                                                >
+                                                    {cashConfirming ? 'Recording Cash...' : `Confirm ${formatInr(liveBalanceDue)} Cash Received`}
+                                                </Button>
+                                            </div>
+                                        )}
+                                    </Box>
+                                )}
+
+                                {/* Offline Physical DL Verification */}
+                                <Box
+                                    sx={{
+                                        p: 1.5,
+                                        borderRadius: 2,
+                                        border: '1px solid',
+                                        borderColor: physicalDlVerified ? 'success.main' : 'warning.main',
+                                        bgcolor: physicalDlVerified ? 'rgba(16, 185, 129, 0.08)' : 'rgba(245, 158, 11, 0.08)',
+                                    }}
+                                >
+                                    <FormControlLabel
+                                        control={
+                                            <Checkbox
+                                                checked={physicalDlVerified}
+                                                onChange={(e) => setPhysicalDlVerified(e.target.checked)}
+                                                color="success"
+                                            />
+                                        }
+                                        label={
+                                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                                                <BadgeIcon fontSize="small" color={physicalDlVerified ? 'success' : 'warning'} />
+                                                <Typography variant="body2" fontWeight={800}>
+                                                    Original Driving Licence physically verified at desk
+                                                </Typography>
+                                            </Box>
+                                        }
+                                    />
+                                </Box>
+
+                                <TextField
+                                    fullWidth
+                                    size="small"
+                                    label="Handover Note (Optional)"
+                                    value={notes}
+                                    onChange={(e) => setNotes(e.target.value)}
+                                    placeholder="Helmets issued, fuel level, remarks..."
+                                />
+
+                                <Button
+                                    fullWidth
+                                    size="large"
+                                    variant="contained"
+                                    color="success"
+                                    disabled={submitting || !physicalDlVerified || liveBalanceDue > 0}
+                                    onClick={handleHandover}
+                                    startIcon={submitting ? <CircularProgress size={18} color="inherit" /> : <CheckCircleIcon />}
+                                    sx={{ py: 1.5, borderRadius: 2.5, fontWeight: 800, textTransform: 'none', fontSize: '0.95rem' }}
+                                >
+                                    {submitting ? 'Confirming Handover...' : 'Confirm Handover & Start Trip'}
+                                </Button>
+                            </div>
+                        )}
+
+                        {/* 1-Tap Return Section (Active / Handed Over) */}
+                        {booking.status === 'handed_over' && (
+                            <div className={`rounded-2xl border p-4 shadow-sm space-y-3 ${cardBg}`}>
+                                <div className="flex items-center gap-2 text-emerald-600 text-xs font-extrabold">
+                                    <CheckCircleIcon sx={{ fontSize: 16 }} />
+                                    <span>
+                                        Physical DL Verified {booking.physical_dl_verified_at ? `• ${formatDate(booking.physical_dl_verified_at)}` : ''}
+                                    </span>
+                                </div>
+
+                                <TextField
+                                    fullWidth
+                                    size="small"
+                                    type="number"
+                                    label="Return Odometer (km)"
+                                    value={returnOdometer}
+                                    onChange={(e) => setReturnOdometer(e.target.value)}
+                                />
+                                <TextField
+                                    fullWidth
+                                    size="small"
+                                    label="Return / Damage / Fuel Note (Optional)"
+                                    value={returnNotes}
+                                    onChange={(e) => setReturnNotes(e.target.value)}
+                                />
+
+                                <Button
+                                    fullWidth
+                                    size="large"
+                                    variant="contained"
+                                    color="primary"
+                                    disabled={submitting}
+                                    onClick={handleCompleteReturn}
+                                    startIcon={submitting ? <CircularProgress size={18} color="inherit" /> : <AssignmentReturnIcon />}
+                                    sx={{ py: 1.5, borderRadius: 2.5, fontWeight: 800, textTransform: 'none', fontSize: '0.95rem' }}
+                                >
+                                    {submitting ? 'Completing Return...' : 'Complete Return'}
+                                </Button>
+                            </div>
+                        )}
+
+                        {booking.status === 'returned' && (
+                            <div className={`rounded-2xl border p-4 text-center space-y-2 ${cardBg}`}>
+                                <CheckCircleIcon sx={{ fontSize: 36, color: '#10B981' }} />
+                                <Typography variant="subtitle1" fontWeight={800} className={titleText}>
+                                    Trip Completed &amp; Bike Returned
+                                </Typography>
+                                <Button component={Link} href="/admin/bookings" variant="outlined" sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2 }}>
+                                    Back to Bookings
+                                </Button>
+                            </div>
+                        )}
+                    </>
+                )}
+            </Box>
+        </AdminLayout>
+    );
+}

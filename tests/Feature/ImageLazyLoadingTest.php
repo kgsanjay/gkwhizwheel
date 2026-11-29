@@ -12,7 +12,7 @@ class ImageLazyLoadingTest extends TestCase
     public function test_pages_have_lazy_loaded_below_fold_images(): void
     {
         $pagesWithBelowFoldImages = [
-            'resources/js/Pages/Welcome.jsx',
+            'resources/js/Pages/WelcomeDesktop.jsx',
             'resources/js/Pages/Services.jsx',
             'resources/js/Pages/ServiceDetail.jsx',
             'resources/js/Pages/BoatingPage.jsx',
@@ -46,7 +46,7 @@ class ImageLazyLoadingTest extends TestCase
     public function test_hero_and_above_fold_images_are_loaded_eagerly(): void
     {
         $heroImageChecks = [
-            'resources/js/Pages/Welcome.jsx' => 'src={activeSlide.image}',
+            'resources/js/Pages/WelcomeDesktop.jsx' => 'src={activeSlide.image}',
             'resources/js/Pages/Services.jsx' => 'src={active.media.primary}',
             'resources/js/Pages/ServiceDetail.jsx' => 'src={service.image}',
             'resources/js/Pages/BoatingPage.jsx' => 'src="/images/services/honnavar-backwater-boating.jpg"',

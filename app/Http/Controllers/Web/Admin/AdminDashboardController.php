@@ -12,7 +12,6 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\BookingResource;
 use App\Models\Bike;
 use App\Models\Booking;
-use App\Models\KycDocument;
 use App\Models\Payment;
 use App\Models\Store;
 use Carbon\Carbon;
@@ -85,7 +84,7 @@ class AdminDashboardController extends Controller
             ->where('status', BikeStatus::MAINTENANCE)
             ->count();
 
-        $unverifiedKycCount = $isSuperAdmin ? KycDocument::where('verified', false)->count() : 0; // No branch link on KYC documents.
+        $unverifiedKycCount = 0;
 
         // Revenue statistics (visible to Super Admin and Store Manager)
         $monthRevenue = 0.0;

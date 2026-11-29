@@ -30,7 +30,7 @@ test('PageHead SEO component exists and supports all required meta and JSON-LD p
 });
 
 test('Welcome page integrates PageHead with unique title, meta description, canonical URL, and LocalBusiness schema', function (): void {
-    $path = resource_path('js/Pages/Welcome.jsx');
+    $path = resource_path('js/Pages/WelcomeDesktop.jsx');
 
     expect(file_exists($path))->toBeTrue();
 
@@ -63,7 +63,7 @@ test('Welcome page integrates PageHead with unique title, meta description, cano
 });
 
 test('Services, ServiceDetail, Bikes/Index, and Bikes/Show pages integrate PageHead with unique metadata and canonical URLs', function (): void {
-    $welcomeContent = file_get_contents(resource_path('js/Pages/Welcome.jsx'));
+    $welcomeContent = file_get_contents(resource_path('js/Pages/WelcomeDesktop.jsx'));
     $servicesContent = file_get_contents(resource_path('js/Pages/Services.jsx'));
     $serviceDetailContent = file_get_contents(resource_path('js/Pages/ServiceDetail.jsx'));
     $bikesIndexContent = file_get_contents(resource_path('js/Pages/Bikes/Index.jsx'));
@@ -154,7 +154,7 @@ test('Boating, Guide, Tours, Homestays, Cabs, and Scuba pages integrate PageHead
         ],
     ];
 
-    $welcomeContent = file_get_contents(resource_path('js/Pages/Welcome.jsx'));
+    $welcomeContent = file_get_contents(resource_path('js/Pages/WelcomeDesktop.jsx'));
     preg_match('/title="([^"]+)"/', $welcomeContent, $welcomeTitle);
     preg_match('/description="([^"]+)"/', $welcomeContent, $welcomeDesc);
 
@@ -212,7 +212,7 @@ test('About, HowItWorks, and Contact pages integrate PageHead with unique metada
     $aboutContent = file_get_contents(resource_path('js/Pages/About.jsx'));
     $howItWorksContent = file_get_contents(resource_path('js/Pages/HowItWorks.jsx'));
     $contactContent = file_get_contents(resource_path('js/Pages/Contact.jsx'));
-    $welcomeContent = file_get_contents(resource_path('js/Pages/Welcome.jsx'));
+    $welcomeContent = file_get_contents(resource_path('js/Pages/WelcomeDesktop.jsx'));
 
     // About.jsx
     expect($aboutContent)
@@ -274,7 +274,7 @@ test('About, HowItWorks, and Contact pages integrate PageHead with unique metada
 
 test('FAQ sections on Welcome, Services, HowItWorks, and individual service pages include FAQPage structuredData matching visible Q&A copy', function (): void {
     $pages = [
-        'Welcome.jsx' => [
+        'WelcomeDesktop.jsx' => [
             'sampleQuestion' => 'What documents are required to rent a bike or scooter?',
             'sampleAnswer' => 'Bring your original, valid Indian Driving License',
         ],

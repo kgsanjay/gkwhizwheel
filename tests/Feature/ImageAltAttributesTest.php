@@ -12,7 +12,7 @@ class ImageAltAttributesTest extends TestCase
     public function test_target_files_have_descriptive_alt_attributes(): void
     {
         $targetFiles = [
-            'resources/js/Pages/Welcome.jsx',
+            'resources/js/Pages/WelcomeDesktop.jsx',
             'resources/js/Pages/Services.jsx',
             'resources/js/Pages/ServiceDetail.jsx',
             'resources/js/Pages/BoatingPage.jsx',
