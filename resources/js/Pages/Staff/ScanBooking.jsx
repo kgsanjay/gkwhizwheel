@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Head, Link, router, usePage } from '@inertiajs/react';
+import axios from 'axios';
 import AdminLayout from '../../Layouts/AdminLayout';
 import {
     Alert,
@@ -23,7 +24,7 @@ import BadgeIcon from '@mui/icons-material/Badge';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import PaymentsIcon from '@mui/icons-material/Payments';
 import QrCode2Icon from '@mui/icons-material/QrCode2';
-import CreditCardIcon from '@mui/icons-material/CreditCard';
+import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import AssignmentReturnIcon from '@mui/icons-material/AssignmentReturn';
 import SearchIcon from '@mui/icons-material/Search';
 
@@ -38,7 +39,7 @@ const formatDate = (dateStr) => {
     }
 };
 
-export default function ScanBooking({ booking = null, upiPayload = null, upiQrDataUri = null, upiId = null }) {
+export default function ScanBooking({ booking = null, pendingPhonepe = null }) {
     const theme = useTheme();
     const isDark = theme.palette.mode === 'dark';
     const { flash } = usePage().props;
@@ -52,11 +53,22 @@ export default function ScanBooking({ booking = null, upiPayload = null, upiQrDa
 
     // Handover & Settlement State
     const [physicalDlVerified, setPhysicalDlVerified] = useState(false);
-    const [paymentMethod, setPaymentMethod] = useState('upi');
-    const [paymentReference, setPaymentReference] = useState('');
+    const [settlementMode, setSettlementMode] = useState('phonepe'); // 'phonepe' | 'cash'
     const [notes, setNotes] = useState('');
     const [submitting, setSubmitting] = useState(false);
     const [formError, setFormError] = useState('');
+
+    // Live Balance + PhonePe QR State
+    const initialPaid = Number(booking?.paid_amount ?? 0);
+    const initialTotal = Number(booking?.total_amount ?? 0);
+    const initialBalance = Math.max(0, Number(booking?.balance_due ?? (initialTotal - initialPaid)));
+    const [livePaidAmount, setLivePaidAmount] = useState(initialPaid);
+    const [liveBalanceDue, setLiveBalanceDue] = useState(initialBalance);
+    const [settledViaLabel, setSettledViaLabel] = useState(null);
+    const [phonepeSession, setPhonepeSession] = useState(pendingPhonepe);
+    const [initiatingPhonepe, setInitiatingPhonepe] = useState(false);
+    const [cashConfirming, setCashConfirming] = useState(false);
+    const [copiedLink, setCopiedLink] = useState(false);
 
     // Return State
     const [returnOdometer, setReturnOdometer] = useState(
@@ -65,14 +77,89 @@ export default function ScanBooking({ booking = null, upiPayload = null, upiQrDa
     const [returnNotes, setReturnNotes] = useState('');
 
     useEffect(() => {
+        const p = Number(booking?.paid_amount ?? 0);
+        const t = Number(booking?.total_amount ?? 0);
+        const b = Math.max(0, Number(booking?.balance_due ?? (t - p)));
         setPhysicalDlVerified(false);
-        setPaymentMethod('upi');
-        setPaymentReference('');
+        setSettlementMode('phonepe');
         setNotes('');
         setFormError('');
+        setLivePaidAmount(p);
+        setLiveBalanceDue(b);
+        setSettledViaLabel(null);
+        setPhonepeSession(pendingPhonepe);
         setReturnOdometer(booking?.bike?.odometer_reading != null ? String(booking.bike.odometer_reading) : '');
         setReturnNotes('');
     }, [booking?.id]);
+
+    // Auto-initiate PhonePe QR when booking is confirmed with balance > 0 and PhonePe tab is active
+    useEffect(() => {
+        if (
+            !booking ||
+            booking.status !== 'confirmed' ||
+            liveBalanceDue <= 0 ||
+            settlementMode !== 'phonepe' ||
+            phonepeSession?.qr_data_uri ||
+            initiatingPhonepe
+        ) {
+            return;
+        }
+
+        let cancelled = false;
+        setInitiatingPhonepe(true);
+        axios
+            .post(`/staff/bookings/${booking.id}/initiate-phonepe-balance`)
+            .then((res) => {
+                if (cancelled) return;
+                if (res.data?.already_paid) {
+                    setLiveBalanceDue(0);
+                    setSettledViaLabel('PhonePe (Auto-Verified)');
+                } else if (res.data?.success) {
+                    setPhonepeSession({
+                        transaction_id: res.data.transaction_id,
+                        redirect_url: res.data.redirect_url,
+                        qr_data_uri: res.data.qr_data_uri,
+                    });
+                } else {
+                    setFormError(res.data?.message || 'Unable to generate PhonePe QR.');
+                }
+            })
+            .catch((err) => {
+                if (!cancelled) {
+                    setFormError(err.response?.data?.message || 'Failed to initiate PhonePe QR.');
+                }
+            })
+            .finally(() => {
+                if (!cancelled) setInitiatingPhonepe(false);
+            });
+
+        return () => {
+            cancelled = true;
+        };
+    }, [booking?.id, booking?.status, liveBalanceDue, settlementMode]);
+
+    // Poll PhonePe payment-status every 3 seconds while waiting for customer payment
+    useEffect(() => {
+        if (!booking || booking.status !== 'confirmed' || liveBalanceDue <= 0 || settlementMode !== 'phonepe' || !phonepeSession) {
+            return;
+        }
+
+        const interval = setInterval(async () => {
+            try {
+                const res = await axios.get(`/staff/bookings/${booking.id}/payment-status`);
+                if (res.data?.auto_verified || Number(res.data?.balance_due ?? 1) <= 0) {
+                    setLivePaidAmount(Number(res.data.paid_amount ?? initialTotal));
+                    setLiveBalanceDue(0);
+                    setSettledViaLabel('Paid via PhonePe (Auto-Verified)');
+                    clearInterval(interval);
+                }
+            } catch {
+                // silent poll retry
+            }
+        }, 3000);
+
+        return () => clearInterval(interval);
+    }, [booking?.id, booking?.status, liveBalanceDue, settlementMode, phonepeSession?.transaction_id]);
 
     // Clean up camera stream on unmount
     useEffect(() => {
@@ -139,20 +226,37 @@ export default function ScanBooking({ booking = null, upiPayload = null, upiQrDa
                     return;
                 }
             } catch {
-                // fallback to query param
+                // fallback
             }
         }
         router.get('/staff/scan', { ref: val });
     };
 
-    const totalAmount = Number(booking?.total_amount ?? 0);
-    const paidAmount = Number(booking?.paid_amount ?? 0);
-    const balanceDue = Math.max(0, Number(booking?.balance_due ?? (totalAmount - paidAmount)));
+    const handleConfirmCashReceived = async () => {
+        setFormError('');
+        setCashConfirming(true);
+        try {
+            const res = await axios.post(`/staff/bookings/${booking.id}/confirm-cash-balance`);
+            if (res.data?.success) {
+                setLivePaidAmount(Number(res.data.paid_amount ?? initialTotal));
+                setLiveBalanceDue(0);
+                setSettledViaLabel('Cash Received at Desk');
+            }
+        } catch (err) {
+            setFormError(err.response?.data?.message || 'Unable to confirm cash payment.');
+        } finally {
+            setCashConfirming(false);
+        }
+    };
 
     const handleHandover = () => {
         setFormError('');
         if (!physicalDlVerified) {
             setFormError('Please confirm the original Driving Licence was physically verified at the desk.');
+            return;
+        }
+        if (liveBalanceDue > 0) {
+            setFormError('Please settle the remaining balance via PhonePe or Cash before handover.');
             return;
         }
 
@@ -161,8 +265,6 @@ export default function ScanBooking({ booking = null, upiPayload = null, upiQrDa
             `/staff/scan/${booking.booking_reference}/handover`,
             {
                 physical_dl_verified: true,
-                payment_method: balanceDue > 0 ? paymentMethod : null,
-                payment_reference: paymentReference.trim() || null,
                 notes: notes.trim() || null,
             },
             {
@@ -206,6 +308,10 @@ export default function ScanBooking({ booking = null, upiPayload = null, upiQrDa
     })();
 
     const cleanPhone = (booking?.user?.phone || '').replace(/[^0-9]/g, '').slice(-10);
+    const payLink = phonepeSession?.redirect_url || '';
+    const whatsappPayHref = cleanPhone && payLink
+        ? `https://wa.me/91${cleanPhone}?text=${encodeURIComponent(`Hi ${booking?.user?.name || ''}, please complete the remaining ₹${liveBalanceDue} balance for booking #${booking?.booking_reference} via PhonePe: ${payLink}`)}`
+        : null;
 
     const cardBg = isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200';
     const titleText = isDark ? 'text-white' : 'text-slate-900';
@@ -306,16 +412,14 @@ export default function ScanBooking({ booking = null, upiPayload = null, upiQrDa
 
                             <Divider />
 
-                            <div className="flex items-center justify-between gap-2">
-                                <div className="flex items-center gap-2 min-w-0">
-                                    <TwoWheelerIcon sx={{ color: '#F59E0B' }} />
-                                    <div className="min-w-0">
-                                        <div className={`text-sm font-extrabold truncate ${titleText}`}>
-                                            {booking.bike?.brand} {booking.bike?.model || booking.bike?.model_name}
-                                        </div>
-                                        <div className={`text-xs font-bold ${mutedText}`}>
-                                            {booking.bike?.registration_number} • {booking.pickup_store?.name}
-                                        </div>
+                            <div className="flex items-center gap-2 min-w-0">
+                                <TwoWheelerIcon sx={{ color: '#F59E0B' }} />
+                                <div className="min-w-0">
+                                    <div className={`text-sm font-extrabold truncate ${titleText}`}>
+                                        {booking.bike?.brand} {booking.bike?.model || booking.bike?.model_name}
+                                    </div>
+                                    <div className={`text-xs font-bold ${mutedText}`}>
+                                        {booking.bike?.registration_number} • {booking.pickup_store?.name}
                                     </div>
                                 </div>
                             </div>
@@ -369,31 +473,151 @@ export default function ScanBooking({ booking = null, upiPayload = null, upiQrDa
                         <div className={`rounded-2xl border p-4 shadow-sm space-y-2 ${cardBg}`}>
                             <div className="flex items-center justify-between text-sm">
                                 <span className={mutedText}>Total Fare (Incl. taxes)</span>
-                                <span className={`font-bold ${titleText}`}>{formatInr(totalAmount)}</span>
+                                <span className={`font-bold ${titleText}`}>{formatInr(initialTotal)}</span>
                             </div>
                             <div className="flex items-center justify-between text-sm">
-                                <span className={mutedText}>Paid Online</span>
-                                <span className="font-bold text-emerald-600">{formatInr(paidAmount)}</span>
+                                <span className={mutedText}>Paid</span>
+                                <span className="font-bold text-emerald-600">{formatInr(livePaidAmount)}</span>
                             </div>
                             <Divider />
                             <div className="flex items-center justify-between pt-1">
                                 <span className={`text-sm font-extrabold ${titleText}`}>Remaining Balance Due</span>
-                                {balanceDue > 0 ? (
+                                {liveBalanceDue > 0 ? (
                                     <span className="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 font-black text-base">
-                                        {formatInr(balanceDue)}
+                                        {formatInr(liveBalanceDue)}
                                     </span>
                                 ) : (
                                     <span className="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 font-extrabold text-xs">
-                                        Paid in Full
+                                        {settledViaLabel || 'Paid in Full'}
                                     </span>
                                 )}
                             </div>
                         </div>
 
-                        {/* Handover & Settlement Section (Confirmed) */}
+                        {/* Handover & Two-Mode Settlement (Confirmed) */}
                         {booking.status === 'confirmed' && (
                             <div className={`rounded-2xl border p-4 shadow-sm space-y-4 ${cardBg}`}>
-                                {/* Offline DL Check */}
+                                {liveBalanceDue <= 0 && settledViaLabel && (
+                                    <Alert severity="success" sx={{ borderRadius: 2, fontWeight: 800 }}>
+                                        {formatInr(initialTotal)} Settled — {settledViaLabel}
+                                    </Alert>
+                                )}
+
+                                {liveBalanceDue > 0 && (
+                                    <Box className="space-y-3">
+                                        <Typography variant="subtitle2" fontWeight={800} className={titleText}>
+                                            Settle Remaining Balance ({formatInr(liveBalanceDue)})
+                                        </Typography>
+
+                                        <Tabs
+                                            value={settlementMode}
+                                            onChange={(_, val) => setSettlementMode(val)}
+                                            variant="fullWidth"
+                                            sx={{
+                                                bgcolor: isDark ? 'rgba(30, 41, 59, 0.7)' : '#F1F5F9',
+                                                borderRadius: 2,
+                                                minHeight: 42,
+                                                p: 0.5,
+                                                '& .MuiTabs-indicator': { display: 'none' },
+                                            }}
+                                        >
+                                            <Tab
+                                                value="phonepe"
+                                                label="PhonePe QR (Auto)"
+                                                icon={<QrCode2Icon sx={{ fontSize: 16 }} />}
+                                                iconPosition="start"
+                                                sx={{ minHeight: 36, borderRadius: 1.5, textTransform: 'none', fontWeight: 700, '&.Mui-selected': { bgcolor: '#F59E0B', color: '#0F172A' } }}
+                                            />
+                                            <Tab
+                                                value="cash"
+                                                label="Cash at Desk"
+                                                icon={<PaymentsIcon sx={{ fontSize: 16 }} />}
+                                                iconPosition="start"
+                                                sx={{ minHeight: 36, borderRadius: 1.5, textTransform: 'none', fontWeight: 700, '&.Mui-selected': { bgcolor: '#F59E0B', color: '#0F172A' } }}
+                                            />
+                                        </Tabs>
+
+                                        {settlementMode === 'phonepe' && (
+                                            <div className="p-3.5 rounded-xl border border-emerald-200 bg-emerald-50/80 text-center space-y-2.5">
+                                                {initiatingPhonepe ? (
+                                                    <div className="py-6 flex flex-col items-center gap-2 text-slate-700 text-xs font-bold">
+                                                        <CircularProgress size={26} color="success" />
+                                                        <span>Generating PhonePe QR...</span>
+                                                    </div>
+                                                ) : phonepeSession?.qr_data_uri ? (
+                                                    <>
+                                                        <img
+                                                            src={phonepeSession.qr_data_uri}
+                                                            alt="PhonePe Payment QR"
+                                                            className="w-44 h-44 mx-auto bg-white p-2 rounded-xl border border-slate-200"
+                                                        />
+                                                        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-extrabold animate-pulse">
+                                                            <CircularProgress size={12} color="inherit" />
+                                                            <span>Waiting for customer payment ({formatInr(liveBalanceDue)})...</span>
+                                                        </div>
+                                                        <div className="flex items-center justify-center gap-2 pt-1 flex-wrap">
+                                                            {payLink && (
+                                                                <Button
+                                                                    size="small"
+                                                                    variant="outlined"
+                                                                    startIcon={<ContentCopyIcon />}
+                                                                    onClick={() => {
+                                                                        navigator.clipboard?.writeText(payLink);
+                                                                        setCopiedLink(true);
+                                                                        setTimeout(() => setCopiedLink(false), 2000);
+                                                                    }}
+                                                                    sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2, bgcolor: '#FFFFFF' }}
+                                                                >
+                                                                    {copiedLink ? 'Copied Pay Link' : 'Copy Pay Link'}
+                                                                </Button>
+                                                            )}
+                                                            {whatsappPayHref && (
+                                                                <Button
+                                                                    component="a"
+                                                                    href={whatsappPayHref}
+                                                                    target="_blank"
+                                                                    rel="noreferrer"
+                                                                    size="small"
+                                                                    variant="contained"
+                                                                    color="success"
+                                                                    startIcon={<WhatsAppIcon />}
+                                                                    sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2 }}
+                                                                >
+                                                                    Send WhatsApp Pay Link
+                                                                </Button>
+                                                            )}
+                                                        </div>
+                                                    </>
+                                                ) : (
+                                                    <div className="text-xs font-semibold text-slate-600 py-3">
+                                                        PhonePe QR unavailable. Switch to Cash at Desk if needed.
+                                                    </div>
+                                                )}
+                                            </div>
+                                        )}
+
+                                        {settlementMode === 'cash' && (
+                                            <div className="p-3.5 rounded-xl border border-amber-200 bg-amber-50 space-y-2.5">
+                                                <div className="text-sm font-extrabold text-amber-950">
+                                                    Collect {formatInr(liveBalanceDue)} Cash from Rider
+                                                </div>
+                                                <Button
+                                                    fullWidth
+                                                    variant="contained"
+                                                    color="warning"
+                                                    disabled={cashConfirming}
+                                                    onClick={handleConfirmCashReceived}
+                                                    startIcon={cashConfirming ? <CircularProgress size={16} color="inherit" /> : <PaymentsIcon />}
+                                                    sx={{ fontWeight: 800, textTransform: 'none', borderRadius: 2 }}
+                                                >
+                                                    {cashConfirming ? 'Recording Cash...' : `Confirm ${formatInr(liveBalanceDue)} Cash Received`}
+                                                </Button>
+                                            </div>
+                                        )}
+                                    </Box>
+                                )}
+
+                                {/* Offline Physical DL Verification */}
                                 <Box
                                     sx={{
                                         p: 1.5,
@@ -422,93 +646,6 @@ export default function ScanBooking({ booking = null, upiPayload = null, upiQrDa
                                     />
                                 </Box>
 
-                                {/* 3-Tab On-the-Spot Settlement (when balance_due > 0) */}
-                                {balanceDue > 0 && (
-                                    <Box className="space-y-3">
-                                        <Typography variant="subtitle2" fontWeight={800} className={titleText}>
-                                            On-the-Spot Balance Settlement ({formatInr(balanceDue)})
-                                        </Typography>
-
-                                        <Tabs
-                                            value={paymentMethod}
-                                            onChange={(_, val) => setPaymentMethod(val)}
-                                            variant="fullWidth"
-                                            sx={{
-                                                bgcolor: isDark ? 'rgba(30, 41, 59, 0.7)' : '#F1F5F9',
-                                                borderRadius: 2,
-                                                minHeight: 40,
-                                                p: 0.5,
-                                                '& .MuiTabs-indicator': { display: 'none' },
-                                            }}
-                                        >
-                                            <Tab
-                                                value="cash"
-                                                label="Cash"
-                                                icon={<PaymentsIcon sx={{ fontSize: 16 }} />}
-                                                iconPosition="start"
-                                                sx={{ minHeight: 36, borderRadius: 1.5, textTransform: 'none', fontWeight: 700, '&.Mui-selected': { bgcolor: '#F59E0B', color: '#0F172A' } }}
-                                            />
-                                            <Tab
-                                                value="upi"
-                                                label="UPI"
-                                                icon={<QrCode2Icon sx={{ fontSize: 16 }} />}
-                                                iconPosition="start"
-                                                sx={{ minHeight: 36, borderRadius: 1.5, textTransform: 'none', fontWeight: 700, '&.Mui-selected': { bgcolor: '#F59E0B', color: '#0F172A' } }}
-                                            />
-                                            <Tab
-                                                value="other"
-                                                label="Other"
-                                                icon={<CreditCardIcon sx={{ fontSize: 16 }} />}
-                                                iconPosition="start"
-                                                sx={{ minHeight: 36, borderRadius: 1.5, textTransform: 'none', fontWeight: 700, '&.Mui-selected': { bgcolor: '#F59E0B', color: '#0F172A' } }}
-                                            />
-                                        </Tabs>
-
-                                        {paymentMethod === 'cash' && (
-                                            <Alert severity="warning" sx={{ borderRadius: 2, fontWeight: 700 }}>
-                                                Collect {formatInr(balanceDue)} in Cash from rider before releasing key.
-                                            </Alert>
-                                        )}
-
-                                        {paymentMethod === 'upi' && (
-                                            <div className="p-3 rounded-xl border border-emerald-200 bg-emerald-50/70 text-center space-y-2">
-                                                {upiQrDataUri && (
-                                                    <img
-                                                        src={upiQrDataUri}
-                                                        alt="UPI Payment QR"
-                                                        className="w-44 h-44 mx-auto bg-white p-2 rounded-xl border border-slate-200"
-                                                    />
-                                                )}
-                                                <div className="text-xs font-extrabold text-slate-900">
-                                                    Scan to pay {formatInr(balanceDue)} via GPay / PhonePe / Paytm
-                                                </div>
-                                                <div className="text-[11px] font-semibold text-slate-600">
-                                                    UPI ID: {upiId}
-                                                </div>
-                                                <TextField
-                                                    fullWidth
-                                                    size="small"
-                                                    value={paymentReference}
-                                                    onChange={(e) => setPaymentReference(e.target.value)}
-                                                    placeholder="Optional UPI UTR / Reference"
-                                                    sx={{ bgcolor: '#FFFFFF', borderRadius: 1 }}
-                                                />
-                                            </div>
-                                        )}
-
-                                        {paymentMethod === 'other' && (
-                                            <TextField
-                                                fullWidth
-                                                size="small"
-                                                label="Card / POS / Bank Reference (Optional)"
-                                                value={paymentReference}
-                                                onChange={(e) => setPaymentReference(e.target.value)}
-                                                placeholder="Slip / Transaction ID"
-                                            />
-                                        )}
-                                    </Box>
-                                )}
-
                                 <TextField
                                     fullWidth
                                     size="small"
@@ -523,16 +660,12 @@ export default function ScanBooking({ booking = null, upiPayload = null, upiQrDa
                                     size="large"
                                     variant="contained"
                                     color="success"
-                                    disabled={submitting || !physicalDlVerified}
+                                    disabled={submitting || !physicalDlVerified || liveBalanceDue > 0}
                                     onClick={handleHandover}
                                     startIcon={submitting ? <CircularProgress size={18} color="inherit" /> : <CheckCircleIcon />}
                                     sx={{ py: 1.5, borderRadius: 2.5, fontWeight: 800, textTransform: 'none', fontSize: '0.95rem' }}
                                 >
-                                    {submitting
-                                        ? 'Processing Handover...'
-                                        : balanceDue > 0
-                                        ? 'Complete Payment & Handover Bike'
-                                        : 'Verify DL & Handover Bike'}
+                                    {submitting ? 'Confirming Handover...' : 'Confirm Handover & Start Trip'}
                                 </Button>
                             </div>
                         )}

@@ -98,7 +98,7 @@ class PhonePeWebhookController extends Controller
                 $bookingService
             ) {
                 $booking = null;
-                if (preg_match('/^TXN_BK_(\d+)_/', $merchantTransactionId, $matches)) {
+                if (preg_match('/^(?:TXN_BK_|BAL-)(\d+)[_-]/', $merchantTransactionId, $matches)) {
                     $booking = Booking::where('id', (int) $matches[1])->lockForUpdate()->first();
                 }
 
@@ -148,24 +148,46 @@ class PhonePeWebhookController extends Controller
                     ]);
                 }
 
-                // Record successful payment atomically via firstOrCreate guarded by unique constraint
-                $payment = $existingPayment ?? Payment::firstOrCreate(
-                    ['gateway_reference' => $gatewayTransactionId],
-                    [
-                        'booking_id' => $booking->id,
-                        'type' => PaymentType::ADVANCE,
+                // Record successful payment atomically (promote pending BAL-* row if present, else firstOrCreate)
+                $pendingBalancePayment = $isBalanceTxn
+                    ? Payment::where('booking_id', $booking->id)
+                        ->where('gateway_reference', $merchantTransactionId)
+                        ->where('status', PaymentStatus::PENDING)
+                        ->lockForUpdate()
+                        ->first()
+                    : null;
+
+                if ($pendingBalancePayment) {
+                    $pendingBalancePayment->update([
                         'amount' => $amount,
-                        'method' => PaymentMethod::PHONEPE,
+                        'gateway_reference' => $gatewayTransactionId,
                         'status' => PaymentStatus::SUCCESS,
-                        'collected_by' => null,
-                        'notes' => $isBalanceTxn
-                            ? 'PhonePe online remaining rental balance payment via webhook'
-                            : 'PhonePe online bike rental '.(($breakdown['checkout_payment_option'] ?? 'full') === 'advance' ? 'advance' : 'full').' payment via webhook',
-                    ]
-                );
+                        'notes' => 'PhonePe balance QR auto-verified via webhook',
+                    ]);
+                    $payment = $pendingBalancePayment;
+                } else {
+                    $payment = $existingPayment ?? Payment::firstOrCreate(
+                        ['gateway_reference' => $gatewayTransactionId],
+                        [
+                            'booking_id' => $booking->id,
+                            'type' => PaymentType::ADVANCE,
+                            'amount' => $amount,
+                            'method' => PaymentMethod::PHONEPE,
+                            'status' => PaymentStatus::SUCCESS,
+                            'collected_by' => null,
+                            'notes' => $isBalanceTxn
+                                ? 'PhonePe online remaining rental balance payment via webhook'
+                                : 'PhonePe online bike rental '.(($breakdown['checkout_payment_option'] ?? 'full') === 'advance' ? 'advance' : 'full').' payment via webhook',
+                        ]
+                    );
+                }
 
                 if ($isBalanceTxn) {
-                    $breakdown['balance_due_on_pickup'] = BikeBookingPayments::remainder($booking);
+                    $remaining = BikeBookingPayments::remainder($booking);
+                    $breakdown['balance_due_on_pickup'] = $remaining;
+                    if ($remaining <= 0) {
+                        $breakdown['payment_status'] = 'paid';
+                    }
                     unset($breakdown['balance_phonepe_transaction_id'], $breakdown['balance_phonepe_amount'], $breakdown['balance_phonepe_redirect_url']);
                     $booking->update(['price_breakdown_json' => $breakdown]);
 

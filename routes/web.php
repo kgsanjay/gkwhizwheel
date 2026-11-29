@@ -340,6 +340,9 @@ Route::middleware(['admin.timeout', 'admin.auth', 'auth:admin'])->prefix('staff'
     Route::get('/scan/{booking_reference}', [\App\Http\Controllers\Web\Admin\StaffQrScanController::class, 'show'])->name('staff.scan');
     Route::post('/scan/{booking_reference}/handover', [\App\Http\Controllers\Web\Admin\StaffQrScanController::class, 'handover'])->name('staff.scan.handover');
     Route::post('/scan/{booking_reference}/return', [\App\Http\Controllers\Web\Admin\StaffQrScanController::class, 'completeReturn'])->name('staff.scan.return');
+    Route::post('/bookings/{booking}/initiate-phonepe-balance', [\App\Http\Controllers\Web\Admin\StaffQrScanController::class, 'initiatePhonepeBalance'])->name('staff.bookings.initiate-phonepe-balance');
+    Route::get('/bookings/{booking}/payment-status', [\App\Http\Controllers\Web\Admin\StaffQrScanController::class, 'paymentStatus'])->name('staff.bookings.payment-status');
+    Route::post('/bookings/{booking}/confirm-cash-balance', [\App\Http\Controllers\Web\Admin\StaffQrScanController::class, 'confirmCashBalance'])->name('staff.bookings.confirm-cash-balance');
 });
 
 // Admin & Staff Portal Shell

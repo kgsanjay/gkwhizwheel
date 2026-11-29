@@ -18,7 +18,9 @@ use App\Models\SiteSetting;
 use App\Models\User;
 use App\Services\BikeBookingPayments;
 use App\Services\BookingService;
+use App\Services\PhonePeService;
 use App\Services\QrCodeService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -87,7 +89,225 @@ class StaffQrScanController extends Controller
             'upiPayload' => $upiPayload,
             'upiQrDataUri' => $upiQrDataUri,
             'upiId' => $upiId,
+            'pendingPhonepe' => ! empty($booking->price_breakdown_json['balance_phonepe_transaction_id']) ? [
+                'transaction_id' => $booking->price_breakdown_json['balance_phonepe_transaction_id'],
+                'redirect_url' => $booking->price_breakdown_json['balance_phonepe_redirect_url'] ?? null,
+                'qr_data_uri' => ! empty($booking->price_breakdown_json['balance_phonepe_redirect_url'])
+                    ? $qrCodeService->generateDataUri((string) $booking->price_breakdown_json['balance_phonepe_redirect_url'])
+                    : null,
+            ] : null,
             'lookupError' => null,
+        ]);
+    }
+
+    /**
+     * Initiate a dynamic PhonePe balance payment QR / session for the remaining balance.
+     */
+    public function initiatePhonepeBalance(
+        int|string $booking,
+        Request $request,
+        PhonePeService $phonePeService,
+        QrCodeService $qrCodeService
+    ): JsonResponse {
+        $bookingModel = $this->resolveAuthorizedBookingByIdOrRef($booking, $request->user());
+
+        $remainingBalance = BikeBookingPayments::remainder($bookingModel);
+        if ($remainingBalance <= 0) {
+            return response()->json([
+                'success' => true,
+                'already_paid' => true,
+                'balance_due' => 0.0,
+                'message' => 'Remaining balance is already settled.',
+            ]);
+        }
+
+        $merchantTransactionId = 'BAL-' . $bookingModel->id . '-' . time();
+        $redirectUrl = route('staff.scan', ['booking_reference' => $bookingModel->booking_reference]);
+        $result = $phonePeService->createDeskBalancePayment($bookingModel, $remainingBalance, $merchantTransactionId, $redirectUrl);
+
+        if (! ($result['success'] ?? false)) {
+            return response()->json([
+                'success' => false,
+                'message' => $result['message'] ?? 'Unable to initialize PhonePe balance QR.',
+            ], 422);
+        }
+
+        $payUrl = (string) ($result['redirect_url'] ?? $redirectUrl);
+        $qrDataUri = $qrCodeService->generateDataUri($payUrl);
+
+        DB::transaction(function () use ($bookingModel, $remainingBalance, $merchantTransactionId, $payUrl, $request): void {
+            $locked = Booking::whereKey($bookingModel->id)->lockForUpdate()->firstOrFail();
+
+            Payment::create([
+                'booking_id' => $locked->id,
+                'type' => PaymentType::ADVANCE,
+                'amount' => $remainingBalance,
+                'method' => PaymentMethod::PHONEPE,
+                'gateway_reference' => $merchantTransactionId,
+                'status' => PaymentStatus::PENDING,
+                'collected_by' => $request->user()->id,
+                'notes' => 'Staff desk PhonePe balance QR initiated',
+            ]);
+
+            $breakdown = is_array($locked->price_breakdown_json) ? $locked->price_breakdown_json : [];
+            $breakdown['balance_phonepe_transaction_id'] = $merchantTransactionId;
+            $breakdown['balance_phonepe_amount'] = $remainingBalance;
+            $breakdown['balance_phonepe_redirect_url'] = $payUrl;
+            $locked->update(['price_breakdown_json' => $breakdown]);
+        });
+
+        return response()->json([
+            'success' => true,
+            'transaction_id' => $merchantTransactionId,
+            'amount' => $remainingBalance,
+            'redirect_url' => $payUrl,
+            'qr_data_uri' => $qrDataUri,
+        ]);
+    }
+
+    /**
+     * Poll booking payment status (with PhonePe Check Status API fallback if webhook hasn't arrived yet).
+     */
+    public function paymentStatus(int|string $booking, Request $request, PhonePeService $phonePeService): JsonResponse
+    {
+        $bookingModel = $this->resolveAuthorizedBookingByIdOrRef($booking, $request->user());
+        $remainder = BikeBookingPayments::remainder($bookingModel);
+        $breakdown = is_array($bookingModel->price_breakdown_json) ? $bookingModel->price_breakdown_json : [];
+        $pendingTxnId = (string) ($breakdown['balance_phonepe_transaction_id'] ?? '');
+        $providerRef = null;
+
+        if ($remainder > 0 && $pendingTxnId !== '') {
+            $status = $phonePeService->checkPaymentStatus($pendingTxnId);
+            if (($status['success'] ?? false) && ($status['code'] ?? '') === 'PAYMENT_SUCCESS') {
+                $providerRef = (string) ($status['transaction_id'] ?: $pendingTxnId);
+                $paidAmount = (float) ($status['amount'] ?? $breakdown['balance_phonepe_amount'] ?? $remainder);
+
+                DB::transaction(function () use ($bookingModel, $pendingTxnId, $providerRef, $paidAmount): void {
+                    $locked = Booking::whereKey($bookingModel->id)->lockForUpdate()->firstOrFail();
+                    $pendingPayment = Payment::where('booking_id', $locked->id)
+                        ->where('gateway_reference', $pendingTxnId)
+                        ->where('status', PaymentStatus::PENDING)
+                        ->lockForUpdate()
+                        ->first();
+
+                    if ($pendingPayment) {
+                        $pendingPayment->update([
+                            'amount' => $paidAmount,
+                            'gateway_reference' => $providerRef,
+                            'status' => PaymentStatus::SUCCESS,
+                            'notes' => 'PhonePe balance QR auto-verified via status check',
+                        ]);
+                    } else {
+                        Payment::firstOrCreate(
+                            ['gateway_reference' => $providerRef],
+                            [
+                                'booking_id' => $locked->id,
+                                'type' => PaymentType::ADVANCE,
+                                'amount' => $paidAmount,
+                                'method' => PaymentMethod::PHONEPE,
+                                'status' => PaymentStatus::SUCCESS,
+                                'collected_by' => null,
+                                'notes' => 'PhonePe balance QR auto-verified via status check',
+                            ]
+                        );
+                    }
+
+                    $b = is_array($locked->price_breakdown_json) ? $locked->price_breakdown_json : [];
+                    $b['payment_status'] = 'paid';
+                    $b['balance_due_on_pickup'] = 0;
+                    unset($b['balance_phonepe_transaction_id'], $b['balance_phonepe_amount'], $b['balance_phonepe_redirect_url']);
+                    $locked->update(['price_breakdown_json' => $b]);
+
+                    ActivityLog::create([
+                        'user_id' => $locked->user_id,
+                        'store_id' => $locked->pickup_store_id,
+                        'action' => 'payment.phonepe_balance_confirmed',
+                        'subject_type' => Booking::class,
+                        'subject_id' => $locked->id,
+                        'new_values' => [
+                            'merchant_transaction_id' => $pendingTxnId,
+                            'gateway_reference' => $providerRef,
+                            'amount' => $paidAmount,
+                        ],
+                    ]);
+                });
+
+                $bookingModel->refresh();
+                $remainder = BikeBookingPayments::remainder($bookingModel);
+            }
+        }
+
+        $paidTotal = (float) $bookingModel->payments()->where('status', PaymentStatus::SUCCESS)->sum('amount');
+
+        return response()->json([
+            'success' => true,
+            'paid_amount' => $paidTotal,
+            'balance_due' => $remainder,
+            'payment_status' => $remainder <= 0 ? 'paid' : 'partial',
+            'auto_verified' => $remainder <= 0,
+            'provider_reference' => $providerRef,
+        ]);
+    }
+
+    /**
+     * Explicit manual Cash confirmation at hub desk under logged-in staff/admin ID.
+     */
+    public function confirmCashBalance(int|string $booking, Request $request): JsonResponse
+    {
+        $bookingModel = $this->resolveAuthorizedBookingByIdOrRef($booking, $request->user());
+        $remainder = BikeBookingPayments::remainder($bookingModel);
+
+        if ($remainder <= 0) {
+            return response()->json([
+                'success' => true,
+                'paid_amount' => (float) $bookingModel->payments()->where('status', PaymentStatus::SUCCESS)->sum('amount'),
+                'balance_due' => 0.0,
+                'payment_status' => 'paid',
+                'message' => 'Balance is already settled.',
+            ]);
+        }
+
+        $staff = $request->user();
+        DB::transaction(function () use ($bookingModel, $remainder, $staff): void {
+            $locked = Booking::whereKey($bookingModel->id)->lockForUpdate()->firstOrFail();
+
+            Payment::create([
+                'booking_id' => $locked->id,
+                'type' => PaymentType::ADVANCE,
+                'amount' => $remainder,
+                'method' => PaymentMethod::CASH,
+                'status' => PaymentStatus::SUCCESS,
+                'collected_by' => $staff->id,
+                'notes' => 'Cash received at hub desk',
+            ]);
+
+            $b = is_array($locked->price_breakdown_json) ? $locked->price_breakdown_json : [];
+            $b['payment_status'] = 'paid';
+            $b['balance_due_on_pickup'] = 0;
+            unset($b['balance_phonepe_transaction_id'], $b['balance_phonepe_amount'], $b['balance_phonepe_redirect_url']);
+            $locked->update(['price_breakdown_json' => $b]);
+
+            ActivityLog::create([
+                'user_id' => $staff->id,
+                'store_id' => $locked->pickup_store_id,
+                'action' => 'payment.cash_balance_collected',
+                'subject_type' => Booking::class,
+                'subject_id' => $locked->id,
+                'new_values' => [
+                    'amount' => $remainder,
+                    'collected_by' => $staff->id,
+                ],
+            ]);
+        });
+
+        $paidTotal = (float) $bookingModel->payments()->where('status', PaymentStatus::SUCCESS)->sum('amount');
+
+        return response()->json([
+            'success' => true,
+            'paid_amount' => $paidTotal,
+            'balance_due' => 0.0,
+            'payment_status' => 'paid',
+            'message' => 'Cash payment recorded and balance settled.',
         ]);
     }
 
@@ -235,6 +455,30 @@ class StaffQrScanController extends Controller
         ]);
 
         return back()->with('success', "Return completed for {$booking->booking_reference}. Bike is now available.");
+    }
+
+    private function resolveAuthorizedBookingByIdOrRef(int|string $idOrRef, ?User $staff): Booking
+    {
+        abort_unless($staff !== null && $staff->isStaffOrAdmin(), 403, 'Staff or admin access required.');
+
+        $booking = Booking::with(['bike.category', 'pickupStore', 'returnStore', 'payments', 'user'])
+            ->where(function ($q) use ($idOrRef): void {
+                if (is_numeric($idOrRef)) {
+                    $q->where('id', (int) $idOrRef)->orWhere('booking_reference', (string) $idOrRef);
+                } else {
+                    $q->where('booking_reference', trim((string) $idOrRef));
+                }
+            })
+            ->firstOrFail();
+
+        if ($staff->role !== UserRole::SUPER_ADMIN) {
+            $storeIds = $staff->accessibleStoreIds();
+            $inBranch = in_array((int) $booking->pickup_store_id, $storeIds, true)
+                || in_array((int) $booking->return_store_id, $storeIds, true);
+            abort_unless($inBranch, 403, 'This booking belongs to another branch.');
+        }
+
+        return $booking;
     }
 
     private function resolveAuthorizedBooking(string $bookingReference, ?User $staff): Booking

@@ -61,6 +61,26 @@ class PhonePeService
     }
 
     /**
+     * Create a dynamic PhonePe payment session for settling a booking's remaining balance at the hub desk.
+     *
+     * @return array<string, mixed>
+     */
+    public function createDeskBalancePayment(
+        Booking $booking,
+        float $amount,
+        string $merchantTransactionId,
+        ?string $redirectUrl = null
+    ): array {
+        return $this->initiateStandardPay(
+            $merchantTransactionId,
+            'USER_'.($booking->user_id ?? 'GUEST'),
+            round($amount, 2),
+            (string) ($booking->user?->phone ?? '9999999999'),
+            $redirectUrl
+        );
+    }
+
+    /**
      * Create a PhonePe standard pay request for a travel service booking balance.
      *
      * @return array<string, mixed>
