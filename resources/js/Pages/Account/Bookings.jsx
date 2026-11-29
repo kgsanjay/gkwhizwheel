@@ -241,12 +241,8 @@ export default function AccountBookings({
                                                 : 'bg-slate-100 text-slate-800 border-slate-200'
                                         }`}
                                     >
-                                        <VerifiedUserIcon sx={{ fontSize: 14, color: user.is_kyc_verified ? '#10B981' : '#F59E0B' }} />
+                                        <VerifiedUserIcon sx={{ fontSize: 14, color: '#10B981' }} />
                                         <span>{user.name}</span>
-                                        <span className="opacity-40">·</span>
-                                        <span className={user.is_kyc_verified ? 'text-emerald-600' : 'text-amber-600'}>
-                                            {user.is_kyc_verified ? 'Verified' : 'KYC Pending'}
-                                        </span>
                                     </span>
                                 )}
                             </div>
@@ -292,76 +288,41 @@ export default function AccountBookings({
                         </Paper>
                     )}
 
-                    {/* Compact Single-Row Alert Pills */}
-                    {user && ((unpaidBookings.length > 0 && !dismissedPaymentAlert) || (!user.is_kyc_verified && !dismissedKycAlert)) && (
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 mb-3">
-                            {unpaidBookings.length > 0 && !dismissedPaymentAlert && (
-                                <div
-                                    className={`min-h-[44px] px-3 py-2 rounded-xl border flex items-center justify-between gap-2 ${
-                                        isDark
-                                            ? 'bg-amber-950/40 border-amber-800/50 text-amber-200'
-                                            : 'bg-amber-50 border-amber-200 text-amber-950'
-                                    }`}
-                                >
-                                    <div className="flex items-center gap-2 min-w-0 text-xs font-bold truncate">
-                                        <AccountBalanceWalletIcon sx={{ fontSize: 16, color: '#D97706', flexShrink: 0 }} />
-                                        <span className="truncate">
-                                            {unpaidBookings.length} booking awaiting payment (#{unpaidBookings[0].booking_reference})
-                                        </span>
-                                    </div>
-                                    <div className="flex items-center gap-1.5 shrink-0">
-                                        <button
-                                            type="button"
-                                            disabled={payingBookingId === unpaidBookings[0].id}
-                                            onClick={() => handlePayBookingOnline(unpaidBookings[0].id, unpaidBookings[0].payment_option || 'advance')}
-                                            className="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-[11px]"
-                                        >
-                                            {payingBookingId === unpaidBookings[0].id ? 'Opening…' : 'Pay Now →'}
-                                        </button>
-                                        <button
-                                            type="button"
-                                            aria-label="Dismiss payment reminder"
-                                            onClick={() => setDismissedPaymentAlert(true)}
-                                            className="p-0.5 opacity-70 hover:opacity-100"
-                                        >
-                                            <CloseIcon sx={{ fontSize: 15 }} />
-                                        </button>
-                                    </div>
+                    {/* Compact Single-Row Payment Alert Pill */}
+                    {user && unpaidBookings.length > 0 && !dismissedPaymentAlert && (
+                        <div className="mb-3">
+                            <div
+                                className={`min-h-[44px] px-3 py-2 rounded-xl border flex items-center justify-between gap-2 ${
+                                    isDark
+                                        ? 'bg-amber-950/40 border-amber-800/50 text-amber-200'
+                                        : 'bg-amber-50 border-amber-200 text-amber-950'
+                                }`}
+                            >
+                                <div className="flex items-center gap-2 min-w-0 text-xs font-bold truncate">
+                                    <AccountBalanceWalletIcon sx={{ fontSize: 16, color: '#D97706', flexShrink: 0 }} />
+                                    <span className="truncate">
+                                        {unpaidBookings.length} booking awaiting payment (#{unpaidBookings[0].booking_reference})
+                                    </span>
                                 </div>
-                            )}
-
-                            {!user.is_kyc_verified && !dismissedKycAlert && (
-                                <div
-                                    className={`min-h-[44px] px-3 py-2 rounded-xl border flex items-center justify-between gap-2 ${
-                                        isDark
-                                            ? 'bg-emerald-950/40 border-emerald-800/50 text-emerald-200'
-                                            : 'bg-emerald-50 border-emerald-200 text-emerald-950'
-                                    }`}
-                                >
-                                    <div className="flex items-center gap-2 min-w-0 text-xs font-bold truncate">
-                                        <ShieldIcon sx={{ fontSize: 16, color: '#059669', flexShrink: 0 }} />
-                                        <span className="truncate">
-                                            {user.has_kyc_uploaded ? 'Paperless KYC under review' : 'Complete Paperless KYC for ₹0 deposit pickup'}
-                                        </span>
-                                    </div>
-                                    <div className="flex items-center gap-1.5 shrink-0">
-                                        <Link
-                                            href="/account/kyc"
-                                            className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-[11px]"
-                                        >
-                                            {user.has_kyc_uploaded ? 'View KYC' : 'Verify →'}
-                                        </Link>
-                                        <button
-                                            type="button"
-                                            aria-label="Dismiss KYC reminder"
-                                            onClick={() => setDismissedKycAlert(true)}
-                                            className="p-0.5 opacity-70 hover:opacity-100"
-                                        >
-                                            <CloseIcon sx={{ fontSize: 15 }} />
-                                        </button>
-                                    </div>
+                                <div className="flex items-center gap-1.5 shrink-0">
+                                    <button
+                                        type="button"
+                                        disabled={payingBookingId === unpaidBookings[0].id}
+                                        onClick={() => handlePayBookingOnline(unpaidBookings[0].id, unpaidBookings[0].payment_option || 'advance')}
+                                        className="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-[11px]"
+                                    >
+                                        {payingBookingId === unpaidBookings[0].id ? 'Opening…' : 'Pay Now →'}
+                                    </button>
+                                    <button
+                                        type="button"
+                                        aria-label="Dismiss payment reminder"
+                                        onClick={() => setDismissedPaymentAlert(true)}
+                                        className="p-0.5 opacity-70 hover:opacity-100"
+                                    >
+                                        <CloseIcon sx={{ fontSize: 15 }} />
+                                    </button>
                                 </div>
-                            )}
+                            </div>
                         </div>
                     )}
 
@@ -544,6 +505,11 @@ export default function AccountBookings({
                                             <div className={`text-[11px] font-semibold ${mutedCls}`}>
                                                 {slot.days} Day{slot.days > 1 ? 's' : ''}
                                             </div>
+                                            {isConfirmed && (
+                                                <div className="text-[11px] font-semibold text-emerald-600 mt-0.5">
+                                                    Bring your original Driving Licence for quick physical check at pickup
+                                                </div>
+                                            )}
                                         </div>
 
                                         {/* Zone 3: Total Fare + Payment Status */}

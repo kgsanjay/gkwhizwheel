@@ -195,12 +195,8 @@ class MassAssignmentProtectionTest extends TestCase
             'verified_at' => now()->toDateTimeString(),
         ]);
 
-        $response->assertStatus(201);
-
-        $doc = KycDocument::where('user_id', $this->customer->id)->firstOrFail();
-        $this->assertFalse((bool) $doc->verified);
-        $this->assertNull($doc->verified_by);
-        $this->assertNull($doc->verified_at);
+        $response->assertStatus(410);
+        $this->assertNull(KycDocument::where('user_id', $this->customer->id)->first());
     }
 
     public function test_service_booking_creation_cannot_override_price_or_status(): void

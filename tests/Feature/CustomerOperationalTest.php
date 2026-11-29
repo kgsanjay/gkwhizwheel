@@ -309,20 +309,27 @@ class CustomerOperationalTest extends TestCase
     {
         $file = UploadedFile::fake()->create('driving_license.pdf', 300, 'application/pdf');
 
-        // 1. Customer 1 uploads KYC Driving License
+        // 1. Online KYC upload is disabled (410 Gone); physical DL verification happens at hub handover
         $uploadRes = $this->actingAs($this->customer1)->postJson('/account/kyc/upload', [
             'document_type' => 'driving_license',
             'file' => $file,
         ]);
-        $uploadRes->assertCreated();
-        $docId = $uploadRes->json('data.id');
+        $uploadRes->assertStatus(410);
 
-        // 2. Customer 1 can download their own KYC file
-        $dlRes = $this->actingAs($this->customer1)->get("/account/kyc/{$docId}/download");
+        $legacyDoc = \App\Models\KycDocument::create([
+            'user_id' => $this->customer1->id,
+            'document_type' => \App\Enums\KycDocumentType::DRIVING_LICENSE,
+            'file_path' => 'documents/kyc/legacy_dl.pdf',
+            'verified' => true,
+        ]);
+        \Illuminate\Support\Facades\Storage::disk('local')->put($legacyDoc->file_path, 'pdf');
+
+        // 2. Customer 1 can download their own legacy KYC file
+        $dlRes = $this->actingAs($this->customer1)->get("/account/kyc/{$legacyDoc->id}/download");
         $dlRes->assertOk();
 
         // 3. Customer 2 cannot download Customer 1's KYC document (403)
-        $this->actingAs($this->customer2)->get("/account/kyc/{$docId}/download")->assertForbidden();
+        $this->actingAs($this->customer2)->get("/account/kyc/{$legacyDoc->id}/download")->assertForbidden();
 
         // 4. Customer 2 cannot view Customer 1's detailed booking (403)
         $booking = Booking::create([

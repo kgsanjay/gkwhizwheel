@@ -382,3 +382,60 @@ test('bike return rejects a lower odometer without relocating inventory', functi
     expect($booking->fresh()->status)->toBe(BookingStatus::HANDED_OVER);
     expect($this->bike->fresh()->current_store_id)->toBe($this->storeHonnavar->id);
 });
+
+test('staff can complete streamlined Verify DL & Handover Bike with balance collection and return', function (): void {
+    $booking = Booking::create([
+        'booking_reference' => 'WHIZ-DL-HANDOVER-1',
+        'user_id' => $this->customer->id,
+        'bike_id' => $this->bike->id,
+        'pickup_store_id' => $this->storeHonnavar->id,
+        'return_store_id' => $this->storeHonnavar->id,
+        'start_date' => Carbon::today()->toDateString(),
+        'end_date' => Carbon::tomorrow()->toDateString(),
+        'base_amount' => 600,
+        'total_amount' => 600,
+        'deposit_amount' => 0,
+        'price_breakdown_json' => ['checkout_payment_option' => 'advance'],
+        'idempotency_key' => (string) \Illuminate\Support\Str::uuid(),
+        'status' => BookingStatus::CONFIRMED,
+        'channel' => BookingChannel::ONLINE,
+    ]);
+
+    \App\Models\Payment::create([
+        'booking_id' => $booking->id,
+        'type' => \App\Enums\PaymentType::ADVANCE,
+        'amount' => 100,
+        'method' => \App\Enums\PaymentMethod::PHONEPE,
+        'status' => \App\Enums\PaymentStatus::SUCCESS,
+        'gateway_reference' => 'OM-ADV-DL-1',
+    ]);
+
+    // Single streamlined Verify DL & Handover Bike action
+    $this->actingAs($this->admin, 'admin')
+        ->post(route('admin.bookings.handover', $booking->id), [
+            'physical_dl_verified' => true,
+            'collect_balance' => true,
+            'payment_method' => 'upi',
+            'odometer_reading' => 1250,
+            'helmets_issued' => 2,
+            'fuel_level' => 'Full (100%)',
+        ])
+        ->assertRedirect();
+
+    $booking->refresh();
+    expect($booking->status)->toBe(BookingStatus::HANDED_OVER);
+    expect($booking->physical_dl_verified_at)->not->toBeNull();
+    expect($booking->verified_by_user_id)->toBe($this->admin->id);
+    expect(\App\Services\BikeBookingPayments::remainder($booking))->toBe(0.0);
+
+    // Complete Return frees bike
+    $this->actingAs($this->admin, 'admin')
+        ->post(route('admin.bookings.return', $booking->id), [
+            'odometer_reading' => 1310,
+            'return_store_id' => $this->storeHonnavar->id,
+        ])
+        ->assertRedirect();
+
+    expect($booking->fresh()->status)->toBe(BookingStatus::RETURNED);
+    expect($this->bike->fresh()->status)->toBe(BikeStatus::AVAILABLE);
+});

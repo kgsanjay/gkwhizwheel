@@ -556,7 +556,7 @@ export default function AccountBookingDetail({ booking, qrDataUri }) {
                                         icon={<VerifiedUserIcon sx={{ fontSize: '16px !important' }} />}
                                         color="success"
                                         variant="outlined"
-                                        label="Digital KYC & Advance Verified"
+                                        label={booking.physical_dl_verified_at ? 'Physical DL Verified at Hub' : 'Bring original Driving Licence at pickup'}
                                         sx={{ fontWeight: 700 }}
                                     />
                                 </Box>

@@ -200,6 +200,8 @@ class BookingService
                 'status' => BookingStatus::HANDED_OVER,
                 'agreement_signed_at' => now(),
                 'agreement_signature_path' => $signaturePath ?? $booking->agreement_signature_path,
+                'physical_dl_verified_at' => $booking->physical_dl_verified_at ?? now(),
+                'verified_by_user_id' => $booking->verified_by_user_id ?? $staffId,
             ]);
 
             // Flip bike status to ON_RENT and record odometer

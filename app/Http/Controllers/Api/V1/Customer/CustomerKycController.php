@@ -67,51 +67,13 @@ class CustomerKycController extends Controller
     }
 
     /**
-     * Upload a new KYC document (Driving License, National ID, or Passport).
+     * Online KYC uploads are disabled; physical DL verification happens at hub handover.
      */
-    public function store(UploadKycDocumentRequest $request): JsonResponse
+    public function store(Request $request): JsonResponse
     {
-        $user = $request->user();
-        $file = $request->file('file');
-        $documentType = KycDocumentType::from((string) $request->validated('document_type'));
-
-        // Store file securely in local private storage under documents/kyc
-        $path = $file->store('documents/kyc', 'local');
-
-        // Check if user already uploaded this document type
-        $existing = KycDocument::where('user_id', $user->id)
-            ->where('document_type', $documentType)
-            ->first();
-
-        if ($existing !== null) {
-            // Delete old file if exists
-            if ($existing->file_path && Storage::disk('local')->exists($existing->file_path)) {
-                Storage::disk('local')->delete($existing->file_path);
-            } elseif ($existing->file_path && Storage::exists($existing->file_path)) {
-                Storage::delete($existing->file_path);
-            }
-
-            $existing->update([
-                'file_path' => $path,
-                'verified' => false,
-                'verified_by' => null,
-                'verified_at' => null,
-            ]);
-
-            $document = $existing;
-        } else {
-            $document = KycDocument::create([
-                'user_id' => $user->id,
-                'document_type' => $documentType,
-                'file_path' => $path,
-                'verified' => false,
-            ]);
-        }
-
         return response()->json([
-            'success' => true,
-            'data' => new KycDocumentResource($document),
-            'message' => 'KYC document uploaded successfully.',
-        ], 201);
+            'success' => false,
+            'message' => 'Online KYC uploads are no longer required. Please bring your original Driving Licence for physical verification at pickup.',
+        ], 410);
     }
 }

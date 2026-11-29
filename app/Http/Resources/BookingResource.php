@@ -76,6 +76,8 @@ class BookingResource extends JsonResource
             'damage_fee_amount' => (float) $this->damage_fee_amount,
             'held_until' => $this->held_until?->toIso8601String(),
             'agreement_signed_at' => $this->agreement_signed_at?->toIso8601String(),
+            'physical_dl_verified_at' => $this->physical_dl_verified_at?->toIso8601String(),
+            'verified_by_user_id' => $this->verified_by_user_id,
             'price_breakdown_json' => $this->price_breakdown_json,
             'qr_code_url' => route('bookings.qr', $this->id),
             'qr_data_uri' => $this->resource->qr_data_uri ?? null,

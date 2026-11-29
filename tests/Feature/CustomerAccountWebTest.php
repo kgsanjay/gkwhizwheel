@@ -327,95 +327,22 @@ test('customer can extend booking dates if bike is available', function (): void
     expect($freshBooking->end_date->toDateString())->toBe($newEndDate);
 });
 
-test('customer can view KYC page on /account/kyc and retrieve KYC documents via API', function (): void {
-    KycDocument::create([
-        'user_id' => $this->customer->id,
-        'document_type' => KycDocumentType::DRIVING_LICENSE,
-        'file_path' => 'documents/kyc/dl_aditya.jpg',
-        'verified' => true,
-        'verified_at' => Carbon::now(),
-    ]);
-
+test('legacy /account/kyc redirects to /account and online KYC uploads return 410 Gone', function (): void {
     $webResponse = $this->actingAs($this->customer)->get('/account/kyc');
-    $webResponse->assertOk();
-    $webResponse->assertInertia(
-        fn (Assert $page) => $page
-        ->component('Account/Kyc')
-        ->has('documents', 1)
-        ->where('documents.0.document_type', 'driving_license')
-        ->where('documents.0.verified', true)
-    );
+    $webResponse->assertRedirect('/account');
 
     Sanctum::actingAs($this->customer, ['*']);
     $apiResponse = $this->getJson('/api/v1/customer/kyc-documents');
     $apiResponse->assertOk();
-    $apiResponse->assertJsonStructure([
-        'success',
-        'data' => [
-            '*' => ['id', 'user_id', 'document_type', 'file_path', 'verified'],
-        ],
-    ]);
-});
-
-test('customer can upload KYC document and re-upload replaces previous one', function (): void {
-    Sanctum::actingAs($this->customer, ['*']);
 
     $file1 = UploadedFile::fake()->create('driving_license.jpg', 800, 'image/jpeg');
-
-    $response1 = $this->postJson('/api/v1/customer/kyc-documents', [
+    $uploadResponse = $this->postJson('/api/v1/customer/kyc-documents', [
         'document_type' => 'driving_license',
         'file' => $file1,
     ]);
 
-    $response1->assertStatus(201);
-    $response1->assertJson([
-        'success' => true,
-        'message' => 'KYC document uploaded successfully.',
-    ]);
-
-    expect(KycDocument::where('user_id', $this->customer->id)->count())->toBe(1);
-    $initialDoc = KycDocument::where('user_id', $this->customer->id)->first();
-    expect($initialDoc->document_type)->toBe(KycDocumentType::DRIVING_LICENSE);
-    expect($initialDoc->verified)->toBeFalse();
-
-    // Re-uploading replaces the previous document for the same type
-    $file2 = UploadedFile::fake()->create('driving_license_v2.pdf', 1200, 'application/pdf');
-
-    $response2 = $this->postJson('/api/v1/customer/kyc-documents', [
-        'document_type' => 'driving_license',
-        'file' => $file2,
-    ]);
-
-    $response2->assertStatus(201);
-    expect(KycDocument::where('user_id', $this->customer->id)->count())->toBe(1);
-    $updatedDoc = KycDocument::where('user_id', $this->customer->id)->first();
-    expect($updatedDoc->file_path)->not->toBe($initialDoc->file_path);
-});
-
-test('KYC upload rejects invalid file formats or oversized files', function (): void {
-    Sanctum::actingAs($this->customer, ['*']);
-
-    // Invalid mime type (e.g. text/plain)
-    $badFile = UploadedFile::fake()->create('notes.txt', 100, 'text/plain');
-
-    $response = $this->postJson('/api/v1/customer/kyc-documents', [
-        'document_type' => 'driving_license',
-        'file' => $badFile,
-    ]);
-
-    $response->assertStatus(422);
-    $response->assertJsonValidationErrors(['file']);
-
-    // Exceeding 5MB limit (5121 KB)
-    $hugeFile = UploadedFile::fake()->create('huge.jpg', 6000, 'image/jpeg');
-
-    $responseHuge = $this->postJson('/api/v1/customer/kyc-documents', [
-        'document_type' => 'driving_license',
-        'file' => $hugeFile,
-    ]);
-
-    $responseHuge->assertStatus(422);
-    $responseHuge->assertJsonValidationErrors(['file']);
+    $uploadResponse->assertStatus(410);
+    expect(KycDocument::where('user_id', $this->customer->id)->count())->toBe(0);
 });
 
 test('customer can view travel service bookings on /account with coordinator info', function (): void {

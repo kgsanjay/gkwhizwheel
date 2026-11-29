@@ -48,7 +48,7 @@ beforeEach(function (): void {
     ]);
 });
 
-test('kyc documents are stored on local private disk and never on public disk', function (): void {
+test('online kyc uploads are disabled with 410 Gone so no ID files are stored on server', function (): void {
     Sanctum::actingAs($this->customerA);
 
     $file = UploadedFile::fake()->create('driver_license.pdf', 2048, 'application/pdf');
@@ -58,15 +58,8 @@ test('kyc documents are stored on local private disk and never on public disk', 
         'file' => $file,
     ]);
 
-    $response->assertStatus(201);
-    $docId = $response->json('data.id');
-    $filePath = $response->json('data.file_path');
-
-    expect($filePath)->not->toBeNull();
-    // Verify file exists on local private disk
-    expect(Storage::disk('local')->exists($filePath))->toBeTrue();
-    // Verify file DOES NOT exist on public web-accessible disk
-    expect(Storage::disk('public')->exists($filePath))->toBeFalse();
+    $response->assertStatus(410);
+    expect(KycDocument::where('user_id', $this->customerA->id)->count())->toBe(0);
 });
 
 test('kyc documents cannot be accessed via download route without valid signature', function (): void {

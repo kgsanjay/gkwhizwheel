@@ -58,6 +58,8 @@ class Booking extends Model
         'completed_by',
         'agreement_signed_at',
         'agreement_signature_path',
+        'physical_dl_verified_at',
+        'verified_by_user_id',
         'idempotency_key',
     ];
 
@@ -91,6 +93,7 @@ class Booking extends Model
             'price_breakdown_json' => 'array',
             'held_until' => 'datetime',
             'agreement_signed_at' => 'datetime',
+            'physical_dl_verified_at' => 'datetime',
         ];
     }
 

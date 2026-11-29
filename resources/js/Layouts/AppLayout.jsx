@@ -997,10 +997,10 @@ export default function AppLayout({ children, fullWidth = false, noFooterMargin 
                                             />
                                         </MenuItem>
 
-                                        {/* KYC Documents */}
+                                        {/* Pickup Checklist */}
                                         <MenuItem
                                             component={Link}
-                                            href="/account/kyc"
+                                            href="/how-it-works"
                                             sx={{
                                                 borderRadius: 2,
                                                 py: 1,
@@ -1824,7 +1824,7 @@ export default function AppLayout({ children, fullWidth = false, noFooterMargin 
                                 </Button>
                                 <Button
                                     component={Link}
-                                    href="/account/kyc"
+                                    href="/how-it-works"
                                     onClick={handleCloseMobileDrawer}
                                     variant="outlined"
                                     size="small"
@@ -1837,7 +1837,7 @@ export default function AppLayout({ children, fullWidth = false, noFooterMargin 
                                         fontWeight: 700,
                                     }}
                                 >
-                                    KYC Verification
+                                    Pickup Checklist
                                 </Button>
                                 {(auth?.admin || (auth?.user && auth.user.role !== 'customer')) && (
                                     <Button
@@ -2499,7 +2499,6 @@ export default function AppLayout({ children, fullWidth = false, noFooterMargin 
                                     { label: 'Explore Places', href: '/explore' },
                                     { label: 'How It Works', href: '/how-it-works' },
                                     { label: 'My Bookings', href: '/account' },
-                                    { label: 'Digital KYC', href: '/account/kyc' },
                                     { label: 'About Us', href: '/about' },
                                     { label: 'Contact Us', href: '/contact' },
                                 ].map((item) => (

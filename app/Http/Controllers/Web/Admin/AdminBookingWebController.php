@@ -6,7 +6,9 @@ namespace App\Http\Controllers\Web\Admin;
 
 use App\Enums\BookingChannel;
 use App\Enums\BookingStatus;
+use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
+use App\Enums\PaymentType;
 use App\Enums\RefundStatus;
 use App\Enums\StoreStatus;
 use App\Enums\UserRole;
@@ -17,7 +19,9 @@ use App\Models\ActivityLog;
 use App\Models\Bike;
 use App\Models\Booking;
 use App\Models\KycDocument;
+use App\Models\Payment;
 use App\Models\Store;
+use App\Services\BikeBookingPayments;
 use App\Services\BookingService;
 use App\Services\RefundService;
 use Carbon\Carbon;
@@ -616,7 +620,10 @@ class AdminBookingWebController extends Controller
         }
 
         $validated = $request->validate([
-            'odometer_reading' => ['required', 'integer', 'min:0'],
+            'odometer_reading' => ['nullable', 'integer', 'min:0'],
+            'physical_dl_verified' => ['nullable', 'boolean'],
+            'collect_balance' => ['nullable', 'boolean'],
+            'payment_method' => ['nullable', 'string', 'in:cash,upi,card,card_pos,phonepe,online'],
             'condition_photos' => ['nullable', 'array', 'max:6'],
             'condition_photos.*' => ['file', 'image', 'mimes:jpg,jpeg,png,webp', 'mimetypes:image/jpeg,image/png,image/webp', 'max:10240'],
             'signature' => ['nullable', 'string'],
@@ -626,6 +633,16 @@ class AdminBookingWebController extends Controller
             'compliance_override' => ['nullable', 'boolean'],
             'override_reason' => ['nullable', 'string', 'max:500'],
         ]);
+
+        if ($request->has('physical_dl_verified') && ! $request->boolean('physical_dl_verified')) {
+            throw ValidationException::withMessages([
+                'physical_dl_verified' => "Please confirm you have checked the rider's original Driving Licence.",
+            ]);
+        }
+
+        $odometerReading = isset($validated['odometer_reading'])
+            ? (int) $validated['odometer_reading']
+            : (int) ($booking->bike?->odometer_reading ?? 0);
 
         $complianceOverride = false;
         $overrideReason = null;
@@ -674,9 +691,29 @@ class AdminBookingWebController extends Controller
             (isset($validated['fuel_level']) ? " | Fuel Level: {$validated['fuel_level']}" : '')
         );
 
+        if ($request->boolean('collect_balance')) {
+            $remainder = BikeBookingPayments::remainder($booking);
+            if ($remainder > 0) {
+                $method = match ($validated['payment_method'] ?? 'cash') {
+                    'card', 'card_pos' => PaymentMethod::CARD_POS,
+                    'upi', 'phonepe', 'online' => PaymentMethod::PHONEPE,
+                    default => PaymentMethod::CASH,
+                };
+                Payment::create([
+                    'booking_id' => $booking->id,
+                    'type' => PaymentType::ADVANCE,
+                    'amount' => $remainder,
+                    'method' => $method,
+                    'status' => PaymentStatus::SUCCESS,
+                    'collected_by' => $request->user()->id,
+                    'notes' => 'Balance collected at hub handover',
+                ]);
+            }
+        }
+
         $bookingService->markHandedOver(
             booking: $booking,
-            odometerReading: (int) $validated['odometer_reading'],
+            odometerReading: $odometerReading,
             signaturePath: $signaturePath,
             notes: $inspectionNotes !== '' ? $inspectionNotes : null,
             photoPaths: $photoPaths,

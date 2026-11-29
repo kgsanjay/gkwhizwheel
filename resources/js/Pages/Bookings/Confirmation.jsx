@@ -161,6 +161,9 @@ export default function BookingConfirmation({ booking, qrDataUri }) {
                         <p className="mt-2.5 text-xs font-semibold text-slate-600 dark:text-slate-300">
                             Show at {pickupCity} for instant key handover
                         </p>
+                        <p className="mt-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
+                            Bring your original Driving Licence for quick physical check at pickup
+                        </p>
                     </div>
 
                     {/* Compact Vehicle & Trip Strip */}
@@ -443,6 +446,9 @@ export default function BookingConfirmation({ booking, qrDataUri }) {
                                         <Chip label={regNumber} size="small" sx={{ fontWeight: 800, mb: 1.5 }} />
                                         <Typography variant="body2" sx={{ color: textSecondary }}>
                                             Show this QR code at <strong>{pickupStore.name || pickupCity}</strong> for instant key handover.
+                                        </Typography>
+                                        <Typography variant="caption" sx={{ display: 'block', mt: 0.75, fontWeight: 700, color: '#059669' }}>
+                                            Bring your original Driving Licence for quick physical check at pickup.
                                         </Typography>
                                     </Box>
                                 </Box>

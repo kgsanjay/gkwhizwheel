@@ -148,20 +148,8 @@ class FileUploadSecurityTest extends TestCase
             'file' => $docFile,
         ]);
 
-        $response->assertCreated();
-
-        $filePath = $response->json('data.file_path') ?? $response->json('file_path');
-        if (! $filePath) {
-            $kycDoc = \App\Models\KycDocument::where('user_id', $this->customerUser->id)->firstOrFail();
-            $filePath = $kycDoc->file_path;
-        }
-
-        $this->assertNotNull($filePath);
-        // Sensitive file should NOT be in public disk
-        Storage::disk('public')->assertMissing($filePath);
-        // Sensitive file MUST be stored in the non-public local disk
-        Storage::disk('local')->assertExists($filePath);
-        // Must NOT use original user-supplied filename
-        $this->assertStringNotContainsString('original_passport.pdf', $filePath);
+        // Zero-breach architecture: online KYC uploads are disabled (410 Gone)
+        $response->assertStatus(410);
+        $this->assertSame(0, \App\Models\KycDocument::where('user_id', $this->customerUser->id)->count());
     }
 }

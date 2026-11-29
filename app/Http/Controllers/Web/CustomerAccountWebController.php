@@ -123,9 +123,6 @@ class CustomerAccountWebController extends Controller
             })
             ->all();
 
-        $isKycVerified = $user->kycDocuments()->where('verified', true)->exists();
-        $hasKycUploaded = $user->kycDocuments()->exists();
-
         return Inertia::render('Account/Bookings', [
             'bookings' => BookingResource::collection($bookings)->resolve(),
             'serviceBookings' => $serviceBookings,
@@ -141,8 +138,6 @@ class CustomerAccountWebController extends Controller
                 'name' => $user->name,
                 'email' => $user->email,
                 'phone' => $user->phone,
-                'is_kyc_verified' => $isKycVerified,
-                'has_kyc_uploaded' => $hasKycUploaded,
             ],
             'featuredBikes' => $featuredBikes,
         ]);
@@ -532,26 +527,14 @@ class CustomerAccountWebController extends Controller
     }
 
     /**
-     * Display customer KYC compliance and upload portal.
+     * Redirect legacy /account/kyc URL to My Bookings (KYC is verified physically at pickup).
      */
     public function kyc(Request $request): mixed
     {
-        $user = $request->user();
-
-        if ($user === null) {
+        if ($request->user() === null) {
             return redirect()->guest(route('login'));
         }
 
-        $documents = $user->kycDocuments()->latest()->get();
-
-        return Inertia::render('Account/Kyc', [
-            'documents' => KycDocumentResource::collection($documents)->resolve(),
-            'user' => [
-                'id' => $user->id,
-                'name' => $user->name,
-                'email' => $user->email,
-                'phone' => $user->phone,
-            ],
-        ]);
+        return redirect()->route('account.index');
     }
 }
