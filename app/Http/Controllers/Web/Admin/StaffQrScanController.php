@@ -14,6 +14,8 @@ use App\Http\Resources\BookingResource;
 use App\Models\ActivityLog;
 use App\Models\Booking;
 use App\Models\Payment;
+use App\Models\ServiceBooking;
+use App\Models\ServicePaymentReceipt;
 use App\Models\SiteSetting;
 use App\Models\User;
 use App\Services\BikeBookingPayments;
@@ -23,7 +25,9 @@ use App\Services\QrCodeService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -48,12 +52,13 @@ class StaffQrScanController extends Controller
             'upiPayload' => null,
             'upiQrDataUri' => null,
             'upiId' => null,
+            'pendingPhonepe' => null,
             'lookupError' => null,
         ]);
     }
 
     /**
-     * Display mobile-first QR scan & handover/return screen for a booking.
+     * Display mobile-first QR scan & handover/return screen for a bike or service booking.
      */
     public function show(string $booking_reference, Request $request, QrCodeService $qrCodeService): Response
     {
@@ -61,7 +66,12 @@ class StaffQrScanController extends Controller
             abort(403, 'Invalid or tampered booking QR signature.');
         }
 
-        $booking = $this->resolveAuthorizedBooking($booking_reference, $request->user());
+        $resolved = $this->resolveAuthorizedBookingOrService($booking_reference, $request->user());
+        if ($resolved instanceof ServiceBooking) {
+            return $this->renderServiceBookingScan($resolved, $qrCodeService);
+        }
+
+        $booking = $resolved;
         $bookingData = (new BookingResource($booking))->resolve();
 
         $balanceDue = (float) ($bookingData['balance_due'] ?? 0);
@@ -109,8 +119,12 @@ class StaffQrScanController extends Controller
         PhonePeService $phonePeService,
         QrCodeService $qrCodeService
     ): JsonResponse {
-        $bookingModel = $this->resolveAuthorizedBookingByIdOrRef($booking, $request->user());
+        $resolved = $this->resolveAuthorizedBookingOrService($booking, $request->user());
+        if ($resolved instanceof ServiceBooking) {
+            return $this->initiateServicePhonepeBalance($resolved, $phonePeService, $qrCodeService);
+        }
 
+        $bookingModel = $resolved;
         $remainingBalance = BikeBookingPayments::remainder($bookingModel);
         if ($remainingBalance <= 0) {
             return response()->json([
@@ -170,7 +184,12 @@ class StaffQrScanController extends Controller
      */
     public function paymentStatus(int|string $booking, Request $request, PhonePeService $phonePeService): JsonResponse
     {
-        $bookingModel = $this->resolveAuthorizedBookingByIdOrRef($booking, $request->user());
+        $resolved = $this->resolveAuthorizedBookingOrService($booking, $request->user());
+        if ($resolved instanceof ServiceBooking) {
+            return $this->servicePaymentStatus($resolved, $phonePeService);
+        }
+
+        $bookingModel = $resolved;
         $remainder = BikeBookingPayments::remainder($bookingModel);
         $breakdown = is_array($bookingModel->price_breakdown_json) ? $bookingModel->price_breakdown_json : [];
         $pendingTxnId = (string) ($breakdown['balance_phonepe_transaction_id'] ?? '');
@@ -254,7 +273,12 @@ class StaffQrScanController extends Controller
      */
     public function confirmCashBalance(int|string $booking, Request $request): JsonResponse
     {
-        $bookingModel = $this->resolveAuthorizedBookingByIdOrRef($booking, $request->user());
+        $resolved = $this->resolveAuthorizedBookingOrService($booking, $request->user());
+        if ($resolved instanceof ServiceBooking) {
+            return $this->confirmServiceCashBalance($resolved, $request->user());
+        }
+
+        $bookingModel = $resolved;
         $remainder = BikeBookingPayments::remainder($bookingModel);
 
         if ($remainder <= 0) {
@@ -312,12 +336,16 @@ class StaffQrScanController extends Controller
     }
 
     /**
-     * Atomically settle remaining balance (Cash / UPI / Other), record physical DL check, and hand over bike.
+     * Atomically settle remaining balance (Cash / UPI / Other), record physical DL check, and hand over bike or start service.
      */
     public function handover(string $booking_reference, Request $request, BookingService $bookingService): RedirectResponse
     {
-        $booking = $this->resolveAuthorizedBooking($booking_reference, $request->user());
+        $resolved = $this->resolveAuthorizedBookingOrService($booking_reference, $request->user());
+        if ($resolved instanceof ServiceBooking) {
+            return $this->handoverServiceBooking($resolved, $request);
+        }
 
+        $booking = $resolved;
         if ($booking->status !== BookingStatus::CONFIRMED) {
             throw ValidationException::withMessages([
                 'booking' => ["Booking must be in 'confirmed' status for handover. Current status: '{$booking->status->value}'."],
@@ -410,12 +438,30 @@ class StaffQrScanController extends Controller
     }
 
     /**
-     * 1-tap Complete Return action when the bike comes back to the hub.
+     * 1-tap Complete Return / Trip action.
      */
     public function completeReturn(string $booking_reference, Request $request, BookingService $bookingService): RedirectResponse
     {
-        $booking = $this->resolveAuthorizedBooking($booking_reference, $request->user());
+        $resolved = $this->resolveAuthorizedBookingOrService($booking_reference, $request->user());
+        if ($resolved instanceof ServiceBooking) {
+            if (! in_array($resolved->status, ['confirmed', 'in_progress'], true)) {
+                throw ValidationException::withMessages([
+                    'booking' => ["Service booking must be confirmed or active to complete. Current status: '{$resolved->status}'."],
+                ]);
+            }
+            $resolved->update(['status' => 'completed']);
+            ActivityLog::create([
+                'user_id' => $request->user()->id,
+                'store_id' => $resolved->store_id,
+                'action' => 'service_booking.qr_completed',
+                'subject_type' => ServiceBooking::class,
+                'subject_id' => $resolved->id,
+            ]);
 
+            return back()->with('success', "Service {$resolved->booking_number} marked completed!");
+        }
+
+        $booking = $resolved;
         if ($booking->status !== BookingStatus::HANDED_OVER) {
             throw ValidationException::withMessages([
                 'booking' => ["Booking must be active ('handed_over') to complete return. Current status: '{$booking->status->value}'."],
@@ -457,46 +503,242 @@ class StaffQrScanController extends Controller
         return back()->with('success', "Return completed for {$booking->booking_reference}. Bike is now available.");
     }
 
-    private function resolveAuthorizedBookingByIdOrRef(int|string $idOrRef, ?User $staff): Booking
+    private function renderServiceBookingScan(ServiceBooking $sb, QrCodeService $qrCodeService): Response
     {
-        abort_unless($staff !== null && $staff->isStaffOrAdmin(), 403, 'Staff or admin access required.');
+        $statusMap = [
+            'pending_payment' => 'pending_payment',
+            'pending' => 'pending_payment',
+            'confirmed' => 'confirmed',
+            'in_progress' => 'handed_over',
+            'completed' => 'returned',
+            'cancelled' => 'cancelled',
+        ];
+        $cachedTxn = Cache::get("service_phonepe_txn:{$sb->id}");
 
-        $booking = Booking::with(['bike.category', 'pickupStore', 'returnStore', 'payments', 'user'])
-            ->where(function ($q) use ($idOrRef): void {
-                if (is_numeric($idOrRef)) {
-                    $q->where('id', (int) $idOrRef)->orWhere('booking_reference', (string) $idOrRef);
-                } else {
-                    $q->where('booking_reference', trim((string) $idOrRef));
-                }
-            })
-            ->firstOrFail();
-
-        if ($staff->role !== UserRole::SUPER_ADMIN) {
-            $storeIds = $staff->accessibleStoreIds();
-            $inBranch = in_array((int) $booking->pickup_store_id, $storeIds, true)
-                || in_array((int) $booking->return_store_id, $storeIds, true);
-            abort_unless($inBranch, 403, 'This booking belongs to another branch.');
-        }
-
-        return $booking;
+        return Inertia::render('Staff/ScanBooking', [
+            'booking' => [
+                'id' => $sb->booking_number,
+                'is_service_booking' => true,
+                'service_type' => $sb->service_type,
+                'booking_reference' => $sb->booking_number,
+                'status' => $statusMap[$sb->status] ?? $sb->status,
+                'start_date' => $sb->start_datetime?->toIso8601String(),
+                'end_date' => ($sb->end_datetime ?? $sb->start_datetime)?->toIso8601String(),
+                'total_amount' => (float) $sb->total_amount,
+                'paid_amount' => (float) $sb->advance_paid,
+                'balance_due' => (float) $sb->balance_due,
+                'bike' => [
+                    'brand' => ucfirst(str_replace('_', ' ', (string) $sb->service_type)),
+                    'model' => $sb->serviceItem?->name ?? 'Service Package',
+                    'registration_number' => $sb->pickup_location ?: 'Hub Desk',
+                ],
+                'pickup_store' => [
+                    'id' => $sb->store_id,
+                    'name' => $sb->pickup_location ?: 'Coastal Hub',
+                ],
+                'user' => [
+                    'name' => $sb->customer_name,
+                    'phone' => $sb->customer_phone,
+                    'email' => $sb->customer_email,
+                ],
+            ],
+            'upiPayload' => null,
+            'upiQrDataUri' => null,
+            'upiId' => null,
+            'pendingPhonepe' => is_array($cachedTxn) ? [
+                'transaction_id' => $cachedTxn['txn_id'] ?? null,
+                'redirect_url' => $cachedTxn['redirect_url'] ?? null,
+                'qr_data_uri' => ! empty($cachedTxn['redirect_url']) ? $qrCodeService->generateDataUri((string) $cachedTxn['redirect_url']) : null,
+            ] : null,
+            'lookupError' => null,
+        ]);
     }
 
-    private function resolveAuthorizedBooking(string $bookingReference, ?User $staff): Booking
+    private function initiateServicePhonepeBalance(ServiceBooking $sb, PhonePeService $phonePeService, QrCodeService $qrCodeService): JsonResponse
+    {
+        $remaining = max(0.0, (float) $sb->balance_due);
+        if ($remaining <= 0) {
+            return response()->json([
+                'success' => true,
+                'already_paid' => true,
+                'balance_due' => 0.0,
+                'message' => 'Remaining balance is already settled.',
+            ]);
+        }
+
+        $redirectUrl = route('staff.scan', ['booking_reference' => $sb->booking_number]);
+        $result = $phonePeService->createServicePayment($sb, $remaining, $redirectUrl);
+        if (! ($result['success'] ?? false)) {
+            return response()->json(['success' => false, 'message' => $result['message'] ?? 'Unable to initialize PhonePe QR.'], 422);
+        }
+
+        $txnId = (string) $result['transaction_id'];
+        $payUrl = (string) ($result['redirect_url'] ?? $redirectUrl);
+        Cache::put("service_phonepe_txn:{$sb->id}", [
+            'txn_id' => $txnId,
+            'amount' => $remaining,
+            'redirect_url' => $payUrl,
+        ], now()->addHours(2));
+
+        return response()->json([
+            'success' => true,
+            'transaction_id' => $txnId,
+            'amount' => $remaining,
+            'redirect_url' => $payUrl,
+            'qr_data_uri' => $qrCodeService->generateDataUri($payUrl),
+        ]);
+    }
+
+    private function servicePaymentStatus(ServiceBooking $sb, PhonePeService $phonePeService): JsonResponse
+    {
+        $remainder = max(0.0, (float) $sb->balance_due);
+        $cached = Cache::get("service_phonepe_txn:{$sb->id}");
+        $txnId = is_array($cached) ? (string) ($cached['txn_id'] ?? '') : '';
+        $providerRef = null;
+
+        if ($remainder > 0 && $txnId !== '') {
+            $status = $phonePeService->checkPaymentStatus($txnId);
+            if (($status['success'] ?? false) && ($status['code'] ?? '') === 'PAYMENT_SUCCESS') {
+                $providerRef = (string) ($status['transaction_id'] ?: $txnId);
+                $paidAmount = (float) ($status['amount'] ?? $cached['amount'] ?? $remainder);
+
+                DB::transaction(function () use ($sb, $providerRef, $paidAmount): void {
+                    $locked = ServiceBooking::whereKey($sb->id)->lockForUpdate()->firstOrFail();
+                    if (! ServicePaymentReceipt::where('provider', 'phonepe')->where('payment_id', $providerRef)->exists()) {
+                        ServicePaymentReceipt::create([
+                            'service_booking_id' => $locked->id,
+                            'provider' => 'phonepe',
+                            'payment_id' => $providerRef,
+                            'order_id' => $locked->booking_number,
+                            'amount_paise' => (int) round($paidAmount * 100),
+                        ]);
+                        $newAdv = (float) $locked->advance_paid + $paidAmount;
+                        $newBal = max(0.0, (float) $locked->total_amount - $newAdv);
+                        $locked->update([
+                            'advance_paid' => $newAdv,
+                            'balance_due' => $newBal,
+                            'payment_status' => $newBal <= 0 ? 'paid' : 'partial',
+                            'payment_method' => 'upi',
+                            'status' => $locked->status === 'pending' ? 'confirmed' : $locked->status,
+                        ]);
+                    }
+                    Cache::forget("service_phonepe_txn:{$locked->id}");
+                });
+
+                $sb->refresh();
+                $remainder = max(0.0, (float) $sb->balance_due);
+            }
+        }
+
+        return response()->json([
+            'success' => true,
+            'paid_amount' => (float) $sb->advance_paid,
+            'balance_due' => $remainder,
+            'payment_status' => $remainder <= 0 ? 'paid' : $sb->payment_status,
+            'auto_verified' => $remainder <= 0,
+            'provider_reference' => $providerRef,
+        ]);
+    }
+
+    private function confirmServiceCashBalance(ServiceBooking $sb, User $staff): JsonResponse
+    {
+        $remainder = max(0.0, (float) $sb->balance_due);
+        if ($remainder > 0) {
+            DB::transaction(function () use ($sb, $remainder, $staff): void {
+                $locked = ServiceBooking::whereKey($sb->id)->lockForUpdate()->firstOrFail();
+                ServicePaymentReceipt::create([
+                    'service_booking_id' => $locked->id,
+                    'provider' => 'cash',
+                    'payment_id' => 'CASH-' . $locked->booking_number . '-' . Str::upper(Str::random(4)),
+                    'order_id' => $locked->booking_number,
+                    'amount_paise' => (int) round($remainder * 100),
+                ]);
+                $locked->update([
+                    'advance_paid' => (float) $locked->total_amount,
+                    'balance_due' => 0.0,
+                    'payment_status' => 'paid',
+                    'payment_method' => 'cash',
+                ]);
+                ActivityLog::create([
+                    'user_id' => $staff->id,
+                    'store_id' => $locked->store_id,
+                    'action' => 'service_payment.cash_balance_collected',
+                    'subject_type' => ServiceBooking::class,
+                    'subject_id' => $locked->id,
+                    'new_values' => ['amount' => $remainder, 'collected_by' => $staff->id],
+                ]);
+            });
+            $sb->refresh();
+        }
+
+        return response()->json([
+            'success' => true,
+            'paid_amount' => (float) $sb->advance_paid,
+            'balance_due' => 0.0,
+            'payment_status' => 'paid',
+            'message' => 'Cash payment recorded and balance settled.',
+        ]);
+    }
+
+    private function handoverServiceBooking(ServiceBooking $sb, Request $request): RedirectResponse
+    {
+        if (! in_array($sb->status, ['confirmed', 'pending'], true)) {
+            throw ValidationException::withMessages([
+                'booking' => ["Service booking must be confirmed before starting. Current status: '{$sb->status}'."],
+            ]);
+        }
+
+        $validated = $request->validate([
+            'physical_dl_verified' => ['required', 'accepted'],
+        ]);
+
+        $sb->update(['status' => 'in_progress']);
+        ActivityLog::create([
+            'user_id' => $request->user()->id,
+            'store_id' => $sb->store_id,
+            'action' => 'service_booking.qr_started',
+            'subject_type' => ServiceBooking::class,
+            'subject_id' => $sb->id,
+        ]);
+
+        return back()->with('success', "Service {$sb->booking_number} verified and started!");
+    }
+
+    private function resolveAuthorizedBookingOrService(int|string $idOrRef, ?User $staff): Booking|ServiceBooking
     {
         abort_unless($staff !== null && $staff->isStaffOrAdmin(), 403, 'Staff or admin access required.');
 
+        $ref = trim((string) $idOrRef);
         $booking = Booking::with(['bike.category', 'pickupStore', 'returnStore', 'payments', 'user'])
-            ->where('booking_reference', trim($bookingReference))
-            ->firstOrFail();
+            ->where(function ($q) use ($ref): void {
+                if (is_numeric($ref)) {
+                    $q->where('id', (int) $ref)->orWhere('booking_reference', $ref);
+                } else {
+                    $q->where('booking_reference', $ref);
+                }
+            })
+            ->first();
 
-        if ($staff->role !== UserRole::SUPER_ADMIN) {
-            $storeIds = $staff->accessibleStoreIds();
-            $inBranch = in_array((int) $booking->pickup_store_id, $storeIds, true)
-                || in_array((int) $booking->return_store_id, $storeIds, true);
-            abort_unless($inBranch, 403, 'This booking belongs to another branch.');
+        if ($booking) {
+            if ($staff->role !== UserRole::SUPER_ADMIN) {
+                $storeIds = $staff->accessibleStoreIds();
+                $inBranch = in_array((int) $booking->pickup_store_id, $storeIds, true)
+                    || in_array((int) $booking->return_store_id, $storeIds, true);
+                abort_unless($inBranch, 403, 'This booking belongs to another branch.');
+            }
+
+            return $booking;
         }
 
-        return $booking;
+        $sb = ServiceBooking::with(['serviceItem'])->where('booking_number', $ref)->firstOrFail();
+        if ($staff->role !== UserRole::SUPER_ADMIN) {
+            $storeIds = $staff->accessibleStoreIds();
+            if ($sb->store_id !== null) {
+                abort_unless(in_array((int) $sb->store_id, $storeIds, true), 403, 'This service booking belongs to another branch.');
+            }
+        }
+
+        return $sb;
     }
 
     private function extractReference(string $raw): string

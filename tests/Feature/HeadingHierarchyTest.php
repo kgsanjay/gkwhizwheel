@@ -13,13 +13,13 @@ class HeadingHierarchyTest extends TestCase
         'resources/js/Pages/Services.jsx',
         'resources/js/Pages/Bikes/Index.jsx',
         'resources/js/Pages/Bikes/Show.jsx',
-        'resources/js/Pages/BoatingPage.jsx',
-        'resources/js/Pages/CabsPage.jsx',
-        'resources/js/Pages/GuidePage.jsx',
-        'resources/js/Pages/HomestaysPage.jsx',
-        'resources/js/Pages/ScubaPage.jsx',
-        'resources/js/Pages/ToursPage.jsx',
-        'resources/js/Pages/ServiceDetail.jsx',
+        'resources/js/Pages/BoatingPageDesktop.jsx',
+        'resources/js/Pages/CabsPageDesktop.jsx',
+        'resources/js/Pages/GuidePageDesktop.jsx',
+        'resources/js/Pages/HomestaysPageDesktop.jsx',
+        'resources/js/Pages/ScubaPageDesktop.jsx',
+        'resources/js/Pages/ToursPageDesktop.jsx',
+        'resources/js/Pages/ServiceDetailDesktop.jsx',
     ];
 
     public function test_each_page_has_exactly_one_h1(): void

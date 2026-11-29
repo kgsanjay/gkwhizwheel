@@ -23,7 +23,7 @@ class VoucherService
      */
     public function generateServiceVoucherPdf(ServiceBooking $booking, bool $stream = false): Response
     {
-        $verificationUrl = route('services.booking.confirmation', $booking->booking_number);
+        $verificationUrl = \Illuminate\Support\Facades\URL::signedRoute('staff.scan', ['booking_reference' => $booking->booking_number]);
         $qrDataUri = $this->qrCodeService->generateDataUri($verificationUrl);
 
         $coordinator = (new ServiceBookingConfirmedNotification($booking))->getCoordinatorDetails();
@@ -45,7 +45,7 @@ class VoucherService
      */
     public function renderServiceVoucherHtml(ServiceBooking $booking): View
     {
-        $verificationUrl = route('services.booking.confirmation', $booking->booking_number);
+        $verificationUrl = \Illuminate\Support\Facades\URL::signedRoute('staff.scan', ['booking_reference' => $booking->booking_number]);
         $qrDataUri = $this->qrCodeService->generateDataUri($verificationUrl);
 
         $coordinator = (new ServiceBookingConfirmedNotification($booking))->getCoordinatorDetails();

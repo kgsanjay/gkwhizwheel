@@ -65,7 +65,7 @@ test('Welcome page integrates PageHead with unique title, meta description, cano
 test('Services, ServiceDetail, Bikes/Index, and Bikes/Show pages integrate PageHead with unique metadata and canonical URLs', function (): void {
     $welcomeContent = file_get_contents(resource_path('js/Pages/WelcomeDesktop.jsx'));
     $servicesContent = file_get_contents(resource_path('js/Pages/Services.jsx'));
-    $serviceDetailContent = file_get_contents(resource_path('js/Pages/ServiceDetail.jsx'));
+    $serviceDetailContent = file_get_contents(resource_path('js/Pages/ServiceDetailDesktop.jsx'));
     $bikesIndexContent = file_get_contents(resource_path('js/Pages/Bikes/Index.jsx'));
     $bikesShowContent = file_get_contents(resource_path('js/Pages/Bikes/Show.jsx'));
 
@@ -76,7 +76,7 @@ test('Services, ServiceDetail, Bikes/Index, and Bikes/Show pages integrate PageH
         ->toContain('canonicalUrl="https://whizwheels.in/services"')
         ->toContain('title="Honnavar Travel & Rental Services Hub | GK WhizWheel"');
 
-    // ServiceDetail.jsx
+    // ServiceDetailDesktop.jsx
     expect($serviceDetailContent)
         ->toContain("import PageHead from '../Components/SEO/PageHead'")
         ->toContain('<PageHead')
@@ -109,35 +109,35 @@ test('Services, ServiceDetail, Bikes/Index, and Bikes/Show pages integrate PageH
 
 test('Boating, Guide, Tours, Homestays, Cabs, and Scuba pages integrate PageHead with tailored search-intent titles, descriptions, canonical URLs, and schema', function (): void {
     $pages = [
-        'BoatingPage.jsx' => [
+        'BoatingPageDesktop.jsx' => [
             'canonical' => 'https://whizwheels.in/services/boating',
             'title' => 'Sharavathi Backwater Boating & Mangrove Cruises in Honnavar | GK WhizWheel',
             'schemaType' => "'@type': 'TouristTrip'",
             'lowPrice' => "lowPrice: '600'",
             'highPrice' => "highPrice: '4000'",
         ],
-        'GuidePage.jsx' => [
+        'GuidePageDesktop.jsx' => [
             'canonical' => 'https://whizwheels.in/services/guide',
             'title' => 'Certified Local Tour Guides in Honnavar & Coastal Trails | GK WhizWheel',
             'schemaType' => "'@type': 'Product'",
             'lowPrice' => "lowPrice: '800'",
             'highPrice' => "highPrice: '2500'",
         ],
-        'ToursPage.jsx' => [
+        'ToursPageDesktop.jsx' => [
             'canonical' => 'https://whizwheels.in/services/tours',
             'title' => 'Coastal Karnataka Tour Packages & Custom Trips from Honnavar | GK WhizWheel',
             'schemaType' => "'@type': 'TouristTrip'",
             'lowPrice' => "lowPrice: '2499'",
             'highPrice' => "highPrice: '15000'",
         ],
-        'HomestaysPage.jsx' => [
+        'HomestaysPageDesktop.jsx' => [
             'canonical' => 'https://whizwheels.in/services/homestays',
             'title' => 'Riverside & Beach Homestays in Honnavar | Rooms & Cottages – GK WhizWheel',
             'schemaType' => "'@type': 'Product'",
             'lowPrice' => "lowPrice: '1200'",
             'highPrice' => "highPrice: '6500'",
         ],
-        'CabsPage.jsx' => [
+        'CabsPageDesktop.jsx' => [
             'canonical' => 'https://whizwheels.in/services/cabs',
             'title' => 'Honnavar Taxi Service & AC Cab Rentals | Station Pickup – GK WhizWheel',
             'schemaType' => "'@type': 'Product'",
@@ -145,7 +145,7 @@ test('Boating, Guide, Tours, Homestays, Cabs, and Scuba pages integrate PageHead
             'lowPrice' => null,
             'highPrice' => null,
         ],
-        'ScubaPage.jsx' => [
+        'ScubaPageDesktop.jsx' => [
             'canonical' => 'https://whizwheels.in/services/scuba',
             'title' => 'Netrani Island Scuba Diving from Honnavar | PADI Certified – GK WhizWheel',
             'schemaType' => "'@type': 'TouristTrip'",
@@ -171,7 +171,7 @@ test('Boating, Guide, Tours, Homestays, Cabs, and Scuba pages integrate PageHead
             ->toContain($expected['schemaType'])
             ->toContain('structuredData=');
 
-        if ($filename === 'CabsPage.jsx') {
+        if ($filename === 'CabsPageDesktop.jsx') {
             expect($content)->not->toContain('lowPrice:')
                 ->not->toContain('highPrice:')
                 ->toContain('Fare on request');
@@ -286,27 +286,27 @@ test('FAQ sections on Welcome, Services, HowItWorks, and individual service page
             'sampleQuestion' => 'Can I pick up in Honnavar and return at Murudeshwar (or vice versa)?',
             'sampleAnswer' => 'One-way store rentals are fully supported between our two Honnavar hubs',
         ],
-        'BoatingPage.jsx' => [
+        'BoatingPageDesktop.jsx' => [
             'sampleQuestion' => 'What is the best time for pre-wedding and photography shoots on the boat?',
             'sampleAnswer' => 'The golden hour sunset slot (4:15 PM – 6:30 PM) is our most sought-after window',
         ],
-        'CabsPage.jsx' => [
+        'CabsPageDesktop.jsx' => [
             'sampleQuestion' => 'How does the Honnavar Railway Station cab pickup work?',
             'sampleAnswer' => 'We have a dedicated dispatch hub at Honnavar Railway Station (Platform 1 exit)',
         ],
-        'ScubaPage.jsx' => [
+        'ScubaPageDesktop.jsx' => [
             'sampleQuestion' => 'Do I need to know swimming to do scuba diving at Netrani Island?',
             'sampleAnswer' => 'No, swimming is NOT required! Over 80% of our discovery divers are complete non-swimmers',
         ],
-        'HomestaysPage.jsx' => [
+        'HomestaysPageDesktop.jsx' => [
             'sampleQuestion' => 'What are the check-in and check-out timings?',
             'sampleAnswer' => 'Standard check-in is 12:00 PM and check-out is 11:00 AM',
         ],
-        'GuidePage.jsx' => [
+        'GuidePageDesktop.jsx' => [
             'sampleQuestion' => 'What languages do your local guides speak?',
             'sampleAnswer' => 'All our guides are fluent in Kannada and English',
         ],
-        'ToursPage.jsx' => [
+        'ToursPageDesktop.jsx' => [
             'sampleQuestion' => 'What happens if it rains during a waterfall or beach tour?',
             'sampleAnswer' => 'Coastal Karnataka and the Western Ghats are breathtaking in green monsoon and post-monsoon months',
         ],
@@ -314,7 +314,7 @@ test('FAQ sections on Welcome, Services, HowItWorks, and individual service page
             'sampleQuestion' => 'What is the average honnavar bike rental price?',
             'sampleAnswer' => 'Rates are calculated from the bike, selected dates',
         ],
-        'ServiceDetail.jsx' => [
+        'ServiceDetailDesktop.jsx' => [
             'sampleQuestion' => null, // Dynamic FAQs per service
             'sampleAnswer' => null,
         ],

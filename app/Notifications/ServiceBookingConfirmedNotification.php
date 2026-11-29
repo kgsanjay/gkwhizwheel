@@ -91,7 +91,7 @@ class ServiceBookingConfirmedNotification extends Notification
         $customerName = $notifiable->name ?? $this->serviceBooking->customer_name ?? 'Valued Customer';
         $startDate = $this->serviceBooking->start_datetime ? Carbon::parse($this->serviceBooking->start_datetime)->toFormattedDateString() : '';
 
-        $qrPng = app(\App\Services\QrCodeService::class)->generatePng($voucherUrl);
+        $qrPng = app(\App\Services\QrCodeService::class)->generatePng(\Illuminate\Support\Facades\URL::signedRoute('staff.scan', ['booking_reference' => $this->serviceBooking->booking_number]));
 
         $mail = (new MailMessage())
             ->subject("Service Booking Confirmed - {$this->serviceBooking->booking_number}")

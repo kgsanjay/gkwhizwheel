@@ -61,6 +61,8 @@ class CustomerServiceBookingController extends Controller
             'drop_location' => ['nullable', 'string', 'max:255'],
             'payment_method' => ['required', 'string', 'in:pay_on_arrival,upi,online,cash'],
             'customer_notes' => ['nullable', 'string', 'max:2000'],
+            'gstin' => ['nullable', 'string', 'max:20'],
+            'company_name' => ['nullable', 'string', 'max:150'],
         ]);
 
         $item = ServiceItem::where('service_type', $validated['service_type'])
@@ -88,8 +90,13 @@ class CustomerServiceBookingController extends Controller
         $paymentStatus = 'pending';
         $balanceDue = max(0, $totalAmount - $advancePaid);
 
-        // Append surge breakdown notes transparently if dynamic rate applied
+        // Append surge breakdown or optional Business GSTIN notes transparently
         $customerNotes = $validated['customer_notes'] ?? '';
+        if (! empty($validated['gstin'])) {
+            $gstLabel = 'Business GSTIN: ' . strtoupper(trim((string) $validated['gstin']))
+                . (! empty($validated['company_name']) ? ' (' . trim((string) $validated['company_name']) . ')' : '');
+            $customerNotes = $customerNotes ? "{$customerNotes}\n{$gstLabel}" : $gstLabel;
+        }
         if ($quote && ! empty($quote['applied_rules'])) {
             $surgeLabels = array_map(fn ($r) => "{$r['rule_name']} (+₹{$r['total_adjustment']})", $quote['applied_rules']);
             $surgeNote = 'Applied Surge/Special Rate: ' . implode(', ', $surgeLabels);
@@ -257,7 +264,7 @@ class CustomerServiceBookingController extends Controller
         $this->authorizeBookingAccess($request->user(), $booking);
 
         $coordinator = (new ServiceBookingConfirmedNotification($booking))->getCoordinatorDetails();
-        $qrDataUri = app(\App\Services\QrCodeService::class)->generateDataUri(route('services.booking.confirmation', $booking->booking_number));
+        $qrDataUri = app(\App\Services\QrCodeService::class)->generateDataUri(\Illuminate\Support\Facades\URL::signedRoute('staff.scan', ['booking_reference' => $booking->booking_number]));
 
         return Inertia::render('ServiceBookingConfirmation', [
             'booking' => $booking,
@@ -560,7 +567,7 @@ class CustomerServiceBookingController extends Controller
 
         $this->authorizeBookingAccess($request->user(), $booking);
 
-        $verificationUrl = route('services.booking.confirmation', $booking->booking_number);
+        $verificationUrl = \Illuminate\Support\Facades\URL::signedRoute('staff.scan', ['booking_reference' => $booking->booking_number]);
         $png = $qrCodeService->generatePng($verificationUrl);
 
         return response($png, 200, [
