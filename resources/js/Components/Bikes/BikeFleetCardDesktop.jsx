@@ -17,6 +17,9 @@ export default function BikeFleetCardDesktop({
     dailyRateOverride = null,
     isWeekendApplied = false,
     isDark = false,
+    selectedQty = 0,
+    onIncrement = null,
+    onDecrement = null,
 }) {
     const availableCount = Number(bike.available_count ?? bike.available_now ?? 0);
     const isAvailable = availableCount > 0;
@@ -189,16 +192,73 @@ export default function BikeFleetCardDesktop({
                         )}
                     </div>
 
-                    <Link
-                        href={detailUrl}
-                        className={`mt-3 w-full h-11 rounded-xl font-bold text-sm flex items-center justify-center no-underline shadow-xs transition ${
-                            isDark
-                                ? 'bg-sky-400 hover:bg-sky-300 text-slate-950'
-                                : 'bg-teal-800 hover:bg-teal-900 text-white'
-                        }`}
-                    >
-                        Book Now →
-                    </Link>
+                    <div className="mt-3 flex items-center gap-2">
+                        <Link
+                            href={detailUrl}
+                            className={`flex-1 h-11 rounded-xl font-bold text-sm flex items-center justify-center no-underline shadow-xs transition ${
+                                isDark
+                                    ? 'bg-sky-400 hover:bg-sky-300 text-slate-950'
+                                    : 'bg-teal-800 hover:bg-teal-900 text-white'
+                            }`}
+                        >
+                            Book Now →
+                        </Link>
+
+                        {isAvailable && onIncrement && onDecrement && (
+                            selectedQty > 0 ? (
+                                <div
+                                    className={`h-11 px-1.5 rounded-xl border flex items-center gap-1.5 shrink-0 ${
+                                        isDark
+                                            ? 'bg-slate-800/90 border-sky-400/50 text-slate-50'
+                                            : 'bg-teal-50/70 border-teal-700/30 text-slate-900'
+                                    }`}
+                                >
+                                    <button
+                                        type="button"
+                                        aria-label={`Remove one ${bike.name}`}
+                                        onClick={() => onDecrement(bike)}
+                                        className={`w-7 h-7 rounded-lg font-extrabold text-sm flex items-center justify-center border-0 cursor-pointer transition ${
+                                            isDark
+                                                ? 'bg-slate-700 hover:bg-slate-600 text-white'
+                                                : 'bg-white hover:bg-slate-100 text-slate-800 shadow-xs'
+                                        }`}
+                                    >
+                                        −
+                                    </button>
+                                    <span className="min-w-[18px] text-center text-xs font-extrabold tabular-nums">
+                                        {selectedQty}
+                                    </span>
+                                    <button
+                                        type="button"
+                                        aria-label={`Add one ${bike.name}`}
+                                        disabled={selectedQty >= availableCount}
+                                        onClick={() => onIncrement(bike)}
+                                        className={`w-7 h-7 rounded-lg font-extrabold text-sm flex items-center justify-center border-0 transition ${
+                                            selectedQty >= availableCount
+                                                ? 'opacity-40 cursor-not-allowed bg-slate-200 text-slate-500'
+                                                : isDark
+                                                    ? 'bg-sky-400 hover:bg-sky-300 text-slate-950 cursor-pointer'
+                                                    : 'bg-teal-800 hover:bg-teal-900 text-white cursor-pointer'
+                                        }`}
+                                    >
+                                        +
+                                    </button>
+                                </div>
+                            ) : (
+                                <button
+                                    type="button"
+                                    onClick={() => onIncrement(bike)}
+                                    className={`h-11 px-3 rounded-xl font-bold text-xs border cursor-pointer shrink-0 transition ${
+                                        isDark
+                                            ? 'bg-transparent border-white/15 text-slate-200 hover:border-sky-400 hover:text-sky-300'
+                                            : 'bg-white border-slate-200 text-slate-700 hover:border-teal-700 hover:text-teal-800'
+                                    }`}
+                                >
+                                    + Add
+                                </button>
+                            )
+                        )}
+                    </div>
                 </div>
             </div>
         </div>

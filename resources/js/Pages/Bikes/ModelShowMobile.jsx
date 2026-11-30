@@ -366,10 +366,11 @@ export default function ModelShow({ model, stores = [], initialFilters = {}, ini
         model.description ||
         `Rent a ${model.brand} ${model.name} in ${branchCity} with zero security deposit and 2 complimentary helmets.`;
 
+    const [quantity, setQuantity] = useState(1);
+
     const beginBooking = () => {
         if (!datesValid || !availability?.is_available) return;
         const checkoutParams = {
-            bike_model_id: model.id,
             pickup_store_id: pickupId,
             return_store_id: returnId,
             start_date: startDate,
@@ -377,6 +378,11 @@ export default function ModelShow({ model, stores = [], initialFilters = {}, ini
             pickup_time: pickupTime,
             return_time: returnTime,
         };
+        if (quantity > 1) {
+            checkoutParams[`items[${model.id}]`] = quantity;
+        } else {
+            checkoutParams.bike_model_id = model.id;
+        }
         if (pickupPointId) checkoutParams.pickup_point_id = pickupPointId;
         if (returnPointId) checkoutParams.return_point_id = returnPointId;
 
@@ -655,15 +661,40 @@ export default function ModelShow({ model, stores = [], initialFilters = {}, ini
                         </span>
                     </div>
 
-                    {/* Inline Book CTA inside Mobile Trip Form */}
-                    <button
-                        type="button"
-                        disabled={!datesValid || isLoading || !availability?.is_available || isError}
-                        onClick={beginBooking}
-                        className="w-full h-11 px-5 rounded-xl font-bold text-sm bg-amber-500 hover:bg-amber-600 disabled:opacity-50 text-slate-950 shadow-sm"
-                    >
-                        {isLoading ? 'Checking availability…' : `Book Now · ₹${Number(estimatedRental ?? activeDailyRate ?? 0).toLocaleString('en-IN')} →`}
-                    </button>
+                    {/* Inline Quantity Stepper + Book CTA inside Mobile Trip Form */}
+                    <div className="flex items-center gap-2">
+                        <div className="h-11 px-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 flex items-center gap-1.5 shrink-0">
+                            <button
+                                type="button"
+                                aria-label="Decrease bike quantity"
+                                disabled={quantity <= 1}
+                                onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                                className="w-7 h-7 rounded-lg font-extrabold text-sm bg-white dark:bg-slate-700 text-slate-900 dark:text-white disabled:opacity-40 border-0 cursor-pointer"
+                            >
+                                −
+                            </button>
+                            <span className="min-w-[20px] text-center text-xs font-extrabold tabular-nums">
+                                {quantity}
+                            </span>
+                            <button
+                                type="button"
+                                aria-label="Increase bike quantity"
+                                disabled={quantity >= Math.max(1, Number(liveUnitsBadge) || 1)}
+                                onClick={() => setQuantity((q) => Math.min(Math.max(1, Number(liveUnitsBadge) || 1), q + 1))}
+                                className="w-7 h-7 rounded-lg font-extrabold text-sm bg-amber-500 text-slate-950 disabled:opacity-40 border-0 cursor-pointer"
+                            >
+                                +
+                            </button>
+                        </div>
+                        <button
+                            type="button"
+                            disabled={!datesValid || isLoading || !availability?.is_available || isError}
+                            onClick={beginBooking}
+                            className="flex-1 h-11 px-4 rounded-xl font-bold text-sm bg-amber-500 hover:bg-amber-600 disabled:opacity-50 text-slate-950 shadow-sm"
+                        >
+                            {isLoading ? 'Checking…' : `Book ${quantity > 1 ? `${quantity} Bikes · ` : ''}₹${Number((estimatedRental ?? activeDailyRate ?? 0) * quantity).toLocaleString('en-IN')} →`}
+                        </button>
+                    </div>
                 </div>
             </Box>
 
@@ -1184,6 +1215,40 @@ export default function ModelShow({ model, stores = [], initialFilters = {}, ini
                                         {availabilityText}
                                     </Alert>
 
+                                    <div className="flex items-center justify-between gap-3 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70">
+                                        <div>
+                                            <div className="text-xs font-extrabold text-slate-900 dark:text-slate-100">
+                                                Number of Bikes
+                                            </div>
+                                            <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                                                Max {Math.max(1, Number(liveUnitsBadge) || 1)} available for these dates
+                                            </div>
+                                        </div>
+                                        <div className="flex items-center gap-2">
+                                            <button
+                                                type="button"
+                                                aria-label="Decrease bike quantity"
+                                                disabled={quantity <= 1}
+                                                onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                                                className="w-8 h-8 rounded-lg font-extrabold text-sm bg-white dark:bg-slate-700 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-600 disabled:opacity-40 cursor-pointer"
+                                            >
+                                                −
+                                            </button>
+                                            <span className="min-w-[24px] text-center text-sm font-black tabular-nums">
+                                                {quantity}
+                                            </span>
+                                            <button
+                                                type="button"
+                                                aria-label="Increase bike quantity"
+                                                disabled={quantity >= Math.max(1, Number(liveUnitsBadge) || 1)}
+                                                onClick={() => setQuantity((q) => Math.min(Math.max(1, Number(liveUnitsBadge) || 1), q + 1))}
+                                                className="w-8 h-8 rounded-lg font-extrabold text-sm bg-amber-500 text-slate-950 border-0 disabled:opacity-40 cursor-pointer"
+                                            >
+                                                +
+                                            </button>
+                                        </div>
+                                    </div>
+
                                     <Button
                                         variant="contained"
                                         size="large"
@@ -1206,7 +1271,9 @@ export default function ModelShow({ model, stores = [], initialFilters = {}, ini
                                             },
                                         }}
                                     >
-                                        Continue to Secure Checkout
+                                        {quantity > 1
+                                            ? `Book ${quantity} Bikes · ₹${Number((estimatedRental ?? activeDailyRate ?? 0) * quantity).toLocaleString('en-IN')}`
+                                            : 'Continue to Secure Checkout'}
                                     </Button>
                                 </Stack>
                             </CardContent>

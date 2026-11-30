@@ -81,6 +81,10 @@ function TaxBreakupRows({ quote, isDark }) {
 export default function BikeCheckout({
     bike = {},
     bikeModelId = null,
+    groupItems = [],
+    isGroupBooking = false,
+    totalSelectedBikes = 1,
+    advancePerBike = 100,
     pickupStore = {},
     returnStore = {},
     startDate,
@@ -362,12 +366,15 @@ export default function BikeCheckout({
                                     }}
                                 >
                                     <CheckoutModal
-                                        key={`${bikeModelId || bike.id}-${pickupStore.id}-${returnStore.id}-${startDate}-${endDate}`}
+                                        key={`${bikeModelId || bike.id}-${totalSelectedBikes}-${pickupStore.id}-${returnStore.id}-${startDate}-${endDate}`}
                                         presentation="page"
                                         open
                                         onClose={() => {}}
                                         bike={bike}
                                         bikeModelId={bikeModelId}
+                                        groupItems={groupItems}
+                                        totalSelectedBikes={totalSelectedBikes}
+                                        advancePerBike={advancePerBike}
                                         startDate={startDate}
                                         endDate={endDate}
                                         pickupStore={pickupStore}
@@ -426,11 +433,30 @@ export default function BikeCheckout({
 
                                 <Box sx={{ p: 3 }}>
                                     <Typography variant="caption" sx={{ textTransform: 'uppercase', fontWeight: 850, color: isDark ? '#94A3B8' : '#64748B' }}>
-                                        {bike.brand || 'GK Fleet'} · {bike.category_name || 'Scooter'}
+                                        {isGroupBooking
+                                            ? `Group Booking · ${totalSelectedBikes} ${totalSelectedBikes === 1 ? 'Bike' : 'Bikes'}`
+                                            : `${bike.brand || 'GK Fleet'} · ${bike.category_name || 'Scooter'}`}
                                     </Typography>
-                                    <Typography variant="h6" sx={{ fontWeight: 900, color: isDark ? '#F8FAFC' : '#0F172A', mb: 2 }}>
-                                        {bike.model_name || bike.name}
+                                    <Typography variant="h6" sx={{ fontWeight: 900, color: isDark ? '#F8FAFC' : '#0F172A', mb: isGroupBooking ? 1.5 : 2 }}>
+                                        {isGroupBooking
+                                            ? groupItems.map((i) => `${i.quantity}× ${i.name}`).join(', ')
+                                            : (bike.model_name || bike.name)}
                                     </Typography>
+
+                                    {isGroupBooking && groupItems.length > 0 && (
+                                        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.75, mb: 2, p: 1.5, borderRadius: 2, bgcolor: isDark ? 'rgba(255,255,255,0.04)' : '#F8FAFC', border: 1, borderColor: isDark ? 'rgba(255,255,255,0.08)' : '#E2E8F0' }}>
+                                            {groupItems.map((item) => (
+                                                <Box key={item.bike_model_id} sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.82rem' }}>
+                                                    <span style={{ fontWeight: 700, color: isDark ? '#E2E8F0' : '#0F172A' }}>
+                                                        {item.quantity}× {item.brand} {item.name}
+                                                    </span>
+                                                    <span style={{ fontWeight: 800, color: isDark ? '#38BDF8' : '#0F766E' }}>
+                                                        ₹{Math.round(item.subtotal || 0).toLocaleString('en-IN')}
+                                                    </span>
+                                                </Box>
+                                            ))}
+                                        </Box>
+                                    )}
 
                                     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, mb: 2.5 }}>
                                         <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.2 }}>

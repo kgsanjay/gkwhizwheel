@@ -33,6 +33,9 @@ import LocalGasStationIcon from '@mui/icons-material/LocalGasStation';
 import SpeedIcon from '@mui/icons-material/Speed';
 import ElectricBoltIcon from '@mui/icons-material/ElectricBolt';
 import BikeFleetCardDesktop from '../Bikes/BikeFleetCardDesktop';
+import GroupSelectionBar from '../Bikes/GroupSelectionBar';
+import { useBikeGroupSelection } from '../../utils/useBikeGroupSelection';
+import { getIstDate } from '../../utils/istDate';
 
 import { useColorMode } from '../../theme/ColorModeContext';
 import { getServicePlaceholder } from '../../utils/placeholder';
@@ -82,6 +85,32 @@ export default function BranchDynamicSections({
         const targetSlug = activeServiceObj.slug === 'rooms' ? 'homestays' : (activeServiceObj.slug === 'guides' ? 'guide' : activeServiceObj.slug);
         return featuredOtherServices.filter((item) => item.service_slug === targetSlug);
     }, [isBikeTab, activeServiceObj.slug, featuredOtherServices]);
+
+    const effectiveStartDate = startDate || getIstDate(0);
+    const effectiveEndDate = endDate || getIstDate(1);
+    const tripDays = useMemo(() => {
+        const s = new Date(`${effectiveStartDate}T00:00:00`);
+        const e = new Date(`${effectiveEndDate}T00:00:00`);
+        const diff = Math.round((e - s) / 86400000);
+        return diff > 0 ? diff : 1;
+    }, [effectiveStartDate, effectiveEndDate]);
+
+    const {
+        quantities,
+        selectedEntries,
+        totalSelectedBikes,
+        totalEstimatedAmount,
+        increment,
+        decrement,
+        clear,
+        buildGroupCheckoutUrl,
+    } = useBikeGroupSelection({
+        bikes: featuredBikes,
+        branchKey: String(activeBranch?.id || branchSlug),
+        startDate: effectiveStartDate,
+        endDate: effectiveEndDate,
+        days: tripDays,
+    });
 
     const buildBikeUrl = (bike) => {
         const params = new URLSearchParams({
@@ -210,6 +239,9 @@ export default function BranchDynamicSections({
                                         detailUrl={buildBikeUrl(bike)}
                                         branchLabel={branchLabel}
                                         isDark={isDark}
+                                        selectedQty={quantities[bike.id] || 0}
+                                        onIncrement={increment}
+                                        onDecrement={decrement}
                                     />
                                 </Grid>
                             ))}
@@ -571,6 +603,23 @@ export default function BranchDynamicSections({
                     </Grid>
                 </Box>
             </Box>
+
+            <GroupSelectionBar
+                selectedEntries={selectedEntries}
+                totalSelectedBikes={totalSelectedBikes}
+                totalAmount={totalEstimatedAmount}
+                checkoutUrl={buildGroupCheckoutUrl({
+                    pickupStoreId: activeBranch?.id || '',
+                    returnStoreId: activeBranch?.id || '',
+                    startDate: effectiveStartDate,
+                    endDate: effectiveEndDate,
+                    pickupTime,
+                    returnTime,
+                    pickupPointId,
+                })}
+                onClear={clear}
+                isDark={isDark}
+            />
         </>
     );
 }

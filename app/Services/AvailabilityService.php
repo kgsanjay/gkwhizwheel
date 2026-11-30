@@ -45,7 +45,10 @@ class AvailabilityService
         $start = Carbon::parse($startDate)->startOfDay()->toDateTimeString();
         $end = Carbon::parse($endDate)->endOfDay()->toDateTimeString();
 
-        $query = Booking::where('bike_id', $bikeModel->id)
+        $query = Booking::where(function ($q) use ($bikeModel): void {
+                $q->where('bike_id', $bikeModel->id)
+                    ->orWhereHas('items', fn ($iq) => $iq->where('bike_id', $bikeModel->id));
+            })
             ->where(function ($query): void {
                 $query->whereIn('status', [
                     BookingStatus::CONFIRMED->value,
@@ -222,7 +225,10 @@ class AvailabilityService
             $selectedPoints = app(BookingPickupPoints::class)->resolve($params);
 
             // 2. Check overlapping bookings in held/confirmed/handed_over
-            $hasConflict = Booking::where('bike_id', $bike->id)
+            $hasConflict = Booking::where(function ($q) use ($bike): void {
+                    $q->where('bike_id', $bike->id)
+                        ->orWhereHas('items', fn ($iq) => $iq->where('bike_id', $bike->id));
+                })
                 ->where(function ($query): void {
                     $query->whereIn('status', [
                         BookingStatus::CONFIRMED->value,
@@ -471,6 +477,285 @@ class AvailabilityService
             throw new BikeNotAvailableException(
                 'No vehicles of this model are available for the selected route and dates.'
             );
+        });
+    }
+
+    /**
+     * Atomically allocate and hold multiple bike units (same or mixed models)
+     * under a single parent booking reference.
+     *
+     * @param  array<string, mixed>  $params
+     */
+    public function holdGroupBooking(array $params): Booking
+    {
+        return DB::transaction(function () use ($params): Booking {
+            $rawItems = $params['items'] ?? [];
+            $mergedQuantities = [];
+            foreach ($rawItems as $entry) {
+                $mId = (int) ($entry['bike_model_id'] ?? 0);
+                $qty = (int) ($entry['quantity'] ?? 0);
+                if ($mId > 0 && $qty > 0) {
+                    $mergedQuantities[$mId] = ($mergedQuantities[$mId] ?? 0) + $qty;
+                }
+            }
+
+            if ($mergedQuantities === []) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'items' => 'Select at least one bike to book.',
+                ]);
+            }
+
+            $totalRequested = array_sum($mergedQuantities);
+            if ($totalRequested > 20) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'items' => 'A single group booking can include at most 20 bikes.',
+                ]);
+            }
+
+            ksort($mergedQuantities);
+            $key = (string) $params['idempotency_key'];
+            $userId = (int) $params['user_id'];
+            $pickupId = (int) $params['pickup_store_id'];
+            $returnId = (int) $params['return_store_id'];
+            $start = Carbon::parse($params['start_date'])->startOfDay()->toDateString();
+            $end = Carbon::parse($params['end_date'])->startOfDay()->toDateString();
+
+            $existing = Booking::query()->where('idempotency_key', $key)->first();
+            if ($existing !== null) {
+                $matches = (int) $existing->user_id === $userId
+                    && (int) $existing->pickup_store_id === $pickupId
+                    && (int) $existing->return_store_id === $returnId
+                    && app(BookingPickupPoints::class)->sameAsBooking($existing, $params)
+                    && $existing->start_date->toDateString() === $start
+                    && $existing->end_date->toDateString() === $end
+                    && $existing->channel === BookingChannel::ONLINE;
+                if (! $matches) {
+                    throw \Illuminate\Validation\ValidationException::withMessages([
+                        'idempotency_key' => 'This request key was already used for a different booking.',
+                    ]);
+                }
+
+                return $existing;
+            }
+
+            $pickupStore = Store::findOrFail($pickupId);
+            $returnStore = Store::findOrFail($returnId);
+            if ($pickupStore->status !== StoreStatus::ACTIVE || $returnStore->status !== StoreStatus::ACTIVE) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'return_store_id' => 'Pickup and return branches must both be active.',
+                ]);
+            }
+
+            $selectedPoints = app(BookingPickupPoints::class)->resolve($params);
+            $locationCharges = app(BookingLocationFees::class)->forSelection($selectedPoints);
+            $couponCode = $params['coupon_code'] ?? null;
+            $addons = $params['addons'] ?? [];
+
+            $allocatedUnits = [];
+            $groupSummary = [];
+
+            foreach ($mergedQuantities as $modelId => $qty) {
+                $model = BikeModel::whereKey($modelId)->lockForUpdate()->firstOrFail();
+                if (! $model->is_active) {
+                    throw new BikeNotAvailableException("{$model->brand} {$model->name} is not currently active.");
+                }
+
+                $candidates = Bike::query()
+                    ->where('bike_model_id', $modelId)
+                    ->where('status', BikeStatus::AVAILABLE)
+                    ->orderByRaw('CASE WHEN current_store_id = ? THEN 0 ELSE 1 END', [$pickupId])
+                    ->orderBy('id')
+                    ->get();
+
+                $pickedForModel = [];
+                foreach ($candidates as $candidate) {
+                    if (count($pickedForModel) >= $qty) {
+                        break;
+                    }
+                    $lockedBike = Bike::whereKey($candidate->id)->lockForUpdate()->first();
+                    if (! $lockedBike || $lockedBike->status !== BikeStatus::AVAILABLE) {
+                        continue;
+                    }
+                    if (! $this->checkAvailability($lockedBike, $start, $end, null, $pickupId, $returnId)) {
+                        continue;
+                    }
+                    $pickedForModel[] = $lockedBike;
+                }
+
+                if (count($pickedForModel) < $qty) {
+                    $avail = count($pickedForModel);
+                    throw new BikeNotAvailableException(
+                        "Only {$avail} unit(s) of {$model->brand} {$model->name} are available for the selected branch and dates."
+                    );
+                }
+
+                $modelTotal = 0.0;
+                foreach ($pickedForModel as $idx => $bike) {
+                    // Apply addons/coupon on the first unit of the group only so they aren't multiplied N times unless desired.
+                    $isFirstOverall = count($allocatedUnits) === 0;
+                    $unitQuote = $this->pricingService->calculateQuote(
+                        bike: $bike,
+                        startDate: $start,
+                        endDate: $end,
+                        pickupStore: $pickupId,
+                        returnStore: $returnId,
+                        couponCode: $isFirstOverall ? $couponCode : null,
+                        addons: $isFirstOverall ? $addons : [],
+                        userId: $userId,
+                        pickupTime: $params['pickup_time'] ?? null,
+                        returnTime: $params['return_time'] ?? null,
+                    );
+
+                    if ($locationCharges['location_fee_amount'] > 0) {
+                        $unitQuote['total_amount'] = round((float) $unitQuote['total_amount'] + (float) $locationCharges['location_fee_amount'], 2);
+                        $unitQuote['price_breakdown_json'] = [
+                            ...$unitQuote['price_breakdown_json'],
+                            ...$locationCharges,
+                            'total_amount' => $unitQuote['total_amount'],
+                        ];
+                    } else {
+                        $unitQuote['price_breakdown_json'] = [
+                            ...$unitQuote['price_breakdown_json'],
+                            ...$locationCharges,
+                        ];
+                    }
+
+                    $unitQuote = BikeBookingPayments::waiveDeposit($unitQuote);
+                    $modelTotal = round($modelTotal + (float) $unitQuote['total_amount'], 2);
+
+                    $allocatedUnits[] = [
+                        'bike' => $bike,
+                        'model' => $model,
+                        'quote' => $unitQuote,
+                    ];
+                }
+
+                $groupSummary[] = [
+                    'bike_model_id' => $model->id,
+                    'brand' => $model->brand,
+                    'name' => $model->name,
+                    'quantity' => $qty,
+                    'subtotal' => $modelTotal,
+                ];
+            }
+
+            $baseAmount = round(array_sum(array_map(fn ($u) => (float) $u['quote']['base_amount'], $allocatedUnits)), 2);
+            $adjAmount = round(array_sum(array_map(fn ($u) => (float) $u['quote']['pricing_adjustments_amount'], $allocatedUnits)), 2);
+            $oneWayAmount = round(array_sum(array_map(fn ($u) => (float) $u['quote']['one_way_fee_amount'], $allocatedUnits)), 2);
+            $addonAmount = round(array_sum(array_map(fn ($u) => (float) $u['quote']['addon_amount'], $allocatedUnits)), 2);
+            $discountAmount = round(array_sum(array_map(fn ($u) => (float) $u['quote']['discount_amount'], $allocatedUnits)), 2);
+            $grossTotal = round(array_sum(array_map(fn ($u) => (float) $u['quote']['total_amount'], $allocatedUnits)), 2);
+
+            $primaryQuote = $allocatedUnits[0]['quote'];
+            $gst = app(BikeGstQuote::class)->calculate(
+                $grossTotal,
+                $primaryQuote['gst_rate'] ?? null,
+                $primaryQuote['sac_code'] ?? null
+            );
+
+            $lockedCoupon = null;
+            if (! empty($couponCode) && $discountAmount > 0) {
+                $lockedCoupon = \App\Models\Coupon::where('code', strtoupper(trim((string) $couponCode)))
+                    ->lockForUpdate()
+                    ->first();
+                if ($lockedCoupon !== null) {
+                    if ($lockedCoupon->max_uses_total !== null && $lockedCoupon->usages()->count() >= $lockedCoupon->max_uses_total) {
+                        throw \Illuminate\Validation\ValidationException::withMessages([
+                            'coupon_code' => 'This coupon has reached its maximum usage limit.',
+                        ]);
+                    }
+                    if ($lockedCoupon->max_uses_per_user !== null && $lockedCoupon->usages()->where('user_id', $userId)->count() >= $lockedCoupon->max_uses_per_user) {
+                        throw \Illuminate\Validation\ValidationException::withMessages([
+                            'coupon_code' => 'You have already reached the usage limit for this coupon.',
+                        ]);
+                    }
+                }
+            }
+
+            $combinedBreakdown = [
+                ...$primaryQuote['price_breakdown_json'],
+                'is_group_booking' => true,
+                'unit_count' => count($allocatedUnits),
+                'group_items' => $groupSummary,
+                'base_amount' => $baseAmount,
+                'pricing_adjustments_amount' => $adjAmount,
+                'one_way_fee_amount' => $oneWayAmount,
+                'addon_amount' => $addonAmount,
+                'discount_amount' => $discountAmount,
+                'deposit_amount' => 0.0,
+                'deposit_waived' => true,
+                'bike_gst' => $gst,
+                'gst_rate' => $gst['gst_rate_percent'] ?? $primaryQuote['gst_rate'] ?? 18.0,
+                'sac_code' => $gst['sac_code'],
+                'taxable_amount' => $gst['taxable_amount'],
+                'cgst_amount' => $gst['cgst_amount'],
+                'sgst_amount' => $gst['sgst_amount'],
+                'tax_amount' => $gst['gst_amount'],
+                'is_tax_inclusive' => $gst['is_tax_inclusive'],
+                'total_amount' => $gst['total_after_gst'],
+            ];
+
+            $booking = Booking::create([
+                'booking_reference' => $this->generateBookingReference(),
+                'bike_id' => $allocatedUnits[0]['bike']->id,
+                'bike_model_id' => $allocatedUnits[0]['model']->id,
+                'user_id' => $userId,
+                'pickup_store_id' => $pickupId,
+                'return_store_id' => $returnId,
+                ...$selectedPoints,
+                'channel' => BookingChannel::ONLINE,
+                'status' => BookingStatus::HELD,
+                'start_date' => $start,
+                'end_date' => $end,
+                'base_amount' => $baseAmount,
+                'pricing_adjustments_amount' => $adjAmount,
+                'one_way_fee_amount' => $oneWayAmount,
+                'addon_amount' => $addonAmount,
+                'discount_amount' => $discountAmount,
+                'deposit_amount' => 0.0,
+                'total_amount' => $gst['total_after_gst'],
+                'gst_rate' => $gst['gst_rate_percent'] ?? 18.0,
+                'sac_code' => $gst['sac_code'] ?? '9973',
+                'taxable_amount' => $gst['taxable_amount'] ?? 0.0,
+                'cgst_amount' => $gst['cgst_amount'] ?? 0.0,
+                'sgst_amount' => $gst['sgst_amount'] ?? 0.0,
+                'tax_amount' => $gst['gst_amount'] ?? 0.0,
+                'is_tax_inclusive' => $gst['is_tax_inclusive'] ?? true,
+                'price_breakdown_json' => $combinedBreakdown,
+                'held_until' => now()->addMinutes(10),
+                'idempotency_key' => $key,
+            ]);
+
+            foreach ($allocatedUnits as $unit) {
+                $booking->items()->create([
+                    'bike_id' => $unit['bike']->id,
+                    'bike_model_id' => $unit['model']->id,
+                    'base_amount' => $unit['quote']['base_amount'],
+                    'pricing_adjustments_amount' => $unit['quote']['pricing_adjustments_amount'],
+                    'one_way_fee_amount' => $unit['quote']['one_way_fee_amount'],
+                    'discount_amount' => $unit['quote']['discount_amount'],
+                    'total_amount' => $unit['quote']['total_amount'],
+                    'price_breakdown_json' => $unit['quote']['price_breakdown_json'],
+                ]);
+            }
+
+            if ($lockedCoupon !== null) {
+                \App\Models\CouponUsage::create([
+                    'coupon_id' => $lockedCoupon->id,
+                    'user_id' => $userId,
+                    'booking_id' => $booking->id,
+                ]);
+            }
+
+            foreach ($addons as $addon) {
+                $booking->addons()->create([
+                    'addon_type' => $addon['addon_type'],
+                    'quantity' => (int) ($addon['quantity'] ?? 1),
+                    'unit_price' => (float) (\App\Services\PricingService::ADDON_RATES[(string) $addon['addon_type']] ?? 0.0),
+                ]);
+            }
+
+            return $booking;
         });
     }
 

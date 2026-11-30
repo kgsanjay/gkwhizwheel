@@ -25,7 +25,10 @@ class HoldBikeModelRequest extends FormRequest
     {
         return [
             'idempotency_key' => ['required', 'string', 'max:255'],
-            'bike_model_id' => ['required', 'integer', 'exists:bike_models,id'],
+            'bike_model_id' => ['required_without:items', 'nullable', 'integer', 'exists:bike_models,id'],
+            'items' => ['required_without:bike_model_id', 'nullable', 'array', 'min:1', 'max:20'],
+            'items.*.bike_model_id' => ['required_with:items', 'integer', 'exists:bike_models,id'],
+            'items.*.quantity' => ['required_with:items', 'integer', 'min:1', 'max:20'],
             'pickup_store_id' => ['required', 'integer', 'exists:stores,id'],
             'return_store_id' => ['required', 'integer', 'exists:stores,id'],
             'pickup_point_id' => ['nullable', 'integer', 'exists:pickup_points,id'],

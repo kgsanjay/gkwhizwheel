@@ -30,7 +30,10 @@ class BikeLocationSchedule
     public function firstUnfulfillableReservation(Bike $bike): ?Booking
     {
         $bookings = Booking::query()
-            ->where('bike_id', $bike->id)
+            ->where(function ($q) use ($bike): void {
+                $q->where('bike_id', $bike->id)
+                    ->orWhereHas('items', fn ($iq) => $iq->where('bike_id', $bike->id));
+            })
             ->whereDate('start_date', '>=', now()->toDateString())
             ->where(function ($query): void {
                 $query->where('status', BookingStatus::CONFIRMED->value)
@@ -81,7 +84,10 @@ class BikeLocationSchedule
         // Old, completed or cancelled bookings have already been reflected in
         // current_store_id (or are no longer reservations); do not replay them.
         $bookings = Booking::query()
-            ->where('bike_id', $bike->id)
+            ->where(function ($q) use ($bike): void {
+                $q->where('bike_id', $bike->id)
+                    ->orWhereHas('items', fn ($iq) => $iq->where('bike_id', $bike->id));
+            })
             ->where('end_date', '>=', now()->startOfDay()->toDateString())
             ->where(function ($query): void {
                 $query->whereIn('status', [

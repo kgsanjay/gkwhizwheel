@@ -81,6 +81,7 @@ export default function ScanBooking({ booking = null, pendingPhonepe = null }) {
         const t = Number(booking?.total_amount ?? 0);
         const b = Math.max(0, Number(booking?.balance_due ?? (t - p)));
         setPhysicalDlVerified(false);
+        setCheckedUnitIds({});
         setSettlementMode('phonepe');
         setNotes('');
         setFormError('');
@@ -249,10 +250,22 @@ export default function ScanBooking({ booking = null, pendingPhonepe = null }) {
         }
     };
 
+    const bookingItems = Array.isArray(booking?.items) ? booking.items : [];
+    const totalBikesCount = Math.max(1, bookingItems.length || Number(booking?.items_count || 1));
+    const isGroupBooking = totalBikesCount > 1 && bookingItems.length > 1;
+    const [checkedUnitIds, setCheckedUnitIds] = useState({});
+    const allGroupDlsVerified = isGroupBooking
+        ? bookingItems.every((u) => Boolean(checkedUnitIds[u.id || u.bike_id]))
+        : physicalDlVerified;
+
     const handleHandover = () => {
         setFormError('');
-        if (!physicalDlVerified) {
-            setFormError('Please confirm the original Driving Licence was physically verified at the desk.');
+        if (!allGroupDlsVerified) {
+            setFormError(
+                isGroupBooking
+                    ? `Please verify original Driving Licences for all ${totalBikesCount} riders.`
+                    : 'Please confirm the original Driving Licence was physically verified at the desk.'
+            );
             return;
         }
         if (liveBalanceDue > 0) {
@@ -416,11 +429,26 @@ export default function ScanBooking({ booking = null, pendingPhonepe = null }) {
                                 <TwoWheelerIcon sx={{ color: '#F59E0B' }} />
                                 <div className="min-w-0">
                                     <div className={`text-sm font-extrabold truncate ${titleText}`}>
-                                        {booking.bike?.brand} {booking.bike?.model || booking.bike?.model_name}
+                                        {isGroupBooking
+                                            ? `${totalBikesCount} Bikes Reserved (Group)`
+                                            : `${booking.bike?.brand || ''} ${booking.bike?.model || booking.bike?.model_name || ''}`.trim()}
                                     </div>
-                                    <div className={`text-xs font-bold ${mutedText}`}>
-                                        {booking.bike?.registration_number} • {booking.pickup_store?.name}
-                                    </div>
+                                    {isGroupBooking ? (
+                                        <div className="flex flex-wrap gap-1.5 mt-1">
+                                            {bookingItems.map((u) => (
+                                                <span
+                                                    key={u.id || u.bike_id}
+                                                    className={`px-2 py-0.5 rounded text-[11px] font-bold ${isDark ? 'bg-slate-800 text-slate-200' : 'bg-slate-100 text-slate-700'}`}
+                                                >
+                                                    {u.model_name || 'Bike'} · {u.registration_number || 'RTO'}
+                                                </span>
+                                            ))}
+                                        </div>
+                                    ) : (
+                                        <div className={`text-xs font-bold ${mutedText}`}>
+                                            {booking.bike?.registration_number} • {booking.pickup_store?.name}
+                                        </div>
+                                    )}
                                 </div>
                             </div>
 
@@ -627,23 +655,62 @@ export default function ScanBooking({ booking = null, pendingPhonepe = null }) {
                                         bgcolor: physicalDlVerified ? 'rgba(16, 185, 129, 0.08)' : 'rgba(245, 158, 11, 0.08)',
                                     }}
                                 >
-                                    <FormControlLabel
-                                        control={
-                                            <Checkbox
-                                                checked={physicalDlVerified}
-                                                onChange={(e) => setPhysicalDlVerified(e.target.checked)}
-                                                color="success"
-                                            />
-                                        }
-                                        label={
-                                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                                                <BadgeIcon fontSize="small" color={physicalDlVerified ? 'success' : 'warning'} />
+                                    {isGroupBooking ? (
+                                        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.75 }}>
+                                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.5 }}>
+                                                <BadgeIcon fontSize="small" color={allGroupDlsVerified ? 'success' : 'warning'} />
                                                 <Typography variant="body2" fontWeight={800}>
-                                                    Original Driving Licence physically verified at desk
+                                                    Original Driving Licences verified for all {totalBikesCount} riders
                                                 </Typography>
                                             </Box>
-                                        }
-                                    />
+                                            {bookingItems.map((u, idx) => {
+                                                const key = u.id || u.bike_id;
+                                                const isChecked = Boolean(checkedUnitIds[key]);
+                                                return (
+                                                    <FormControlLabel
+                                                        key={key}
+                                                        control={
+                                                            <Checkbox
+                                                                checked={isChecked}
+                                                                onChange={(e) => {
+                                                                    const checked = e.target.checked;
+                                                                    setCheckedUnitIds((prev) => {
+                                                                        const next = { ...prev, [key]: checked };
+                                                                        setPhysicalDlVerified(bookingItems.every((item) => Boolean(next[item.id || item.bike_id])));
+                                                                        return next;
+                                                                    });
+                                                                }}
+                                                                color="success"
+                                                            />
+                                                        }
+                                                        label={
+                                                            <Typography variant="body2" fontWeight={700}>
+                                                                Rider #{idx + 1}: {u.brand || ''} {u.model_name || 'Bike'} ({u.registration_number || 'RTO'})
+                                                            </Typography>
+                                                        }
+                                                    />
+                                                );
+                                            })}
+                                        </Box>
+                                    ) : (
+                                        <FormControlLabel
+                                            control={
+                                                <Checkbox
+                                                    checked={physicalDlVerified}
+                                                    onChange={(e) => setPhysicalDlVerified(e.target.checked)}
+                                                    color="success"
+                                                />
+                                            }
+                                            label={
+                                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                                                    <BadgeIcon fontSize="small" color={physicalDlVerified ? 'success' : 'warning'} />
+                                                    <Typography variant="body2" fontWeight={800}>
+                                                        Original Driving Licence physically verified at desk
+                                                    </Typography>
+                                                </Box>
+                                            }
+                                        />
+                                    )}
                                 </Box>
 
                                 <TextField

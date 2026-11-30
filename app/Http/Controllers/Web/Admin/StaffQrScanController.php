@@ -709,7 +709,7 @@ class StaffQrScanController extends Controller
         abort_unless($staff !== null && $staff->isStaffOrAdmin(), 403, 'Staff or admin access required.');
 
         $ref = trim((string) $idOrRef);
-        $booking = Booking::with(['bike.category', 'pickupStore', 'returnStore', 'payments', 'user'])
+        $booking = Booking::with(['bike.category', 'items.bike.category', 'items.bikeModel', 'pickupStore', 'returnStore', 'payments', 'user'])
             ->where(function ($q) use ($ref): void {
                 if (is_numeric($ref)) {
                     $q->where('id', (int) $ref)->orWhere('booking_reference', $ref);

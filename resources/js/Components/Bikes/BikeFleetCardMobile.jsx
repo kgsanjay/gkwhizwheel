@@ -14,6 +14,9 @@ export default function BikeFleetCardMobile({
     detailUrl,
     dailyRateOverride = null,
     isDark = false,
+    selectedQty = 0,
+    onIncrement = null,
+    onDecrement = null,
 }) {
     const availableCount = Number(bike.available_count ?? bike.available_now ?? 0);
     const isAvailable = availableCount > 0;
@@ -112,16 +115,71 @@ export default function BikeFleetCardMobile({
                         </span>
                     </div>
 
-                    <Link
-                        href={detailUrl}
-                        className={`h-9 px-3.5 rounded-lg text-xs font-bold inline-flex items-center justify-center no-underline shrink-0 transition ${
-                            isDark
-                                ? 'bg-sky-400 text-slate-950'
-                                : 'bg-teal-800 text-white'
-                        }`}
-                    >
-                        Book →
-                    </Link>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                        {isAvailable && onIncrement && onDecrement && (
+                            selectedQty > 0 ? (
+                                <div
+                                    className={`h-9 px-1 rounded-lg border flex items-center gap-1 ${
+                                        isDark
+                                            ? 'bg-slate-800 border-sky-400/50 text-slate-50'
+                                            : 'bg-teal-50/80 border-teal-700/30 text-slate-900'
+                                    }`}
+                                >
+                                    <button
+                                        type="button"
+                                        aria-label={`Remove one ${fullName}`}
+                                        onClick={() => onDecrement(bike)}
+                                        className={`w-6 h-6 rounded-md font-extrabold text-xs flex items-center justify-center border-0 cursor-pointer ${
+                                            isDark ? 'bg-slate-700 text-white' : 'bg-white text-slate-800'
+                                        }`}
+                                    >
+                                        −
+                                    </button>
+                                    <span className="min-w-[14px] text-center text-xs font-extrabold tabular-nums">
+                                        {selectedQty}
+                                    </span>
+                                    <button
+                                        type="button"
+                                        aria-label={`Add one ${fullName}`}
+                                        disabled={selectedQty >= availableCount}
+                                        onClick={() => onIncrement(bike)}
+                                        className={`w-6 h-6 rounded-md font-extrabold text-xs flex items-center justify-center border-0 ${
+                                            selectedQty >= availableCount
+                                                ? 'opacity-40 cursor-not-allowed bg-slate-200 text-slate-500'
+                                                : isDark
+                                                    ? 'bg-sky-400 text-slate-950 cursor-pointer'
+                                                    : 'bg-teal-800 text-white cursor-pointer'
+                                        }`}
+                                    >
+                                        +
+                                    </button>
+                                </div>
+                            ) : (
+                                <button
+                                    type="button"
+                                    onClick={() => onIncrement(bike)}
+                                    className={`h-9 px-2.5 rounded-lg text-xs font-bold border cursor-pointer ${
+                                        isDark
+                                            ? 'bg-transparent border-white/15 text-slate-200'
+                                            : 'bg-white border-slate-200 text-slate-700'
+                                    }`}
+                                >
+                                    + Add
+                                </button>
+                            )
+                        )}
+
+                        <Link
+                            href={detailUrl}
+                            className={`h-9 px-3.5 rounded-lg text-xs font-bold inline-flex items-center justify-center no-underline shrink-0 transition ${
+                                isDark
+                                    ? 'bg-sky-400 text-slate-950'
+                                    : 'bg-teal-800 text-white'
+                            }`}
+                        >
+                            Book →
+                        </Link>
+                    </div>
                 </div>
             </div>
         </div>

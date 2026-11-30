@@ -88,6 +88,23 @@ class BookingResource extends JsonResource
                 'phone' => $this->user->phone,
             ]),
             'bike' => $this->whenLoaded('bike', fn () => (new BikeResource($this->bike))->resolve()),
+            'items_count' => $this->whenLoaded('items', fn () => max(1, $this->items->count()), 1),
+            'items' => $this->whenLoaded('items', fn () => $this->items->map(function ($item) {
+                $bike = $item->bike;
+                $model = $item->bikeModel;
+                return [
+                    'id' => $item->id,
+                    'bike_id' => $item->bike_id,
+                    'bike_model_id' => $item->bike_model_id,
+                    'registration_number' => $bike?->registration_number,
+                    'model_name' => $model?->name ?? $bike?->model_name ?? $bike?->name,
+                    'brand' => $model?->brand ?? $bike?->brand,
+                    'category_name' => $bike?->category?->name ?? $model?->category?->name ?? 'Scooter',
+                    'odometer_reading' => $bike?->odometer_reading,
+                    'total_amount' => (float) $item->total_amount,
+                    'physical_dl_verified_at' => $item->physical_dl_verified_at?->toIso8601String(),
+                ];
+            })->values()),
             'pickup_store' => $this->whenLoaded('pickupStore', fn () => [
                 'id' => $this->pickupStore->id,
                 'name' => $this->pickupStore->name,

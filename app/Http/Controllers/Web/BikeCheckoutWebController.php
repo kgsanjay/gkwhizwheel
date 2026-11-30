@@ -27,9 +27,41 @@ final class BikeCheckoutWebController extends Controller
 {
     public function show(Request $request): Response
     {
+        $rawItems = $request->input('items');
+        $parsedItems = [];
+        if (is_string($rawItems) && trim($rawItems) !== '') {
+            $decoded = json_decode($rawItems, true);
+            if (is_array($decoded)) {
+                foreach ($decoded as $entry) {
+                    if (is_array($entry) && isset($entry['bike_model_id'], $entry['quantity'])) {
+                        $mId = (int) $entry['bike_model_id'];
+                        $qty = (int) $entry['quantity'];
+                        if ($mId > 0 && $qty > 0) {
+                            $parsedItems[$mId] = ($parsedItems[$mId] ?? 0) + $qty;
+                        }
+                    }
+                }
+            }
+        } elseif (is_array($rawItems)) {
+            foreach ($rawItems as $k => $v) {
+                if (is_array($v) && isset($v['bike_model_id'], $v['quantity'])) {
+                    $mId = (int) $v['bike_model_id'];
+                    $qty = (int) $v['quantity'];
+                } else {
+                    $mId = (int) $k;
+                    $qty = (int) $v;
+                }
+                if ($mId > 0 && $qty > 0) {
+                    $parsedItems[$mId] = ($parsedItems[$mId] ?? 0) + $qty;
+                }
+            }
+        }
+
+        $hasGroupItems = count($parsedItems) > 0;
+
         $params = $request->validate([
-            'bike_id' => ['required_without:bike_model_id', 'prohibits:bike_model_id', 'integer', 'exists:bikes,id'],
-            'bike_model_id' => ['required_without:bike_id', 'prohibits:bike_id', 'integer', 'exists:bike_models,id'],
+            'bike_id' => $hasGroupItems ? ['nullable', 'integer', 'exists:bikes,id'] : ['required_without:bike_model_id', 'prohibits:bike_model_id', 'integer', 'exists:bikes,id'],
+            'bike_model_id' => $hasGroupItems ? ['nullable', 'integer', 'exists:bike_models,id'] : ['required_without:bike_id', 'prohibits:bike_id', 'integer', 'exists:bike_models,id'],
             'start_date' => ['required', 'date_format:Y-m-d', 'after_or_equal:today'],
             'end_date' => ['required', 'date_format:Y-m-d', 'after_or_equal:start_date'],
             'pickup_store_id' => ['required', 'integer', 'exists:stores,id'],
@@ -73,8 +105,132 @@ final class BikeCheckoutWebController extends Controller
             }
         }
 
+        $groupItems = [];
         $bikeModelId = $params['bike_model_id'] ?? null;
-        if ($bikeModelId !== null) {
+
+        if ($hasGroupItems) {
+            if (array_sum($parsedItems) > 20) {
+                throw ValidationException::withMessages(['items' => 'A group booking can include at most 20 bikes.']);
+            }
+
+            $pickupPt = ! empty($params['pickup_point_id']) ? PickupPoint::find((int) $params['pickup_point_id']) : null;
+            $returnPt = ! empty($params['return_point_id']) ? PickupPoint::find((int) $params['return_point_id']) : null;
+            $fees = ($pickupPt || $returnPt)
+                ? app(BookingLocationFees::class)->forSelection(['pickup_point' => $pickupPt, 'return_point' => $returnPt])
+                : null;
+
+            $totalBase = 0.0;
+            $totalAdj = 0.0;
+            $totalOneWay = 0.0;
+            $totalLoc = 0.0;
+            $totalGross = 0.0;
+            $primaryModelQuote = null;
+            $primaryBikeData = null;
+
+            foreach ($parsedItems as $mId => $qty) {
+                $model = BikeModel::query()->where('is_active', true)->with(['category'])->findOrFail($mId);
+                $imagePath = $model->primary_image_path;
+                $imageUrl = $imagePath
+                    ? (str_starts_with($imagePath, 'http') || str_starts_with($imagePath, '/')
+                        ? $imagePath
+                        : \Illuminate\Support\Facades\Storage::disk('public')->url($imagePath))
+                    : '/images/bikes/honda-activa.webp';
+
+                $branchPrice = \App\Models\BranchBikeModelPrice::where('store_id', $pickup->id)
+                    ->where('bike_model_id', $model->id)
+                    ->first();
+                $weekdayRate = $branchPrice?->weekday_rate ?? $model->category?->base_daily_rate ?? 500.0;
+                $weekendRate = $branchPrice?->weekend_rate ?? ($weekdayRate * 1.2);
+
+                $repBike = $model->bikes()
+                    ->where('status', \App\Enums\BikeStatus::AVAILABLE)
+                    ->orderByRaw('CASE WHEN current_store_id = ? THEN 0 ELSE 1 END', [$pickup->id])
+                    ->orderBy('id')
+                    ->first() ?? $model->bikes()->orderBy('id')->first();
+
+                $unitTotal = (float) $weekdayRate;
+                if ($repBike) {
+                    $q = app(PricingService::class)->calculateQuote(
+                        bike: $repBike,
+                        startDate: $params['start_date'],
+                        endDate: $params['end_date'],
+                        pickupStore: $pickup,
+                        returnStore: $return,
+                        pickupTime: $params['pickup_time'] ?? '09:00',
+                        returnTime: $params['return_time'] ?? '09:00'
+                    );
+                    if ($fees && $fees['location_fee_amount'] > 0) {
+                        $q['total_amount'] = round((float) $q['total_amount'] + (float) $fees['location_fee_amount'], 2);
+                        $q['price_breakdown_json'] = [...$q['price_breakdown_json'], ...$fees, 'total_amount' => $q['total_amount']];
+                    }
+                    $q = BikeBookingPayments::waiveDeposit($q);
+                    $unitTotal = (float) $q['total_amount'];
+
+                    $totalBase = round($totalBase + ((float) $q['base_amount'] * $qty), 2);
+                    $totalAdj = round($totalAdj + ((float) $q['pricing_adjustments_amount'] * $qty), 2);
+                    $totalOneWay = round($totalOneWay + ((float) $q['one_way_fee_amount'] * $qty), 2);
+                    $totalLoc = round($totalLoc + ((float) ($q['price_breakdown_json']['location_fee_amount'] ?? 0) * $qty), 2);
+                    $totalGross = round($totalGross + ($unitTotal * $qty), 2);
+                    $primaryModelQuote ??= $q;
+                }
+
+                $groupItems[] = [
+                    'bike_model_id' => $model->id,
+                    'brand' => $model->brand,
+                    'name' => $model->name,
+                    'category_name' => $model->category?->name ?? 'Scooter',
+                    'image_url' => $imageUrl,
+                    'quantity' => $qty,
+                    'unit_total' => $unitTotal,
+                    'subtotal' => round($unitTotal * $qty, 2),
+                ];
+
+                $primaryBikeData ??= [
+                    'id' => $model->id,
+                    'brand' => $model->brand,
+                    'name' => $model->name,
+                    'model_name' => $model->name,
+                    'primary_image_url' => $imageUrl,
+                    'image_url' => $imageUrl,
+                    'category_name' => $model->category?->name ?? 'Scooter',
+                    'fuel_type' => $model->fuel_type->value ?? 'Petrol',
+                    'transmission' => $model->transmission->value ?? 'Automatic',
+                    'description' => $model->description,
+                    'weekday_rate' => (float) $weekdayRate,
+                    'weekend_rate' => (float) $weekendRate,
+                ];
+            }
+
+            $bike = $primaryBikeData;
+            $bikeModelId = $groupItems[0]['bike_model_id'];
+            $branchSlug = \Illuminate\Support\Str::slug($pickup->city ?: $pickup->name ?: 'honnavar');
+            $backUrl = "/{$branchSlug}/services/bikes";
+
+            $gst = app(\App\Services\BikeGstQuote::class)->calculate(
+                $totalGross,
+                $primaryModelQuote['gst_rate'] ?? null,
+                $primaryModelQuote['sac_code'] ?? null
+            );
+            $initialQuote = [
+                'base_amount' => $totalBase,
+                'pricing_adjustments_amount' => $totalAdj,
+                'one_way_fee_amount' => $totalOneWay,
+                'location_fee_amount' => $totalLoc,
+                'deposit_amount' => 0.0,
+                'total_amount' => $gst['total_after_gst'],
+                'price_breakdown_json' => [
+                    'days' => $primaryModelQuote['price_breakdown_json']['days'] ?? 1,
+                    'base_amount' => $totalBase,
+                    'pricing_adjustments_amount' => $totalAdj,
+                    'one_way_fee_amount' => $totalOneWay,
+                    'location_fee_amount' => $totalLoc,
+                    'deposit_amount' => 0.0,
+                    'deposit_waived' => true,
+                    'bike_gst' => $gst,
+                    'total_amount' => $gst['total_after_gst'],
+                ],
+            ];
+        } elseif ($bikeModelId !== null) {
             $model = BikeModel::query()->where('is_active', true)
                 ->with(['category'])
                 ->withCount('bikes')->findOrFail((int) $bikeModelId);
@@ -182,9 +338,17 @@ final class BikeCheckoutWebController extends Controller
 
         $backUrl .= '?'.http_build_query($backParams);
 
+        $totalSelectedBikes = $hasGroupItems
+            ? array_sum(array_column($groupItems, 'quantity'))
+            : 1;
+
         return Inertia::render('Bikes/Checkout', [
             'bike' => $bike,
             'bikeModelId' => $bikeModelId !== null ? (int) $bikeModelId : null,
+            'groupItems' => $groupItems,
+            'isGroupBooking' => $hasGroupItems && $totalSelectedBikes > 0,
+            'totalSelectedBikes' => $totalSelectedBikes,
+            'advancePerBike' => (float) config('booking.web_advance_amount', 100),
             'pickupStore' => $pickup->only(['id', 'name', 'city', 'address_line', 'phone']),
             'returnStore' => $return->only(['id', 'name', 'city', 'address_line', 'phone']),
             'startDate' => $params['start_date'],

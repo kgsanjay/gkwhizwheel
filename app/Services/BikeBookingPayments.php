@@ -77,7 +77,10 @@ final class BikeBookingPayments
                 ]);
             }
 
-            return min($total, (float) config('booking.web_advance_amount', 100));
+            $unitCount = max(1, (int) ($booking->items()->count() ?: 1));
+            $advancePerBike = (float) config('booking.web_advance_amount', 100);
+
+            return min($total, round($advancePerBike * $unitCount, 2));
         }
 
         return $total;

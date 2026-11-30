@@ -87,8 +87,16 @@ export default function BookingConfirmation({ booking, qrDataUri }) {
     const cgstAmount = Number(gst?.cgst_amount ?? 0);
     const sgstAmount = Number(gst?.sgst_amount ?? 0);
 
-    const vehicleName = `${bike.brand || 'GK'} ${bike.model_name || bike.name || 'Rental Bike'}`;
+    const bookingItems = Array.isArray(booking.items) ? booking.items : [];
+    const totalBikesCount = Math.max(1, bookingItems.length || Number(booking.items_count || 1));
+    const isGroupBooking = totalBikesCount > 1;
+    const vehicleName = isGroupBooking
+        ? `${totalBikesCount} Bikes Reserved`
+        : `${bike.brand || 'GK'} ${bike.model_name || bike.name || 'Rental Bike'}`;
     const regNumber = bike.registration_number || 'RTO Verified';
+    const dlPickupInstruction = isGroupBooking
+        ? `All ${totalBikesCount} riders must bring their original physical Driving Licence to the hub`
+        : 'Bring your original Driving Licence for quick physical check at pickup.';
     const pickupCity = pickupStore.city || pickupStore.name || 'Honnavar Hub';
     const directionsUrl = pickupStore.latitude && pickupStore.longitude
         ? `https://www.google.com/maps/dir/?api=1&destination=${pickupStore.latitude},${pickupStore.longitude}`
@@ -162,7 +170,7 @@ export default function BookingConfirmation({ booking, qrDataUri }) {
                             Show at {pickupCity} for instant key handover
                         </p>
                         <p className="mt-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
-                            Bring your original Driving Licence for quick physical check at pickup
+                            {dlPickupInstruction}
                         </p>
                     </div>
 
@@ -172,10 +180,24 @@ export default function BookingConfirmation({ booking, qrDataUri }) {
                             <span className="text-sm font-extrabold text-slate-900 dark:text-white truncate">
                                 {vehicleName}
                             </span>
-                            <span className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-[11px] font-bold text-slate-700 dark:text-slate-200 shrink-0">
-                                {regNumber}
-                            </span>
+                            {!isGroupBooking && (
+                                <span className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-[11px] font-bold text-slate-700 dark:text-slate-200 shrink-0">
+                                    {regNumber}
+                                </span>
+                            )}
                         </div>
+                        {isGroupBooking && bookingItems.length > 0 && (
+                            <div className="flex flex-wrap gap-1.5">
+                                {bookingItems.map((unit) => (
+                                    <span
+                                        key={unit.id || unit.bike_id}
+                                        className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-[11px] font-bold text-slate-700 dark:text-slate-200"
+                                    >
+                                        {unit.model_name || 'Bike'} · {unit.registration_number || 'RTO Verified'}
+                                    </span>
+                                ))}
+                            </div>
+                        )}
                         <div className="text-xs font-semibold text-slate-600 dark:text-slate-300">
                             {formatShortDay(booking.start_date)}, {pickupTime} → {formatShortDay(booking.end_date)}, {returnTime} ({days} Day{days > 1 ? 's' : ''})
                         </div>
@@ -443,12 +465,25 @@ export default function BookingConfirmation({ booking, qrDataUri }) {
                                                 {vehicleName}
                                             </Typography>
                                         </Box>
-                                        <Chip label={regNumber} size="small" sx={{ fontWeight: 800, mb: 1.5 }} />
+                                        {isGroupBooking && bookingItems.length > 0 ? (
+                                            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75, mb: 1.5 }}>
+                                                {bookingItems.map((unit) => (
+                                                    <Chip
+                                                        key={unit.id || unit.bike_id}
+                                                        label={`${unit.brand || ''} ${unit.model_name || 'Bike'} · ${unit.registration_number || 'RTO Verified'}`.trim()}
+                                                        size="small"
+                                                        sx={{ fontWeight: 800 }}
+                                                    />
+                                                ))}
+                                            </Box>
+                                        ) : (
+                                            <Chip label={regNumber} size="small" sx={{ fontWeight: 800, mb: 1.5 }} />
+                                        )}
                                         <Typography variant="body2" sx={{ color: textSecondary }}>
                                             Show this QR code at <strong>{pickupStore.name || pickupCity}</strong> for instant key handover.
                                         </Typography>
                                         <Typography variant="caption" sx={{ display: 'block', mt: 0.75, fontWeight: 700, color: '#059669' }}>
-                                            Bring your original Driving Licence for quick physical check at pickup.
+                                            {dlPickupInstruction}
                                         </Typography>
                                     </Box>
                                 </Box>

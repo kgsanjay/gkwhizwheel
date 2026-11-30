@@ -56,11 +56,14 @@ class BookingService
             'status' => BookingStatus::CONFIRMED,
         ]);
 
-        // Lock the physical bike out of rentable inventory as soon as advance
-        // or full payment confirms the booking; it stays unavailable until an
-        // admin explicitly updates the bike's status or processes its return.
-        if ($booking->bike_id !== null) {
-            \App\Models\Bike::whereKey($booking->bike_id)
+        // Lock all physical bikes in the booking (group items or single bike_id)
+        // out of rentable inventory as soon as advance or full payment confirms.
+        $bikeIds = $booking->items()->pluck('bike_id')->filter()->values()->all();
+        if ($bikeIds === [] && $booking->bike_id !== null) {
+            $bikeIds = [$booking->bike_id];
+        }
+        if ($bikeIds !== []) {
+            \App\Models\Bike::whereIn('id', $bikeIds)
                 ->where('status', BikeStatus::AVAILABLE)
                 ->update(['status' => BikeStatus::ON_RENT]);
         }
@@ -170,24 +173,32 @@ class BookingService
                 ]);
             }
 
-            $bike = \App\Models\Bike::where('id', $booking->bike_id)->lockForUpdate()->firstOrFail();
+            $items = $booking->items()->orderBy('id')->get();
+            $bikeIds = $items->pluck('bike_id')->filter()->values()->all();
+            if ($bikeIds === [] && $booking->bike_id !== null) {
+                $bikeIds = [$booking->bike_id];
+            }
+            $bikes = \App\Models\Bike::whereIn('id', $bikeIds)->orderBy('id')->lockForUpdate()->get();
+            $bike = $bikes->firstWhere('id', $booking->bike_id) ?? $bikes->firstOrFail();
 
-            if (! $complianceOverride) {
-                app(BikeComplianceGate::class)->assertReadyForHandover($bike, $booking->id);
-            } else {
-                \App\Models\ActivityLog::create([
-                    'user_id' => $staffId,
-                    'store_id' => $booking->pickup_store_id,
-                    'action' => 'handover.compliance_override',
-                    'subject_type' => Booking::class,
-                    'subject_id' => $booking->id,
-                    'new_values' => [
-                        'bike_id' => $bike->id,
-                        'registration_number' => $bike->registration_number,
-                        'override_reason' => $overrideReason,
-                        'compliance_issues' => app(BikeComplianceGate::class)->problems($bike),
-                    ],
-                ]);
+            foreach ($bikes as $unitBike) {
+                if (! $complianceOverride) {
+                    app(BikeComplianceGate::class)->assertReadyForHandover($unitBike, $booking->id);
+                } else {
+                    \App\Models\ActivityLog::create([
+                        'user_id' => $staffId,
+                        'store_id' => $booking->pickup_store_id,
+                        'action' => 'handover.compliance_override',
+                        'subject_type' => Booking::class,
+                        'subject_id' => $booking->id,
+                        'new_values' => [
+                            'bike_id' => $unitBike->id,
+                            'registration_number' => $unitBike->registration_number,
+                            'override_reason' => $overrideReason,
+                            'compliance_issues' => app(BikeComplianceGate::class)->problems($unitBike),
+                        ],
+                    ]);
+                }
             }
 
             if ($odometerReading < (int) $bike->odometer_reading) {
@@ -204,11 +215,22 @@ class BookingService
                 'verified_by_user_id' => $booking->verified_by_user_id ?? $staffId,
             ]);
 
-            // Flip bike status to ON_RENT and record odometer
-            $bike->update([
-                'status' => BikeStatus::ON_RENT,
-                'odometer_reading' => $odometerReading,
-            ]);
+            // Flip all bikes in the booking to ON_RENT and record odometer
+            foreach ($bikes as $unitBike) {
+                $unitOdometer = (int) $unitBike->id === (int) $bike->id
+                    ? $odometerReading
+                    : (int) $unitBike->odometer_reading;
+                $unitBike->update([
+                    'status' => BikeStatus::ON_RENT,
+                    'odometer_reading' => $unitOdometer,
+                ]);
+            }
+
+            if ($items->isNotEmpty()) {
+                $booking->items()->update([
+                    'physical_dl_verified_at' => $booking->physical_dl_verified_at ?? now(),
+                ]);
+            }
 
             // Record condition log
             $log = BikeConditionLog::create([
@@ -271,7 +293,12 @@ class BookingService
                 ]);
             }
 
-            $bike = \App\Models\Bike::where('id', $booking->bike_id)->lockForUpdate()->firstOrFail();
+            $bikeIds = $booking->items()->pluck('bike_id')->filter()->values()->all();
+            if ($bikeIds === [] && $booking->bike_id !== null) {
+                $bikeIds = [$booking->bike_id];
+            }
+            $bikes = \App\Models\Bike::whereIn('id', $bikeIds)->orderBy('id')->lockForUpdate()->get();
+            $bike = $bikes->firstWhere('id', $booking->bike_id) ?? $bikes->firstOrFail();
 
             $actualReturnStoreId = $returnStoreId ?? $booking->return_store_id;
             if ($odometerReading < (int) $bike->odometer_reading) {
@@ -298,12 +325,17 @@ class BookingService
 
             // A returned bike must not be published as rentable until current
             // insurance, PUC, RC and maintenance are actually verified.
-            $complianceIssues = app(BikeComplianceGate::class)->problems($bike);
-            $bike->update([
-                'status' => $complianceIssues === [] ? BikeStatus::AVAILABLE : BikeStatus::MAINTENANCE,
-                'current_store_id' => $actualReturnStoreId,
-                'odometer_reading' => $odometerReading,
-            ]);
+            foreach ($bikes as $unitBike) {
+                $complianceIssues = app(BikeComplianceGate::class)->problems($unitBike);
+                $unitOdometer = (int) $unitBike->id === (int) $bike->id
+                    ? $odometerReading
+                    : (int) $unitBike->odometer_reading;
+                $unitBike->update([
+                    'status' => $complianceIssues === [] ? BikeStatus::AVAILABLE : BikeStatus::MAINTENANCE,
+                    'current_store_id' => $actualReturnStoreId,
+                    'odometer_reading' => $unitOdometer,
+                ]);
+            }
 
             // Flag the first future pickup that the unexpected physical location
             // would prevent. Do not cancel the customer booking or invent a transfer.

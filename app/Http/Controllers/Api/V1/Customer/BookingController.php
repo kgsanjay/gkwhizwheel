@@ -68,8 +68,8 @@ class BookingController extends Controller
         \App\Http\Requests\Customer\HoldBikeModelRequest $request,
         AvailabilityService $availabilityService
     ): JsonResponse {
-        $booking = $availabilityService->holdModelBooking([
-            'bike_model_id' => (int) $request->validated('bike_model_id'),
+        $items = $request->validated('items');
+        $payload = [
             'user_id' => $request->user()->id,
             'pickup_store_id' => (int) $request->validated('pickup_store_id'),
             'return_store_id' => (int) $request->validated('return_store_id'),
@@ -84,8 +84,20 @@ class BookingController extends Controller
             'idempotency_key' => (string) $request->validated('idempotency_key'),
             'coupon_code' => $request->validated('coupon_code'),
             'addons' => $request->validated('addons') ?? [],
-        ]);
-        $booking->load(['bike.images', 'pickupStore', 'returnStore', 'addons']);
+        ];
+
+        if (is_array($items) && count($items) > 0) {
+            $booking = $availabilityService->holdGroupBooking([
+                ...$payload,
+                'items' => $items,
+            ]);
+        } else {
+            $booking = $availabilityService->holdModelBooking([
+                ...$payload,
+                'bike_model_id' => (int) $request->validated('bike_model_id'),
+            ]);
+        }
+        $booking->load(['bike.images', 'items.bike.images', 'items.bike.category', 'items.bikeModel', 'pickupStore', 'returnStore', 'addons']);
 
         return response()->json([
             'success' => true,

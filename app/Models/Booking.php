@@ -156,6 +156,14 @@ class Booking extends Model
     }
 
     /**
+     * Individual bike units reserved under this booking (1 or more for group bookings).
+     */
+    public function items(): HasMany
+    {
+        return $this->hasMany(BookingItem::class, 'booking_id');
+    }
+
+    /**
      * Add-ons selected with this booking.
      */
     public function addons(): HasMany

@@ -59,6 +59,8 @@ import UnifiedServiceSearchDesktop from '../../Components/Search/UnifiedServiceS
 import UnifiedServiceSearchMobile from '../../Components/Search/UnifiedServiceSearchMobile';
 import BikeFleetCardDesktop from '../../Components/Bikes/BikeFleetCardDesktop';
 import BikeFleetCardMobile from '../../Components/Bikes/BikeFleetCardMobile';
+import GroupSelectionBar from '../../Components/Bikes/GroupSelectionBar';
+import { useBikeGroupSelection } from '../../utils/useBikeGroupSelection';
 import { useColorMode } from '../../theme/ColorModeContext';
 import { getServicePlaceholder } from '../../utils/placeholder';
 import { getIstDate } from '../../utils/istDate';
@@ -216,6 +218,24 @@ export default function BranchServiceLanding({
         const rFee = Number(selectedReturnPoint?.return_fee || 0);
         return pFee + rFee;
     }, [selectedPickupPoint, selectedReturnPoint]);
+
+    const {
+        quantities: groupQuantities,
+        selectedEntries: groupSelectedEntries,
+        totalSelectedBikes,
+        totalEstimatedAmount: groupTotalEstimatedAmount,
+        increment: incrementGroupBike,
+        decrement: decrementGroupBike,
+        clear: clearGroupSelection,
+        buildGroupCheckoutUrl,
+    } = useBikeGroupSelection({
+        bikes: isBikes ? inventory : [],
+        branchKey: String(branch?.id || branch?.slug || 'honnavar'),
+        startDate: pickupDate,
+        endDate: returnDate,
+        days: rentalDuration?.days || 1,
+        rateResolver: (bike) => calculateModelTripTotal(bike).dailyRateToDisplay,
+    });
 
     // Real-Time Dynamic Trip Cost Calculation per Vehicle Model
     const calculateModelTripTotal = (model) => {
@@ -1332,6 +1352,9 @@ export default function BranchServiceLanding({
                                                     detailUrl={buildModelDetailUrl(item)}
                                                     dailyRateOverride={pricing?.dailyRateToDisplay}
                                                     isDark={isDark}
+                                                    selectedQty={groupQuantities[item.id] || 0}
+                                                    onIncrement={incrementGroupBike}
+                                                    onDecrement={decrementGroupBike}
                                                 />
                                             </div>
                                             <div className="hidden md:block h-full">
@@ -1342,6 +1365,9 @@ export default function BranchServiceLanding({
                                                     dailyRateOverride={pricing?.dailyRateToDisplay}
                                                     isWeekendApplied={pricing?.isWeekendApplied}
                                                     isDark={isDark}
+                                                    selectedQty={groupQuantities[item.id] || 0}
+                                                    onIncrement={incrementGroupBike}
+                                                    onDecrement={decrementGroupBike}
                                                 />
                                             </div>
                                         </Grid>
@@ -2882,6 +2908,24 @@ export default function BranchServiceLanding({
                     {isBikes ? 'Select Bike ↓' : isCabs ? 'Select Cab ↓' : 'Browse Options ↓'}
                 </Button>
             </Box>
+            {isBikes && (
+                <GroupSelectionBar
+                    selectedEntries={groupSelectedEntries}
+                    totalSelectedBikes={totalSelectedBikes}
+                    totalAmount={groupTotalEstimatedAmount}
+                    checkoutUrl={buildGroupCheckoutUrl({
+                        pickupStoreId: branch.id,
+                        returnStoreId: branch.id,
+                        startDate: pickupDate,
+                        endDate: returnDate,
+                        pickupTime,
+                        returnTime,
+                        pickupPointId: selectedPickupPointId,
+                    })}
+                    onClear={clearGroupSelection}
+                    isDark={isDark}
+                />
+            )}
         </AppLayout>
     );
 }

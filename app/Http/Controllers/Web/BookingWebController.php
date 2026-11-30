@@ -32,6 +32,9 @@ class BookingWebController extends Controller
         $booking = Booking::with([
             'bike.images',
             'bike.category',
+            'items.bike.images',
+            'items.bike.category',
+            'items.bikeModel',
             'pickupStore',
             'returnStore',
             'addons',

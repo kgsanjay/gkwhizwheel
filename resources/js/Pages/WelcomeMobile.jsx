@@ -8,6 +8,8 @@ import MobileAppLayout from '../Layouts/MobileAppLayout';
 import PageHead from '../Components/SEO/PageHead';
 import UnifiedServiceSearchMobile from '../Components/Search/UnifiedServiceSearchMobile';
 import BikeFleetCardMobile from '../Components/Bikes/BikeFleetCardMobile';
+import GroupSelectionBar from '../Components/Bikes/GroupSelectionBar';
+import { useBikeGroupSelection } from '../utils/useBikeGroupSelection';
 import { useColorMode } from '../theme/ColorModeContext';
 import { getIstDate } from '../utils/istDate';
 import { getServicePlaceholder } from '../utils/placeholder';
@@ -179,6 +181,30 @@ export default function WelcomeMobile({
         return featuredOtherServices.filter((item) => item.service_slug === targetSlug);
     }, [activeTab, featuredOtherServices]);
 
+    const tripDays = useMemo(() => {
+        const s = new Date(`${pickupDate || today}T00:00:00`);
+        const e = new Date(`${(returnDate >= pickupDate ? returnDate : pickupDate) || today}T00:00:00`);
+        const diff = Math.round((e - s) / 86400000);
+        return diff > 0 ? diff : 1;
+    }, [pickupDate, returnDate, today]);
+
+    const {
+        quantities,
+        selectedEntries,
+        totalSelectedBikes,
+        totalEstimatedAmount,
+        increment,
+        decrement,
+        clear,
+        buildGroupCheckoutUrl,
+    } = useBikeGroupSelection({
+        bikes: featuredBikes,
+        branchKey: String(activeBranch?.id || branchSlug),
+        startDate: pickupDate || today,
+        endDate: returnDate >= pickupDate ? returnDate : pickupDate,
+        days: tripDays,
+    });
+
     const buildBikeUrl = (bike) => {
         const params = new URLSearchParams({
             pickup_store_id: String(activeBranch?.id || ''),
@@ -287,6 +313,9 @@ export default function WelcomeMobile({
                                 bike={bike}
                                 detailUrl={buildBikeUrl(bike)}
                                 isDark={isDark}
+                                selectedQty={quantities[bike.id] || 0}
+                                onIncrement={increment}
+                                onDecrement={decrement}
                             />
                         ))}
                     </div>
@@ -443,6 +472,22 @@ export default function WelcomeMobile({
                     </div>
                 </div>
             </section>
+
+            <GroupSelectionBar
+                selectedEntries={selectedEntries}
+                totalSelectedBikes={totalSelectedBikes}
+                totalAmount={totalEstimatedAmount}
+                checkoutUrl={buildGroupCheckoutUrl({
+                    pickupStoreId: activeBranch?.id || '',
+                    returnStoreId: activeBranch?.id || '',
+                    startDate: pickupDate || today,
+                    endDate: returnDate >= pickupDate ? returnDate : pickupDate,
+                    pickupTime,
+                    returnTime,
+                })}
+                onClear={clear}
+                isDark={isDark}
+            />
         </MobileAppLayout>
     );
 }

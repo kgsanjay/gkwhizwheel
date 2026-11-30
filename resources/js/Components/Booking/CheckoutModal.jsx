@@ -76,6 +76,9 @@ export default function CheckoutModal({
     initialReturnPointId = '',
     pickupTime = '09:00',
     returnTime = '09:00',
+    groupItems = [],
+    totalSelectedBikes = 1,
+    advancePerBike = 100,
     onStateChange = null,
 }) {
     const theme = useTheme();
@@ -188,7 +191,8 @@ export default function CheckoutModal({
     const requestKey = useRef(null);
     const finalQuote = heldBooking || quote;
     const total = finalQuote ? Number(finalQuote.total_amount || 0) : null;
-    const advance = total === null ? 100 : Math.min(total, 100);
+    const expectedAdvance = Math.round(Number(advancePerBike || 100) * Math.max(1, Number(totalSelectedBikes || 1)));
+    const advance = total === null ? expectedAdvance : Math.min(total, expectedAdvance);
     const payNow = total === null ? null : paymentOption === 'advance' ? advance : total;
     const balanceAtPickup = total === null ? null : Math.max(0, total - payNow);
     const [timeLeftSeconds, setTimeLeftSeconds] = useState(0);
@@ -343,8 +347,13 @@ export default function CheckoutModal({
             if (!booking) {
                 // Keep the key stable for a retried hold after network errors.
                 if (!requestKey.current) requestKey.current = generateIdempotencyKey();
+                const hasGroup = Array.isArray(groupItems) && groupItems.length > 0;
                 const holdPayload = {
-                    ...(bikeModelId ? { bike_model_id: bikeModelId } : { bike_id: bike.id }),
+                    ...(hasGroup
+                        ? { items: groupItems.map((i) => ({ bike_model_id: Number(i.bike_model_id), quantity: Number(i.quantity) })) }
+                        : bikeModelId
+                            ? { bike_model_id: bikeModelId }
+                            : { bike_id: bike.id }),
                     start_date: startDate,
                     end_date: endDate,
                     pickup_time: pickupTime || undefined,
@@ -359,7 +368,7 @@ export default function CheckoutModal({
                     addons: selectedAddons,
                 };
                 const holdRes = await apiClient.post(
-                    bikeModelId ? '/bookings/model-hold' : '/bookings/hold',
+                    (hasGroup || bikeModelId) ? '/bookings/model-hold' : '/bookings/hold',
                     holdPayload,
                     { headers: { 'Idempotency-Key': requestKey.current } }
                 );
