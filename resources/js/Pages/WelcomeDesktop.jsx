@@ -64,7 +64,6 @@ import CurrencyRupeeIcon from '@mui/icons-material/CurrencyRupee';
 import AccountBalanceWalletIcon from '@mui/icons-material/AccountBalanceWallet';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import ServiceBookingModal from '../Components/ServiceBookingModal';
-import Hero3DCanvas from '../Components/Hero/Hero3DCanvas';
 import { getIstDate } from '../utils/istDate';
 
 const HERO_SLIDES = [
@@ -744,72 +743,49 @@ export default function Welcome({
             {/* =========================================================================
                 1. MASTER HERO SECTION (COASTAL KARNATAKA TRAVEL & MOBILITY HUB)
             ========================================================================== */}
-            <Box
-                component="section"
-                sx={{
-                    width: '100%',
-                    position: 'relative',
-                    pt: { xs: 4, sm: 5.5, md: 7 },
-                    pb: { xs: 6.5, sm: 8, md: 10 },
-                    mb: 0,
-                    background: isDark
-                        ? 'radial-gradient(125% 115% at 88% 12%, #132238 0%, #09101D 58%, #050912 100%)'
-                        : 'linear-gradient(135deg, #FFFDF7 0%, #F8FAFC 52%, #E0F2FE 100%)',
-                    borderBottom: isDark ? '1px solid rgba(255, 255, 255, 0.08)' : '1px solid #E2E8F0',
-                    boxShadow: isDark ? '0 24px 48px -12px rgba(0, 0, 0, 0.5)' : '0 10px 30px -10px rgba(15, 23, 42, 0.05)',
-                    overflow: 'hidden',
-                }}
-            >
-                        {/* Interactive WebGL 3D Hero Backdrop (lazy-loaded, pauses off-screen) */}
-                        <Hero3DCanvas isDark={isDark} />
+            {(() => {
+                const activeBranchCity = (activeBranch?.city || activeBranch?.name || branchCitiesLabel || 'Coastal Karnataka').replace(/\s*Hub$/i, '');
+                const activeBranchSlug = activeBranch?.slug || branchList[0]?.slug || 'honnavar';
+                const enabledServiceNames = (activeBranch?.enabled_services || []).map((s) => s.label).slice(0, 4).join(', ');
+                const slideHref = activeSlide.href?.startsWith(`/${activeBranchSlug}/`)
+                    ? activeSlide.href
+                    : `/${activeBranchSlug}${activeSlide.href || '/services/bikes'}`;
 
-                        {/* Ambient Coastal Glows */}
-                        <Box
-                            sx={{
-                                position: 'absolute',
-                                top: -140,
-                                right: -120,
-                                width: 560,
-                                height: 560,
-                                borderRadius: '50%',
-                                background: 'radial-gradient(circle, rgba(245, 158, 11, 0.16) 0%, rgba(245, 158, 11, 0) 70%)',
-                                pointerEvents: 'none',
-                            }}
-                        />
-                        <Box
-                            sx={{
-                                position: 'absolute',
-                                bottom: -160,
-                                left: -120,
-                                width: 520,
-                                height: 520,
-                                borderRadius: '50%',
-                                background: 'radial-gradient(circle, rgba(14, 165, 233, 0.14) 0%, rgba(14, 165, 233, 0) 70%)',
-                                pointerEvents: 'none',
-                            }}
-                        />
-
-                        <Box sx={{ maxWidth: '1440px', mx: 'auto', width: '100%', px: { xs: 2, sm: 3, md: 4 }, position: 'relative', zIndex: 1 }}>
+                return (
+                    <Box
+                        component="section"
+                        className={isDark ? '' : 'bg-gradient-to-b from-amber-50/60 via-white to-slate-50/40'}
+                        sx={{
+                            width: '100%',
+                            position: 'relative',
+                            pt: { xs: 4, sm: 5.5, md: 7 },
+                            pb: { xs: 6.5, sm: 8, md: 9 },
+                            mb: 0,
+                            ...(isDark ? { background: 'linear-gradient(180deg, #0B1120 0%, #0F172A 100%)' } : {}),
+                            borderBottom: isDark ? '1px solid rgba(255, 255, 255, 0.08)' : '1px solid #E2E8F0',
+                        }}
+                    >
+                        <Box sx={{ maxWidth: '1440px', mx: 'auto', width: '100%', px: { xs: 2, sm: 3, md: 4 } }}>
                             <Grid container spacing={{ xs: 3.5, md: 5 }} alignItems="center">
-                                {/* Left Hero Column — Brand Promise, Multi-Service Positioning & Action Controls */}
+                                {/* Left Hero Column — Crisp Positioning, Branch-Scoped Pills & CTAs */}
                                 <Grid size={{ xs: 12, lg: 6.5 }}>
                                     <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap alignItems="center" sx={{ mb: 2.25 }}>
                                         <Chip
-                                            icon={<AccessTimeIcon sx={{ color: isDark ? '#34D399 !important' : '#059669 !important', fontSize: 15 }} />}
-                                            label={`Open 24/7 • ${branchCitiesLabel}`}
+                                            icon={<AccessTimeIcon sx={{ color: isDark ? '#34D399 !important' : '#0F766E !important', fontSize: 15 }} />}
+                                            label={`${activeBranchHours} · ${activeBranchCity} Hub`}
                                             size="small"
                                             sx={{
-                                                bgcolor: isDark ? 'rgba(16, 185, 129, 0.14)' : '#ECFDF5',
-                                                color: isDark ? '#34D399' : '#047857',
+                                                bgcolor: isDark ? 'rgba(16, 185, 129, 0.14)' : '#F0FDFA',
+                                                color: isDark ? '#34D399' : '#0F766E',
                                                 fontWeight: 700,
                                                 fontSize: { xs: '0.72rem', sm: '0.78rem' },
-                                                border: '1px solid rgba(16, 185, 129, 0.3)',
+                                                border: isDark ? '1px solid rgba(16, 185, 129, 0.3)' : '1px solid #CCFBF1',
                                                 height: 30,
                                             }}
                                         />
                                         <Box
                                             component="a"
-                                            href="https://share.google/GoM4iOgiuUIa7ZfwV"
+                                            href={siteSettings.google_maps_reviews_url || 'https://share.google/GoM4iOgiuUIa7ZfwV'}
                                             target="_blank"
                                             rel="noreferrer"
                                             sx={{
@@ -819,17 +795,17 @@ export default function Welcome({
                                                 px: 1.4,
                                                 height: 30,
                                                 borderRadius: 9999,
-                                                bgcolor: isDark ? 'rgba(245, 158, 11, 0.14)' : '#FEF3C7',
-                                                border: '1px solid rgba(245, 158, 11, 0.32)',
+                                                bgcolor: isDark ? 'rgba(245, 158, 11, 0.14)' : '#FFFBEB',
+                                                border: isDark ? '1px solid rgba(245, 158, 11, 0.32)' : '1px solid #FDE68A',
                                                 color: isDark ? '#FBBF24' : '#B45309',
                                                 textDecoration: 'none',
                                                 fontSize: { xs: '0.72rem', sm: '0.78rem' },
-                                                fontWeight: 800,
-                                                '&:hover': { filter: 'brightness(0.96)' },
+                                                fontWeight: 700,
+                                                '&:hover': { filter: 'brightness(0.97)' },
                                             }}
                                         >
                                             <StarIcon sx={{ fontSize: 15, color: '#F59E0B' }} />
-                                            {reviewMeta.total > 0 ? `${reviewMeta.average_rating}/5 · ${reviewMeta.total} published bike reviews` : 'Explore customer experiences'}
+                                            {reviewMeta.total > 0 ? `${reviewMeta.average_rating} ★ · ${reviewMeta.total} Verified Reviews` : '5.0 ★ Google Rated'}
                                         </Box>
                                     </Stack>
 
@@ -838,110 +814,40 @@ export default function Welcome({
                                         component="h1"
                                         sx={{
                                             color: isDark ? '#FFFFFF' : '#0F172A',
-                                            fontSize: { xs: '2.15rem', sm: '2.9rem', md: '3.45rem' },
-                                            fontWeight: 950,
+                                            fontSize: { xs: '2.1rem', sm: '2.85rem', md: '3.4rem' },
+                                            fontWeight: 900,
                                             lineHeight: 1.12,
                                             letterSpacing: '-0.03em',
                                             mb: 2,
                                         }}
                                     >
-                                        Explore Coastal Karnataka{' '}
-                                        <span className="block font-extrabold tracking-tight bg-gradient-to-r from-amber-500 via-orange-500 to-teal-700 bg-clip-text text-transparent">
+                                        Explore Coastal Karnataka
+                                        <Box
+                                            component="span"
+                                            sx={{
+                                                display: 'block',
+                                                color: isDark ? '#2DD4BF' : '#0F766E',
+                                                fontWeight: 900,
+                                            }}
+                                        >
                                             Rides, Stays &amp; Experiences.
-                                        </span>
+                                        </Box>
                                     </Typography>
 
                                     <Typography
                                         variant="body1"
                                         sx={{
-                                            color: isDark ? '#CBD5E1' : '#334155',
-                                            fontSize: { xs: '0.96rem', md: '1.08rem' },
-                                            lineHeight: 1.7,
-                                            mb: { xs: 2, md: 3 },
-                                            maxWidth: 640,
+                                            color: isDark ? '#CBD5E1' : '#475569',
+                                            fontSize: { xs: '0.96rem', md: '1.06rem' },
+                                            lineHeight: 1.65,
+                                            mb: { xs: 2.25, md: 3 },
+                                            maxWidth: 600,
                                         }}
                                     >
-                                        One trusted local platform for <strong>two-wheeler rentals</strong>, <strong>private AC cabs</strong>, <strong>Sharavathi backwater boating</strong>, <strong>riverfront homestays</strong>, <strong>Netrani scuba diving</strong>, <strong>trail guides</strong>, and <strong>custom tours</strong> — with transparent pricing and zero hidden fees.
+                                        Book verified {enabledServiceNames ? enabledServiceNames.toLowerCase() : 'two-wheelers, cabs, and coastal experiences'} in <strong>{activeBranchCity}</strong> with transparent pricing, instant QR pass, and zero hidden fees.
                                     </Typography>
 
-                                    {/* Dedicated Mobile Stories / 7 Verticals App Rail (xs & sm) */}
-                                    <Box
-                                        sx={{
-                                            display: { xs: 'flex', md: 'none' },
-                                            alignItems: 'center',
-                                            gap: 1.75,
-                                            overflowX: 'auto',
-                                            WebkitOverflowScrolling: 'touch',
-                                            scrollbarWidth: 'none',
-                                            '&::-webkit-scrollbar': { display: 'none' },
-                                            py: 0.5,
-                                            mb: 2.5,
-                                            mx: { xs: -1, sm: 0 },
-                                            px: { xs: 1, sm: 0 },
-                                        }}
-                                    >
-                                        {MOBILE_STORIES.map((svc) => (
-                                            <Box
-                                                key={svc.id}
-                                                component={Link}
-                                                href={svc.href}
-                                                sx={{
-                                                    display: 'flex',
-                                                    flexDirection: 'column',
-                                                    alignItems: 'center',
-                                                    textDecoration: 'none',
-                                                    flexShrink: 0,
-                                                    width: 60,
-                                                    transition: 'transform 0.15s ease',
-                                                    '&:active': { transform: 'scale(0.92)' },
-                                                }}
-                                            >
-                                                <Box
-                                                    sx={{
-                                                        width: 52,
-                                                        height: 52,
-                                                        borderRadius: '50%',
-                                                        p: '2px',
-                                                        background: svc.ringGradient,
-                                                        boxShadow: isDark
-                                                            ? '0 4px 14px rgba(0, 0, 0, 0.45)'
-                                                            : '0 4px 14px rgba(15, 23, 42, 0.1)',
-                                                        display: 'flex',
-                                                        alignItems: 'center',
-                                                        justifyContent: 'center',
-                                                        mb: 0.5,
-                                                    }}
-                                                >
-                                                    <Box
-                                                        sx={{
-                                                            width: '100%',
-                                                            height: '100%',
-                                                            borderRadius: '50%',
-                                                            bgcolor: isDark ? '#0F172A' : '#FFFFFF',
-                                                            display: 'grid',
-                                                            placeItems: 'center',
-                                                        }}
-                                                    >
-                                                        {svc.icon}
-                                                    </Box>
-                                                </Box>
-                                                <Typography
-                                                    variant="caption"
-                                                    sx={{
-                                                        fontSize: '0.68rem',
-                                                        fontWeight: 800,
-                                                        color: isDark ? '#E2E8F0' : '#1E293B',
-                                                        textAlign: 'center',
-                                                        lineHeight: 1.1,
-                                                    }}
-                                                >
-                                                    {svc.label}
-                                                </Typography>
-                                            </Box>
-                                        ))}
-                                    </Box>
-
-                                    {/* Quick Service Pill Selector — strictly scoped to activeBranch.enabled_services */}
+                                    {/* Dynamic Service Pill Selector — strictly scoped to activeBranch.enabled_services */}
                                     <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.9, mb: 3.25 }}>
                                         {branchHeroSlides.map((slide, idx) => {
                                             const isSelected = currentSlide % branchHeroSlides.length === idx;
@@ -954,26 +860,26 @@ export default function Welcome({
                                                     onClick={() => {
                                                         setCurrentSlide(idx);
                                                         setIsPaused(true);
-                                                        const enabledSlugs = (serverActiveBranch?.enabled_services || []).map((s) => s.slug);
+                                                        const enabledSlugs = (activeBranch?.enabled_services || []).map((s) => s.slug);
                                                         if (enabledSlugs.includes(slide.id)) {
                                                             setActiveBookingTab(slide.id);
                                                         }
                                                     }}
                                                     sx={{
                                                         fontWeight: isSelected ? 800 : 600,
-                                                        fontSize: '0.76rem',
-                                                        height: 30,
+                                                        fontSize: '0.78rem',
+                                                        height: 32,
                                                         bgcolor: isSelected
-                                                            ? (isDark ? 'rgba(245, 158, 11, 0.2)' : '#0F172A')
+                                                            ? (isDark ? 'rgba(20, 184, 166, 0.2)' : '#0F172A')
                                                             : (isDark ? 'rgba(255, 255, 255, 0.05)' : '#FFFFFF'),
                                                         color: isSelected
-                                                            ? (isDark ? '#FBBF24' : '#FFFFFF')
+                                                            ? (isDark ? '#2DD4BF' : '#FFFFFF')
                                                             : (isDark ? '#CBD5E1' : '#334155'),
                                                         border: isSelected
-                                                            ? `1px solid ${isDark ? '#F59E0B' : '#0F172A'}`
-                                                            : (isDark ? '1px solid rgba(255, 255, 255, 0.1)' : '1px solid #CBD5E1'),
+                                                            ? `1px solid ${isDark ? '#2DD4BF' : '#0F172A'}`
+                                                            : (isDark ? '1px solid rgba(255, 255, 255, 0.12)' : '1px solid #CBD5E1'),
                                                         '&:hover': {
-                                                            borderColor: '#F59E0B',
+                                                            borderColor: '#0F766E',
                                                         },
                                                     }}
                                                 />
@@ -981,150 +887,132 @@ export default function Welcome({
                                         })}
                                     </Box>
 
-                                    {/* Hero Primary Action Buttons */}
-                                    <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} sx={{ mb: 3.5 }}>
+                                    {/* Clean Primary & Secondary CTAs */}
+                                    <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} sx={{ mb: 3.25 }}>
                                         <Button
                                             variant="contained"
-                                            component="a"
-                                            href="#service-offerings"
+                                            component={Link}
+                                            href={`/${activeBranchSlug}/services/bikes`}
                                             size="large"
                                             endIcon={<ArrowForwardIcon />}
                                             sx={{
                                                 bgcolor: '#F59E0B',
                                                 color: '#0F172A',
                                                 fontWeight: 800,
-                                                py: 1.4,
-                                                px: 3.2,
+                                                py: 1.35,
+                                                px: 3,
                                                 borderRadius: 2.5,
-                                                fontSize: '0.96rem',
-                                                boxShadow: '0 8px 20px -4px rgba(245, 158, 11, 0.42)',
+                                                fontSize: '0.95rem',
+                                                boxShadow: '0 6px 16px -4px rgba(245, 158, 11, 0.35)',
                                                 '&:hover': { bgcolor: '#D97706' },
                                             }}
                                         >
-                                            Explore All {enabledServiceCount} Services
-                                        </Button>
-                                        <Button
-                                            variant="contained"
-                                            component={Link}
-                                            href="/services/bikes"
-                                            size="large"
-                                            startIcon={<TwoWheelerIcon />}
-                                            sx={{
-                                                bgcolor: isDark ? '#1E293B' : '#0F172A',
-                                                color: '#FFFFFF',
-                                                fontWeight: 700,
-                                                py: 1.4,
-                                                px: 3,
-                                                borderRadius: 2.5,
-                                                fontSize: '0.96rem',
-                                                border: isDark ? '1px solid rgba(255,255,255,0.14)' : 'none',
-                                                '&:hover': { bgcolor: isDark ? '#334155' : '#1E293B' },
-                                            }}
-                                        >
-                                            Rent a Bike
+                                            Book a Ride in {activeBranchCity}
                                         </Button>
                                         <Button
                                             variant="outlined"
-                                            onClick={() => handleOpenServiceModal(activeSlide.id === 'bikes' ? 'tours' : activeSlide.id)}
+                                            component="a"
+                                            href={`https://wa.me/${activeBranchWhatsapp}?text=${encodeURIComponent(`Hi GK WhizWheel ${activeBranchCity}, I would like to enquire about booking.`)}`}
+                                            target="_blank"
+                                            rel="noreferrer"
                                             size="large"
-                                            startIcon={<ExploreIcon />}
+                                            startIcon={<WhatsAppIcon sx={{ color: isDark ? '#34D399' : '#059669' }} />}
                                             sx={{
-                                                borderColor: isDark ? 'rgba(255, 255, 255, 0.22)' : '#CBD5E1',
+                                                borderColor: isDark ? 'rgba(255, 255, 255, 0.2)' : '#CBD5E1',
+                                                bgcolor: isDark ? 'rgba(255, 255, 255, 0.03)' : '#FFFFFF',
                                                 color: isDark ? '#F8FAFC' : '#0F172A',
                                                 fontWeight: 700,
-                                                py: 1.4,
-                                                px: 2.6,
+                                                py: 1.35,
+                                                px: 2.75,
                                                 borderRadius: 2.5,
                                                 fontSize: '0.94rem',
-                                                '&:hover': { borderColor: '#F59E0B', bgcolor: 'rgba(245, 158, 11, 0.08)' },
+                                                '&:hover': { borderColor: '#059669', bgcolor: isDark ? 'rgba(16, 185, 129, 0.08)' : '#F0FDF4' },
                                             }}
                                         >
-                                            Quick Enquiry
+                                            WhatsApp Desk
                                         </Button>
                                     </Stack>
 
-                                    {/* Compact Coastal Key Facts Bar */}
-                                    <Grid container spacing={1.5}>
+                                    {/* 3 Crisp Trust Badges */}
+                                    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.5 }}>
                                         {[
-                                            { label: 'Zero Security Deposit', sub: 'Book bikes with ₹100 advance', color: '#10B981' },
-                                            { label: `${enabledServiceCount} Travel Services`, sub: (activeBranch?.enabled_services || []).map((s) => s.label).slice(0, 4).join(', ') || 'Verified Local Services', color: '#F59E0B' },
-                                            { label: `${activeBranchHours} Local Desk`, sub: `Call or WhatsApp ${formatBranchPhone(activeBranchPhone)}`, color: '#38BDF8' },
-                                        ].map((item, i) => (
-                                            <Grid key={i} size={{ xs: 12, sm: 4 }}>
-                                                <Box
-                                                    sx={{
-                                                        p: 1.5,
-                                                        borderRadius: 2.5,
-                                                        bgcolor: isDark ? 'rgba(255, 255, 255, 0.03)' : 'rgba(255, 255, 255, 0.85)',
-                                                        border: isDark ? '1px solid rgba(255, 255, 255, 0.08)' : '1px solid #E2E8F0',
-                                                    }}
-                                                >
-                                                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, mb: 0.35 }}>
-                                                        <CheckCircleIcon sx={{ color: item.color, fontSize: 16 }} />
-                                                        <Typography variant="subtitle2" sx={{ color: isDark ? '#FFFFFF' : '#0F172A', fontWeight: 800, fontSize: '0.82rem' }}>
-                                                            {item.label}
-                                                        </Typography>
-                                                    </Box>
-                                                    <Typography variant="caption" sx={{ color: isDark ? '#94A3B8' : '#475569', fontSize: '0.73rem', display: 'block' }}>
-                                                        {item.sub}
-                                                    </Typography>
-                                                </Box>
-                                            </Grid>
+                                            { label: '₹0 Security Deposit', color: '#059669' },
+                                            { label: 'Instant QR Pass', color: '#0284C7' },
+                                            { label: '5.0 ★ Google Rated', color: '#D97706' },
+                                        ].map((badge) => (
+                                            <Box
+                                                key={badge.label}
+                                                sx={{
+                                                    display: 'inline-flex',
+                                                    alignItems: 'center',
+                                                    gap: 0.7,
+                                                    px: 1.5,
+                                                    py: 0.7,
+                                                    borderRadius: 2,
+                                                    bgcolor: isDark ? 'rgba(255, 255, 255, 0.04)' : '#FFFFFF',
+                                                    border: isDark ? '1px solid rgba(255, 255, 255, 0.08)' : '1px solid #E2E8F0',
+                                                }}
+                                            >
+                                                <CheckCircleIcon sx={{ color: badge.color, fontSize: 16 }} />
+                                                <Typography variant="caption" sx={{ color: isDark ? '#E2E8F0' : '#1E293B', fontWeight: 700, fontSize: '0.78rem' }}>
+                                                    {badge.label}
+                                                </Typography>
+                                            </Box>
                                         ))}
-                                    </Grid>
+                                    </Box>
                                 </Grid>
 
-                                {/* Right Hero Column — Interactive Coastal Experience Showcase + Direct Contact Dock */}
+                                {/* Right Hero Column — Clean Rounded Coastal Showcase Card */}
                                 <Grid size={{ xs: 12, lg: 5.5 }}>
                                     <Paper
                                         elevation={0}
                                         onMouseEnter={() => setIsPaused(true)}
                                         onMouseLeave={() => setIsPaused(false)}
+                                        className="rounded-3xl shadow-lg"
                                         sx={{
                                             p: { xs: 1.5, sm: 2 },
-                                            bgcolor: isDark ? 'rgba(15, 23, 42, 0.8)' : '#FFFFFF',
-                                            backdropFilter: 'blur(16px)',
-                                            border: isDark ? '1px solid rgba(255, 255, 255, 0.12)' : '1px solid #E2E8F0',
-                                            boxShadow: isDark
-                                                ? '0 24px 48px -15px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08)'
-                                                : '0 24px 48px -15px rgba(15, 23, 42, 0.12)',
+                                            bgcolor: isDark ? 'rgba(15, 23, 42, 0.9)' : '#FFFFFF',
+                                            border: isDark ? '1px solid rgba(255, 255, 255, 0.12)' : '1px solid rgba(226, 232, 240, 0.85)',
                                             borderRadius: 4,
                                             display: 'flex',
                                             flexDirection: 'column',
                                             gap: 1.5,
                                         }}
                                     >
-                                        {/* Interactive Photo Stage */}
+                                        {/* Showcase Image Stage */}
                                         <Box
                                             sx={{
                                                 position: 'relative',
                                                 borderRadius: 3,
                                                 overflow: 'hidden',
-                                                height: { xs: 280, sm: 330, md: 360 },
+                                                height: { xs: 280, sm: 330, md: 355 },
                                                 bgcolor: '#0F172A',
                                             }}
                                         >
                                             {activeSlide.image ? (
-                                                <Box component="img" key={activeSlide.image} src={activeSlide.image}
-                                                    alt={`${activeSlide.title} — GK WhizWheel`}
-                                                    sx={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', transition: 'transform 0.6s ease' }}
+                                                <Box
+                                                    component="img"
+                                                    key={activeSlide.image}
+                                                    src={activeSlide.image}
+                                                    alt={`${activeSlide.title} — GK WhizWheel ${activeBranchCity}`}
+                                                    sx={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
                                                 />
                                             ) : (
-                                                <Box sx={{ height: '100%', display: 'grid', placeItems: 'center' }}>
+                                                <Box sx={{ height: '100%', display: 'grid', placeItems: 'center', bgcolor: '#0F172A' }}>
                                                     {activeSlide.id === 'bikes'
-                                                        ? <TwoWheelerIcon sx={{ fontSize: 110, color: '#94A3B8' }} aria-hidden="true" />
-                                                        : <ExploreIcon sx={{ fontSize: 110, color: '#94A3B8' }} aria-hidden="true" />}
+                                                        ? <TwoWheelerIcon sx={{ fontSize: 100, color: '#94A3B8' }} aria-hidden="true" />
+                                                        : <ExploreIcon sx={{ fontSize: 100, color: '#94A3B8' }} aria-hidden="true" />}
                                                 </Box>
                                             )}
                                             <Box
                                                 sx={{
                                                     position: 'absolute',
                                                     inset: 0,
-                                                    background: 'linear-gradient(180deg, rgba(6, 11, 22, 0.25) 0%, rgba(6, 11, 22, 0.15) 40%, rgba(6, 11, 22, 0.92) 100%)',
+                                                    background: 'linear-gradient(180deg, rgba(6, 11, 22, 0.2) 0%, rgba(6, 11, 22, 0.12) 42%, rgba(6, 11, 22, 0.9) 100%)',
                                                 }}
                                             />
 
-                                            {/* Top Bar inside Photo Stage */}
+                                            {/* Top Controls */}
                                             <Box
                                                 sx={{
                                                     position: 'absolute',
@@ -1141,8 +1029,7 @@ export default function Welcome({
                                                     size="small"
                                                     label={activeSlide.badge}
                                                     sx={{
-                                                        bgcolor: 'rgba(15, 23, 42, 0.78)',
-                                                        backdropFilter: 'blur(8px)',
+                                                        bgcolor: 'rgba(15, 23, 42, 0.82)',
                                                         color: '#FFFFFF',
                                                         border: `1px solid ${activeSlide.accent}`,
                                                         fontWeight: 800,
@@ -1155,10 +1042,9 @@ export default function Welcome({
                                                         aria-label="Previous featured service"
                                                         onClick={handlePrevSlide}
                                                         sx={{
-                                                            bgcolor: 'rgba(15, 23, 42, 0.7)',
+                                                            bgcolor: 'rgba(15, 23, 42, 0.72)',
                                                             color: '#FFFFFF',
-                                                            backdropFilter: 'blur(8px)',
-                                                            border: '1px solid rgba(255,255,255,0.18)',
+                                                            border: '1px solid rgba(255,255,255,0.2)',
                                                             '&:hover': { bgcolor: '#F59E0B', color: '#0F172A' },
                                                         }}
                                                     >
@@ -1169,10 +1055,9 @@ export default function Welcome({
                                                         aria-label="Next featured service"
                                                         onClick={handleNextSlide}
                                                         sx={{
-                                                            bgcolor: 'rgba(15, 23, 42, 0.7)',
+                                                            bgcolor: 'rgba(15, 23, 42, 0.72)',
                                                             color: '#FFFFFF',
-                                                            backdropFilter: 'blur(8px)',
-                                                            border: '1px solid rgba(255,255,255,0.18)',
+                                                            border: '1px solid rgba(255,255,255,0.2)',
                                                             '&:hover': { bgcolor: '#F59E0B', color: '#0F172A' },
                                                         }}
                                                     >
@@ -1181,7 +1066,7 @@ export default function Welcome({
                                                 </Stack>
                                             </Box>
 
-                                            {/* Bottom Caption & Direct Service Link inside Photo Stage */}
+                                            {/* Bottom Caption & Direct Service Link */}
                                             <Box
                                                 sx={{
                                                     position: 'absolute',
@@ -1197,7 +1082,7 @@ export default function Welcome({
                                                 }}
                                             >
                                                 <Box sx={{ minWidth: 0 }}>
-                                                    <Typography variant="h6" sx={{ color: '#FFFFFF', fontWeight: 900, fontSize: { xs: '1.1rem', sm: '1.25rem' }, lineHeight: 1.2, mb: 0.4 }}>
+                                                    <Typography variant="h6" sx={{ color: '#FFFFFF', fontWeight: 900, fontSize: { xs: '1.1rem', sm: '1.22rem' }, lineHeight: 1.2, mb: 0.4 }}>
                                                         {activeSlide.title}
                                                     </Typography>
                                                     <Typography variant="caption" sx={{ color: '#CBD5E1', fontSize: '0.8rem', display: 'block', lineHeight: 1.4 }}>
@@ -1206,7 +1091,7 @@ export default function Welcome({
                                                 </Box>
                                                 <Button
                                                     component={Link}
-                                                    href={activeSlide.href}
+                                                    href={slideHref}
                                                     size="small"
                                                     variant="contained"
                                                     endIcon={<ArrowForwardIcon sx={{ fontSize: 16 }} />}
@@ -1228,7 +1113,7 @@ export default function Welcome({
                                             </Box>
                                         </Box>
 
-                                        {/* Compact Contact & Directions Dock */}
+                                        {/* Clean Bottom Bar: Branch Name, Phone, WhatsApp & Directions */}
                                         <Box
                                             sx={{
                                                 display: 'flex',
@@ -1239,25 +1124,20 @@ export default function Welcome({
                                                 bgcolor: isDark ? 'rgba(15, 23, 42, 0.65)' : '#F8FAFC',
                                                 border: isDark ? '1px solid rgba(255, 255, 255, 0.08)' : '1px solid #E2E8F0',
                                                 px: 1.75,
-                                                py: 1.35,
+                                                py: 1.25,
                                                 borderRadius: 2.5,
                                             }}
                                         >
                                             <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.9, minWidth: 0 }}>
                                                 <LocationOnIcon sx={{ color: '#F59E0B', fontSize: 18, flexShrink: 0 }} />
-                                                <Box sx={{ minWidth: 0 }}>
-                                                    <Typography variant="caption" sx={{ color: isDark ? '#F1F5F9' : '#0F172A', fontWeight: 700, fontSize: '0.77rem', display: 'block' }}>
-                                                        {activeBranch?.name || branchCitiesLabel}
-                                                    </Typography>
-                                                    <Typography variant="caption" sx={{ color: isDark ? '#94A3B8' : '#64748B', fontSize: '0.72rem', display: 'block' }}>
-                                                        {activeBranchHours} Helpline: {formatBranchPhone(activeBranchPhone)}
-                                                    </Typography>
-                                                </Box>
+                                                <Typography variant="caption" sx={{ color: isDark ? '#F1F5F9' : '#0F172A', fontWeight: 700, fontSize: '0.79rem' }}>
+                                                    {activeBranchCity} Hub · {formatBranchPhone(activeBranchPhone)}
+                                                </Typography>
                                             </Box>
                                             <Stack direction="row" spacing={1} alignItems="center" sx={{ flexShrink: 0 }}>
                                                 <Button
                                                     component="a"
-                                                    href={`https://wa.me/${activeBranchWhatsapp}?text=Hi%20GK%20WhizWheels,%20I%20would%20like%20to%20enquire%20about%20your%20coastal%20travel%20services.`}
+                                                    href={`https://wa.me/${activeBranchWhatsapp}?text=${encodeURIComponent(`Hi GK WhizWheel ${activeBranchCity}, I would like to enquire about your services.`)}`}
                                                     target="_blank"
                                                     rel="noreferrer"
                                                     size="small"
@@ -1291,7 +1171,7 @@ export default function Welcome({
                                                         '&:hover': { textDecoration: 'underline' },
                                                     }}
                                                 >
-                                                    <DirectionsIcon sx={{ fontSize: 14 }} /> Map ↗
+                                                    <DirectionsIcon sx={{ fontSize: 14 }} /> Directions ↗
                                                 </Box>
                                             </Stack>
                                         </Box>
@@ -1300,6 +1180,8 @@ export default function Welcome({
                             </Grid>
                         </Box>
                     </Box>
+                );
+            })()}
 
             {/* =========================================================================
                 1.5 UNIFIED MULTI-SERVICE SEARCH & BRANCH SELECTOR (Directly Bridging Hero)
