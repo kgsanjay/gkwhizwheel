@@ -1,1 +1,0 @@
-import{j as o}from"./vendor-react-Dldzr_eW.js";import{A as s}from"./AppLayout-CDWSUNYc.js";function e({children:r,...p}){return o.jsx(s,{...p,children:o.jsx("div",{className:"w-full max-w-full overflow-x-hidden pb-24",children:r})})}export{e as M};
