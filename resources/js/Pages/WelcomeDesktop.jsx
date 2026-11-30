@@ -355,6 +355,9 @@ export default function Welcome({
     const primaryBranch = branchList[0] || null;
 
     const [activeBranchId, setActiveBranchId] = useState(() => {
+        if (serverActiveBranch?.id) {
+            return String(serverActiveBranch.id);
+        }
         if (typeof window !== 'undefined') {
             const saved = localStorage.getItem('customer_active_branch_id');
             if (saved && branchList.some((b) => String(b.id) === String(saved))) {
@@ -363,6 +366,14 @@ export default function Welcome({
         }
         return branchList[0]?.id ? String(branchList[0].id) : '';
     });
+
+    useEffect(() => {
+        if (serverActiveBranch?.id && String(serverActiveBranch.id) !== String(activeBranchId)) {
+            const nextId = String(serverActiveBranch.id);
+            setActiveBranchId(nextId);
+            setSearchStore(nextId);
+        }
+    }, [serverActiveBranch?.id]);
 
     const [searchStore, setSearchStore] = useState(() => activeBranchId);
     const [searchCategory, setSearchCategory] = useState('');
@@ -400,7 +411,7 @@ export default function Welcome({
         return () => window.removeEventListener('customerBranchChanged', handleBranchSync);
     }, []);
 
-    const activeBranch = branchList.find((b) => String(b.id) === String(activeBranchId)) || branchList[0] || null;
+    const activeBranch = serverActiveBranch || branchList.find((b) => String(b.id) === String(activeBranchId)) || branchList[0] || null;
 
     const handleBranchSwitch = (branchId) => {
         const idStr = String(branchId);

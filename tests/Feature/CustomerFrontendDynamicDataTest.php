@@ -185,7 +185,25 @@ class CustomerFrontendDynamicDataTest extends TestCase
                 ->where('featuredBikes.0.available_count', 0)
                 ->has('featuredOtherServices', 1)
                 ->where('featuredOtherServices.0.service_slug', 'scuba')
+            )
+            ->assertSessionHas('selected_branch_slug', 'murudeshwar');
+
+        // Subsequent visit without ?branch= preserves selected_branch_slug from session
+        $this->get('/')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('activeBranch.slug', 'murudeshwar')
+                ->where('activeBranch.name', 'Murudeshwar Hub')
             );
+
+        // Switching back to honnavar updates session and props
+        $this->get('/?branch=honnavar')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('activeBranch.slug', 'honnavar')
+                ->where('activeBranch.name', 'Honnavar Hub')
+            )
+            ->assertSessionHas('selected_branch_slug', 'honnavar');
     }
 
     public function test_home_page_dynamically_supports_third_branch_gokarna_with_zero_bleed(): void

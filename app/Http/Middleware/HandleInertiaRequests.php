@@ -137,7 +137,9 @@ class HandleInertiaRequests extends Middleware
         $routeBranch = $request->route('branch');
         $queryBranch = $request->query('branch');
         $firstSegment = $request->segment(1);
-        $sessionBranch = $request->hasSession() ? $request->session()->get('active_branch') : null;
+        $sessionBranch = $request->hasSession()
+            ? ($request->session()->get('selected_branch_slug') ?? $request->session()->get('active_branch'))
+            : null;
 
         $findStore = function (?string $candidate) use ($stores): ?\App\Models\Store {
             if (! is_string($candidate) || trim($candidate) === '') {
@@ -172,6 +174,7 @@ class HandleInertiaRequests extends Middleware
         $formatted = self::formatBranch($store);
 
         if ($explicitStore && $request->hasSession()) {
+            $request->session()->put('selected_branch_slug', $formatted['slug']);
             $request->session()->put('active_branch', $formatted['slug']);
         }
 

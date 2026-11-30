@@ -149,6 +149,9 @@ export default function AppLayout({ children, fullWidth = false, noFooterMargin 
         if (branchFromUrl) {
             return String(branchFromUrl.id);
         }
+        if (sharedActiveBranch?.id) {
+            return String(sharedActiveBranch.id);
+        }
         if (typeof window !== 'undefined') {
             const saved = localStorage.getItem('customer_active_branch_id');
             if (saved && publicBranches.some((b) => String(b.id) === String(saved))) {
@@ -159,13 +162,14 @@ export default function AppLayout({ children, fullWidth = false, noFooterMargin 
     });
 
     useEffect(() => {
-        if (branchFromUrl && String(branchFromUrl.id) !== String(selectedBranchId)) {
-            setSelectedBranchId(String(branchFromUrl.id));
+        const syncedId = branchFromUrl?.id || sharedActiveBranch?.id;
+        if (syncedId && String(syncedId) !== String(selectedBranchId)) {
+            setSelectedBranchId(String(syncedId));
             if (typeof window !== 'undefined') {
-                localStorage.setItem('customer_active_branch_id', String(branchFromUrl.id));
+                localStorage.setItem('customer_active_branch_id', String(syncedId));
             }
         }
-    }, [branchFromUrl?.id]);
+    }, [branchFromUrl?.id, sharedActiveBranch?.id]);
 
     useEffect(() => {
         const handleBranchSync = (e) => {
@@ -177,8 +181,8 @@ export default function AppLayout({ children, fullWidth = false, noFooterMargin 
         return () => window.removeEventListener('customerBranchChanged', handleBranchSync);
     }, []);
 
-    const activeBranch = branchFromUrl || publicBranches.find((b) => String(b.id) === String(selectedBranchId)) || sharedActiveBranch || publicBranches[0] || null;
-    const activeBranchSlug = (activeBranch?.slug || activeBranch?.city || 'honnavar').toLowerCase();
+    const activeBranch = branchFromUrl || sharedActiveBranch || publicBranches.find((b) => String(b.id) === String(selectedBranchId)) || publicBranches[0] || null;
+    const activeBranchSlug = (activeBranch?.slug || activeBranch?.city || publicBranches[0]?.slug || '').toLowerCase();
 
     const visibleServicesList = Array.isArray(activeBranch?.enabled_services)
         ? activeBranch.enabled_services
@@ -204,16 +208,24 @@ export default function AppLayout({ children, fullWidth = false, noFooterMargin 
         }
         setBranchMenuAnchor(null);
 
+        const newBranchSlug = (branch.slug || branch.city || '').toLowerCase();
+
         // If user is currently on a dynamic service page (e.g. /{branch}/services/{serviceSlug})
         // redirect/navigate to the selected branch's service page
         if (urlBranchSlug) {
-            const newBranchSlug = (branch.slug || branch.city || 'honnavar').toLowerCase();
             const targetServiceSlug = urlServiceSlug || 'bikes';
             const branchServices = Array.isArray(branch.enabled_services) ? branch.enabled_services : [];
             const matchingSvc = branchServices.find((s) => s.slug === targetServiceSlug);
             const fallbackSlug = branchServices[0]?.slug || 'bikes';
             const finalServiceSlug = matchingSvc ? targetServiceSlug : fallbackSlug;
             router.visit(`/${newBranchSlug}/services/${finalServiceSlug}`);
+            return;
+        }
+
+        // On Homepage (/) or other shared pages, sync active branch with Laravel session & reload page props
+        if (newBranchSlug) {
+            const cleanPath = (url.split('?')[0] || '/');
+            router.get(cleanPath, { branch: newBranchSlug }, { preserveScroll: true, replace: true });
         }
     };
 

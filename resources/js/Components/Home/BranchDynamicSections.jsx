@@ -148,12 +148,12 @@ export default function BranchDynamicSections({
                     href: '/explore/murudeshwar',
                 },
                 {
-                    name: 'Apsarakonda Waterfall & Park',
-                    tag: 'Scenic Drive',
-                    distance: '18 km via NH-66',
-                    desc: 'Cliffside sea-view park with a natural waterfall and quiet cove beach.',
-                    image: '/images/explore/honnavar/apsarakonda-falls.webp',
-                    href: '/explore/honnavar/apsarakonda',
+                    name: 'Idagunji Mahaganapathi Temple',
+                    tag: 'Heritage & Pilgrimage',
+                    distance: '12 km via NH-66',
+                    desc: 'Famous coastal Ganesha temple surrounded by lush green hills.',
+                    image: '/images/explore/murudeshwar/murudeshwar-temple.webp',
+                    href: '/explore/murudeshwar',
                 },
             ];
         }
