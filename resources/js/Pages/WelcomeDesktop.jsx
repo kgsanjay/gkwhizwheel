@@ -64,6 +64,8 @@ import CurrencyRupeeIcon from '@mui/icons-material/CurrencyRupee';
 import AccountBalanceWalletIcon from '@mui/icons-material/AccountBalanceWallet';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import ServiceBookingModal from '../Components/ServiceBookingModal';
+import Hero3DCanvas from '../Components/Hero/Hero3DCanvas';
+import Extruded3DTitle from '../Components/Hero/Extruded3DTitle';
 import { getIstDate } from '../utils/istDate';
 
 const HERO_SLIDES = [
@@ -747,6 +749,9 @@ export default function Welcome({
                     overflow: 'hidden',
                 }}
             >
+                        {/* Interactive WebGL 3D Hero Backdrop (lazy-loaded, pauses off-screen) */}
+                        <Hero3DCanvas isDark={isDark} />
+
                         {/* Ambient Coastal Glows */}
                         <Box
                             sx={{
@@ -817,31 +822,29 @@ export default function Welcome({
                                         </Box>
                                     </Stack>
 
-                                    <Typography
-                                        variant="h1"
-                                        component="h1"
-                                        sx={{
-                                            color: isDark ? '#FFFFFF' : '#0F172A',
-                                            fontSize: { xs: '2.15rem', sm: '2.9rem', md: '3.45rem' },
-                                            fontWeight: 950,
-                                            lineHeight: 1.12,
-                                            letterSpacing: '-0.03em',
-                                            mb: 2,
-                                        }}
-                                    >
-                                        Explore Coastal Karnataka{' '}
-                                        <Box
-                                            component="span"
-                                            sx={{
-                                                display: 'block',
-                                                background: 'linear-gradient(90deg, #F59E0B 0%, #FB923C 32%, #0284C7 72%, #10B981 100%)',
-                                                WebkitBackgroundClip: 'text',
-                                                WebkitTextFillColor: 'transparent',
+                                    <Box sx={{ mb: 2 }}>
+                                        <Extruded3DTitle
+                                            as="h1"
+                                            isDark={isDark}
+                                            className="m-0 font-black tracking-tight leading-[1.12] text-[2.15rem] sm:text-[2.9rem] md:text-[3.45rem]"
+                                            style={{
+                                                color: isDark ? '#FFFFFF' : '#0F172A',
+                                                letterSpacing: '-0.03em',
                                             }}
                                         >
-                                            Rides, Stays &amp; Experiences.
-                                        </Box>
-                                    </Typography>
+                                            Explore Coastal Karnataka{' '}
+                                            <span
+                                                style={{
+                                                    display: 'block',
+                                                    background: 'linear-gradient(90deg, #F59E0B 0%, #FB923C 32%, #0284C7 72%, #10B981 100%)',
+                                                    WebkitBackgroundClip: 'text',
+                                                    WebkitTextFillColor: 'transparent',
+                                                }}
+                                            >
+                                                Rides, Stays &amp; Experiences.
+                                            </span>
+                                        </Extruded3DTitle>
+                                    </Box>
 
                                     <Typography
                                         variant="body1"
