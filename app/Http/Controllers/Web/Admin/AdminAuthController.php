@@ -999,4 +999,35 @@ class AdminAuthController extends Controller
 
         return redirect($targetUrl)->with('success', 'You have been logged out successfully.');
     }
+
+    /**
+     * Log out only the customer ('web') guard so any open admin/staff session stays intact,
+     * preserve the validated relative checkout URL in url.intended, and redirect to /login.
+     */
+    public function switchCustomerAccount(Request $request): RedirectResponse
+    {
+        $rawIntended = trim((string) ($request->input('intended') ?? $request->input('redirect_to') ?? ''));
+        $safeIntended = (
+            $rawIntended !== ''
+            && str_starts_with($rawIntended, '/')
+            && ! str_starts_with($rawIntended, '//')
+            && ! str_contains($rawIntended, '\\')
+            && ! str_starts_with($rawIntended, '/admin')
+        ) ? $rawIntended : null;
+
+        Auth::guard('web')->logout();
+
+        if (! Auth::guard('admin')->check()) {
+            $request->session()->invalidate();
+        }
+        $request->session()->regenerateToken();
+
+        if ($safeIntended !== null) {
+            $request->session()->put('url.intended', $safeIntended);
+        }
+
+        return redirect()
+            ->route('login')
+            ->with('status', 'Signed out. Sign in with another account to continue your booking.');
+    }
 }

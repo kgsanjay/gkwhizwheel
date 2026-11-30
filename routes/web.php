@@ -228,6 +228,7 @@ Route::get('/auth/google/callback', [\App\Http\Controllers\Web\Auth\GoogleAuthCo
 Route::get('/admin/login', [\App\Http\Controllers\Web\Admin\AdminAuthController::class, 'create'])->name('admin.login');
 Route::post('/admin/login', [\App\Http\Controllers\Web\Admin\AdminAuthController::class, 'storeAdmin'])->middleware('throttle:auth')->name('admin.login.store');
 Route::post('/logout', [\App\Http\Controllers\Web\Admin\AdminAuthController::class, 'destroy'])->name('logout');
+Route::post('/customer/switch-account', [\App\Http\Controllers\Web\Admin\AdminAuthController::class, 'switchCustomerAccount'])->name('customer.switch-account');
 Route::post('/admin/logout', [\App\Http\Controllers\Web\Admin\AdminAuthController::class, 'destroy'])->name('admin.logout');
 
 // Two-Factor Authentication (TOTP)

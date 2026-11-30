@@ -705,8 +705,13 @@ export default function CheckoutModal({
                                 size="small"
                                 variant="text"
                                 onClick={() => {
-                                    setResolvedUser(null);
-                                    setRiderPhone('');
+                                    const currentFullUrl =
+                                        typeof window !== 'undefined'
+                                            ? `${window.location.pathname}${window.location.search}`
+                                            : '/services/bikes';
+                                    router.post('/customer/switch-account', {
+                                        intended: currentFullUrl,
+                                    });
                                 }}
                                 sx={{ textTransform: 'none', fontSize: '0.75rem', color: isDark ? '#94A3B8' : '#64748B' }}
                             >

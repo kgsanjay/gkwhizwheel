@@ -335,3 +335,63 @@ it('confirms all units atomically via PhonePe webhook and hands over via staff Q
     expect($b2->fresh()->status)->toBe(BikeStatus::AVAILABLE);
     expect($b3->fresh()->status)->toBe(BikeStatus::AVAILABLE);
 });
+
+it('switches customer account on group checkout, preserves items query params, and keeps admin guard intact', function (): void {
+    createCompliantBike($this->store, $this->activa, 'KA30EE5001');
+    createCompliantBike($this->store, $this->access, 'KA30EE5002');
+
+    $secondCustomer = User::create([
+        'name' => 'Second Rider',
+        'email' => 'second.rider@example.test',
+        'phone' => '9000009988',
+        'password' => 'StrongPass123!',
+        'role' => UserRole::CUSTOMER,
+        'status' => UserStatus::ACTIVE,
+    ]);
+
+    $checkoutUrl = '/services/bikes/checkout?' . http_build_query([
+        'pickup_store_id' => $this->store->id,
+        'return_store_id' => $this->store->id,
+        'start_date' => $this->start,
+        'end_date' => $this->end,
+        'items' => [
+            $this->activa->id => 1,
+            $this->access->id => 1,
+        ],
+    ]);
+
+    // Both customer ('web') and staff ('admin') guards active
+    $this->actingAs($this->customer, 'web');
+    $this->actingAs($this->staff, 'admin');
+
+    $switchRes = $this->post('/customer/switch-account', [
+        'intended' => $checkoutUrl,
+    ]);
+
+    $switchRes->assertRedirect(route('login'))
+        ->assertSessionHas('status', 'Signed out. Sign in with another account to continue your booking.');
+
+    expect(auth('web')->check())->toBeFalse();
+    expect(auth('admin')->check())->toBeTrue();
+
+    // Sign in as second customer via password login
+    $loginRes = $this->post('/login', [
+        'login' => 'second.rider@example.test',
+        'password' => 'StrongPass123!',
+    ]);
+
+    $loginRes->assertRedirect($checkoutUrl);
+    expect(auth('web')->id())->toBe($secondCustomer->id);
+
+    // Following redirect loads the exact group checkout with new customer pre-filled
+    $this->get($checkoutUrl)
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('Bikes/Checkout')
+            ->where('isGroupBooking', true)
+            ->where('totalSelectedBikes', 2)
+            ->has('groupItems', 2)
+            ->where('auth.user.name', 'Second Rider')
+            ->where('auth.user.phone', '9000009988')
+        );
+});
