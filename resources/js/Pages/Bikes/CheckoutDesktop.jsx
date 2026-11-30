@@ -106,7 +106,9 @@ export default function BikeCheckout({
     const [showDesktopBreakup, setShowDesktopBreakup] = useState(false);
     const [modalState, setModalState] = useState({ total: null, payNow: null, heldBooking: null });
 
-    const safeGroupItems = Array.isArray(groupItems) ? groupItems : [];
+    const safeGroupItems = Array.isArray(groupItems)
+        ? groupItems
+        : Object.values(groupItems || {}).filter(Boolean);
     const safeBike = bike || bikeModel || safeGroupItems[0] || {};
     const safePickupStore = pickupStore || {};
     const safeReturnStore = returnStore || safePickupStore;
