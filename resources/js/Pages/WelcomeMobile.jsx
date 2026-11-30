@@ -10,7 +10,6 @@ import UnifiedServiceSearchMobile from '../Components/Search/UnifiedServiceSearc
 import BikeFleetCardMobile from '../Components/Bikes/BikeFleetCardMobile';
 import GroupSelectionBar from '../Components/Bikes/GroupSelectionBar';
 import Hero3DCanvas from '../Components/Hero/Hero3DCanvas';
-import Extruded3DTitle from '../Components/Hero/Extruded3DTitle';
 import { useBikeGroupSelection } from '../utils/useBikeGroupSelection';
 import { useColorMode } from '../theme/ColorModeContext';
 import { getIstDate } from '../utils/istDate';
@@ -234,13 +233,9 @@ export default function WelcomeMobile({
             <section className={`relative overflow-hidden px-3.5 pt-3.5 pb-4 border-b ${isDark ? 'bg-[#0B1120] border-white/10' : 'bg-slate-50 border-slate-200'}`}>
                 <Hero3DCanvas isDark={isDark} />
                 <div className="relative z-10">
-                    <Extruded3DTitle
-                        as="h1"
-                        isDark={isDark}
-                        className={`m-0 text-[21px] font-extrabold tracking-tight leading-snug ${isDark ? 'text-slate-50' : 'text-slate-900'}`}
-                    >
+                    <h1 className={`m-0 text-[21px] font-extrabold tracking-tight leading-snug ${isDark ? 'text-slate-50' : 'text-slate-900'}`}>
                         Explore {branchLabel} on Your Terms
-                    </Extruded3DTitle>
+                    </h1>
                     <p className={`text-xs mt-1 mb-3 ${isDark ? 'text-emerald-400' : 'text-emerald-700'} font-semibold`}>
                         ✓ Instant QR Pass · ✓ Original DL at Hub · ✓ Incl. All Taxes
                     </p>

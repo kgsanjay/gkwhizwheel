@@ -65,7 +65,6 @@ import AccountBalanceWalletIcon from '@mui/icons-material/AccountBalanceWallet';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import ServiceBookingModal from '../Components/ServiceBookingModal';
 import Hero3DCanvas from '../Components/Hero/Hero3DCanvas';
-import Extruded3DTitle from '../Components/Hero/Extruded3DTitle';
 import { getIstDate } from '../utils/istDate';
 
 const HERO_SLIDES = [
@@ -378,6 +377,8 @@ export default function Welcome({
     }, [serverActiveBranch?.id]);
 
     const [searchStore, setSearchStore] = useState(() => activeBranchId);
+    const [pickupPointId, setPickupPointId] = useState('');
+    const [returnPointId, setReturnPointId] = useState('');
     const [searchCategory, setSearchCategory] = useState('');
     const [activeBookingTab, setActiveBookingTab] = useState('bikes');
     const [selectedServiceOption, setSelectedServiceOption] = useState('');
@@ -431,6 +432,16 @@ export default function Welcome({
     const activeBranchServices = activeBranch?.services || ['two_wheelers', 'taxi', 'homestay', 'boating', 'guide'];
     const visibleQuickBookServices = QUICK_BOOK_SERVICES.filter((svc) => activeBranchServices.includes(svc.id));
 
+    const enabledHeroSlugs = (activeBranch?.enabled_services || []).map((s) => s.slug);
+    const branchHeroSlides = useMemo(() => {
+        const filtered = HERO_SLIDES.filter((slide) => enabledHeroSlugs.includes(slide.id));
+        return filtered.length > 0 ? filtered : HERO_SLIDES.slice(0, 1);
+    }, [enabledHeroSlugs.join(',')]);
+    const enabledServiceCount = activeBranch?.enabled_services?.length || branchHeroSlides.length;
+    const activeBranchPhone = activeBranch?.phone || dynamicPrimaryPhone;
+    const activeBranchWhatsapp = (activeBranch?.whatsapp_number || activeBranch?.whatsapp || activeBranchPhone || dynamicPrimaryWhatsapp).replace(/\D/g, '');
+    const activeBranchHours = activeBranch?.operating_hours_label || dynamicOperatingHours;
+
     useEffect(() => {
         const enabledSlugs = (serverActiveBranch?.enabled_services || activeBranch?.enabled_services || []).map((s) => s.slug);
         if (enabledSlugs.length > 0 && !enabledSlugs.includes(activeBookingTab)) {
@@ -441,20 +452,20 @@ export default function Welcome({
     useEffect(() => {
         if (isPaused) return;
         const timer = setInterval(() => {
-            setCurrentSlide((prev) => (prev + 1) % HERO_SLIDES.length);
+            setCurrentSlide((prev) => (prev + 1) % branchHeroSlides.length);
         }, 8000);
         return () => clearInterval(timer);
-    }, [isPaused]);
+    }, [isPaused, branchHeroSlides.length]);
 
     const handlePrevSlide = () => {
-        setCurrentSlide((prev) => (prev === 0 ? HERO_SLIDES.length - 1 : prev - 1));
+        setCurrentSlide((prev) => (prev === 0 ? branchHeroSlides.length - 1 : prev - 1));
     };
 
     const handleNextSlide = () => {
-        setCurrentSlide((prev) => (prev + 1) % HERO_SLIDES.length);
+        setCurrentSlide((prev) => (prev + 1) % branchHeroSlides.length);
     };
 
-    const currentHeroSlide = HERO_SLIDES[currentSlide % HERO_SLIDES.length];
+    const currentHeroSlide = branchHeroSlides[currentSlide % branchHeroSlides.length] || branchHeroSlides[0];
     const heroServiceType = ({
         boating: 'boating', cabs: 'taxi', scuba: 'scuba',
         homestays: 'homestay', tours: 'tours',
@@ -822,29 +833,23 @@ export default function Welcome({
                                         </Box>
                                     </Stack>
 
-                                    <Box sx={{ mb: 2 }}>
-                                        <Extruded3DTitle
-                                            as="h1"
-                                            isDark={isDark}
-                                            className="m-0 font-black tracking-tight leading-[1.12] text-[2.15rem] sm:text-[2.9rem] md:text-[3.45rem]"
-                                            style={{
-                                                color: isDark ? '#FFFFFF' : '#0F172A',
-                                                letterSpacing: '-0.03em',
-                                            }}
-                                        >
-                                            Explore Coastal Karnataka{' '}
-                                            <span
-                                                style={{
-                                                    display: 'block',
-                                                    background: 'linear-gradient(90deg, #F59E0B 0%, #FB923C 32%, #0284C7 72%, #10B981 100%)',
-                                                    WebkitBackgroundClip: 'text',
-                                                    WebkitTextFillColor: 'transparent',
-                                                }}
-                                            >
-                                                Rides, Stays &amp; Experiences.
-                                            </span>
-                                        </Extruded3DTitle>
-                                    </Box>
+                                    <Typography
+                                        variant="h1"
+                                        component="h1"
+                                        sx={{
+                                            color: isDark ? '#FFFFFF' : '#0F172A',
+                                            fontSize: { xs: '2.15rem', sm: '2.9rem', md: '3.45rem' },
+                                            fontWeight: 950,
+                                            lineHeight: 1.12,
+                                            letterSpacing: '-0.03em',
+                                            mb: 2,
+                                        }}
+                                    >
+                                        Explore Coastal Karnataka{' '}
+                                        <span className="block font-extrabold tracking-tight bg-gradient-to-r from-amber-500 via-orange-500 to-teal-700 bg-clip-text text-transparent">
+                                            Rides, Stays &amp; Experiences.
+                                        </span>
+                                    </Typography>
 
                                     <Typography
                                         variant="body1"
@@ -936,10 +941,10 @@ export default function Welcome({
                                         ))}
                                     </Box>
 
-                                    {/* Quick Service Pill Selector — syncs live with the showcase stage */}
+                                    {/* Quick Service Pill Selector — strictly scoped to activeBranch.enabled_services */}
                                     <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.9, mb: 3.25 }}>
-                                        {HERO_SLIDES.map((slide, idx) => {
-                                            const isSelected = currentSlide % HERO_SLIDES.length === idx;
+                                        {branchHeroSlides.map((slide, idx) => {
+                                            const isSelected = currentSlide % branchHeroSlides.length === idx;
                                             return (
                                                 <Chip
                                                     key={slide.id}
@@ -996,7 +1001,7 @@ export default function Welcome({
                                                 '&:hover': { bgcolor: '#D97706' },
                                             }}
                                         >
-                                            Explore All 7 Services
+                                            Explore All {enabledServiceCount} Services
                                         </Button>
                                         <Button
                                             variant="contained"
@@ -1042,8 +1047,8 @@ export default function Welcome({
                                     <Grid container spacing={1.5}>
                                         {[
                                             { label: 'Zero Security Deposit', sub: 'Book bikes with ₹100 advance', color: '#10B981' },
-                                            { label: '7 Travel Services', sub: 'Bikes, Cabs, Stays, Water & Tours', color: '#F59E0B' },
-                                            { label: `${dynamicOperatingHours} Local Desk`, sub: `Call or WhatsApp ${formatBranchPhone(dynamicPrimaryPhone)}`, color: '#38BDF8' },
+                                            { label: `${enabledServiceCount} Travel Services`, sub: (activeBranch?.enabled_services || []).map((s) => s.label).slice(0, 4).join(', ') || 'Verified Local Services', color: '#F59E0B' },
+                                            { label: `${activeBranchHours} Local Desk`, sub: `Call or WhatsApp ${formatBranchPhone(activeBranchPhone)}`, color: '#38BDF8' },
                                         ].map((item, i) => (
                                             <Grid key={i} size={{ xs: 12, sm: 4 }}>
                                                 <Box
@@ -1242,19 +1247,17 @@ export default function Welcome({
                                                 <LocationOnIcon sx={{ color: '#F59E0B', fontSize: 18, flexShrink: 0 }} />
                                                 <Box sx={{ minWidth: 0 }}>
                                                     <Typography variant="caption" sx={{ color: isDark ? '#F1F5F9' : '#0F172A', fontWeight: 700, fontSize: '0.77rem', display: 'block' }}>
-                                                        {branchList.length > 0
-                                                            ? `${branchList.length} Active ${branchList.length === 1 ? 'Branch' : 'Branches'}: ${branchCitiesLabel}`
-                                                            : branchCitiesLabel}
+                                                        {activeBranch?.name || branchCitiesLabel}
                                                     </Typography>
                                                     <Typography variant="caption" sx={{ color: isDark ? '#94A3B8' : '#64748B', fontSize: '0.72rem', display: 'block' }}>
-                                                        {dynamicOperatingHours} Helpline: {formatBranchPhone(dynamicPrimaryPhone)}
+                                                        {activeBranchHours} Helpline: {formatBranchPhone(activeBranchPhone)}
                                                     </Typography>
                                                 </Box>
                                             </Box>
                                             <Stack direction="row" spacing={1} alignItems="center" sx={{ flexShrink: 0 }}>
                                                 <Button
                                                     component="a"
-                                                    href={`https://wa.me/${dynamicPrimaryWhatsapp}?text=Hi%20GK%20WhizWheels,%20I%20would%20like%20to%20enquire%20about%20your%20coastal%20travel%20services.`}
+                                                    href={`https://wa.me/${activeBranchWhatsapp}?text=Hi%20GK%20WhizWheels,%20I%20would%20like%20to%20enquire%20about%20your%20coastal%20travel%20services.`}
                                                     target="_blank"
                                                     rel="noreferrer"
                                                     size="small"
@@ -1274,7 +1277,7 @@ export default function Welcome({
                                                 </Button>
                                                 <Box
                                                     component="a"
-                                                    href={getBranchMapUrl(primaryBranch)}
+                                                    href={getBranchMapUrl(activeBranch || primaryBranch)}
                                                     target="_blank"
                                                     rel="noreferrer"
                                                     sx={{
@@ -1399,9 +1402,10 @@ export default function Welcome({
                             showServiceTabs={true}
                             showBranchSelector={true}
                             pickupPoints={branchPickupPoints}
-                            selectedPickupPointId={searchStore || branchPickupPoints[0]?.id || ''}
-                            setSelectedPickupPointId={(val) => setSearchStore(val)}
-                            selectedReturnPointId={branchPickupPoints[0]?.id || ''}
+                            selectedPickupPointId={branchPickupPoints.some((p) => String(p.id) === String(pickupPointId)) ? pickupPointId : (branchPickupPoints[0]?.id || '')}
+                            setSelectedPickupPointId={setPickupPointId}
+                            selectedReturnPointId={branchPickupPoints.some((p) => String(p.id) === String(returnPointId)) ? returnPointId : (branchPickupPoints[0]?.id || '')}
+                            setSelectedReturnPointId={setReturnPointId}
                             pickupDate={startDate}
                             onPickupDateChange={(next) => {
                                 setStartDate(next);

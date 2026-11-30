@@ -101,6 +101,18 @@ export default function UnifiedServiceSearchMobile({
     const isCabs = normalizedActiveSlug === 'cabs';
     const isHomestays = normalizedActiveSlug === 'homestays' || normalizedActiveSlug === 'rooms';
 
+    useEffect(() => {
+        if (!Array.isArray(pickupPoints) || pickupPoints.length === 0) return;
+        const hasPickup = pickupPoints.some((p) => String(p.id) === String(selectedPickupPointId));
+        if (!hasPickup) {
+            setSelectedPickupPointId?.(String(pickupPoints[0].id));
+        }
+        const hasReturn = pickupPoints.some((p) => String(p.id) === String(selectedReturnPointId));
+        if (!hasReturn) {
+            setSelectedReturnPointId?.(String(pickupPoints[0].id));
+        }
+    }, [activeBranch?.id, pickupPoints]);
+
     const [openDropdown, setOpenDropdown] = useState(null);
     const containerRef = useRef(null);
 
