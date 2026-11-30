@@ -219,24 +219,6 @@ export default function BranchServiceLanding({
         return pFee + rFee;
     }, [selectedPickupPoint, selectedReturnPoint]);
 
-    const {
-        quantities: groupQuantities,
-        selectedEntries: groupSelectedEntries,
-        totalSelectedBikes,
-        totalEstimatedAmount: groupTotalEstimatedAmount,
-        increment: incrementGroupBike,
-        decrement: decrementGroupBike,
-        clear: clearGroupSelection,
-        buildGroupCheckoutUrl,
-    } = useBikeGroupSelection({
-        bikes: isBikes ? inventory : [],
-        branchKey: String(branch?.id || branch?.slug || 'honnavar'),
-        startDate: pickupDate,
-        endDate: returnDate,
-        days: rentalDuration?.days || 1,
-        rateResolver: (bike) => calculateModelTripTotal(bike).dailyRateToDisplay,
-    });
-
     // Real-Time Dynamic Trip Cost Calculation per Vehicle Model
     const calculateModelTripTotal = (model) => {
         if (!model) {
@@ -307,6 +289,24 @@ export default function BranchServiceLanding({
             hasWeekendRate: wkDays > 0 && weekendRate > weekdayRate,
         };
     };
+
+    const {
+        quantities: groupQuantities,
+        selectedEntries: groupSelectedEntries,
+        totalSelectedBikes,
+        totalEstimatedAmount: groupTotalEstimatedAmount,
+        increment: incrementGroupBike,
+        decrement: decrementGroupBike,
+        clear: clearGroupSelection,
+        buildGroupCheckoutUrl,
+    } = useBikeGroupSelection({
+        bikes: isBikes ? inventory : [],
+        branchKey: String(branch?.id || branch?.slug || 'honnavar'),
+        startDate: pickupDate,
+        endDate: returnDate,
+        days: rentalDuration?.days || 1,
+        rateResolver: (bike) => calculateModelTripTotal(bike).dailyRateToDisplay,
+    });
 
     // Category list with counts
     const categoryCounts = useMemo(() => {

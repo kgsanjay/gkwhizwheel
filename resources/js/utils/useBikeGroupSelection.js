@@ -32,6 +32,8 @@ export function useBikeGroupSelection({
     const [quantities, setQuantities] = useState(parseInitialItemsFromUrl);
     const contextSignature = `${branchKey}|${startDate}|${endDate}`;
     const prevSignatureRef = useRef(contextSignature);
+    const rateResolverRef = useRef(rateResolver);
+    rateResolverRef.current = rateResolver;
 
     // Clear selection automatically when branch or pickup/return dates change
     useEffect(() => {
@@ -103,9 +105,25 @@ export function useBikeGroupSelection({
                 const maxAvail = Number(bike.available_count ?? bike.available_now ?? 0);
                 const cappedQty = maxAvail > 0 ? Math.min(quantity, maxAvail) : 0;
                 if (cappedQty <= 0) return null;
-                const dailyRate = rateResolver
-                    ? Number(rateResolver(bike))
-                    : Math.round(Number(bike.weekday_rate || bike.indicative_daily_rate || bike.price_base || 0));
+                let resolvedRate = null;
+                try {
+                    if (typeof rateResolverRef.current === 'function') {
+                        resolvedRate = rateResolverRef.current(bike);
+                    }
+                } catch {
+                    resolvedRate = null;
+                }
+                const dailyRate = Math.round(
+                    Number(
+                        resolvedRate
+                        ?? bike?.effective_daily_rate
+                        ?? bike?.weekday_rate
+                        ?? bike?.indicative_daily_rate
+                        ?? bike?.daily_rate
+                        ?? bike?.price_base
+                        ?? 0
+                    ) || 0
+                );
                 const unitTotal = Math.round(dailyRate * safeDays);
                 return {
                     bike,
@@ -118,7 +136,7 @@ export function useBikeGroupSelection({
                 };
             })
             .filter(Boolean);
-    }, [quantities, bikes, days, rateResolver]);
+    }, [quantities, bikes, days]);
 
     const totalSelectedBikes = useMemo(
         () => selectedEntries.reduce((sum, entry) => sum + entry.quantity, 0),
