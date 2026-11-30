@@ -26,8 +26,8 @@ export default function WelcomeMobile({
     const { mode } = useColorMode();
     const isDark = mode === 'dark';
 
-    const branchLabel = activeBranch?.city || activeBranch?.name || 'Honnavar';
-    const branchSlug = activeBranch?.slug || 'honnavar';
+    const branchLabel = activeBranch?.city || activeBranch?.name || branches?.[0]?.city || branches?.[0]?.name || 'Our Hub';
+    const branchSlug = activeBranch?.slug || branches?.[0]?.slug || '';
 
     const services = useMemo(() => (
         Array.isArray(branchServices) && branchServices.length > 0
@@ -306,20 +306,46 @@ export default function WelcomeMobile({
                 </div>
 
                 {activeTab === 'bikes' ? (
-                    <div className="flex flex-col gap-2.5">
-                        {featuredBikes.map((bike) => (
-                            <BikeFleetCardMobile
-                                key={`m-bike-${bike.id}`}
-                                bike={bike}
-                                detailUrl={buildBikeUrl(bike)}
-                                isDark={isDark}
-                                selectedQty={quantities[bike.id] || 0}
-                                onIncrement={increment}
-                                onDecrement={decrement}
-                            />
-                        ))}
-                    </div>
-                ) : (
+                    featuredBikes.length > 0 ? (
+                        <div className="flex flex-col gap-2.5">
+                            {featuredBikes.map((bike) => (
+                                <BikeFleetCardMobile
+                                    key={`m-bike-${bike.id}`}
+                                    bike={bike}
+                                    detailUrl={buildBikeUrl(bike)}
+                                    isDark={isDark}
+                                    selectedQty={quantities[bike.id] || 0}
+                                    onIncrement={increment}
+                                    onDecrement={decrement}
+                                />
+                            ))}
+                        </div>
+                    ) : (
+                        <div className={`p-4 rounded-2xl border text-center ${surfaceBg}`}>
+                            <p className={`text-sm font-extrabold ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>
+                                Fleet &amp; services updating soon for {activeBranch?.name || branchLabel} — call or WhatsApp our desk for instant booking
+                            </p>
+                            <div className="mt-3 flex items-center justify-center gap-2">
+                                <a
+                                    href={`tel:${activeBranch?.phone || '+918660989586'}`}
+                                    className={`inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-bold border no-underline ${isDark ? 'border-white/15 text-slate-100' : 'border-slate-300 text-slate-800'}`}
+                                >
+                                    <PhoneIcon sx={{ fontSize: 15 }} />
+                                    <span>Call Desk</span>
+                                </a>
+                                <a
+                                    href={`https://wa.me/${whatsappDigits}`}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white no-underline"
+                                >
+                                    <WhatsAppIcon sx={{ fontSize: 15 }} />
+                                    <span>WhatsApp</span>
+                                </a>
+                            </div>
+                        </div>
+                    )
+                ) : matchingServiceItems.length > 0 ? (
                     <div className="flex flex-col gap-2.5">
                         {matchingServiceItems.map((item) => (
                             <div key={`m-svc-${item.id}`} className={`p-3 rounded-2xl border flex items-center gap-3 ${surfaceBg}`}>
@@ -355,6 +381,30 @@ export default function WelcomeMobile({
                                 </div>
                             </div>
                         ))}
+                    </div>
+                ) : (
+                    <div className={`p-4 rounded-2xl border text-center ${surfaceBg}`}>
+                        <p className={`text-sm font-extrabold ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>
+                            Fleet &amp; services updating soon for {activeBranch?.name || branchLabel} — call or WhatsApp our desk for instant booking
+                        </p>
+                        <div className="mt-3 flex items-center justify-center gap-2">
+                            <a
+                                href={`tel:${activeBranch?.phone || '+918660989586'}`}
+                                className={`inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-bold border no-underline ${isDark ? 'border-white/15 text-slate-100' : 'border-slate-300 text-slate-800'}`}
+                            >
+                                <PhoneIcon sx={{ fontSize: 15 }} />
+                                <span>Call Desk</span>
+                            </a>
+                            <a
+                                href={`https://wa.me/${whatsappDigits}`}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white no-underline"
+                            >
+                                <WhatsAppIcon sx={{ fontSize: 15 }} />
+                                <span>WhatsApp</span>
+                            </a>
+                        </div>
                     </div>
                 )}
             </section>

@@ -187,4 +187,123 @@ class CustomerFrontendDynamicDataTest extends TestCase
                 ->where('featuredOtherServices.0.service_slug', 'scuba')
             );
     }
+
+    public function test_home_page_dynamically_supports_third_branch_gokarna_with_zero_bleed(): void
+    {
+        $gokarnaStore = Store::create([
+            'name' => 'Gokarna Hub',
+            'code' => 'GOK-01',
+            'slug' => 'gokarna',
+            'address_line' => 'Kudle Beach Rd, Gokarna',
+            'city' => 'Gokarna',
+            'state' => 'Karnataka',
+            'pincode' => '581326',
+            'latitude' => 14.5479,
+            'longitude' => 74.3188,
+            'phone' => '8660989599',
+            'whatsapp' => '918660989599',
+            'status' => StoreStatus::ACTIVE,
+            'services' => ['two_wheelers', 'homestay'],
+        ]);
+
+        $cruiserCategory = BikeCategory::create([
+            'name' => 'Cruiser',
+            'slug' => 'cruiser',
+            'base_hourly_rate' => 120,
+            'base_daily_rate' => 1100,
+            'default_deposit_amount' => 0,
+        ]);
+
+        $classic = BikeModel::create([
+            'brand' => 'Royal Enfield',
+            'name' => 'Classic 350',
+            'category_id' => $cruiserCategory->id,
+            'fuel_type' => 'petrol',
+            'transmission' => 'manual',
+            'is_active' => true,
+        ]);
+
+        BranchBikeModelPrice::create([
+            'store_id' => $gokarnaStore->id,
+            'bike_model_id' => $classic->id,
+            'weekday_rate' => 1100,
+            'weekend_rate' => 1300,
+            'peak_rate' => 1500,
+            'hourly_rate' => 120,
+            'excess_hourly_rate' => 140,
+            'deposit_amount' => 0,
+        ]);
+
+        Bike::create([
+            'home_store_id' => $gokarnaStore->id,
+            'current_store_id' => $gokarnaStore->id,
+            'category_id' => $cruiserCategory->id,
+            'bike_model_id' => $classic->id,
+            'registration_number' => 'KA-47-GK-3333',
+            'brand' => 'Royal Enfield',
+            'model_name' => 'Classic 350',
+            'fuel_type' => 'petrol',
+            'transmission' => 'manual',
+            'status' => BikeStatus::AVAILABLE,
+            'hourly_rate' => 120,
+            'daily_rate' => 1100,
+        ]);
+
+        ServiceItem::create([
+            'store_id' => $gokarnaStore->id,
+            'service_type' => 'homestay',
+            'name' => 'Kudle Beach Villa',
+            'category' => 'Homestay',
+            'price_base' => 2800,
+            'price_unit' => 'per night',
+            'status' => 'active',
+            'sort_order' => 1,
+        ]);
+
+        $this->get('/?branch=gokarna')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Welcome')
+                ->where('activeBranch.slug', 'gokarna')
+                ->where('activeBranch.name', 'Gokarna Hub')
+                ->has('branches', 3)
+                ->has('branchServices', 2)
+                ->where('branchServices.0.slug', 'bikes')
+                ->where('branchServices.1.slug', 'homestays')
+                ->has('featuredBikes', 1)
+                ->where('featuredBikes.0.name', 'Classic 350')
+                ->where('featuredBikes.0.weekday_rate', 1100)
+                ->where('featuredBikes.0.available_count', 1)
+                ->has('featuredOtherServices', 1)
+                ->where('featuredOtherServices.0.service_slug', 'homestays')
+                ->where('featuredOtherServices.0.name', 'Kudle Beach Villa')
+            );
+
+        // Brand-new 4th branch with no bikes or service items returns empty arrays cleanly
+        Store::create([
+            'name' => 'Karwar Hub',
+            'code' => 'KAR-01',
+            'slug' => 'karwar',
+            'address_line' => 'Beach Rd, Karwar',
+            'city' => 'Karwar',
+            'state' => 'Karnataka',
+            'pincode' => '581301',
+            'latitude' => 14.8136,
+            'longitude' => 74.1297,
+            'phone' => '8660989500',
+            'whatsapp' => '918660989500',
+            'status' => StoreStatus::ACTIVE,
+            'services' => ['two_wheelers'],
+        ]);
+
+        $this->get('/?branch=karwar')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Welcome')
+                ->where('activeBranch.slug', 'karwar')
+                ->has('branches', 4)
+                ->has('featuredBikes', 0)
+                ->has('featuredOtherServices', 0)
+            );
+    }
 }

@@ -66,8 +66,10 @@ export default function BranchDynamicSections({
     const { mode } = useColorMode();
     const isDark = mode === 'dark';
 
-    const branchLabel = activeBranch?.city || activeBranch?.name || 'Honnavar';
-    const branchSlug = activeBranch?.slug || 'honnavar';
+    const branchLabel = activeBranch?.city || activeBranch?.name || 'Our Hub';
+    const branchSlug = activeBranch?.slug || '';
+    const branchPhone = activeBranch?.phone || '+91 86609 89586';
+    const branchWhatsapp = (activeBranch?.whatsapp_number || activeBranch?.whatsapp || branchPhone).replace(/\D/g, '');
 
     const services = useMemo(() => (
         Array.isArray(branchServices) && branchServices.length > 0
@@ -155,33 +157,61 @@ export default function BranchDynamicSections({
                 },
             ];
         }
+        if (branchSlug.includes('honnavar')) {
+            return [
+                {
+                    name: 'Sharavathi Backwater & Mangroves',
+                    tag: 'Backwater Cruise',
+                    distance: '3 km from Hub',
+                    desc: 'Serene river island cruises and golden-hour mangrove boardwalk trails.',
+                    image: '/images/explore/honnavar/sharavathi-backwater.webp',
+                    href: `/${branchSlug}/services/boating`,
+                },
+                {
+                    name: 'Eco Beach (Kasarkod)',
+                    tag: 'Blue Flag Beach',
+                    distance: '4 km from Hub',
+                    desc: 'Pristine Blue Flag shoreline right where the Sharavathi meets the Arabian Sea.',
+                    image: '/images/explore/honnavar/eco-beach.webp',
+                    href: '/explore/honnavar/eco-beach',
+                },
+                {
+                    name: 'Apsarakonda Falls & Beach',
+                    tag: 'Nature & Sea',
+                    distance: '7 km from Hub',
+                    desc: 'Coastal waterfall, landscaped cliff garden, and peaceful Arabian Sea cove.',
+                    image: '/images/explore/honnavar/apsarakonda-falls.webp',
+                    href: '/explore/honnavar/apsarakonda',
+                },
+            ];
+        }
         return [
             {
-                name: 'Sharavathi Backwater & Mangroves',
-                tag: 'Backwater Cruise',
-                distance: '3 km from Hub',
-                desc: 'Serene river island cruises and golden-hour mangrove boardwalk trails.',
-                image: '/images/explore/honnavar/sharavathi-backwater.webp',
-                href: `/${branchSlug}/services/boating`,
-            },
-            {
-                name: 'Eco Beach (Kasarkod)',
-                tag: 'Blue Flag Beach',
-                distance: '4 km from Hub',
-                desc: 'Pristine Blue Flag shoreline right where the Sharavathi meets the Arabian Sea.',
+                name: `${branchLabel} Coastal Trails`,
+                tag: 'Scenic Ride',
+                distance: 'Near Hub',
+                desc: `Explore beaches, cliff viewpoints, and coastal highways starting from ${activeBranch?.name || branchLabel}.`,
                 image: '/images/explore/honnavar/eco-beach.webp',
-                href: '/explore/honnavar/eco-beach',
+                href: branchSlug ? `/${branchSlug}/services/bikes` : '/services/bikes',
             },
             {
-                name: 'Apsarakonda Falls & Beach',
-                tag: 'Nature & Sea',
-                distance: '7 km from Hub',
-                desc: 'Coastal waterfall, landscaped cliff garden, and peaceful Arabian Sea cove.',
+                name: `${branchLabel} Heritage & Local Spots`,
+                tag: 'Culture & Sightseeing',
+                distance: 'Local Highlights',
+                desc: `Discover iconic temples, forts, and local coastal cuisine around ${branchLabel}.`,
+                image: '/images/explore/murudeshwar/murudeshwar-temple.webp',
+                href: '/explore',
+            },
+            {
+                name: 'Coastal Sunset & Beach Loops',
+                tag: 'Half-Day Trip',
+                distance: 'Flexible',
+                desc: `Self-drive scooters or private AC cabs tailored around ${branchLabel}.`,
                 image: '/images/explore/honnavar/apsarakonda-falls.webp',
-                href: '/explore/honnavar/apsarakonda',
+                href: '/explore',
             },
         ];
-    }, [branchSlug]);
+    }, [branchSlug, branchLabel, activeBranch?.name]);
 
     const faqs = useMemo(() => [
         {
@@ -231,21 +261,37 @@ export default function BranchDynamicSections({
                     </Box>
 
                     {isBikeTab ? (
-                        <Grid container spacing={3}>
-                            {featuredBikes.map((bike) => (
-                                <Grid key={`bike-${bike.id}`} size={{ xs: 12, sm: 6, md: 3 }}>
-                                    <BikeFleetCardDesktop
-                                        bike={bike}
-                                        detailUrl={buildBikeUrl(bike)}
-                                        branchLabel={branchLabel}
-                                        isDark={isDark}
-                                        selectedQty={quantities[bike.id] || 0}
-                                        onIncrement={increment}
-                                        onDecrement={decrement}
-                                    />
-                                </Grid>
-                            ))}
-                        </Grid>
+                        featuredBikes.length > 0 ? (
+                            <Grid container spacing={3}>
+                                {featuredBikes.map((bike) => (
+                                    <Grid key={`bike-${bike.id}`} size={{ xs: 12, sm: 6, md: 3 }}>
+                                        <BikeFleetCardDesktop
+                                            bike={bike}
+                                            detailUrl={buildBikeUrl(bike)}
+                                            branchLabel={branchLabel}
+                                            isDark={isDark}
+                                            selectedQty={quantities[bike.id] || 0}
+                                            onIncrement={increment}
+                                            onDecrement={decrement}
+                                        />
+                                    </Grid>
+                                ))}
+                            </Grid>
+                        ) : (
+                            <Paper elevation={0} sx={{ p: 4, textAlign: 'center', borderRadius: 3.5, bgcolor: isDark ? '#131D2F' : '#F8FAFC', border: 1, borderColor: isDark ? 'rgba(255,255,255,0.08)' : '#E2E8F0' }}>
+                                <Typography variant="h6" sx={{ fontWeight: 850, color: isDark ? '#F8FAFC' : '#0F172A', mb: 1 }}>
+                                    Fleet &amp; services updating soon for {activeBranch?.name || branchLabel} — call or WhatsApp our desk for instant booking
+                                </Typography>
+                                <Box sx={{ display: 'flex', justifyContent: 'center', gap: 1.5, mt: 2 }}>
+                                    <Button component="a" href={`tel:${branchPhone}`} variant="outlined" startIcon={<PhoneIcon />} sx={{ textTransform: 'none', fontWeight: 800 }}>
+                                        Call {branchPhone}
+                                    </Button>
+                                    <Button component="a" href={`https://wa.me/${branchWhatsapp}`} target="_blank" rel="noreferrer" variant="contained" startIcon={<WhatsAppIcon />} sx={{ textTransform: 'none', fontWeight: 800, bgcolor: '#10B981', '&:hover': { bgcolor: '#059669' } }}>
+                                        WhatsApp Desk
+                                    </Button>
+                                </Box>
+                            </Paper>
+                        )
                     ) : (
                         <Grid container spacing={3}>
                             {matchingServiceItems.length > 0 ? matchingServiceItems.map((item) => (
@@ -330,13 +376,18 @@ export default function BranchDynamicSections({
                                 </Grid>
                             )) : (
                                 <Grid size={{ xs: 12 }}>
-                                    <Paper elevation={0} sx={{ p: 4, textAlign: 'center', borderRadius: 3, bgcolor: isDark ? '#131D2F' : '#F8FAFC', border: 1, borderColor: isDark ? 'rgba(255,255,255,0.08)' : '#E2E8F0' }}>
-                                        <Typography variant="h6" sx={{ fontWeight: 800, mb: 1 }}>
-                                            Explore {activeServiceObj.label} in {branchLabel}
+                                    <Paper elevation={0} sx={{ p: 4, textAlign: 'center', borderRadius: 3.5, bgcolor: isDark ? '#131D2F' : '#F8FAFC', border: 1, borderColor: isDark ? 'rgba(255,255,255,0.08)' : '#E2E8F0' }}>
+                                        <Typography variant="h6" sx={{ fontWeight: 850, color: isDark ? '#F8FAFC' : '#0F172A', mb: 1 }}>
+                                            Fleet &amp; services updating soon for {activeBranch?.name || branchLabel} — call or WhatsApp our desk for instant booking
                                         </Typography>
-                                        <Button component={Link} href={`/${branchSlug}/services/${activeServiceObj.slug}`} variant="contained" endIcon={<ArrowForwardIcon />} sx={{ textTransform: 'none', fontWeight: 800 }}>
-                                            Browse {activeServiceObj.label}
-                                        </Button>
+                                        <Box sx={{ display: 'flex', justifyContent: 'center', gap: 1.5, mt: 2 }}>
+                                            <Button component="a" href={`tel:${branchPhone}`} variant="outlined" startIcon={<PhoneIcon />} sx={{ textTransform: 'none', fontWeight: 800 }}>
+                                                Call {branchPhone}
+                                            </Button>
+                                            <Button component="a" href={`https://wa.me/${branchWhatsapp}`} target="_blank" rel="noreferrer" variant="contained" startIcon={<WhatsAppIcon />} sx={{ textTransform: 'none', fontWeight: 800, bgcolor: '#10B981', '&:hover': { bgcolor: '#059669' } }}>
+                                                WhatsApp Desk
+                                            </Button>
+                                        </Box>
                                     </Paper>
                                 </Grid>
                             )}

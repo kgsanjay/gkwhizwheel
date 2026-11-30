@@ -532,13 +532,10 @@ export default function Welcome({
                 "closes": "23:00"
             }
         ],
-        "areaServed": [
-            { "@type": "City", "name": "Honnavar" },
-            { "@type": "City", "name": "Kumta" },
-            { "@type": "City", "name": "Bhatkal" },
-            { "@type": "City", "name": "Murudeshwar" },
-            { "@type": "City", "name": "Gokarna" }
-        ],
+        "areaServed": (branches.length > 0
+            ? branches.map((b) => ({ "@type": "City", "name": b.city || b.name }))
+            : [{ "@type": "City", "name": "Honnavar" }, { "@type": "City", "name": "Murudeshwar" }]
+        ),
         "hasOfferCatalog": {
             "@type": "OfferCatalog",
             "name": "Honnavar Travel & Mobility Services Catalog",
@@ -683,7 +680,7 @@ export default function Welcome({
             accent: '#F59E0B',
             icon: LocationOnIcon,
             question: `Where are your ${branchCitiesLabel} branches located, and are you open 24/7?`,
-            answer: `We operate 24/7 across ${branchHelplineText || branchCitiesLabel}. Pick up directly at our Honnavar or Murudeshwar hubs, request railway station or bus stand handovers, and select cross-branch returns while booking.`,
+            answer: `We operate 24/7 across ${branchHelplineText || branchCitiesLabel}. Pick up directly at our ${branchCitiesLabel} hubs, request railway station or bus stand handovers, and select cross-branch returns while booking.`,
         },
         {
             id: 'faq-services',
@@ -1292,7 +1289,7 @@ export default function Welcome({
             ========================================================================== */}
             {(() => {
                 const effectiveBranch = serverActiveBranch || activeBranch;
-                const effectiveBranchSlug = effectiveBranch?.slug || 'honnavar';
+                const effectiveBranchSlug = effectiveBranch?.slug || branches?.[0]?.slug || '';
                 const branchPickupPoints = pickupPoints.filter(
                     (p) => !effectiveBranch?.id || Number(p.store_id) === Number(effectiveBranch.id)
                 );
@@ -1302,7 +1299,7 @@ export default function Welcome({
 
                 const handleBranchSelect = (targetBranch) => {
                     if (!targetBranch) return;
-                    const targetSlug = targetBranch.slug || String(targetBranch.city || targetBranch.name || 'honnavar').toLowerCase();
+                    const targetSlug = targetBranch.slug || String(targetBranch.city || targetBranch.name || '').toLowerCase();
                     setSearchStore(targetBranch.id);
                     handleBranchSwitch(targetBranch.id);
                     router.get('/', {
@@ -1337,7 +1334,7 @@ export default function Welcome({
                     if (resolvedSlug === 'cabs') {
                         const params = new URLSearchParams({
                             trip_type: cabTripType,
-                            pickup: `${effectiveBranch?.city || 'Honnavar'} Hub`,
+                            pickup: `${effectiveBranch?.city || effectiveBranch?.name || 'Hub'} Hub`,
                             date: startDate || today,
                             time: pickupTime,
                         });
@@ -1406,7 +1403,7 @@ export default function Welcome({
                             totalLocationFee={0}
                             cabTripType={cabTripType}
                             setCabTripType={setCabTripType}
-                            cabPickupLocation={`${effectiveBranch?.city || 'Honnavar'} Hub`}
+                            cabPickupLocation={`${effectiveBranch?.city || effectiveBranch?.name || 'Hub'} Hub`}
                             cabDropLocation={cabDrop}
                             setCabDropLocation={setCabDrop}
                             cabPickupDate={startDate}

@@ -92,7 +92,7 @@ export default function UnifiedServiceSearchMobile({
     const today = getIstDate(0);
 
     const normalizedActiveSlug = normalizeServiceSlug(activeServiceSlug);
-    const branchLabel = activeBranch?.city || activeBranch?.name || 'Honnavar';
+    const branchLabel = activeBranch?.city || activeBranch?.name || branches?.[0]?.city || 'Hub';
     const enabledServices = Array.isArray(activeBranch?.enabled_services) ? activeBranch.enabled_services : [];
     const activeSvc = enabledServices.find((s) => normalizeServiceSlug(s.slug) === normalizedActiveSlug)
         || { slug: normalizedActiveSlug, label: 'Bike Rentals' };

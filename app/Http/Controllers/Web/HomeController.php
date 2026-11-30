@@ -121,7 +121,7 @@ class HomeController extends Controller
         $pickupTime = $request->query('pickup_time', '09:00');
         $returnTime = $request->query('return_time', '08:00');
 
-        $bookedBikeIds = (is_string($startDate) && is_string($endDate) && $startDate !== '' && $endDate !== '')
+        $overlappingBookingIds = (is_string($startDate) && is_string($endDate) && $startDate !== '' && $endDate !== '')
             ? Booking::query()
                 ->whereIn('status', [
                     BookingStatus::PENDING_PAYMENT,
@@ -130,9 +130,15 @@ class HomeController extends Controller
                 ])
                 ->whereDate('start_date', '<=', $endDate)
                 ->whereDate('end_date', '>=', $startDate)
-                ->pluck('bike_id')
-                ->filter()
+                ->pluck('id')
                 ->all()
+            : [];
+
+        $bookedBikeIds = $overlappingBookingIds !== []
+            ? array_values(array_unique(array_merge(
+                Booking::whereIn('id', $overlappingBookingIds)->pluck('bike_id')->filter()->all(),
+                \App\Models\BookingItem::whereIn('booking_id', $overlappingBookingIds)->pluck('bike_id')->filter()->all()
+            )))
             : [];
 
         // Branch-scoped available unit counts per BikeModel (deduplicated by BikeModel)
@@ -145,6 +151,15 @@ class HomeController extends Controller
                 ->groupBy('bike_model_id')
                 ->pluck('total', 'bike_model_id')
             : collect();
+
+        $branchStockedModelIds = $activeStoreId
+            ? Bike::query()
+                ->where('current_store_id', $activeStoreId)
+                ->distinct()
+                ->pluck('bike_model_id')
+                ->filter()
+                ->all()
+            : [];
 
         $featuredBikeModels = $allBikeModels->map(function (BikeModel $model) use ($activeStoreId, $branchBikeCounts): array {
             $rep = $model->bikes()->whereNotNull('primary_image_path')->first(['primary_image_path']);
@@ -193,7 +208,7 @@ class HomeController extends Controller
             ->get();
 
         $branchServiceItems = $activeStoreId
-            ? $allServiceItems->filter(fn (ServiceItem $item): bool => $item->store_id === null || (int) $item->store_id === (int) $activeStoreId)->values()
+            ? $allServiceItems->filter(fn (ServiceItem $item): bool => (int) $item->store_id === (int) $activeStoreId)->values()
             : $allServiceItems;
 
         $enabledServices = $activeBranch['enabled_services'] ?? [];
@@ -245,8 +260,19 @@ class HomeController extends Controller
             ];
         })->values()->all();
 
-        // Featured bikes for active branch (prioritize models with live units at this branch)
+        // Featured bikes strictly scoped to activeBranch (models stocked or priced at activeStoreId)
         $featuredBikes = $featuredBikeModels
+            ->filter(function (array $model) use ($activeStoreId, $branchStockedModelIds): bool {
+                if (! $activeStoreId) {
+                    return true;
+                }
+                $hasUnitAtBranch = in_array((int) $model['id'], $branchStockedModelIds, true);
+                $hasPriceAtBranch = collect($model['branch_prices'] ?? [])->contains(
+                    fn (array $bp): bool => (int) ($bp['store_id'] ?? 0) === (int) $activeStoreId
+                );
+
+                return $hasUnitAtBranch || $hasPriceAtBranch;
+            })
             ->sortByDesc('available_count')
             ->take(8)
             ->values()
@@ -329,7 +355,7 @@ class HomeController extends Controller
             'reviews' => $reviews,
             'liveStats' => $liveStats,
             'filters' => [
-                'branch' => $activeBranch['slug'] ?? 'honnavar',
+                'branch' => $activeBranch['slug'] ?? ($branches[0]['slug'] ?? ''),
                 'start_date' => is_string($startDate) ? $startDate : null,
                 'end_date' => is_string($endDate) ? $endDate : null,
                 'pickup_time' => is_string($pickupTime) ? $pickupTime : '09:00',
