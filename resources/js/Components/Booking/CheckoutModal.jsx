@@ -350,10 +350,15 @@ export default function CheckoutModal({
                 const hasGroup = Array.isArray(groupItems) && groupItems.length > 0;
                 const holdPayload = {
                     ...(hasGroup
-                        ? { items: groupItems.map((i) => ({ bike_model_id: Number(i.bike_model_id), quantity: Number(i.quantity) })) }
+                        ? {
+                              items: groupItems.map((i) => ({
+                                  bike_model_id: Number(i?.bike_model_id ?? i?.model_id),
+                                  quantity: Number(i?.quantity || 1),
+                              })),
+                          }
                         : bikeModelId
                             ? { bike_model_id: bikeModelId }
-                            : { bike_id: bike.id }),
+                            : { bike_id: bike?.id }),
                     start_date: startDate,
                     end_date: endDate,
                     pickup_time: pickupTime || undefined,
@@ -565,7 +570,9 @@ export default function CheckoutModal({
                         Confirm & Pay Reservation
                     </Typography>
                     <Typography variant="caption" sx={{ color: isDark ? '#94A3B8' : '#64748B' }}>
-                        {bike.brand} {bike.model_name} • {startDate} to {endDate}
+                        {Array.isArray(groupItems) && groupItems.length > 0
+                            ? `${totalSelectedBikes} Bikes (${groupItems.map((i) => `${i?.quantity || 1}× ${i?.name || 'Bike'}`).join(', ')})`
+                            : `${bike?.brand || 'GK'} ${bike?.model_name || bike?.name || 'Rental Bike'}`} • {startDate} to {endDate}
                     </Typography>
                 </Box>
                 {!isPage && !isSubmitting && (

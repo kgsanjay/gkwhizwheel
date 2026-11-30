@@ -169,6 +169,31 @@ it('renders group checkout page and holds mixed-model group booking', function (
             ->where('isGroupBooking', true)
             ->where('totalSelectedBikes', 3)
             ->has('groupItems', 2)
+            ->has('bikeModel')
+            ->where('bikeModel.id', $this->activa->id)
+            ->has('pricing.total_amount')
+            ->where('pricing.advance_amount', 300)
+            ->has('pricing.days')
+        );
+
+    // Also verify branch-prefixed group checkout route /{branch}/services/bikes/checkout
+    $this->get('/honnavar/services/bikes/checkout?' . http_build_query([
+        'pickup_store_id' => $this->store->id,
+        'return_store_id' => $this->store->id,
+        'start_date' => $this->start,
+        'end_date' => $this->end,
+        'items' => [
+            $this->activa->id => 2,
+            $this->access->id => 1,
+        ],
+    ]))->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('Bikes/Checkout')
+            ->where('isGroupBooking', true)
+            ->where('totalSelectedBikes', 3)
+            ->has('groupItems', 2)
+            ->has('bikeModel')
+            ->has('pricing')
         );
 
     Sanctum::actingAs($this->customer);

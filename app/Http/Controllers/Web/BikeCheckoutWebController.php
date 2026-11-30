@@ -149,6 +149,8 @@ final class BikeCheckoutWebController extends Controller
                     ->first() ?? $model->bikes()->orderBy('id')->first();
 
                 $unitTotal = (float) $weekdayRate;
+                $unitTaxable = $unitTotal;
+                $unitGst = 0.0;
                 if ($repBike) {
                     $q = app(PricingService::class)->calculateQuote(
                         bike: $repBike,
@@ -165,6 +167,8 @@ final class BikeCheckoutWebController extends Controller
                     }
                     $q = BikeBookingPayments::waiveDeposit($q);
                     $unitTotal = (float) $q['total_amount'];
+                    $unitTaxable = (float) ($q['taxable_amount'] ?? $unitTotal);
+                    $unitGst = (float) ($q['tax_amount'] ?? 0);
 
                     $totalBase = round($totalBase + ((float) $q['base_amount'] * $qty), 2);
                     $totalAdj = round($totalAdj + ((float) $q['pricing_adjustments_amount'] * $qty), 2);
@@ -175,13 +179,19 @@ final class BikeCheckoutWebController extends Controller
                 }
 
                 $groupItems[] = [
+                    'model_id' => $model->id,
                     'bike_model_id' => $model->id,
                     'brand' => $model->brand,
                     'name' => $model->name,
                     'category_name' => $model->category?->name ?? 'Scooter',
+                    'image' => $imageUrl,
                     'image_url' => $imageUrl,
                     'quantity' => $qty,
+                    'unit_rate' => (float) $weekdayRate,
                     'unit_total' => $unitTotal,
+                    'line_subtotal' => round($unitTaxable * $qty, 2),
+                    'line_gst' => round($unitGst * $qty, 2),
+                    'line_total' => round($unitTotal * $qty, 2),
                     'subtotal' => round($unitTotal * $qty, 2),
                 ];
 
@@ -338,17 +348,47 @@ final class BikeCheckoutWebController extends Controller
 
         $backUrl .= '?'.http_build_query($backParams);
 
+        $groupItems = array_values($groupItems);
         $totalSelectedBikes = $hasGroupItems
             ? array_sum(array_column($groupItems, 'quantity'))
             : 1;
+        $advancePerBike = (float) config('booking.web_advance_amount', 100);
+        $totalAmount = (float) ($initialQuote['total_amount'] ?? 0);
+        $advanceAmount = $totalAmount > 0 ? min($totalAmount, round($advancePerBike * max(1, $totalSelectedBikes), 2)) : 0.0;
+        $bikeGst = $initialQuote['price_breakdown_json']['bike_gst'] ?? null;
+        $pricing = [
+            'subtotal' => (float) ($bikeGst['taxable_amount'] ?? $initialQuote['base_amount'] ?? $totalAmount),
+            'gst' => (float) ($bikeGst['gst_amount'] ?? 0),
+            'total_amount' => $totalAmount,
+            'advance_amount' => $advanceAmount,
+            'balance_due' => max(0.0, round($totalAmount - $advanceAmount, 2)),
+            'days' => (int) ($initialQuote['price_breakdown_json']['days'] ?? 1),
+            'pickup_at' => $params['start_date'].' '.($params['pickup_time'] ?? '09:00'),
+            'return_at' => $params['end_date'].' '.($params['return_time'] ?? '09:00'),
+        ];
+
+        $safeBike = is_array($bike) && count($bike) > 0
+            ? $bike
+            : ($groupItems[0] ?? [
+                'id' => $bikeModelId,
+                'brand' => 'GK Fleet',
+                'name' => 'Rental Bike',
+                'model_name' => 'Rental Bike',
+                'image' => '/images/bikes/honda-activa.webp',
+                'image_url' => '/images/bikes/honda-activa.webp',
+                'primary_image_url' => '/images/bikes/honda-activa.webp',
+                'category_name' => 'Scooter',
+            ]);
 
         return Inertia::render('Bikes/Checkout', [
-            'bike' => $bike,
+            'bike' => $safeBike,
+            'bikeModel' => $safeBike,
             'bikeModelId' => $bikeModelId !== null ? (int) $bikeModelId : null,
             'groupItems' => $groupItems,
             'isGroupBooking' => $hasGroupItems && $totalSelectedBikes > 0,
             'totalSelectedBikes' => $totalSelectedBikes,
-            'advancePerBike' => (float) config('booking.web_advance_amount', 100),
+            'advancePerBike' => $advancePerBike,
+            'pricing' => $pricing,
             'pickupStore' => $pickup->only(['id', 'name', 'city', 'address_line', 'phone']),
             'returnStore' => $return->only(['id', 'name', 'city', 'address_line', 'phone']),
             'startDate' => $params['start_date'],

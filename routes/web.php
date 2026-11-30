@@ -13,6 +13,8 @@ Route::get('/', \App\Http\Controllers\Web\HomeController::class)->name('home');
 
 Route::get('/bike-rentals/branches/{id}/{slug?}', [\App\Http\Controllers\Web\BranchBikeRentalController::class, 'show'])
     ->whereNumber('id')->name('bike-rentals.branches.show');
+Route::get('/{branch}/services/bikes/checkout', [\App\Http\Controllers\Web\BikeCheckoutWebController::class, 'show'])
+    ->name('branch.bikes.checkout');
 Route::get('/{branch}/services/{serviceSlug}', [\App\Http\Controllers\Web\BranchServiceLandingWebController::class, 'show'])
     ->where('branch', '^(?!admin|api|services|blog|explore|account|login|register|logout).*$')
     ->name('branch.service.show');

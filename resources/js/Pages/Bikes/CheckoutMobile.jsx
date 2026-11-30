@@ -80,11 +80,13 @@ function TaxBreakupRows({ quote, isDark }) {
 
 export default function BikeCheckout({
     bike = {},
+    bikeModel = null,
     bikeModelId = null,
     groupItems = [],
     isGroupBooking = false,
     totalSelectedBikes = 1,
     advancePerBike = 100,
+    pricing = null,
     pickupStore = {},
     returnStore = {},
     startDate,
@@ -104,7 +106,11 @@ export default function BikeCheckout({
     const [showDesktopBreakup, setShowDesktopBreakup] = useState(false);
     const [modalState, setModalState] = useState({ total: null, payNow: null, heldBooking: null });
 
-    const isModel = Boolean(bikeModelId);
+    const safeGroupItems = Array.isArray(groupItems) ? groupItems : [];
+    const safeBike = bike || bikeModel || safeGroupItems[0] || {};
+    const safePickupStore = pickupStore || {};
+    const safeReturnStore = returnStore || safePickupStore;
+    const isModel = Boolean(bikeModelId) || safeGroupItems.length > 0;
 
     const tripDuration = useMemo(() => {
         const slot = computeRentalSlot(startDate, endDate, pickupTime, returnTime);
@@ -120,38 +126,40 @@ export default function BikeCheckout({
     const { data, isLoading, isError, error } = useQuery({
         queryKey: [
             'bike-full-page-quote',
-            bike.id,
+            safeBike?.id,
             startDate,
             endDate,
-            pickupStore?.id,
-            returnStore?.id,
+            safePickupStore?.id,
+            safeReturnStore?.id,
             couponCode,
             selectedAddons,
         ],
         queryFn: () =>
-            apiClient.post(`/bikes/${bike.id}/price-quote`, {
+            apiClient.post(`/bikes/${safeBike?.id}/price-quote`, {
                 start_date: startDate,
                 end_date: endDate,
                 pickup_time: pickupTime,
                 return_time: returnTime,
-                pickup_store_id: Number(pickupStore.id),
-                return_store_id: Number(returnStore.id),
+                pickup_store_id: Number(safePickupStore?.id),
+                return_store_id: Number(safeReturnStore?.id),
                 coupon_code: couponCode || undefined,
                 addons: selectedAddons,
             }),
-        enabled: !isModel && Boolean(bike?.id),
+        enabled: !isModel && Boolean(safeBike?.id),
         retry: false,
     });
 
     const activeQuote = modalState.heldBooking || data?.data || initialQuote || null;
     const ready = isModel || Boolean(activeQuote);
 
-    const branchCity = pickupStore.city || pickupStore.name || 'Honnavar';
+    const branchCity = safePickupStore?.city || safePickupStore?.name || 'Honnavar';
     const branchSlug = branchCity.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-    const vehicleTitle = `${bike.brand || 'GK'} ${bike.model_name || bike.name || 'Rental Bike'}`;
-    const vehicleImage = bike.primary_image_url || bike.image_url || getServicePlaceholder('bikes');
-    const whatsappContactUrl = `https://wa.me/91${(pickupStore.phone || '8660989586').replace(/\D/g, '')}?text=Hi%20GK%20WhizWheel%20${encodeURIComponent(branchCity)}%20Hub,%20I%20have%20a%20question%20regarding%20my%20checkout%20for%20${encodeURIComponent(vehicleTitle)}.`;
-    const displayTotal = modalState.total ?? (activeQuote ? Number(activeQuote.total_amount || 0) : null);
+    const vehicleTitle = isGroupBooking && safeGroupItems.length > 0
+        ? `${totalSelectedBikes} Bikes (${safeGroupItems.map((i) => `${i?.quantity || 1}× ${i?.name || 'Bike'}`).join(', ')})`
+        : `${safeBike?.brand || 'GK'} ${safeBike?.model_name || safeBike?.name || 'Rental Bike'}`;
+    const vehicleImage = safeBike?.primary_image_url || safeBike?.image_url || safeBike?.image || getServicePlaceholder('bikes');
+    const whatsappContactUrl = `https://wa.me/91${(safePickupStore?.phone || '8660989586').replace(/\D/g, '')}?text=Hi%20GK%20WhizWheel%20${encodeURIComponent(branchCity)}%20Hub,%20I%20have%20a%20question%20regarding%20my%20checkout%20for%20${encodeURIComponent(vehicleTitle)}.`;
+    const displayTotal = modalState.total ?? (activeQuote ? Number(activeQuote.total_amount || 0) : (pricing ? Number(pricing.total_amount || 0) : null));
     const stickyPayAmount = modalState.payNow ?? displayTotal;
 
     const triggerMobilePay = () => {
@@ -223,8 +231,20 @@ export default function BikeCheckout({
                                     {formatShortDay(startDate)}, {tripDuration.pickupTime12} → {formatShortDay(endDate)}, {tripDuration.returnTime12} · {tripDuration.days} Day{tripDuration.days > 1 ? 's' : ''}
                                 </div>
                                 <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                                    {pickupStore.name}
+                                    {safePickupStore?.name}
                                 </div>
+                                {isGroupBooking && safeGroupItems.length > 0 && (
+                                    <div className="mt-1.5 flex flex-wrap gap-1">
+                                        {safeGroupItems.map((item) => (
+                                            <span
+                                                key={item?.bike_model_id || item?.model_id}
+                                                className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[10px] font-bold text-slate-700 dark:text-slate-200"
+                                            >
+                                                {item?.quantity || 1}× {item?.brand} {item?.name}
+                                            </span>
+                                        ))}
+                                    </div>
+                                )}
                                 {displayTotal !== null && (
                                     <div className="mt-1 flex items-center justify-between gap-2">
                                         <span className="text-sm font-black text-amber-600 dark:text-amber-400">
@@ -366,19 +386,19 @@ export default function BikeCheckout({
                                     }}
                                 >
                                     <CheckoutModal
-                                        key={`${bikeModelId || bike.id}-${totalSelectedBikes}-${pickupStore.id}-${returnStore.id}-${startDate}-${endDate}`}
+                                        key={`${bikeModelId || safeBike?.id || 'group'}-${totalSelectedBikes}-${safePickupStore?.id}-${safeReturnStore?.id}-${startDate}-${endDate}`}
                                         presentation="page"
                                         open
                                         onClose={() => {}}
-                                        bike={bike}
+                                        bike={safeBike}
                                         bikeModelId={bikeModelId}
-                                        groupItems={groupItems}
+                                        groupItems={safeGroupItems}
                                         totalSelectedBikes={totalSelectedBikes}
                                         advancePerBike={advancePerBike}
                                         startDate={startDate}
                                         endDate={endDate}
-                                        pickupStore={pickupStore}
-                                        returnStore={returnStore}
+                                        pickupStore={safePickupStore}
+                                        returnStore={safeReturnStore}
                                         selectedAddons={selectedAddons}
                                         couponCode={couponCode}
                                         quote={activeQuote}
@@ -435,23 +455,23 @@ export default function BikeCheckout({
                                     <Typography variant="caption" sx={{ textTransform: 'uppercase', fontWeight: 850, color: isDark ? '#94A3B8' : '#64748B' }}>
                                         {isGroupBooking
                                             ? `Group Booking · ${totalSelectedBikes} ${totalSelectedBikes === 1 ? 'Bike' : 'Bikes'}`
-                                            : `${bike.brand || 'GK Fleet'} · ${bike.category_name || 'Scooter'}`}
+                                            : `${safeBike?.brand || 'GK Fleet'} · ${safeBike?.category_name || 'Scooter'}`}
                                     </Typography>
                                     <Typography variant="h6" sx={{ fontWeight: 900, color: isDark ? '#F8FAFC' : '#0F172A', mb: isGroupBooking ? 1.5 : 2 }}>
-                                        {isGroupBooking
-                                            ? groupItems.map((i) => `${i.quantity}× ${i.name}`).join(', ')
-                                            : (bike.model_name || bike.name)}
+                                        {isGroupBooking && safeGroupItems.length > 0
+                                            ? safeGroupItems.map((i) => `${i?.quantity || 1}× ${i?.name || 'Bike'}`).join(', ')
+                                            : (safeBike?.model_name || safeBike?.name || 'Rental Bike')}
                                     </Typography>
 
-                                    {isGroupBooking && groupItems.length > 0 && (
+                                    {isGroupBooking && safeGroupItems.length > 0 && (
                                         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.75, mb: 2, p: 1.5, borderRadius: 2, bgcolor: isDark ? 'rgba(255,255,255,0.04)' : '#F8FAFC', border: 1, borderColor: isDark ? 'rgba(255,255,255,0.08)' : '#E2E8F0' }}>
-                                            {groupItems.map((item) => (
-                                                <Box key={item.bike_model_id} sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.82rem' }}>
+                                            {safeGroupItems.map((item) => (
+                                                <Box key={item?.bike_model_id || item?.model_id} sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.82rem' }}>
                                                     <span style={{ fontWeight: 700, color: isDark ? '#E2E8F0' : '#0F172A' }}>
-                                                        {item.quantity}× {item.brand} {item.name}
+                                                        {item?.quantity || 1}× {item?.brand} {item?.name}
                                                     </span>
                                                     <span style={{ fontWeight: 800, color: isDark ? '#38BDF8' : '#0F766E' }}>
-                                                        ₹{Math.round(item.subtotal || 0).toLocaleString('en-IN')}
+                                                        ₹{Math.round(item?.line_total ?? item?.subtotal ?? 0).toLocaleString('en-IN')}
                                                     </span>
                                                 </Box>
                                             ))}
@@ -466,7 +486,7 @@ export default function BikeCheckout({
                                                     Pickup
                                                 </Typography>
                                                 <Typography variant="body2" sx={{ fontWeight: 800, color: isDark ? '#F8FAFC' : '#0F172A' }}>
-                                                    {pickupStore.name} ({pickupStore.city})
+                                                    {safePickupStore?.name} ({safePickupStore?.city})
                                                 </Typography>
                                                 <Typography variant="caption" sx={{ color: isDark ? '#CBD5E1' : '#475569', fontWeight: 650 }}>
                                                     {formatShortDay(startDate)} at {tripDuration.pickupTime12}
@@ -481,7 +501,7 @@ export default function BikeCheckout({
                                                     Return
                                                 </Typography>
                                                 <Typography variant="body2" sx={{ fontWeight: 800, color: isDark ? '#F8FAFC' : '#0F172A' }}>
-                                                    {returnStore.name} ({returnStore.city})
+                                                    {safeReturnStore?.name} ({safeReturnStore?.city})
                                                 </Typography>
                                                 <Typography variant="caption" sx={{ color: isDark ? '#CBD5E1' : '#475569', fontWeight: 650 }}>
                                                     {formatShortDay(endDate)} at {tripDuration.returnTime12} · {tripDuration.label}
