@@ -161,13 +161,12 @@ class CustomerFrontendDynamicDataTest extends TestCase
                 ->has('branches', 2)
                 ->has('branchServices', 3)
                 ->where('branchServices.0.slug', 'bikes')
+                ->where('branchServices.0.min_price', 500)
                 ->where('branchServices.1.slug', 'cabs')
                 ->where('branchServices.2.slug', 'boating')
-                ->has('featuredBikes', 1)
-                ->where('featuredBikes.0.weekday_rate', 500)
-                ->where('featuredBikes.0.available_count', 2)
-                ->has('featuredOtherServices', 1)
-                ->where('featuredOtherServices.0.service_slug', 'boating')
+                ->where('branchServices.2.min_price', 1200)
+                ->has('featuredBikes', 0)
+                ->has('featuredOtherServices', 0)
             );
     }
 
@@ -180,11 +179,11 @@ class CustomerFrontendDynamicDataTest extends TestCase
                 ->where('activeBranch.slug', 'murudeshwar')
                 ->has('branchServices', 2)
                 ->where('branchServices.0.slug', 'bikes')
+                ->where('branchServices.0.min_price', 550)
                 ->where('branchServices.1.slug', 'scuba')
-                ->where('featuredBikes.0.weekday_rate', 550)
-                ->where('featuredBikes.0.available_count', 0)
-                ->has('featuredOtherServices', 1)
-                ->where('featuredOtherServices.0.service_slug', 'scuba')
+                ->where('branchServices.1.min_price', 3800)
+                ->has('featuredBikes', 0)
+                ->has('featuredOtherServices', 0)
             )
             ->assertSessionHas('selected_branch_slug', 'murudeshwar');
 
@@ -287,14 +286,28 @@ class CustomerFrontendDynamicDataTest extends TestCase
                 ->has('branches', 3)
                 ->has('branchServices', 2)
                 ->where('branchServices.0.slug', 'bikes')
+                ->where('branchServices.0.min_price', 1100)
                 ->where('branchServices.1.slug', 'homestays')
-                ->has('featuredBikes', 1)
-                ->where('featuredBikes.0.name', 'Classic 350')
-                ->where('featuredBikes.0.weekday_rate', 1100)
-                ->where('featuredBikes.0.available_count', 1)
-                ->has('featuredOtherServices', 1)
-                ->where('featuredOtherServices.0.service_slug', 'homestays')
-                ->where('featuredOtherServices.0.name', 'Kudle Beach Villa')
+                ->where('branchServices.1.min_price', 2800)
+                ->has('featuredBikes', 0)
+                ->has('featuredOtherServices', 0)
+            );
+
+        // Navigating to dedicated service landing page renders live fleet & preserves search filters
+        $this->get('/gokarna/services/bikes?start_date=2026-12-05&end_date=2026-12-07&pickup_time=10:00&return_time=09:00')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Services/BranchServiceLanding')
+                ->where('branch.slug', 'gokarna')
+                ->where('service.slug', 'bikes')
+                ->where('filters.start_date', '2026-12-05')
+                ->where('filters.end_date', '2026-12-07')
+                ->where('filters.pickup_time', '10:00')
+                ->where('filters.return_time', '09:00')
+                ->has('inventory', 1)
+                ->where('inventory.0.name', 'Classic 350')
+                ->where('inventory.0.weekday_rate', 1100)
+                ->where('inventory.0.available_now', 1)
             );
 
         // Brand-new 4th branch with no bikes or service items returns empty arrays cleanly

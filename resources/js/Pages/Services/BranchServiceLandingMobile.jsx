@@ -74,6 +74,7 @@ export default function BranchServiceLanding({
     availableServices = [],
     cabFareRules = [],
     cabVehicles = [],
+    filters = {},
     seo = {},
 }) {
     const theme = useTheme();
@@ -93,20 +94,38 @@ export default function BranchServiceLanding({
     const dayAfterTomorrow = getFormattedDate(2);
     const threeDaysLater = getFormattedDate(3);
 
+    const queryParams = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
+    const initialStartDate = filters.start_date || queryParams?.get('start_date') || queryParams?.get('check_in') || queryParams?.get('date') || '';
+    const initialEndDate = filters.end_date || queryParams?.get('end_date') || queryParams?.get('check_out') || '';
+    const initialPickupTime = filters.pickup_time || queryParams?.get('pickup_time') || queryParams?.get('time') || '';
+    const initialReturnTime = filters.return_time || queryParams?.get('return_time') || '';
+    const initialPickupPointId = filters.pickup_point_id || queryParams?.get('pickup_point_id') || '';
+    const initialReturnPointId = filters.return_point_id || queryParams?.get('return_point_id') || '';
+    const initialTripType = filters.trip_type || queryParams?.get('trip_type') || 'local';
+    const initialCabPickup = filters.pickup || queryParams?.get('pickup') || pickupPoints[0]?.name || `${branchLabel} Hub`;
+    const initialCabDrop = filters.drop || queryParams?.get('drop') || '';
+
     // Dynamic Booking Form State
-    const [pickupDate, setPickupDate] = useState(today);
-    const [returnDate, setReturnDate] = useState(tomorrow);
-    const [pickupTime, setPickupTime] = useState('09:00');
-    const [returnTime, setReturnTime] = useState('08:00');
-    const [selectedPickupPointId, setSelectedPickupPointId] = useState(pickupPoints[0]?.id || '');
-    const [selectedReturnPointId, setSelectedReturnPointId] = useState(pickupPoints[0]?.id || '');
+    const [pickupDate, setPickupDate] = useState(initialStartDate && initialStartDate >= today ? initialStartDate : today);
+    const [returnDate, setReturnDate] = useState(() => {
+        const start = initialStartDate && initialStartDate >= today ? initialStartDate : today;
+        return initialEndDate && initialEndDate >= start ? initialEndDate : (start > tomorrow ? start : tomorrow);
+    });
+    const [pickupTime, setPickupTime] = useState(initialPickupTime || '09:00');
+    const [returnTime, setReturnTime] = useState(initialReturnTime || '08:00');
+    const [selectedPickupPointId, setSelectedPickupPointId] = useState(
+        pickupPoints.some((p) => String(p.id) === String(initialPickupPointId)) ? initialPickupPointId : (pickupPoints[0]?.id || '')
+    );
+    const [selectedReturnPointId, setSelectedReturnPointId] = useState(
+        pickupPoints.some((p) => String(p.id) === String(initialReturnPointId)) ? initialReturnPointId : (pickupPoints[0]?.id || '')
+    );
 
     // Cab Search State
-    const [cabTripType, setCabTripType] = useState('local');
-    const [cabPickupLocation, setCabPickupLocation] = useState(pickupPoints[0]?.name || `${branchLabel} Hub`);
-    const [cabDropLocation, setCabDropLocation] = useState('');
-    const [cabPickupDate, setCabPickupDate] = useState(today);
-    const [cabPickupTime, setCabPickupTime] = useState('09:00');
+    const [cabTripType, setCabTripType] = useState(initialTripType);
+    const [cabPickupLocation, setCabPickupLocation] = useState(initialCabPickup);
+    const [cabDropLocation, setCabDropLocation] = useState(initialCabDrop);
+    const [cabPickupDate, setCabPickupDate] = useState(initialStartDate && initialStartDate >= today ? initialStartDate : today);
+    const [cabPickupTime, setCabPickupTime] = useState(initialPickupTime || '09:00');
 
     // Fleet Filtering & Search State
     const [selectedCategory, setSelectedCategory] = useState('all');

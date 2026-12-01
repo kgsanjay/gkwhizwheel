@@ -7,9 +7,6 @@ import DirectionsIcon from '@mui/icons-material/Directions';
 import MobileAppLayout from '../Layouts/MobileAppLayout';
 import PageHead from '../Components/SEO/PageHead';
 import UnifiedServiceSearchMobile from '../Components/Search/UnifiedServiceSearchMobile';
-import BikeFleetCardMobile from '../Components/Bikes/BikeFleetCardMobile';
-import GroupSelectionBar from '../Components/Bikes/GroupSelectionBar';
-import { useBikeGroupSelection } from '../utils/useBikeGroupSelection';
 import { useColorMode } from '../theme/ColorModeContext';
 import { getIstDate } from '../utils/istDate';
 import { getServicePlaceholder } from '../utils/placeholder';
@@ -126,98 +123,109 @@ export default function WelcomeMobile({
 
     const handleSearchSubmit = () => {
         if (activeTab === 'bikes') {
-            router.get('/', {
-                branch: branchSlug,
+            const params = {
                 start_date: pickupDate || today,
-                end_date: returnDate >= pickupDate ? returnDate : pickupDate,
+                end_date: returnDate && returnDate >= (pickupDate || today) ? returnDate : (pickupDate || today),
                 pickup_time: pickupTime,
                 return_time: returnTime,
-            }, {
-                preserveScroll: true,
-                preserveState: true,
-                only: ['featuredBikes', 'featuredOtherServices', 'activeBranch', 'branchServices', 'filters'],
-                onSuccess: () => {
-                    document.getElementById('mobile-live-fleet')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                },
-            });
+            };
+            if (pickupPointId) params.pickup_point_id = pickupPointId;
+            if (returnPointId) params.return_point_id = returnPointId;
+            router.get(`/${branchSlug}/services/bikes`, params);
             return;
         }
         if (activeTab === 'cabs') {
-            const params = new URLSearchParams({
+            const params = {
                 trip_type: cabTripType,
                 pickup: cabPickupLocation || `${branchLabel} Hub`,
+                start_date: cabPickupDate || today,
                 date: cabPickupDate || today,
+                pickup_time: cabPickupTime,
                 time: cabPickupTime,
-            });
-            if (cabDropLocation) params.set('drop', cabDropLocation);
-            router.visit(`/${branchSlug}/services/cabs?${params.toString()}`);
+            };
+            if (cabDropLocation) params.drop = cabDropLocation;
+            router.get(`/${branchSlug}/services/cabs`, params);
             return;
         }
         if (activeTab === 'homestays' || activeTab === 'rooms') {
-            const params = new URLSearchParams({
+            router.get(`/${branchSlug}/services/${activeTab}`, {
+                start_date: serviceDate || today,
+                end_date: serviceEndDate || serviceDate || today,
                 check_in: serviceDate || today,
                 check_out: serviceEndDate || serviceDate || today,
                 guests: guests || '2',
+                room_type: stayType || 'all',
                 stay_type: stayType || 'all',
             });
-            router.visit(`/${branchSlug}/services/${activeTab}?${params.toString()}`);
             return;
         }
-        const params = new URLSearchParams({
+        router.get(`/${branchSlug}/services/${activeTab}`, {
+            start_date: serviceDate || today,
             date: serviceDate || today,
+            time_slot: timeSlot || 'morning',
             slot: timeSlot || 'morning',
             guests: guests || '2',
         });
-        router.visit(`/${branchSlug}/services/${activeTab}?${params.toString()}`);
     };
 
     const whatsappDigits = (activeBranch?.whatsapp_number || activeBranch?.whatsapp || activeBranch?.phone || '918660989586').replace(/\D/g, '');
     const mapsUrl = activeBranch?.google_maps_url
         || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${activeBranch?.name || branchLabel} ${activeBranch?.address_line || ''}`)}`;
 
-    const matchingServiceItems = useMemo(() => {
-        if (activeTab === 'bikes') return [];
-        const targetSlug = activeTab === 'rooms' ? 'homestays' : activeTab;
-        return featuredOtherServices.filter((item) => item.service_slug === targetSlug);
-    }, [activeTab, featuredOtherServices]);
-
-    const tripDays = useMemo(() => {
-        const s = new Date(`${pickupDate || today}T00:00:00`);
-        const e = new Date(`${(returnDate >= pickupDate ? returnDate : pickupDate) || today}T00:00:00`);
-        const diff = Math.round((e - s) / 86400000);
-        return diff > 0 ? diff : 1;
-    }, [pickupDate, returnDate, today]);
-
-    const {
-        quantities,
-        selectedEntries,
-        totalSelectedBikes,
-        totalEstimatedAmount,
-        increment,
-        decrement,
-        clear,
-        buildGroupCheckoutUrl,
-    } = useBikeGroupSelection({
-        bikes: featuredBikes,
-        branchKey: String(activeBranch?.id || branchSlug),
-        startDate: pickupDate || today,
-        endDate: returnDate >= pickupDate ? returnDate : pickupDate,
-        days: tripDays,
-    });
-
-    const buildBikeUrl = (bike) => {
-        const params = new URLSearchParams({
-            pickup_store_id: String(activeBranch?.id || ''),
-            return_store_id: String(activeBranch?.id || ''),
-            start_date: pickupDate || today,
-            end_date: returnDate >= pickupDate ? returnDate : pickupDate,
-            pickup_time: pickupTime,
-            return_time: returnTime,
-        });
-        if (pickupPointId) params.set('pickup_point_id', String(pickupPointId));
-        if (returnPointId) params.set('return_point_id', String(returnPointId));
-        return `/services/bikes/models/${bike.id}/${bike.slug}?${params.toString()}`;
-    };
+    const destinations = useMemo(() => {
+        if (branchSlug.includes('murudeshwar')) {
+            return [
+                {
+                    name: 'Netrani Island Coral Reef',
+                    tag: 'Scuba & Snorkeling',
+                    distance: '19 km offshore',
+                    image: '/images/services/netrani_scuba_dive.webp',
+                    href: `/${branchSlug}/services/scuba`,
+                },
+                {
+                    name: 'Murudeshwar Temple & Beach',
+                    tag: 'Heritage & Coast',
+                    distance: '1 km from Hub',
+                    image: '/images/explore/murudeshwar/murudeshwar-temple.webp',
+                    href: '/explore/murudeshwar',
+                },
+            ];
+        }
+        if (branchSlug.includes('honnavar')) {
+            return [
+                {
+                    name: 'Sharavathi Backwater & Mangroves',
+                    tag: 'Backwater Cruise',
+                    distance: '3 km from Hub',
+                    image: '/images/explore/honnavar/sharavathi-backwater.webp',
+                    href: `/${branchSlug}/services/boating`,
+                },
+                {
+                    name: 'Eco Beach (Kasarkod)',
+                    tag: 'Blue Flag Beach',
+                    distance: '4 km from Hub',
+                    image: '/images/explore/honnavar/eco-beach.webp',
+                    href: '/explore/honnavar/eco-beach',
+                },
+            ];
+        }
+        return [
+            {
+                name: `${branchLabel} Coastal Trails`,
+                tag: 'Scenic Ride',
+                distance: 'Near Hub',
+                image: '/images/explore/honnavar/eco-beach.webp',
+                href: branchSlug ? `/${branchSlug}/services/bikes` : '/services/bikes',
+            },
+            {
+                name: `${branchLabel} Local Highlights`,
+                tag: 'Culture & Coast',
+                distance: 'Local Spots',
+                image: '/images/explore/murudeshwar/murudeshwar-temple.webp',
+                href: '/explore',
+            },
+        ];
+    }, [branchSlug, branchLabel]);
 
     const surfaceBg = isDark ? 'bg-[#131D2F] border-white/10 text-slate-100' : 'bg-white border-slate-200 text-slate-900';
 
@@ -291,129 +299,6 @@ export default function WelcomeMobile({
                 </div>
             </section>
 
-            {/* UNIFIED LIVE FLEET / SERVICE RESULTS */}
-            <section id="mobile-live-fleet" className={`py-5 px-3.5 border-b ${isDark ? 'bg-[#0D1527] border-white/10' : 'bg-white border-slate-200'}`}>
-                <div className="mb-3 flex items-center justify-between">
-                    <div>
-                        <p className={`text-[11px] font-extrabold uppercase tracking-wider ${isDark ? 'text-sky-400' : 'text-teal-700'}`}>
-                            {activeTab === 'bikes' ? 'Live Fleet Availability' : `Live ${services.find((s) => s.slug === activeTab)?.label || 'Options'}`}
-                        </p>
-                        <h2 className={`text-lg font-extrabold ${isDark ? 'text-slate-50' : 'text-slate-900'}`}>
-                            {activeTab === 'bikes' ? `Bikes at ${activeBranch?.name || branchLabel}` : `${services.find((s) => s.slug === activeTab)?.label || 'Services'} in ${branchLabel}`}
-                        </h2>
-                    </div>
-                    <Link
-                        href={`/${branchSlug}/services/${activeTab}`}
-                        className={`text-xs font-bold no-underline ${isDark ? 'text-sky-400' : 'text-teal-700'}`}
-                    >
-                        View All →
-                    </Link>
-                </div>
-
-                {activeTab === 'bikes' ? (
-                    featuredBikes.length > 0 ? (
-                        <div className="flex flex-col gap-2.5">
-                            {featuredBikes.map((bike) => (
-                                <BikeFleetCardMobile
-                                    key={`m-bike-${bike.id}`}
-                                    bike={bike}
-                                    detailUrl={buildBikeUrl(bike)}
-                                    isDark={isDark}
-                                    selectedQty={quantities[bike.id] || 0}
-                                    onIncrement={increment}
-                                    onDecrement={decrement}
-                                />
-                            ))}
-                        </div>
-                    ) : (
-                        <div className={`p-4 rounded-2xl border text-center ${surfaceBg}`}>
-                            <p className={`text-sm font-extrabold ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>
-                                Fleet &amp; services updating soon for {activeBranch?.name || branchLabel} — call or WhatsApp our desk for instant booking
-                            </p>
-                            <div className="mt-3 flex items-center justify-center gap-2">
-                                <a
-                                    href={`tel:${activeBranch?.phone || '+918660989586'}`}
-                                    className={`inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-bold border no-underline ${isDark ? 'border-white/15 text-slate-100' : 'border-slate-300 text-slate-800'}`}
-                                >
-                                    <PhoneIcon sx={{ fontSize: 15 }} />
-                                    <span>Call Desk</span>
-                                </a>
-                                <a
-                                    href={`https://wa.me/${whatsappDigits}`}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                    className="inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white no-underline"
-                                >
-                                    <WhatsAppIcon sx={{ fontSize: 15 }} />
-                                    <span>WhatsApp</span>
-                                </a>
-                            </div>
-                        </div>
-                    )
-                ) : matchingServiceItems.length > 0 ? (
-                    <div className="flex flex-col gap-2.5">
-                        {matchingServiceItems.map((item) => (
-                            <div key={`m-svc-${item.id}`} className={`p-3 rounded-2xl border flex items-center gap-3 ${surfaceBg}`}>
-                                <img
-                                    src={item.image_url || getServicePlaceholder(item.service_slug)}
-                                    alt={item.name}
-                                    loading="lazy"
-                                    className="w-24 h-20 rounded-xl object-cover shrink-0"
-                                />
-                                <div className="flex-1 min-w-0">
-                                    <p className={`text-[10px] font-bold uppercase ${isDark ? 'text-sky-400' : 'text-teal-700'}`}>
-                                        {item.category || item.service_slug} · Available Now
-                                    </p>
-                                    <h3 className={`text-sm font-extrabold truncate ${isDark ? 'text-slate-50' : 'text-slate-900'}`}>
-                                        {item.name}
-                                    </h3>
-                                    <div className="mt-1.5 flex items-center justify-between gap-2">
-                                        <div>
-                                            <span className={`text-sm font-black ${isDark ? 'text-slate-50' : 'text-slate-900'}`}>
-                                                ₹{Number(item.price_base || 0).toLocaleString('en-IN')}
-                                            </span>
-                                            <span className={`block text-[10px] ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-                                                {item.price_unit} · Incl. all taxes
-                                            </span>
-                                        </div>
-                                        <Link
-                                            href={`/services/${item.service_slug}/${item.id}?store_id=${activeBranch?.id || ''}`}
-                                            className={`px-3.5 py-1.5 rounded-lg text-xs font-extrabold no-underline ${isDark ? 'bg-sky-400 text-slate-950' : 'bg-teal-700 text-white'}`}
-                                        >
-                                            Book Now
-                                        </Link>
-                                    </div>
-                                </div>
-                            </div>
-                        ))}
-                    </div>
-                ) : (
-                    <div className={`p-4 rounded-2xl border text-center ${surfaceBg}`}>
-                        <p className={`text-sm font-extrabold ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>
-                            Fleet &amp; services updating soon for {activeBranch?.name || branchLabel} — call or WhatsApp our desk for instant booking
-                        </p>
-                        <div className="mt-3 flex items-center justify-center gap-2">
-                            <a
-                                href={`tel:${activeBranch?.phone || '+918660989586'}`}
-                                className={`inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-bold border no-underline ${isDark ? 'border-white/15 text-slate-100' : 'border-slate-300 text-slate-800'}`}
-                            >
-                                <PhoneIcon sx={{ fontSize: 15 }} />
-                                <span>Call Desk</span>
-                            </a>
-                            <a
-                                href={`https://wa.me/${whatsappDigits}`}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white no-underline"
-                            >
-                                <WhatsAppIcon sx={{ fontSize: 15 }} />
-                                <span>WhatsApp</span>
-                            </a>
-                        </div>
-                    </div>
-                )}
-            </section>
-
             {/* HORIZONTAL SNAP-SCROLL: ALL SERVICES AT ACTIVE BRANCH */}
             <section className={`py-5 border-b ${isDark ? 'bg-[#0B1120] border-white/10' : 'bg-slate-50 border-slate-200'}`}>
                 <div className="px-3.5 mb-3">
@@ -429,8 +314,8 @@ export default function WelcomeMobile({
                     {services.map((svc) => (
                         <Link
                             key={svc.slug}
-                            href={svc.url}
-                            className={`w-[220px] shrink-0 snap-start rounded-2xl border overflow-hidden no-underline flex flex-col justify-between ${surfaceBg}`}
+                            href={`/${branchSlug}/services/${svc.slug}`}
+                            className={`w-[235px] shrink-0 snap-start rounded-2xl border overflow-hidden no-underline flex flex-col justify-between ${surfaceBg}`}
                         >
                             <div>
                                 <img
@@ -452,12 +337,12 @@ export default function WelcomeMobile({
                                     </p>
                                 </div>
                             </div>
-                            <div className={`px-3 py-2 border-t flex items-center justify-between ${isDark ? 'border-white/10' : 'border-slate-100'}`}>
+                            <div className={`px-3 py-2 border-t flex items-center justify-between gap-2 ${isDark ? 'border-white/10' : 'border-slate-100'}`}>
                                 <span className={`text-xs font-extrabold ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>
                                     {svc.min_price ? `From ₹${Number(svc.min_price).toLocaleString('en-IN')}` : 'Available'}
                                 </span>
-                                <span className={`text-xs font-bold ${isDark ? 'text-sky-400' : 'text-teal-700'}`}>
-                                    Explore →
+                                <span className={`text-[11px] font-bold ${isDark ? 'text-sky-400' : 'text-teal-700'}`}>
+                                    Check Rates →
                                 </span>
                             </div>
                         </Link>
@@ -465,25 +350,50 @@ export default function WelcomeMobile({
                 </div>
             </section>
 
-            {/* 3-STEP TRUST STRIP + ACTIVE HUB CONTACT CARD */}
+            {/* 3-STEP TRUST STRIP + EXPLORE + ACTIVE HUB CONTACT CARD */}
             <section className={`py-5 px-3.5 ${isDark ? 'bg-[#0B1120]' : 'bg-white'}`}>
                 <div className={`p-3.5 rounded-2xl border mb-4 ${surfaceBg}`}>
                     <p className={`text-[11px] font-extrabold uppercase tracking-wider mb-2 ${isDark ? 'text-sky-400' : 'text-teal-700'}`}>
-                        30-Second Hub Handover
+                        From Booking to Ride in 3 Simple Steps
                     </p>
                     <div className="grid grid-cols-3 gap-2 text-center">
                         <div className={`p-2 rounded-xl ${isDark ? 'bg-[#0B1120]' : 'bg-slate-50'}`}>
-                            <p className={`text-xs font-extrabold ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>1. Book</p>
-                            <p className={`text-[10px] mt-0.5 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>Online in 30s</p>
+                            <p className={`text-xs font-extrabold ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>1. Search</p>
+                            <p className={`text-[10px] mt-0.5 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>Pick dates</p>
                         </div>
                         <div className={`p-2 rounded-xl ${isDark ? 'bg-[#0B1120]' : 'bg-slate-50'}`}>
                             <p className={`text-xs font-extrabold ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>2. QR Pass</p>
-                            <p className={`text-[10px] mt-0.5 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>Instant ticket</p>
+                            <p className={`text-[10px] mt-0.5 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>₹100 token · ₹0 dep</p>
                         </div>
                         <div className={`p-2 rounded-xl ${isDark ? 'bg-[#0B1120]' : 'bg-slate-50'}`}>
                             <p className={`text-xs font-extrabold ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>3. Show DL</p>
-                            <p className={`text-[10px] mt-0.5 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>Original at hub</p>
+                            <p className={`text-[10px] mt-0.5 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>At {branchLabel} Hub</p>
                         </div>
+                    </div>
+                </div>
+
+                {/* Explore Around Active Branch */}
+                <div className="mb-4">
+                    <h2 className={`text-base font-extrabold mb-2.5 ${isDark ? 'text-slate-50' : 'text-slate-900'}`}>
+                        Explore Around {branchLabel}
+                    </h2>
+                    <div className="grid grid-cols-2 gap-2.5">
+                        {destinations.map((dest) => (
+                            <Link
+                                key={dest.name}
+                                href={dest.href}
+                                className={`rounded-2xl border overflow-hidden no-underline ${surfaceBg}`}
+                            >
+                                <img src={dest.image} alt={dest.name} loading="lazy" className="w-full h-24 object-cover" />
+                                <div className="p-2.5">
+                                    <p className="text-[10px] font-bold text-amber-500">{dest.tag}</p>
+                                    <p className={`text-xs font-extrabold mt-0.5 line-clamp-1 ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>
+                                        {dest.name}
+                                    </p>
+                                    <p className={`text-[10px] ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>{dest.distance}</p>
+                                </div>
+                            </Link>
+                        ))}
                     </div>
                 </div>
 
@@ -527,22 +437,6 @@ export default function WelcomeMobile({
                     </div>
                 </div>
             </section>
-
-            <GroupSelectionBar
-                selectedEntries={selectedEntries}
-                totalSelectedBikes={totalSelectedBikes}
-                totalAmount={totalEstimatedAmount}
-                checkoutUrl={buildGroupCheckoutUrl({
-                    pickupStoreId: activeBranch?.id || '',
-                    returnStoreId: activeBranch?.id || '',
-                    startDate: pickupDate || today,
-                    endDate: returnDate >= pickupDate ? returnDate : pickupDate,
-                    pickupTime,
-                    returnTime,
-                })}
-                onClear={clear}
-                isDark={isDark}
-            />
         </MobileAppLayout>
     );
 }

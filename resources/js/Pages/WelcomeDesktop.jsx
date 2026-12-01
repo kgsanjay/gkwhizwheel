@@ -1212,51 +1212,58 @@ export default function Welcome({
                     });
                 };
 
+                const effectivePickupPointId = branchPickupPoints.some((p) => String(p.id) === String(pickupPointId))
+                    ? pickupPointId
+                    : (branchPickupPoints[0]?.id || '');
+                const effectiveReturnPointId = branchPickupPoints.some((p) => String(p.id) === String(returnPointId))
+                    ? returnPointId
+                    : (branchPickupPoints[0]?.id || '');
+
                 const handleSearchSubmit = () => {
                     if (resolvedSlug === 'bikes') {
-                        router.get('/', {
-                            branch: effectiveBranchSlug,
+                        const params = {
                             start_date: startDate || today,
-                            end_date: endDate || startDate || today,
+                            end_date: endDate && endDate >= (startDate || today) ? endDate : (startDate || today),
                             pickup_time: pickupTime,
                             return_time: returnTime,
-                        }, {
-                            preserveScroll: true,
-                            preserveState: true,
-                            only: ['featuredBikes', 'featuredOtherServices', 'activeBranch', 'branchServices', 'filters'],
-                            onSuccess: () => {
-                                document.getElementById('live-fleet-catalog')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                            },
-                        });
+                        };
+                        if (effectivePickupPointId) params.pickup_point_id = effectivePickupPointId;
+                        if (effectiveReturnPointId) params.return_point_id = effectiveReturnPointId;
+                        router.get(`/${effectiveBranchSlug}/services/bikes`, params);
                         return;
                     }
                     if (resolvedSlug === 'cabs') {
-                        const params = new URLSearchParams({
+                        const params = {
                             trip_type: cabTripType,
                             pickup: `${effectiveBranch?.city || effectiveBranch?.name || 'Hub'} Hub`,
+                            start_date: startDate || today,
                             date: startDate || today,
+                            pickup_time: pickupTime,
                             time: pickupTime,
-                        });
-                        if (cabDrop) params.set('drop', cabDrop);
-                        router.visit(`/${effectiveBranchSlug}/services/cabs?${params.toString()}`);
+                        };
+                        if (cabDrop) params.drop = cabDrop;
+                        router.get(`/${effectiveBranchSlug}/services/cabs`, params);
                         return;
                     }
                     if (resolvedSlug === 'homestays' || resolvedSlug === 'rooms') {
-                        const params = new URLSearchParams({
+                        router.get(`/${effectiveBranchSlug}/services/${resolvedSlug}`, {
+                            start_date: startDate || today,
+                            end_date: endDate && endDate >= (startDate || today) ? endDate : (startDate || today),
                             check_in: startDate || today,
-                            check_out: endDate || startDate || today,
+                            check_out: endDate && endDate >= (startDate || today) ? endDate : (startDate || today),
                             guests: guestCount || '2',
+                            room_type: stayType || 'all',
                             stay_type: stayType || 'all',
                         });
-                        router.visit(`/${effectiveBranchSlug}/services/${resolvedSlug}?${params.toString()}`);
                         return;
                     }
-                    const params = new URLSearchParams({
+                    router.get(`/${effectiveBranchSlug}/services/${resolvedSlug}`, {
+                        start_date: startDate || today,
                         date: startDate || today,
+                        time_slot: timeSlot || 'morning',
                         slot: timeSlot || 'morning',
                         guests: guestCount || '2',
                     });
-                    router.visit(`/${effectiveBranchSlug}/services/${resolvedSlug}?${params.toString()}`);
                 };
 
                 return (
@@ -1332,13 +1339,6 @@ export default function Welcome({
             <BranchDynamicSections
                 activeBranch={serverActiveBranch || activeBranch}
                 branchServices={branchServices}
-                featuredBikes={featuredBikes}
-                featuredOtherServices={featuredOtherServices}
-                activeServiceSlug={
-                    ({ two_wheelers: 'bikes', taxi: 'cabs', homestay: 'homestays' }[activeBookingTab] || activeBookingTab || 'bikes')
-                }
-                startDate={startDate}
-                endDate={endDate}
             />
 
             {/* Universal Service Booking & Inquiry Modal */}

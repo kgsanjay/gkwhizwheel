@@ -5,16 +5,20 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Web;
 
 use App\Enums\BikeStatus;
+use App\Enums\BookingStatus;
 use App\Enums\StoreStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Bike;
 use App\Models\BikeModel;
+use App\Models\Booking;
+use App\Models\BookingItem;
 use App\Models\CabFareRule;
 use App\Models\CabVehicle;
 use App\Models\PickupPoint;
 use App\Models\ServiceItem;
 use App\Models\Store;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
@@ -183,7 +187,7 @@ class BranchServiceLandingWebController extends Controller
     /**
      * Display the dynamic service landing page for the specified branch and service.
      */
-    public function show(string $branch, string $serviceSlug): Response|RedirectResponse
+    public function show(Request $request, string $branch, string $serviceSlug): Response|RedirectResponse
     {
         $normalizedBranch = strtolower(trim($branch));
 
@@ -248,11 +252,12 @@ class BranchServiceLandingWebController extends Controller
         $serviceConfig = self::SERVICE_MAP[$canonicalServiceSlug];
         $serviceType = $serviceConfig['type'];
 
-        // If URL requested was not canonical, redirect to clean canonical URL
+        // If URL requested was not canonical, redirect to clean canonical URL (preserving query params)
         if ($branch !== $canonicalCitySlug || $serviceSlug !== $canonicalServiceSlug) {
             return redirect()->route('branch.service.show', [
                 'branch' => $canonicalCitySlug,
                 'serviceSlug' => $canonicalServiceSlug,
+                ...$request->query(),
             ], 301);
         }
 
@@ -311,10 +316,33 @@ class BranchServiceLandingWebController extends Controller
             ];
         })->values()->all();
 
+        $startDate = $request->query('start_date') ?? $request->query('check_in') ?? $request->query('date');
+        $endDate = $request->query('end_date') ?? $request->query('check_out') ?? $startDate;
+
         // Branch inventory based on service type
         $inventory = [];
 
         if ($canonicalServiceSlug === 'bikes') {
+            $overlappingBookingIds = (is_string($startDate) && is_string($endDate) && $startDate !== '' && $endDate !== '')
+                ? Booking::query()
+                    ->whereIn('status', [
+                        BookingStatus::PENDING_PAYMENT,
+                        BookingStatus::CONFIRMED,
+                        BookingStatus::HANDED_OVER,
+                    ])
+                    ->whereDate('start_date', '<=', $endDate)
+                    ->whereDate('end_date', '>=', $startDate)
+                    ->pluck('id')
+                    ->all()
+                : [];
+
+            $bookedBikeIds = $overlappingBookingIds !== []
+                ? array_values(array_unique(array_merge(
+                    Booking::whereIn('id', $overlappingBookingIds)->pluck('bike_id')->filter()->all(),
+                    BookingItem::whereIn('booking_id', $overlappingBookingIds)->pluck('bike_id')->filter()->all()
+                )))
+                : [];
+
             $models = BikeModel::query()
                 ->where('is_active', true)
                 ->with(['category:id,name,base_daily_rate', 'branchPrices'])
@@ -328,7 +356,7 @@ class BranchServiceLandingWebController extends Controller
                 ->whereIn('bike_model_id', $models->pluck('id'))
                 ->get(['id', 'bike_model_id', 'status', 'primary_image_path', 'base_daily_rate_override']);
 
-            $inventory = $models->map(function (BikeModel $model) use ($bikes, $store): array {
+            $inventory = $models->map(function (BikeModel $model) use ($bikes, $store, $bookedBikeIds): array {
                 $atBranch = $bikes->where('bike_model_id', $model->id);
                 $imagePath = $model->primary_image_path
                     ?: $atBranch->first(fn (Bike $b) => $b->primary_image_path !== null)?->primary_image_path;
@@ -342,7 +370,11 @@ class BranchServiceLandingWebController extends Controller
                     : round($weekdayRate * 1.15, 2);
 
                 $activeUnits = $atBranch->where('status', '!=', BikeStatus::RETIRED);
-                $availableCount = $activeUnits->where('status', BikeStatus::AVAILABLE)->count();
+                $availableUnits = $activeUnits->where('status', BikeStatus::AVAILABLE);
+                if ($bookedBikeIds !== []) {
+                    $availableUnits = $availableUnits->whereNotIn('id', $bookedBikeIds);
+                }
+                $availableCount = $availableUnits->count();
                 $bookedCount = $activeUnits->where('status', BikeStatus::ON_RENT)->count();
 
                 return [
@@ -463,6 +495,20 @@ class BranchServiceLandingWebController extends Controller
             'availableServices' => $availableServices,
             'cabFareRules' => $cabFareRules,
             'cabVehicles' => $cabVehicles,
+            'filters' => [
+                'start_date' => is_string($startDate) ? $startDate : null,
+                'end_date' => is_string($endDate) ? $endDate : null,
+                'pickup_time' => $request->query('pickup_time') ?? $request->query('time'),
+                'return_time' => $request->query('return_time'),
+                'pickup_point_id' => $request->query('pickup_point_id'),
+                'return_point_id' => $request->query('return_point_id'),
+                'trip_type' => $request->query('trip_type'),
+                'pickup' => $request->query('pickup'),
+                'drop' => $request->query('drop'),
+                'guests' => $request->query('guests'),
+                'room_type' => $request->query('room_type') ?? $request->query('stay_type'),
+                'time_slot' => $request->query('time_slot') ?? $request->query('slot'),
+            ],
             'seo' => [
                 'title' => $seoTitle,
                 'description' => $seoDescription,
