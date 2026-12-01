@@ -478,12 +478,8 @@ export default function BranchServiceLanding({
         return `/services/bikes/models/${model.id}/${slug}?${queryParams.toString()}`;
     };
 
-    const handleProceedToCheckout = (model) => {
-        if (!isBikes) {
-            router.visit(buildModelDetailUrl(model));
-            return;
-        }
-
+    const buildModelCheckoutUrl = (model) => {
+        if (!isBikes) return buildModelDetailUrl(model);
         const minToday = getIstDate(0);
         const safeStartDate = pickupDate && pickupDate >= minToday ? pickupDate : minToday;
         const safeEndDate = returnDate && returnDate >= safeStartDate ? returnDate : getIstDate(1);
@@ -498,7 +494,11 @@ export default function BranchServiceLanding({
         });
         if (selectedPickupPointId) queryParams.set('pickup_point_id', selectedPickupPointId);
         if (selectedReturnPointId) queryParams.set('return_point_id', selectedReturnPointId);
-        router.visit(`/services/bikes/checkout?${queryParams.toString()}`);
+        return `/services/bikes/checkout?${queryParams.toString()}`;
+    };
+
+    const handleProceedToCheckout = (model) => {
+        router.visit(buildModelCheckoutUrl(model));
     };
 
     const whatsappConciergeUrl = isCabs
@@ -1369,6 +1369,8 @@ export default function BranchServiceLanding({
                                                 <BikeFleetCardMobile
                                                     bike={item}
                                                     detailUrl={buildModelDetailUrl(item)}
+                                                    checkoutUrl={buildModelCheckoutUrl(item)}
+                                                    onViewSpecs={(m) => setSelectedModelForModal(m)}
                                                     dailyRateOverride={pricing?.dailyRateToDisplay}
                                                     isDark={isDark}
                                                     selectedQty={groupQuantities[item.id] || 0}
@@ -1380,6 +1382,8 @@ export default function BranchServiceLanding({
                                                 <BikeFleetCardDesktop
                                                     bike={item}
                                                     detailUrl={buildModelDetailUrl(item)}
+                                                    checkoutUrl={buildModelCheckoutUrl(item)}
+                                                    onViewSpecs={(m) => setSelectedModelForModal(m)}
                                                     branchLabel={branch.city || branch.name || 'Honnavar'}
                                                     dailyRateOverride={pricing?.dailyRateToDisplay}
                                                     isWeekendApplied={pricing?.isWeekendApplied}

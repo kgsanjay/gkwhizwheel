@@ -686,7 +686,7 @@ export default function CheckoutModal({
                                 <Box>
                                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                                         <Typography variant="subtitle2" sx={{ fontWeight: 800, color: isDark ? '#F8FAFC' : '#0F172A' }}>
-                                            {activeUser.name || 'Verified Rider'}
+                                            Booking as {activeUser.name || 'Verified Rider'}
                                         </Typography>
                                         <Chip
                                             size="small"
@@ -715,7 +715,7 @@ export default function CheckoutModal({
                                 }}
                                 sx={{ textTransform: 'none', fontSize: '0.75rem', color: isDark ? '#94A3B8' : '#64748B' }}
                             >
-                                Switch Account
+                                Switch
                             </Button>
                         </Box>
                     </Card>
@@ -1334,9 +1334,7 @@ export default function CheckoutModal({
                     {isSubmitting ? (
                         <CircularProgress size={26} color="inherit" />
                     ) : (
-                        !heldBooking
-                            ? 'Reserve bike & review final price'
-                            : `Pay ₹${Number(payNow || 0).toLocaleString('en-IN')} securely`
+                        `Pay ₹${Number(payNow || advance || (totalSelectedBikes * advancePerBike) || 100).toLocaleString('en-IN')} & Get Instant QR Pass →`
                     )}
                 </Button>
 

@@ -395,3 +395,83 @@ it('switches customer account on group checkout, preserves items query params, a
             ->where('auth.user.phone', '9000009988')
         );
 });
+
+it('completes 3-click express booking for both guest and logged-in customer with zero login redirects', function (): void {
+    createCompliantBike($this->store, $this->activa, 'KA-47-EXP-01');
+    createCompliantBike($this->store, $this->activa, 'KA-47-EXP-02');
+
+    // Click 1: Homepage -> Service Landing with smart dates
+    $this->get('/')
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page->component('Welcome'));
+
+    $this->get('/honnavar/services/bikes?start_date=' . $this->start . '&end_date=' . $this->end . '&pickup_time=09:00&return_time=08:00')
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('Services/BranchServiceLanding')
+            ->where('filters.start_date', $this->start)
+            ->where('filters.end_date', $this->end)
+        );
+
+    // Click 2: Direct-to-Checkout from Fleet Card (Guest, zero /login detour)
+    $checkoutUrl = '/services/bikes/checkout?' . http_build_query([
+        'bike_model_id' => $this->activa->id,
+        'pickup_store_id' => $this->store->id,
+        'return_store_id' => $this->store->id,
+        'start_date' => $this->start,
+        'end_date' => $this->end,
+        'pickup_time' => '09:00',
+        'return_time' => '08:00',
+    ]);
+
+    $this->get($checkoutUrl)
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('Bikes/Checkout')
+            ->where('bikeModelId', $this->activa->id)
+        );
+
+    // Click 3 (Guest): Inline express resolve + hold-model booking
+    $resolveRes = $this->postJson('/api/v1/auth/checkout-resolve', [
+        'name' => 'Express Guest Rider',
+        'phone' => '9845001122',
+    ]);
+    $resolveRes->assertCreated()->assertJsonPath('status', 'authenticated');
+
+    $guestToken = $resolveRes->json('data.token');
+    expect($guestToken)->not->toBeEmpty();
+
+    $holdRes = $this->withToken($guestToken)->postJson('/api/v1/bookings/model-hold', [
+        'bike_model_id' => $this->activa->id,
+        'pickup_store_id' => $this->store->id,
+        'return_store_id' => $this->store->id,
+        'start_date' => $this->start,
+        'end_date' => $this->end,
+        'pickup_time' => '09:00',
+        'return_time' => '08:00',
+        'idempotency_key' => (string) Str::uuid(),
+    ]);
+    $holdRes->assertCreated();
+    expect($holdRes->json('data.id'))->not->toBeNull();
+
+    // Logged-in customer path: pre-filled auth.user + 1-click hold
+    $this->actingAs($this->customer, 'web');
+    $this->get($checkoutUrl)
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('Bikes/Checkout')
+            ->where('auth.user.name', 'Group Leader')
+        );
+
+    Sanctum::actingAs($this->customer);
+    $this->postJson('/api/v1/bookings/model-hold', [
+        'bike_model_id' => $this->activa->id,
+        'pickup_store_id' => $this->store->id,
+        'return_store_id' => $this->store->id,
+        'start_date' => $this->start,
+        'end_date' => $this->end,
+        'pickup_time' => '09:00',
+        'return_time' => '08:00',
+        'idempotency_key' => (string) Str::uuid(),
+    ])->assertCreated();
+});

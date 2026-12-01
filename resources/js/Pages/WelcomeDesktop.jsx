@@ -345,6 +345,7 @@ export default function Welcome({
 
     // Quick search form state (IST to match server timezone)
     const today = getIstDate(0);
+    const tomorrow = getIstDate(1);
     const dayAfter = getIstDate(2);
 
     const branchList = (publicBranches.length > 0 ? publicBranches : stores)
@@ -388,7 +389,7 @@ export default function Welcome({
     const [cabDrop, setCabDrop] = useState('');
     const [pickupTime, setPickupTime] = useState('09:00');
     const [returnTime, setReturnTime] = useState('08:00');
-    const [startDate, setStartDate] = useState(today);
+    const [startDate, setStartDate] = useState(tomorrow);
     const [endDate, setEndDate] = useState(dayAfter);
     const [currentSlide, setCurrentSlide] = useState(0);
     const [isPaused, setIsPaused] = useState(false);

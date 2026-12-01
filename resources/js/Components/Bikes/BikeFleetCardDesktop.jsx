@@ -13,6 +13,8 @@ const toTitleCase = (value, fallback) => {
 export default function BikeFleetCardDesktop({
     bike,
     detailUrl,
+    checkoutUrl = null,
+    onViewSpecs = null,
     branchLabel = 'Honnavar',
     dailyRateOverride = null,
     isWeekendApplied = false,
@@ -41,57 +43,99 @@ export default function BikeFleetCardDesktop({
                     : 'bg-white border-slate-200/80 hover:border-teal-700/50 hover:shadow-[0_16px_32px_rgba(15,118,110,0.12)]'
             }`}
         >
-            {/* Studio Image Frame */}
-            <Link
-                href={detailUrl}
-                className={`relative aspect-[16/10] p-2.5 flex items-center justify-center overflow-hidden no-underline ${
-                    isDark
-                        ? 'bg-gradient-to-b from-slate-800/80 to-slate-900'
-                        : 'bg-gradient-to-b from-slate-50 to-slate-100/80'
-                }`}
-            >
-                <img
-                    src={imageSrc}
-                    alt={`${bike.brand ? `${bike.brand} ` : ''}${bike.name}`}
-                    loading="lazy"
-                    onError={(e) => {
-                        e.currentTarget.onerror = null;
-                        e.currentTarget.src = '/images/bikes/honda-activa.webp';
-                    }}
-                    className="w-full h-full object-contain transition-transform duration-300 group-hover:scale-105"
-                />
-
-                {/* Top-Left Category Badge */}
-                <span
-                    className={`absolute top-2.5 left-2.5 text-[10px] font-bold tracking-wider uppercase px-2.5 py-1 rounded-full shadow-xs ${
+            {/* Studio Image Frame (opens View Specs modal if onViewSpecs provided) */}
+            {onViewSpecs ? (
+                <button
+                    type="button"
+                    onClick={() => onViewSpecs(bike)}
+                    aria-label={`View specs for ${bike.name}`}
+                    className={`relative w-full aspect-[16/10] p-2.5 flex items-center justify-center overflow-hidden border-0 cursor-pointer text-left ${
                         isDark
-                            ? 'bg-slate-900/90 text-slate-200 border border-white/10'
-                            : 'bg-white/90 text-slate-700'
+                            ? 'bg-gradient-to-b from-slate-800/80 to-slate-900'
+                            : 'bg-gradient-to-b from-slate-50 to-slate-100/80'
                     }`}
                 >
-                    {categoryLabel}
-                </span>
-
-                {/* Top-Right Availability Pill */}
-                <span
-                    className={`absolute top-2.5 right-2.5 inline-flex items-center gap-1.5 text-[10px] font-bold px-2.5 py-1 rounded-full shadow-xs ${
-                        isAvailable
-                            ? isDark
-                                ? 'bg-emerald-950/90 text-emerald-300 border border-emerald-500/30'
-                                : 'bg-emerald-50/95 text-emerald-700 border border-emerald-200/80'
-                            : isDark
-                                ? 'bg-rose-950/90 text-rose-300 border border-rose-500/30'
-                                : 'bg-rose-50/95 text-rose-700 border border-rose-200/80'
-                    }`}
-                >
-                    <span
-                        className={`w-1.5 h-1.5 rounded-full ${
-                            isAvailable ? 'bg-emerald-500' : 'bg-rose-500'
-                        }`}
+                    <img
+                        src={imageSrc}
+                        alt={`${bike.brand ? `${bike.brand} ` : ''}${bike.name}`}
+                        loading="lazy"
+                        onError={(e) => {
+                            e.currentTarget.onerror = null;
+                            e.currentTarget.src = '/images/bikes/honda-activa.webp';
+                        }}
+                        className="w-full h-full object-contain transition-transform duration-300 group-hover:scale-105"
                     />
-                    {isAvailable ? `${availableCount} Available` : 'Sold Out'}
-                </span>
-            </Link>
+                    <span
+                        className={`absolute top-2.5 left-2.5 text-[10px] font-bold tracking-wider uppercase px-2.5 py-1 rounded-full shadow-xs ${
+                            isDark ? 'bg-slate-900/90 text-slate-200 border border-white/10' : 'bg-white/90 text-slate-700'
+                        }`}
+                    >
+                        {categoryLabel}
+                    </span>
+                    <span
+                        className={`absolute bottom-2 right-2.5 text-[10px] font-bold px-2 py-0.5 rounded-full opacity-90 ${
+                            isDark ? 'bg-slate-900/85 text-sky-300 border border-white/10' : 'bg-white/90 text-teal-800 border border-slate-200'
+                        }`}
+                    >
+                        View Specs
+                    </span>
+                    <span
+                        className={`absolute top-2.5 right-2.5 inline-flex items-center gap-1.5 text-[10px] font-bold px-2.5 py-1 rounded-full shadow-xs ${
+                            isAvailable
+                                ? isDark
+                                    ? 'bg-emerald-950/90 text-emerald-300 border border-emerald-500/30'
+                                    : 'bg-emerald-50/95 text-emerald-700 border border-emerald-200/80'
+                                : isDark
+                                    ? 'bg-rose-950/90 text-rose-300 border border-rose-500/30'
+                                    : 'bg-rose-50/95 text-rose-700 border border-rose-200/80'
+                        }`}
+                    >
+                        <span className={`w-1.5 h-1.5 rounded-full ${isAvailable ? 'bg-emerald-500' : 'bg-rose-500'}`} />
+                        {isAvailable ? `${availableCount} Available` : 'Sold Out'}
+                    </span>
+                </button>
+            ) : (
+                <Link
+                    href={detailUrl}
+                    className={`relative aspect-[16/10] p-2.5 flex items-center justify-center overflow-hidden no-underline ${
+                        isDark
+                            ? 'bg-gradient-to-b from-slate-800/80 to-slate-900'
+                            : 'bg-gradient-to-b from-slate-50 to-slate-100/80'
+                    }`}
+                >
+                    <img
+                        src={imageSrc}
+                        alt={`${bike.brand ? `${bike.brand} ` : ''}${bike.name}`}
+                        loading="lazy"
+                        onError={(e) => {
+                            e.currentTarget.onerror = null;
+                            e.currentTarget.src = '/images/bikes/honda-activa.webp';
+                        }}
+                        className="w-full h-full object-contain transition-transform duration-300 group-hover:scale-105"
+                    />
+                    <span
+                        className={`absolute top-2.5 left-2.5 text-[10px] font-bold tracking-wider uppercase px-2.5 py-1 rounded-full shadow-xs ${
+                            isDark ? 'bg-slate-900/90 text-slate-200 border border-white/10' : 'bg-white/90 text-slate-700'
+                        }`}
+                    >
+                        {categoryLabel}
+                    </span>
+                    <span
+                        className={`absolute top-2.5 right-2.5 inline-flex items-center gap-1.5 text-[10px] font-bold px-2.5 py-1 rounded-full shadow-xs ${
+                            isAvailable
+                                ? isDark
+                                    ? 'bg-emerald-950/90 text-emerald-300 border border-emerald-500/30'
+                                    : 'bg-emerald-50/95 text-emerald-700 border border-emerald-200/80'
+                                : isDark
+                                    ? 'bg-rose-950/90 text-rose-300 border border-rose-500/30'
+                                    : 'bg-rose-50/95 text-rose-700 border border-rose-200/80'
+                        }`}
+                    >
+                        <span className={`w-1.5 h-1.5 rounded-full ${isAvailable ? 'bg-emerald-500' : 'bg-rose-500'}`} />
+                        {isAvailable ? `${availableCount} Available` : 'Sold Out'}
+                    </span>
+                </Link>
+            )}
 
             {/* Card Body */}
             <div className="p-4 flex-1 flex flex-col justify-between">
@@ -116,16 +160,30 @@ export default function BikeFleetCardDesktop({
                     </div>
 
                     {/* Model Title */}
-                    <Link
-                        href={detailUrl}
-                        className={`block text-lg font-extrabold leading-snug no-underline truncate transition-colors ${
-                            isDark
-                                ? 'text-slate-50 hover:text-sky-400'
-                                : 'text-slate-900 hover:text-teal-800'
-                        }`}
-                    >
-                        {bike.name}
-                    </Link>
+                    {onViewSpecs ? (
+                        <button
+                            type="button"
+                            onClick={() => onViewSpecs(bike)}
+                            className={`block w-full text-left bg-transparent border-0 p-0 cursor-pointer text-lg font-extrabold leading-snug truncate transition-colors ${
+                                isDark
+                                    ? 'text-slate-50 hover:text-sky-400'
+                                    : 'text-slate-900 hover:text-teal-800'
+                            }`}
+                        >
+                            {bike.name}
+                        </button>
+                    ) : (
+                        <Link
+                            href={detailUrl}
+                            className={`block text-lg font-extrabold leading-snug no-underline truncate transition-colors ${
+                                isDark
+                                    ? 'text-slate-50 hover:text-sky-400'
+                                    : 'text-slate-900 hover:text-teal-800'
+                            }`}
+                        >
+                            {bike.name}
+                        </Link>
+                    )}
 
                     {/* Title Case Spec Pills */}
                     <div className="flex flex-wrap gap-1.5 mt-2.5">
@@ -194,7 +252,7 @@ export default function BikeFleetCardDesktop({
 
                     <div className="mt-3 flex items-center gap-2">
                         <Link
-                            href={detailUrl}
+                            href={checkoutUrl || detailUrl}
                             className={`flex-1 h-11 rounded-xl font-bold text-sm flex items-center justify-center no-underline shadow-xs transition ${
                                 isDark
                                     ? 'bg-sky-400 hover:bg-sky-300 text-slate-950'

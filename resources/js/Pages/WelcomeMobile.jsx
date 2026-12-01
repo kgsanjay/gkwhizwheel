@@ -43,6 +43,7 @@ export default function WelcomeMobile({
 
     const today = getIstDate(0);
     const tomorrow = getIstDate(1);
+    const dayAfterTomorrow = getIstDate(2);
 
     const branchPickupPoints = useMemo(
         () => pickupPoints.filter((p) => !activeBranch?.id || Number(p.store_id) === Number(activeBranch.id)),
@@ -50,8 +51,8 @@ export default function WelcomeMobile({
     );
     const [pickupPointId, setPickupPointId] = useState(branchPickupPoints[0]?.id || '');
     const [returnPointId, setReturnPointId] = useState(branchPickupPoints[0]?.id || '');
-    const [pickupDate, setPickupDate] = useState(filters.start_date || today);
-    const [returnDate, setReturnDate] = useState(filters.end_date || tomorrow);
+    const [pickupDate, setPickupDate] = useState(filters.start_date || tomorrow);
+    const [returnDate, setReturnDate] = useState(filters.end_date || dayAfterTomorrow);
     const [pickupTime, setPickupTime] = useState(filters.pickup_time || '09:00');
     const [returnTime, setReturnTime] = useState(filters.return_time || '08:00');
 

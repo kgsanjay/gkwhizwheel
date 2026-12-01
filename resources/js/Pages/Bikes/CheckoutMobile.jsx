@@ -334,6 +334,21 @@ export default function BikeCheckout({
                                 }}
                             />
                         </Box>
+
+                        {/* 3-Step Express Progress Pill */}
+                        <div className="mt-4 inline-flex flex-wrap items-center gap-2 px-3.5 py-2 rounded-2xl border border-slate-200/80 dark:border-white/10 bg-white/80 dark:bg-slate-900/60 text-xs font-bold">
+                            <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400">
+                                1. Dates &amp; Hub ✓
+                            </span>
+                            <span className="text-slate-400">→</span>
+                            <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400">
+                                2. Bike Selected ✓
+                            </span>
+                            <span className="text-slate-400">→</span>
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-teal-700 text-white dark:bg-sky-400 dark:text-slate-950 font-extrabold">
+                                3. Instant QR Pass
+                            </span>
+                        </div>
                     </Box>
 
                     {/* MAIN CHECKOUT 7/5 GRID */}
