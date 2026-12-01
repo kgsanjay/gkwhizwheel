@@ -172,7 +172,7 @@ export default function UnifiedServiceSearchMobile({
         >
             {/* Selectable Service Tabs (1:1 with activeBranch.enabled_services) */}
             {showServiceTabs && enabledServices.length > 0 && (
-                <Box className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2.5 mb-2.5 border-b" sx={{ borderColor: isDark ? 'rgba(255,255,255,0.08)' : '#E2E8F0' }}>
+                <Box className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pr-6 pb-2.5 mb-2.5 border-b" sx={{ borderColor: isDark ? 'rgba(255,255,255,0.08)' : '#E2E8F0' }}>
                     {enabledServices.map((svc) => {
                         const selected = normalizeServiceSlug(svc.slug) === normalizedActiveSlug;
                         return (

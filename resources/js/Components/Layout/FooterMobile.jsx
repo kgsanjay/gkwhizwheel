@@ -28,34 +28,36 @@ export default function FooterMobile({
                 <p className="m-0 mt-1 text-sm font-extrabold text-white">
                     Reserve your ride or activity in 30 seconds.
                 </p>
-                <div className="mt-3 flex flex-wrap gap-2">
+                <div className="mt-3 flex flex-col gap-2">
                     <Link
                         href={`/${branchSlug}/services/bikes`}
-                        className="inline-flex items-center px-3.5 py-2 rounded-xl text-xs font-extrabold bg-amber-500 text-slate-950 no-underline"
+                        className="w-full inline-flex items-center justify-center px-3.5 py-2.5 rounded-xl text-xs font-extrabold bg-amber-500 text-slate-950 no-underline"
                     >
                         Book in {branchDisplayHub} →
                     </Link>
-                    <a
-                        href={`https://wa.me/${activeWhatsapp}`}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white no-underline"
-                    >
-                        <WhatsAppIcon sx={{ fontSize: 15 }} />
-                        <span>WhatsApp</span>
-                    </a>
-                    <a
-                        href={`tel:${String(activePhone).replace(/\s+/g, '')}`}
-                        className="inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-bold bg-white/10 text-white no-underline"
-                    >
-                        <PhoneIcon sx={{ fontSize: 15 }} />
-                        <span>Call</span>
-                    </a>
+                    <div className="grid grid-cols-2 gap-2">
+                        <a
+                            href={`https://wa.me/${activeWhatsapp}`}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white no-underline"
+                        >
+                            <WhatsAppIcon sx={{ fontSize: 15 }} />
+                            <span>WhatsApp</span>
+                        </a>
+                        <a
+                            href={`tel:${String(activePhone).replace(/\s+/g, '')}`}
+                            className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-white/10 text-white no-underline"
+                        >
+                            <PhoneIcon sx={{ fontSize: 15 }} />
+                            <span>Call Desk</span>
+                        </a>
+                    </div>
                 </div>
             </div>
 
             {/* Quick Links & Legal */}
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-slate-400 mb-3">
+            <div className="grid grid-cols-2 gap-y-2.5 gap-x-4 text-xs text-slate-400 mb-4">
                 <Link href="/about" className="text-slate-400 no-underline">About</Link>
                 <Link href="/explore" className="text-slate-400 no-underline">Guides</Link>
                 <Link href="/account" className="text-slate-400 no-underline">My Bookings</Link>

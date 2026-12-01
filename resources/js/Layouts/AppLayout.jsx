@@ -585,44 +585,6 @@ export default function AppLayout({ children, fullWidth = false, noFooterMargin 
                     </Box>
                 </Box>
 
-                {/* Dynamic Branch Service Bar Directly Below Mobile Header (< 768px) */}
-                {visibleServicesList.length > 0 && (
-                    <Box
-                        component="nav"
-                        aria-label="Mobile branch services"
-                        className="flex md:hidden flex-nowrap items-center gap-2 overflow-x-auto no-scrollbar px-3 py-2 border-b"
-                        sx={{
-                            width: '100%',
-                            bgcolor: isDark ? '#020617' : 'rgba(248, 250, 252, 0.9)',
-                            borderColor: isDark ? '#1E293B' : 'rgba(226, 232, 240, 0.8)',
-                        }}
-                    >
-                        {visibleServicesList.map((svc) => {
-                            const active = isServiceLinkActive(svc);
-                            return (
-                                <Link
-                                    key={svc.key || svc.slug}
-                                    href={getServiceHref(svc)}
-                                    className="whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs no-underline transition-colors"
-                                    style={{
-                                        fontWeight: active ? 800 : 600,
-                                        color: active ? '#D97706' : (isDark ? '#CBD5E1' : '#334155'),
-                                        backgroundColor: active
-                                            ? (isDark ? 'rgba(217, 119, 6, 0.16)' : '#FEF3C7')
-                                            : (isDark ? 'rgba(255, 255, 255, 0.04)' : '#FFFFFF'),
-                                        border: `1px solid ${active ? 'rgba(217, 119, 6, 0.45)' : (isDark ? '#1E293B' : '#E2E8F0')}`,
-                                    }}
-                                >
-                                    <Box component="span" sx={{ display: 'inline-flex', '& svg': { fontSize: 15 } }}>
-                                        {renderServiceIcon(svc)}
-                                    </Box>
-                                    <span>{svc.label || svc.shortTitle}</span>
-                                </Link>
-                            );
-                        })}
-                    </Box>
-                )}
-
                 <Box className="hidden md:block" sx={SITE_CONTAINER_SX}>
                     <Toolbar disableGutters sx={{ justifyContent: 'space-between', py: { xs: 0.4, md: 0.35 }, minHeight: { xs: 52, md: 58 }, gap: 1 }}>
                         {/* Brand Logo Only */}

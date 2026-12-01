@@ -32,6 +32,7 @@ import BadgeIcon from '@mui/icons-material/Badge';
 
 import { useColorMode } from '../../theme/ColorModeContext';
 import ServiceOverviewCardDesktop from './ServiceOverviewCardDesktop';
+import { getBranchCityName, formatBranchAddress } from '../../utils/branchAddress';
 
 const SERVICE_ICONS = {
     bikes: <TwoWheelerIcon fontSize="small" />,
@@ -54,9 +55,9 @@ export default function BranchDynamicSections({
     const isDark = mode === 'dark';
     const [openFaqIndex, setOpenFaqIndex] = useState(0);
 
-    const branchLabel = activeBranch?.city || activeBranch?.name || 'Our Hub';
+    const branchLabel = getBranchCityName(activeBranch, 'Our');
     const branchSlug = activeBranch?.slug || '';
-    const branchDisplayHub = `${(activeBranch?.name || branchLabel).replace(/\s*Hub$/i, '')} Hub`;
+    const branchDisplayHub = `${branchLabel} Hub`;
     const branchPhone = activeBranch?.phone || '+91 86609 89586';
     const branchWhatsapp = (activeBranch?.whatsapp_number || activeBranch?.whatsapp || branchPhone).replace(/\D/g, '');
     const branchEmail = activeBranch?.email || 'contact@whizwheels.in';
@@ -144,7 +145,7 @@ export default function BranchDynamicSections({
         ];
     }, [branchSlug, branchLabel, branchDisplayHub]);
 
-    const branchAddress = [activeBranch?.address_line, activeBranch?.city, activeBranch?.state, activeBranch?.pincode].filter(Boolean).join(', ');
+    const branchAddress = formatBranchAddress(activeBranch, branchLabel);
     const faqs = useMemo(() => [
         {
             q: `Where is the ${branchDisplayHub} pickup hub located and what are the timings?`,
