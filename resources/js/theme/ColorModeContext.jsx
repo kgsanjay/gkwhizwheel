@@ -34,6 +34,13 @@ export function ColorModeProvider({ children }) {
     useEffect(() => {
         if (typeof document !== 'undefined') {
             document.documentElement.setAttribute('data-theme', mode);
+            let meta = document.querySelector('meta[name="color-scheme"]');
+            if (!meta) {
+                meta = document.createElement('meta');
+                meta.setAttribute('name', 'color-scheme');
+                document.head.appendChild(meta);
+            }
+            meta.setAttribute('content', mode === 'dark' ? 'dark light' : 'light dark');
             if (mode === 'dark') {
                 document.documentElement.classList.add('dark');
             } else {

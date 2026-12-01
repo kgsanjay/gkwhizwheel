@@ -1494,6 +1494,7 @@ export default function CheckoutModal({
                         value={otpCode}
                         onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
                         onKeyDown={(e) => {
+                            if (e.nativeEvent?.isComposing || e.keyCode === 229) return;
                             if (e.key === 'Enter' && otpCode.length === 6 && !isSubmitting) {
                                 e.preventDefault();
                                 handleVerifyOtpAndPay();

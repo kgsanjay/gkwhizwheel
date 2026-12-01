@@ -34,7 +34,7 @@ export function getServiceItemMedia(item, defaultFallback = '/images/services/de
 
     // 1. Direct item.images array if loaded
     if (Array.isArray(item.images) && item.images.length > 0) {
-        const sorted = [...item.images].sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
+        const sorted = item.images.toSorted((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
         const resolve = (img) => {
             if (!img) return null;
             const p = img.image_url || img.image_path;

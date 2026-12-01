@@ -62,6 +62,34 @@ span a:not([class*="MuiButton"]) {
     text-underline-offset: 2.5px;
 }
 
+/* Modern Typography: balanced headings & pretty multi-line card descriptions */
+h1, h2, h3, h4, h5, h6 {
+    text-wrap: balance;
+}
+
+.pretty-text {
+    text-wrap: pretty;
+}
+
+/* Defer rendering workload for below-the-fold sections */
+.deferred-section {
+    content-visibility: auto;
+    contain-intrinsic-size: auto none auto 480px;
+}
+
+/* Native form validation & keyboard focus accessibility */
+input:user-invalid:not([class*="Mui"]),
+select:user-invalid:not([class*="Mui"]),
+textarea:user-invalid:not([class*="Mui"]) {
+    border-color: #DC2626;
+}
+
+button:focus-visible,
+a:focus-visible {
+    outline: 2px solid #0F766E;
+    outline-offset: 2px;
+}
+
 /* 3. ACCESSIBILITY: Smooth scrolling respect user preferences */
 @media (prefers-reduced-motion: reduce) {
     *,

@@ -58,6 +58,7 @@ export default function ServiceOverviewCardDesktop({ service, branchSlug, isDark
                     src={service.image_url || getServicePlaceholder(service.slug)}
                     alt={service.label}
                     loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     onError={(e) => {
                         e.currentTarget.onerror = null;
@@ -92,7 +93,7 @@ export default function ServiceOverviewCardDesktop({ service, branchSlug, isDark
                 </div>
 
                 <p
-                    className={`m-0 text-sm leading-relaxed line-clamp-2 ${
+                    className={`m-0 text-sm leading-relaxed line-clamp-2 pretty-text ${
                         isDark ? 'text-slate-400' : 'text-slate-600'
                     }`}
                 >

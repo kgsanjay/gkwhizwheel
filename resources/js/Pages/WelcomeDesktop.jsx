@@ -349,8 +349,7 @@ export default function Welcome({
     const dayAfter = getIstDate(2);
 
     const branchList = (publicBranches.length > 0 ? publicBranches : stores)
-        .slice()
-        .sort((a, b) => a.id - b.id);
+        .toSorted((a, b) => a.id - b.id);
     const branchCities = [...new Set(branchList.map((s) => s.city).filter(Boolean))];
     const branchCitiesLabel = branchCities.length ? branchCities.join(' & ') : 'Coastal Karnataka';
     const primaryBranch = branchList[0] || null;
@@ -1001,6 +1000,8 @@ export default function Welcome({
                                                     key={activeSlide.image}
                                                     src={activeSlide.image}
                                                     alt={`${activeSlide.title} — GK WhizWheel ${activeBranchCity}`}
+                                                    fetchPriority="high"
+                                                    decoding="async"
                                                     sx={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
                                                 />
                                             ) : (

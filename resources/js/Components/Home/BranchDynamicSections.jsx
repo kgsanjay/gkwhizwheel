@@ -285,7 +285,7 @@ export default function BranchDynamicSections({
             </Box>
 
             {/* SECTION 4: EXPLORE AROUND ACTIVE BRANCH + FAQS + DEDICATED CONTACT & HUB MAP */}
-            <Box component="section" sx={{ py: 7, px: 4, bgcolor: isDark ? '#0D1527' : '#F8FAFC' }}>
+            <Box component="section" className="deferred-section" sx={{ py: 7, px: 4, bgcolor: isDark ? '#0D1527' : '#F8FAFC' }}>
                 <div className="max-w-[1440px] mx-auto space-y-14">
                     {/* Explore Around Active Branch (aspect-[4/3] Destination Cards) */}
                     <div>

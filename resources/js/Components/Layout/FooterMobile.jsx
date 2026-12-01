@@ -19,7 +19,7 @@ export default function FooterMobile({
     const activePhone = currentBranch.phone || primaryPhone;
 
     return (
-        <footer className="block md:hidden bg-slate-950 text-slate-300 border-t border-white/10 px-4 pt-6 pb-24">
+        <footer className="block md:hidden deferred-section bg-slate-950 text-slate-300 border-t border-white/10 px-4 pt-6 pb-24">
             {/* Compact Pre-Footer Conversion Banner */}
             <div className="rounded-2xl border border-amber-500/25 bg-slate-900 p-4 mb-5">
                 <p className="m-0 text-[11px] font-extrabold uppercase tracking-wider text-amber-400">

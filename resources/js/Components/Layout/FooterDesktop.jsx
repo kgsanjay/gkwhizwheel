@@ -34,7 +34,7 @@ export default function FooterDesktop({
 
     return (
         <footer
-            className={`${compactMobileFooter ? 'hidden md:block' : 'block'} bg-slate-950 text-slate-300 border-t border-white/10 w-full ${noFooterMargin ? 'mt-0' : 'mt-12'} pb-[calc(96px+env(safe-area-inset-bottom,16px))] md:pb-10 pt-10`}
+            className={`${compactMobileFooter ? 'hidden md:block' : 'block'} deferred-section bg-slate-950 text-slate-300 border-t border-white/10 w-full ${noFooterMargin ? 'mt-0' : 'mt-12'} pb-[calc(96px+env(safe-area-inset-bottom,16px))] md:pb-10 pt-10`}
         >
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 {/* Top Pre-Footer Conversion Banner */}
