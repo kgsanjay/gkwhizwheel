@@ -95,13 +95,22 @@ export default function BookingConfirmation({ booking, qrDataUri }) {
         : `${bike.brand || 'GK'} ${bike.model_name || bike.name || 'Rental Bike'}`;
     const regNumber = bike.registration_number || 'RTO Verified';
     const dlPickupInstruction = isGroupBooking
-        ? `All ${totalBikesCount} riders must bring their original physical Driving Licence to the hub`
-        : 'Bring your original Driving Licence for quick physical check at pickup.';
+        ? `All ${totalBikesCount} riders: Carry original physical Driving Licence for hub verification.`
+        : 'Carry original physical Driving Licence for hub verification.';
     const pickupCity = pickupStore.city || pickupStore.name || 'Honnavar Hub';
     const directionsUrl = pickupStore.latitude && pickupStore.longitude
         ? `https://www.google.com/maps/dir/?api=1&destination=${pickupStore.latitude},${pickupStore.longitude}`
         : `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(formatStoreAddress(pickupStore))}`;
     const whatsappUrl = `https://wa.me/91${(pickupStore.phone || '8660989586').replace(/\D/g, '')}?text=${encodeURIComponent(`Hi GK WhizWheel ${pickupCity} Hub, regarding my booking ${booking.booking_reference}.`)}`;
+    const sharePassWhatsappUrl = `https://wa.me/?text=${encodeURIComponent([
+        'GK WhizWheel Digital Hub Pickup Pass',
+        `Booking Ref: #${booking.booking_reference}`,
+        `Vehicle: ${vehicleName}`,
+        `Pickup Hub: ${pickupStore.name || pickupCity} (${formatStoreAddress(pickupStore)})`,
+        `Dates: ${formatShortDay(booking.start_date)} ${pickupTime} -> ${formatShortDay(booking.end_date)} ${returnTime} (${days}d)`,
+        `Directions: ${directionsUrl}`,
+        'Carry original physical Driving Licence for hub verification.',
+    ].join('\n'))}`;
 
     const handleCopyRef = () => {
         if (typeof navigator !== 'undefined' && navigator.clipboard) {
@@ -289,13 +298,22 @@ export default function BookingConfirmation({ booking, qrDataUri }) {
                         </a>
                     )}
                     <a
+                        href={sharePassWhatsappUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className={`h-11 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm ${!isConfirmed ? 'col-span-2' : ''}`}
+                    >
+                        <WhatsAppIcon sx={{ fontSize: 16 }} />
+                        Share Pass on WhatsApp
+                    </a>
+                    <a
                         href={whatsappUrl}
                         target="_blank"
                         rel="noreferrer"
-                        className={`h-11 px-3 rounded-xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 font-bold text-xs flex items-center justify-center gap-1.5 ${!isConfirmed ? 'col-span-2' : ''}`}
+                        className="col-span-2 h-10 px-3 rounded-xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 font-bold text-xs flex items-center justify-center gap-1.5"
                     >
-                        <WhatsAppIcon sx={{ fontSize: 16 }} />
-                        WhatsApp Support
+                        <WhatsAppIcon sx={{ fontSize: 15 }} />
+                        WhatsApp Hub Support
                     </a>
                 </div>
             </Box>
@@ -626,6 +644,27 @@ export default function BookingConfirmation({ booking, qrDataUri }) {
                                 </Collapse>
 
                                 <Divider sx={{ my: 2, borderColor: borderCol }} />
+
+                                <Button
+                                    component="a"
+                                    href={sharePassWhatsappUrl}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    fullWidth
+                                    variant="contained"
+                                    startIcon={<WhatsAppIcon />}
+                                    sx={{
+                                        mb: 1.5,
+                                        borderRadius: 2.5,
+                                        textTransform: 'none',
+                                        fontWeight: 800,
+                                        bgcolor: '#059669',
+                                        color: '#FFFFFF',
+                                        '&:hover': { bgcolor: '#047857' },
+                                    }}
+                                >
+                                    Share Pass on WhatsApp
+                                </Button>
 
                                 <Button
                                     component="a"

@@ -14,7 +14,10 @@ export default function BikeFleetCardMobile({
     detailUrl,
     checkoutUrl = null,
     onViewSpecs = null,
+    branchLabel = '',
     dailyRateOverride = null,
+    tripDays = 1,
+    tripTotal = null,
     isDark = false,
     selectedQty = 0,
     onIncrement = null,
@@ -75,7 +78,7 @@ export default function BikeFleetCardMobile({
                         }`}
                     >
                         <span className={`w-1.5 h-1.5 rounded-full ${isAvailable ? 'bg-emerald-500' : 'bg-rose-500'}`} />
-                        {isAvailable ? `${availableCount} Avail` : 'Sold Out'}
+                        {isAvailable ? (branchLabel ? `${availableCount} at ${branchLabel}` : `${availableCount} Avail`) : 'Sold Out'}
                     </span>
                 </button>
             ) : (
@@ -107,7 +110,7 @@ export default function BikeFleetCardMobile({
                         }`}
                     >
                         <span className={`w-1.5 h-1.5 rounded-full ${isAvailable ? 'bg-emerald-500' : 'bg-rose-500'}`} />
-                        {isAvailable ? `${availableCount} Avail` : 'Sold Out'}
+                        {isAvailable ? (branchLabel ? `${availableCount} at ${branchLabel}` : `${availableCount} Avail`) : 'Sold Out'}
                     </span>
                 </Link>
             )}
@@ -146,18 +149,22 @@ export default function BikeFleetCardMobile({
                 <div className="mt-2.5 flex items-center justify-between gap-2">
                     <div>
                         <span
-                            className={`text-base font-black leading-none ${
+                            className={`text-base font-black leading-none tabular-nums ${
                                 isDark ? 'text-slate-50' : 'text-slate-900'
                             }`}
                         >
-                            ₹{dailyRate.toLocaleString('en-IN')}/day
+                            {tripTotal !== null && tripDays >= 1
+                                ? `₹${Math.round(Number(tripTotal)).toLocaleString('en-IN')} (${tripDays}d)`
+                                : `₹${dailyRate.toLocaleString('en-IN')}/day`}
                         </span>
                         <span
                             className={`block text-[10px] font-medium mt-0.5 ${
                                 isDark ? 'text-slate-400' : 'text-slate-500'
                             }`}
                         >
-                            Incl. taxes
+                            {tripTotal !== null && tripDays >= 1
+                                ? `₹${dailyRate.toLocaleString('en-IN')}/day · Incl. taxes`
+                                : 'Incl. taxes'}
                         </span>
                     </div>
 

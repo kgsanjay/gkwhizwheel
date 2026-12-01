@@ -17,6 +17,8 @@ export default function BikeFleetCardDesktop({
     onViewSpecs = null,
     branchLabel = 'Honnavar',
     dailyRateOverride = null,
+    tripDays = 1,
+    tripTotal = null,
     isWeekendApplied = false,
     isDark = false,
     selectedQty = 0,
@@ -91,7 +93,7 @@ export default function BikeFleetCardDesktop({
                         }`}
                     >
                         <span className={`w-1.5 h-1.5 rounded-full ${isAvailable ? 'bg-emerald-500' : 'bg-rose-500'}`} />
-                        {isAvailable ? `${availableCount} Available` : 'Sold Out'}
+                        {isAvailable ? `${availableCount} available at ${branchLabel}` : 'Sold Out'}
                     </span>
                 </button>
             ) : (
@@ -132,7 +134,7 @@ export default function BikeFleetCardDesktop({
                         }`}
                     >
                         <span className={`w-1.5 h-1.5 rounded-full ${isAvailable ? 'bg-emerald-500' : 'bg-rose-500'}`} />
-                        {isAvailable ? `${availableCount} Available` : 'Sold Out'}
+                        {isAvailable ? `${availableCount} available at ${branchLabel}` : 'Sold Out'}
                     </span>
                 </Link>
             )}
@@ -210,20 +212,25 @@ export default function BikeFleetCardDesktop({
                         }`}
                     >
                         <div>
-                            <div className="flex items-baseline gap-1">
+                            <div className="flex items-baseline gap-1.5 flex-wrap">
                                 <span
-                                    className={`text-2xl font-black leading-none ${
+                                    className={`text-2xl font-black leading-none tabular-nums ${
                                         isDark ? 'text-slate-50' : 'text-slate-900'
                                     }`}
                                 >
-                                    ₹{dailyRate.toLocaleString('en-IN')}
+                                    ₹{(tripTotal !== null && tripDays >= 1
+                                        ? Math.round(Number(tripTotal))
+                                        : dailyRate
+                                    ).toLocaleString('en-IN')}
                                 </span>
                                 <span
                                     className={`text-xs font-semibold ${
                                         isDark ? 'text-slate-400' : 'text-slate-500'
                                     }`}
                                 >
-                                    / day
+                                    {tripTotal !== null && tripDays >= 1
+                                        ? `for ${tripDays}d · ₹${dailyRate.toLocaleString('en-IN')}/day`
+                                        : '/ day'}
                                 </span>
                             </div>
                             <span

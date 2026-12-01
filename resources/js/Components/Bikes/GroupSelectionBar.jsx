@@ -20,7 +20,7 @@ export default function GroupSelectionBar({
     return (
         <div
             data-testid="group-selection-bar"
-            className={`fixed inset-x-0 bottom-[68px] md:bottom-0 z-40 border-t backdrop-blur-md shadow-[0_-8px_30px_rgba(15,23,42,0.14)] ${
+            className={`fixed inset-x-0 bottom-[calc(68px+env(safe-area-inset-bottom,0px))] md:bottom-0 pb-[env(safe-area-inset-bottom,0px)] z-40 border-t backdrop-blur-md shadow-[0_-8px_30px_rgba(15,23,42,0.14)] ${
                 isDark
                     ? 'bg-slate-900/95 border-white/10 text-slate-50'
                     : 'bg-white/95 border-slate-200 text-slate-900'

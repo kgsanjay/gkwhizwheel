@@ -65,6 +65,7 @@ import AccountBalanceWalletIcon from '@mui/icons-material/AccountBalanceWallet';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import ServiceBookingModal from '../Components/ServiceBookingModal';
 import { getIstDate } from '../utils/istDate';
+import { withViewTransition } from '../utils/viewTransition';
 
 const HERO_SLIDES = [
     {
@@ -1206,16 +1207,18 @@ export default function Welcome({
                 const handleBranchSelect = (targetBranch) => {
                     if (!targetBranch) return;
                     const targetSlug = targetBranch.slug || String(targetBranch.city || targetBranch.name || '').toLowerCase();
-                    setSearchStore(targetBranch.id);
-                    handleBranchSwitch(targetBranch.id);
-                    router.get('/', {
-                        branch: targetSlug,
-                        start_date: startDate || today,
-                        end_date: endDate || today,
-                    }, {
-                        preserveScroll: true,
-                        preserveState: true,
-                        only: ['activeBranch', 'branches', 'branchServices', 'featuredBikes', 'featuredOtherServices', 'filters'],
+                    withViewTransition(() => {
+                        setSearchStore(targetBranch.id);
+                        handleBranchSwitch(targetBranch.id);
+                        router.get('/', {
+                            branch: targetSlug,
+                            start_date: startDate || today,
+                            end_date: endDate || today,
+                        }, {
+                            preserveScroll: true,
+                            preserveState: true,
+                            only: ['activeBranch', 'branches', 'branchServices', 'featuredBikes', 'featuredOtherServices', 'filters'],
+                        });
                     });
                 };
 
@@ -1227,49 +1230,51 @@ export default function Welcome({
                     : (branchPickupPoints[0]?.id || '');
 
                 const handleSearchSubmit = () => {
-                    if (resolvedSlug === 'bikes') {
-                        const params = {
-                            start_date: startDate || today,
-                            end_date: endDate && endDate >= (startDate || today) ? endDate : (startDate || today),
-                            pickup_time: pickupTime,
-                            return_time: returnTime,
-                        };
-                        if (effectivePickupPointId) params.pickup_point_id = effectivePickupPointId;
-                        if (effectiveReturnPointId) params.return_point_id = effectiveReturnPointId;
-                        router.get(`/${effectiveBranchSlug}/services/bikes`, params);
-                        return;
-                    }
-                    if (resolvedSlug === 'cabs') {
-                        const params = {
-                            trip_type: cabTripType,
-                            pickup: `${effectiveBranch?.city || effectiveBranch?.name || 'Hub'} Hub`,
-                            start_date: startDate || today,
-                            date: startDate || today,
-                            pickup_time: pickupTime,
-                            time: pickupTime,
-                        };
-                        if (cabDrop) params.drop = cabDrop;
-                        router.get(`/${effectiveBranchSlug}/services/cabs`, params);
-                        return;
-                    }
-                    if (resolvedSlug === 'homestays' || resolvedSlug === 'rooms') {
+                    withViewTransition(() => {
+                        if (resolvedSlug === 'bikes') {
+                            const params = {
+                                start_date: startDate || today,
+                                end_date: endDate && endDate >= (startDate || today) ? endDate : (startDate || today),
+                                pickup_time: pickupTime,
+                                return_time: returnTime,
+                            };
+                            if (effectivePickupPointId) params.pickup_point_id = effectivePickupPointId;
+                            if (effectiveReturnPointId) params.return_point_id = effectiveReturnPointId;
+                            router.get(`/${effectiveBranchSlug}/services/bikes`, params);
+                            return;
+                        }
+                        if (resolvedSlug === 'cabs') {
+                            const params = {
+                                trip_type: cabTripType,
+                                pickup: `${effectiveBranch?.city || effectiveBranch?.name || 'Hub'} Hub`,
+                                start_date: startDate || today,
+                                date: startDate || today,
+                                pickup_time: pickupTime,
+                                time: pickupTime,
+                            };
+                            if (cabDrop) params.drop = cabDrop;
+                            router.get(`/${effectiveBranchSlug}/services/cabs`, params);
+                            return;
+                        }
+                        if (resolvedSlug === 'homestays' || resolvedSlug === 'rooms') {
+                            router.get(`/${effectiveBranchSlug}/services/${resolvedSlug}`, {
+                                start_date: startDate || today,
+                                end_date: endDate && endDate >= (startDate || today) ? endDate : (startDate || today),
+                                check_in: startDate || today,
+                                check_out: endDate && endDate >= (startDate || today) ? endDate : (startDate || today),
+                                guests: guestCount || '2',
+                                room_type: stayType || 'all',
+                                stay_type: stayType || 'all',
+                            });
+                            return;
+                        }
                         router.get(`/${effectiveBranchSlug}/services/${resolvedSlug}`, {
                             start_date: startDate || today,
-                            end_date: endDate && endDate >= (startDate || today) ? endDate : (startDate || today),
-                            check_in: startDate || today,
-                            check_out: endDate && endDate >= (startDate || today) ? endDate : (startDate || today),
+                            date: startDate || today,
+                            time_slot: timeSlot || 'morning',
+                            slot: timeSlot || 'morning',
                             guests: guestCount || '2',
-                            room_type: stayType || 'all',
-                            stay_type: stayType || 'all',
                         });
-                        return;
-                    }
-                    router.get(`/${effectiveBranchSlug}/services/${resolvedSlug}`, {
-                        start_date: startDate || today,
-                        date: startDate || today,
-                        time_slot: timeSlot || 'morning',
-                        slot: timeSlot || 'morning',
-                        guests: guestCount || '2',
                     });
                 };
 

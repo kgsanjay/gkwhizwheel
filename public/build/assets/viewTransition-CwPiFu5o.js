@@ -1,0 +1,1 @@
+function i(e){var t,n;if(typeof document<"u"&&typeof document.startViewTransition=="function"&&!((n=(t=window.matchMedia)==null?void 0:t.call(window,"(prefers-reduced-motion: reduce)"))!=null&&n.matches)){document.startViewTransition(e);return}e()}export{i as w};

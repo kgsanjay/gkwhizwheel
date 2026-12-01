@@ -12,6 +12,7 @@ import ServiceOverviewCardMobile from '../Components/Home/ServiceOverviewCardMob
 import { useColorMode } from '../theme/ColorModeContext';
 import { getIstDate } from '../utils/istDate';
 import { getServicePlaceholder } from '../utils/placeholder';
+import { withViewTransition } from '../utils/viewTransition';
 
 export default function WelcomeMobile({
     activeBranch = null,
@@ -112,63 +113,67 @@ export default function WelcomeMobile({
 
     const handleBranchSwitch = (targetBranch) => {
         if (!targetBranch || targetBranch.slug === branchSlug) return;
-        router.get('/', {
-            branch: targetBranch.slug,
-            start_date: pickupDate || today,
-            end_date: returnDate || tomorrow,
-            pickup_time: pickupTime,
-            return_time: returnTime,
-        }, {
-            preserveScroll: true,
-            preserveState: true,
-            only: ['activeBranch', 'branches', 'branchServices', 'featuredBikes', 'featuredOtherServices', 'filters'],
+        withViewTransition(() => {
+            router.get('/', {
+                branch: targetBranch.slug,
+                start_date: pickupDate || today,
+                end_date: returnDate || tomorrow,
+                pickup_time: pickupTime,
+                return_time: returnTime,
+            }, {
+                preserveScroll: true,
+                preserveState: true,
+                only: ['activeBranch', 'branches', 'branchServices', 'featuredBikes', 'featuredOtherServices', 'filters'],
+            });
         });
     };
 
     const handleSearchSubmit = () => {
-        if (activeTab === 'bikes') {
-            const params = {
-                start_date: pickupDate || today,
-                end_date: returnDate && returnDate >= (pickupDate || today) ? returnDate : (pickupDate || today),
-                pickup_time: pickupTime,
-                return_time: returnTime,
-            };
-            if (pickupPointId) params.pickup_point_id = pickupPointId;
-            if (returnPointId) params.return_point_id = returnPointId;
-            router.get(`/${branchSlug}/services/bikes`, params);
-            return;
-        }
-        if (activeTab === 'cabs') {
-            const params = {
-                trip_type: cabTripType,
-                pickup: cabPickupLocation || `${branchLabel} Hub`,
-                start_date: cabPickupDate || today,
-                date: cabPickupDate || today,
-                pickup_time: cabPickupTime,
-                time: cabPickupTime,
-            };
-            if (cabDropLocation) params.drop = cabDropLocation;
-            router.get(`/${branchSlug}/services/cabs`, params);
-            return;
-        }
-        if (activeTab === 'homestays' || activeTab === 'rooms') {
+        withViewTransition(() => {
+            if (activeTab === 'bikes') {
+                const params = {
+                    start_date: pickupDate || today,
+                    end_date: returnDate && returnDate >= (pickupDate || today) ? returnDate : (pickupDate || today),
+                    pickup_time: pickupTime,
+                    return_time: returnTime,
+                };
+                if (pickupPointId) params.pickup_point_id = pickupPointId;
+                if (returnPointId) params.return_point_id = returnPointId;
+                router.get(`/${branchSlug}/services/bikes`, params);
+                return;
+            }
+            if (activeTab === 'cabs') {
+                const params = {
+                    trip_type: cabTripType,
+                    pickup: cabPickupLocation || `${branchLabel} Hub`,
+                    start_date: cabPickupDate || today,
+                    date: cabPickupDate || today,
+                    pickup_time: cabPickupTime,
+                    time: cabPickupTime,
+                };
+                if (cabDropLocation) params.drop = cabDropLocation;
+                router.get(`/${branchSlug}/services/cabs`, params);
+                return;
+            }
+            if (activeTab === 'homestays' || activeTab === 'rooms') {
+                router.get(`/${branchSlug}/services/${activeTab}`, {
+                    start_date: serviceDate || today,
+                    end_date: serviceEndDate || serviceDate || today,
+                    check_in: serviceDate || today,
+                    check_out: serviceEndDate || serviceDate || today,
+                    guests: guests || '2',
+                    room_type: stayType || 'all',
+                    stay_type: stayType || 'all',
+                });
+                return;
+            }
             router.get(`/${branchSlug}/services/${activeTab}`, {
                 start_date: serviceDate || today,
-                end_date: serviceEndDate || serviceDate || today,
-                check_in: serviceDate || today,
-                check_out: serviceEndDate || serviceDate || today,
+                date: serviceDate || today,
+                time_slot: timeSlot || 'morning',
+                slot: timeSlot || 'morning',
                 guests: guests || '2',
-                room_type: stayType || 'all',
-                stay_type: stayType || 'all',
             });
-            return;
-        }
-        router.get(`/${branchSlug}/services/${activeTab}`, {
-            start_date: serviceDate || today,
-            date: serviceDate || today,
-            time_slot: timeSlot || 'morning',
-            slot: timeSlot || 'morning',
-            guests: guests || '2',
         });
     };
 

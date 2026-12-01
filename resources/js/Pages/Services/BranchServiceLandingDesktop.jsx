@@ -64,6 +64,7 @@ import { useBikeGroupSelection } from '../../utils/useBikeGroupSelection';
 import { useColorMode } from '../../theme/ColorModeContext';
 import { getServicePlaceholder } from '../../utils/placeholder';
 import { getIstDate } from '../../utils/istDate';
+import { withViewTransition } from '../../utils/viewTransition';
 
 export default function BranchServiceLanding({
     branch = {},
@@ -135,7 +136,18 @@ export default function BranchServiceLanding({
 
     // Quick Spec Modal State
     const [selectedModelForModal, setSelectedModelForModal] = useState(null);
+    const specDialogRef = useRef(null);
     const [openMobileDropdown, setOpenMobileDropdown] = useState(null);
+
+    useEffect(() => {
+        const dialog = specDialogRef.current;
+        if (!dialog) return;
+        if (selectedModelForModal && !dialog.open) {
+            dialog.showModal();
+        } else if (!selectedModelForModal && dialog.open) {
+            dialog.close();
+        }
+    }, [selectedModelForModal]);
     const pickupDropdownRef = useRef(null);
     const returnDropdownRef = useRef(null);
 
@@ -354,9 +366,15 @@ export default function BranchServiceLanding({
 
         // 1. Category Filter
         if (selectedCategory !== 'all') {
-            result = result.filter(
-                (item) => item.category_name?.toLowerCase() === selectedCategory.toLowerCase()
-            );
+            const targetCat = selectedCategory.toLowerCase();
+            result = result.filter((item) => {
+                const itemCat = (item.category_name || '').toLowerCase();
+                if (targetCat === 'scooters') return itemCat.includes('scooter');
+                if (targetCat === 'cruisers') {
+                    return itemCat.includes('cruiser') || itemCat.includes('bike') || itemCat.includes('motorcycle') || itemCat.includes('gear');
+                }
+                return itemCat === targetCat;
+            });
         }
 
         // 2. Fuel Type Filter
@@ -1148,6 +1166,81 @@ export default function BranchServiceLanding({
                     borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#E2E8F0',
                 }}
             >
+                {isBikes && (
+                    <div
+                        className={`sticky top-0 md:top-[72px] z-30 -mx-3 sm:-mx-6 md:-mx-8 px-3 sm:px-6 md:px-8 py-2.5 mb-5 border-b backdrop-blur-md transition-colors ${
+                            isDark
+                                ? 'bg-slate-950/90 border-white/10 text-slate-100'
+                                : 'bg-white/90 border-slate-200 text-slate-900'
+                        }`}
+                    >
+                        <div className="max-w-[1400px] mx-auto flex flex-wrap items-center justify-between gap-2.5">
+                            <div className="flex items-center gap-2 text-xs sm:text-sm font-bold truncate">
+                                <span className={isDark ? 'text-sky-400' : 'text-teal-800'}>
+                                    {branchLabel}
+                                </span>
+                                <span className="opacity-40">·</span>
+                                <span className="tabular-nums truncate">
+                                    {pickupDate} → {returnDate} ({rentalDuration?.days || 1}d)
+                                </span>
+                            </div>
+
+                            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                                {[
+                                    { id: 'all', label: 'All' },
+                                    { id: 'Scooters', label: 'Scooters' },
+                                    { id: 'Cruisers', label: 'Cruisers' },
+                                    { id: 'EV', label: 'EV' },
+                                ].map((pill) => {
+                                    const isActive =
+                                        pill.id === 'EV'
+                                            ? fuelFilter === 'Electric'
+                                            : selectedCategory === pill.id && fuelFilter === 'all';
+                                    return (
+                                        <button
+                                            key={pill.id}
+                                            type="button"
+                                            onClick={() =>
+                                                withViewTransition(() => {
+                                                    if (pill.id === 'EV') {
+                                                        setSelectedCategory('all');
+                                                        setFuelFilter(fuelFilter === 'Electric' ? 'all' : 'Electric');
+                                                    } else {
+                                                        setFuelFilter('all');
+                                                        setSelectedCategory(pill.id);
+                                                    }
+                                                })
+                                            }
+                                            className={`shrink-0 px-3 py-1 rounded-full text-xs font-bold border transition cursor-pointer ${
+                                                isActive
+                                                    ? isDark
+                                                        ? 'bg-sky-400 text-slate-950 border-sky-400'
+                                                        : 'bg-teal-800 text-white border-teal-800'
+                                                    : isDark
+                                                        ? 'bg-slate-900 text-slate-300 border-white/10 hover:border-white/25'
+                                                        : 'bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200'
+                                            }`}
+                                        >
+                                            {pill.label}
+                                        </button>
+                                    );
+                                })}
+
+                                <button
+                                    type="button"
+                                    onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+                                    className={`shrink-0 ml-1 px-3 py-1 rounded-full text-xs font-extrabold border transition cursor-pointer ${
+                                        isDark
+                                            ? 'bg-transparent text-sky-400 border-sky-400/40 hover:bg-sky-400/10'
+                                            : 'bg-teal-50 text-teal-800 border-teal-200 hover:bg-teal-100'
+                                    }`}
+                                >
+                                    Edit Dates
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                )}
                 <Box sx={{ maxWidth: 1400, mx: 'auto' }}>
                     {Object.keys(errors).length > 0 && (
                         <Alert severity="error" sx={{ mb: 3, borderRadius: 2 }}>
@@ -1274,7 +1367,7 @@ export default function BranchServiceLanding({
                                 <Chip
                                     key={cat}
                                     label={`${cat === 'all' ? 'All' : cat} (${count})`}
-                                    onClick={() => setSelectedCategory(cat)}
+                                    onClick={() => withViewTransition(() => setSelectedCategory(cat))}
                                     clickable
                                     className="shrink-0"
                                     sx={{
@@ -1371,7 +1464,10 @@ export default function BranchServiceLanding({
                                                     detailUrl={buildModelDetailUrl(item)}
                                                     checkoutUrl={buildModelCheckoutUrl(item)}
                                                     onViewSpecs={(m) => setSelectedModelForModal(m)}
+                                                    branchLabel={branch.city || branch.name || 'Honnavar'}
                                                     dailyRateOverride={pricing?.dailyRateToDisplay}
+                                                    tripDays={pricing?.days || rentalDuration?.days || 1}
+                                                    tripTotal={pricing?.totalWithGst ?? null}
                                                     isDark={isDark}
                                                     selectedQty={groupQuantities[item.id] || 0}
                                                     onIncrement={incrementGroupBike}
@@ -1386,6 +1482,8 @@ export default function BranchServiceLanding({
                                                     onViewSpecs={(m) => setSelectedModelForModal(m)}
                                                     branchLabel={branch.city || branch.name || 'Honnavar'}
                                                     dailyRateOverride={pricing?.dailyRateToDisplay}
+                                                    tripDays={pricing?.days || rentalDuration?.days || 1}
+                                                    tripTotal={pricing?.totalWithGst ?? null}
                                                     isWeekendApplied={pricing?.isWeekendApplied}
                                                     isDark={isDark}
                                                     selectedQty={groupQuantities[item.id] || 0}
@@ -2679,28 +2777,24 @@ export default function BranchServiceLanding({
                 </Box>
             </Box>
 
-            {/* QUICK VEHICLE SPECS MODAL (Dialog) */}
-            <Dialog
-                open={Boolean(selectedModelForModal)}
+            {/* QUICK VEHICLE SPECS MODAL (Native <dialog> with @starting-style) */}
+            <dialog
+                ref={specDialogRef}
                 onClose={() => setSelectedModelForModal(null)}
-                maxWidth="sm"
-                fullWidth
-                slotProps={{
-                    paper: {
-                        sx: {
-                            borderRadius: 4,
-                            bgcolor: isDark ? '#131D2F' : '#FFFFFF',
-                            backgroundImage: 'none',
-                            border: 1,
-                            borderColor: isDark ? 'rgba(255, 255, 255, 0.12)' : '#E2E8F0',
-                            overflowX: 'hidden',
-                        },
-                    },
+                onClick={(e) => {
+                    if (e.target === specDialogRef.current) {
+                        setSelectedModelForModal(null);
+                    }
                 }}
+                className={`native-spec-dialog w-[calc(100%-24px)] max-w-lg m-auto p-0 rounded-2xl border shadow-2xl overflow-x-hidden ${
+                    isDark
+                        ? 'bg-[#131D2F] text-slate-50 border-white/15'
+                        : 'bg-white text-slate-900 border-slate-200'
+                }`}
             >
                 {selectedModelForModal && (
                     <>
-                        <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', pb: 1 }}>
+                        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', px: 3, pt: 2.5, pb: 1.5 }}>
                             <Box>
                                 <Typography variant="caption" sx={{ textTransform: 'uppercase', fontWeight: 800, color: isDark ? '#38BDF8' : '#0F766E' }}>
                                     {selectedModelForModal.brand}
@@ -2709,11 +2803,11 @@ export default function BranchServiceLanding({
                                     {selectedModelForModal.name}
                                 </Typography>
                             </Box>
-                            <IconButton onClick={() => setSelectedModelForModal(null)} size="small">
+                            <IconButton onClick={() => setSelectedModelForModal(null)} size="small" aria-label="Close specifications">
                                 <CloseIcon />
                             </IconButton>
-                        </DialogTitle>
-                        <DialogContent sx={{ overflowX: 'hidden' }}>
+                        </Box>
+                        <Box sx={{ px: 3, pb: 1, overflowX: 'hidden', maxHeight: '70vh', overflowY: 'auto' }}>
                             {/* Modal Image */}
                             <Box
                                 sx={{
@@ -2849,8 +2943,8 @@ export default function BranchServiceLanding({
                                     </Paper>
                                 );
                             })()}
-                        </DialogContent>
-                        <DialogActions sx={{ p: 2.5, pt: 1 }}>
+                        </Box>
+                        <Box sx={{ p: 2.5, pt: 1.5 }}>
                             <Button
                                 fullWidth
                                 variant="contained"
@@ -2873,10 +2967,10 @@ export default function BranchServiceLanding({
                                     ? `Proceed to Book ${selectedModelForModal.name} →`
                                     : 'Currently Booked (0 Available)'}
                             </Button>
-                        </DialogActions>
+                        </Box>
                     </>
                 )}
-            </Dialog>
+            </dialog>
 
             {/* STICKY BOTTOM DOCK (Mobile-Only Experience) */}
             <Box

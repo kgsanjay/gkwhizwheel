@@ -38,6 +38,8 @@ import DescriptionIcon from '@mui/icons-material/Description';
 import CancelIcon from '@mui/icons-material/Cancel';
 import UpdateIcon from '@mui/icons-material/Update';
 import CloseIcon from '@mui/icons-material/Close';
+import DirectionsIcon from '@mui/icons-material/Directions';
+import WhatsAppIcon from '@mui/icons-material/WhatsApp';
 import VerifiedUserIcon from '@mui/icons-material/VerifiedUser';
 import PhoneIcon from '@mui/icons-material/Phone';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
@@ -556,9 +558,46 @@ export default function AccountBookingDetail({ booking, qrDataUri }) {
                                         icon={<VerifiedUserIcon sx={{ fontSize: '16px !important' }} />}
                                         color="success"
                                         variant="outlined"
-                                        label={booking.physical_dl_verified_at ? 'Physical DL Verified at Hub' : 'Bring original Driving Licence at pickup'}
+                                        label={booking.physical_dl_verified_at ? 'Physical DL Verified at Hub' : 'Carry original physical Driving Licence for hub verification.'}
                                         sx={{ fontWeight: 700 }}
                                     />
+                                </Box>
+                                <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap', mt: 2, justifyContent: { xs: 'center', sm: 'flex-start' } }}>
+                                    <Button
+                                        component="a"
+                                        href={
+                                            pickupStore.latitude && pickupStore.longitude
+                                                ? `https://www.google.com/maps/dir/?api=1&destination=${pickupStore.latitude},${pickupStore.longitude}`
+                                                : `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(pickupStore.address || pickupStore.name || 'GK WhizWheel Honnavar')}`
+                                        }
+                                        target="_blank"
+                                        rel="noreferrer"
+                                        size="small"
+                                        variant="outlined"
+                                        startIcon={<DirectionsIcon fontSize="small" />}
+                                        sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 800 }}
+                                    >
+                                        Directions ↗
+                                    </Button>
+                                    <Button
+                                        component="a"
+                                        href={`https://wa.me/?text=${encodeURIComponent([
+                                            'GK WhizWheel Digital Hub Pickup Pass',
+                                            `Booking Ref: #${booking.booking_reference}`,
+                                            `Vehicle: ${bike.brand || ''} ${bike.model_name || 'Bike'}`.trim(),
+                                            `Pickup Hub: ${pickupStore.name || 'Honnavar Hub'}`,
+                                            `Dates: ${booking.start_date} -> ${booking.end_date}`,
+                                            'Carry original physical Driving Licence for hub verification.',
+                                        ].join('\n'))}`}
+                                        target="_blank"
+                                        rel="noreferrer"
+                                        size="small"
+                                        variant="contained"
+                                        startIcon={<WhatsAppIcon fontSize="small" />}
+                                        sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 800, bgcolor: '#059669', color: '#FFFFFF', '&:hover': { bgcolor: '#047857' } }}
+                                    >
+                                        Share Pass on WhatsApp
+                                    </Button>
                                 </Box>
                             </Grid>
                         </Grid>
