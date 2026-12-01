@@ -200,7 +200,7 @@ export default function WelcomeMobile({
                     tag: 'Heritage & Pilgrimage',
                     distance: '12 km',
                     desc: 'Renowned coastal Ganesha temple amidst lush green hills.',
-                    image: '/images/explore/gokarna/mahabaleshwar-temple.webp',
+                    image: '/images/places/idagunji_temple.webp',
                 },
             ];
         }

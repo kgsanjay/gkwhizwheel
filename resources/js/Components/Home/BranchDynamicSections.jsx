@@ -90,7 +90,7 @@ export default function BranchDynamicSections({
                     tag: 'Heritage & Pilgrimage',
                     distance: '12 km',
                     desc: 'Renowned coastal Ganesha temple nestled amidst lush Western Ghats greenery along NH-66.',
-                    image: '/images/explore/gokarna/mahabaleshwar-temple.webp',
+                    image: '/images/places/idagunji_temple.webp',
                 },
             ];
         }
