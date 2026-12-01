@@ -31,7 +31,7 @@ import QrCode2Icon from '@mui/icons-material/QrCode2';
 import BadgeIcon from '@mui/icons-material/Badge';
 
 import { useColorMode } from '../../theme/ColorModeContext';
-import { getServicePlaceholder } from '../../utils/placeholder';
+import ServiceOverviewCardDesktop from './ServiceOverviewCardDesktop';
 
 const SERVICE_ICONS = {
     bikes: <TwoWheelerIcon fontSize="small" />,
@@ -167,6 +167,11 @@ export default function BranchDynamicSections({
     const mapsUrl = activeBranch?.google_maps_url
         || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${activeBranch?.name || branchLabel} ${activeBranch?.address_line || ''}`)}`;
 
+    const branchDisplayHub = `${(activeBranch?.name || branchLabel).replace(/\s*Hub$/i, '')} Hub`;
+    const serviceGridClass = (services.length === 4 || services.length >= 7)
+        ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6'
+        : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6';
+
     return (
         <>
             {/* SECTION 2: ALL SERVICES AT ACTIVE BRANCH (Service Category Overview Cards) */}
@@ -177,82 +182,20 @@ export default function BranchDynamicSections({
                             Branch Services
                         </Typography>
                         <Typography variant="h4" component="h2" sx={{ fontWeight: 900, color: isDark ? '#F8FAFC' : '#0F172A', mt: 0.5 }}>
-                            All Services at {activeBranch?.name || branchLabel}
+                            All Services at {branchDisplayHub}
                         </Typography>
                     </Box>
 
-                    <Grid container spacing={3}>
+                    <div className={serviceGridClass}>
                         {services.map((svc) => (
-                            <Grid key={svc.slug} size={{ xs: 12, sm: 6, md: 4, lg: 3 }}>
-                                <Card
-                                    elevation={0}
-                                    sx={{
-                                        height: '100%',
-                                        display: 'flex',
-                                        flexDirection: 'column',
-                                        justifyContent: 'space-between',
-                                        borderRadius: 3.5,
-                                        overflow: 'hidden',
-                                        bgcolor: isDark ? '#131D2F' : '#FFFFFF',
-                                        border: 1,
-                                        borderColor: isDark ? 'rgba(255,255,255,0.08)' : '#E2E8F0',
-                                    }}
-                                >
-                                    <Box>
-                                        <Box
-                                            component="img"
-                                            src={svc.image_url || getServicePlaceholder(svc.slug)}
-                                            alt={svc.label}
-                                            loading="lazy"
-                                            sx={{ width: '100%', height: 165, objectFit: 'cover' }}
-                                            onError={(e) => {
-                                                e.currentTarget.onerror = null;
-                                                e.currentTarget.src = getServicePlaceholder(svc.slug);
-                                            }}
-                                        />
-                                        <CardContent sx={{ p: 2.5 }}>
-                                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1, color: isDark ? '#38BDF8' : '#0F766E' }}>
-                                                {SERVICE_ICONS[svc.slug]}
-                                                <Typography variant="h6" sx={{ fontWeight: 850, fontSize: '1.05rem', color: isDark ? '#F8FAFC' : '#0F172A' }}>
-                                                    {svc.label}
-                                                </Typography>
-                                            </Box>
-                                            <Typography variant="body2" sx={{ color: isDark ? '#94A3B8' : '#64748B', fontSize: '0.84rem', lineHeight: 1.5 }}>
-                                                {svc.description}
-                                            </Typography>
-                                        </CardContent>
-                                    </Box>
-                                    <Box sx={{ px: 2.5, pb: 2.5, pt: 1.5, borderTop: 1, borderColor: isDark ? 'rgba(255,255,255,0.06)' : '#E2E8F0', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                                        <Box>
-                                            {svc.min_price ? (
-                                                <>
-                                                    <Typography variant="subtitle1" sx={{ fontWeight: 900, color: isDark ? '#F8FAFC' : '#0F172A', lineHeight: 1.1 }}>
-                                                        From ₹{Number(svc.min_price).toLocaleString('en-IN')}
-                                                    </Typography>
-                                                    <Typography variant="caption" sx={{ color: isDark ? '#94A3B8' : '#64748B', fontSize: '0.68rem' }}>
-                                                        {svc.price_unit || 'per booking'} · Incl. all taxes
-                                                    </Typography>
-                                                </>
-                                            ) : (
-                                                <Typography variant="caption" sx={{ fontWeight: 700, color: '#10B981' }}>
-                                                    Available Now
-                                                </Typography>
-                                            )}
-                                        </Box>
-                                        <Button
-                                            component={Link}
-                                            href={`/${branchSlug}/services/${svc.slug}`}
-                                            size="small"
-                                            endIcon={<ArrowForwardIcon />}
-                                            sx={{ textTransform: 'none', fontWeight: 800, color: isDark ? '#38BDF8' : '#0F766E' }}
-                                        >
-                                            Check Availability &amp; Rates
-                                        </Button>
-                                    </Box>
-                                </Card>
-                            </Grid>
+                            <ServiceOverviewCardDesktop
+                                key={svc.slug}
+                                service={svc}
+                                branchSlug={branchSlug}
+                                isDark={isDark}
+                            />
                         ))}
-                    </Grid>
+                    </div>
                 </Box>
             </Box>
 
@@ -281,7 +224,7 @@ export default function BranchDynamicSections({
                                 icon: <QrCode2Icon sx={{ fontSize: 30, color: isDark ? '#38BDF8' : '#0F766E' }} />,
                             },
                             {
-                                step: `3. Show Original Driving Licence / ID at ${activeBranch?.name || branchLabel} Hub`,
+                                step: `3. Show Original Driving Licence / ID at ${branchDisplayHub}`,
                                 desc: 'No online ID uploads! Just present your original DL or ID at our hub counter for 30-second handover.',
                                 icon: <BadgeIcon sx={{ fontSize: 30, color: '#F59E0B' }} />,
                             },

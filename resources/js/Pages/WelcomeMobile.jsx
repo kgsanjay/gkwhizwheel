@@ -7,6 +7,7 @@ import DirectionsIcon from '@mui/icons-material/Directions';
 import MobileAppLayout from '../Layouts/MobileAppLayout';
 import PageHead from '../Components/SEO/PageHead';
 import UnifiedServiceSearchMobile from '../Components/Search/UnifiedServiceSearchMobile';
+import ServiceOverviewCardMobile from '../Components/Home/ServiceOverviewCardMobile';
 import { useColorMode } from '../theme/ColorModeContext';
 import { getIstDate } from '../utils/istDate';
 import { getServicePlaceholder } from '../utils/placeholder';
@@ -299,53 +300,25 @@ export default function WelcomeMobile({
                 </div>
             </section>
 
-            {/* HORIZONTAL SNAP-SCROLL: ALL SERVICES AT ACTIVE BRANCH */}
+            {/* COMPACT NATIVE-APP CARDS: ALL SERVICES AT ACTIVE BRANCH */}
             <section className={`py-5 border-b ${isDark ? 'bg-[#0B1120] border-white/10' : 'bg-slate-50 border-slate-200'}`}>
                 <div className="px-3.5 mb-3">
                     <p className={`text-[11px] font-extrabold uppercase tracking-wider ${isDark ? 'text-sky-400' : 'text-teal-700'}`}>
                         Branch Services
                     </p>
                     <h2 className={`text-lg font-extrabold ${isDark ? 'text-slate-50' : 'text-slate-900'}`}>
-                        All Services at {activeBranch?.name || branchLabel}
+                        All Services at {(activeBranch?.name || branchLabel).replace(/\s*Hub$/i, '')} Hub
                     </h2>
                 </div>
 
-                <div className="flex overflow-x-auto snap-x snap-mandatory gap-3 px-3.5 no-scrollbar">
+                <div className="flex flex-col gap-2.5 px-3.5">
                     {services.map((svc) => (
-                        <Link
+                        <ServiceOverviewCardMobile
                             key={svc.slug}
-                            href={`/${branchSlug}/services/${svc.slug}`}
-                            className={`w-[235px] shrink-0 snap-start rounded-2xl border overflow-hidden no-underline flex flex-col justify-between ${surfaceBg}`}
-                        >
-                            <div>
-                                <img
-                                    src={svc.image_url || getServicePlaceholder(svc.slug)}
-                                    alt={svc.label}
-                                    loading="lazy"
-                                    className="w-full h-28 object-cover"
-                                    onError={(e) => {
-                                        e.currentTarget.onerror = null;
-                                        e.currentTarget.src = getServicePlaceholder(svc.slug);
-                                    }}
-                                />
-                                <div className="p-3">
-                                    <h3 className={`text-sm font-extrabold ${isDark ? 'text-slate-50' : 'text-slate-900'}`}>
-                                        {svc.label}
-                                    </h3>
-                                    <p className={`text-[11px] mt-1 line-clamp-2 ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
-                                        {svc.description}
-                                    </p>
-                                </div>
-                            </div>
-                            <div className={`px-3 py-2 border-t flex items-center justify-between gap-2 ${isDark ? 'border-white/10' : 'border-slate-100'}`}>
-                                <span className={`text-xs font-extrabold ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>
-                                    {svc.min_price ? `From ₹${Number(svc.min_price).toLocaleString('en-IN')}` : 'Available'}
-                                </span>
-                                <span className={`text-[11px] font-bold ${isDark ? 'text-sky-400' : 'text-teal-700'}`}>
-                                    Check Rates →
-                                </span>
-                            </div>
-                        </Link>
+                            service={svc}
+                            branchSlug={branchSlug}
+                            isDark={isDark}
+                        />
                     ))}
                 </div>
             </section>
