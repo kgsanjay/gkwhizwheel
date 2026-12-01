@@ -85,9 +85,11 @@ class HomeController extends Controller
     public function __invoke(Request $request): Response
     {
         $stores = Store::where('status', StoreStatus::ACTIVE)
-            ->withCount(['bikes' => function ($query): void {
-                $query->where('status', BikeStatus::AVAILABLE);
-            }])
+            ->withCount([
+                'bikes' => function ($query): void {
+                    $query->where('status', BikeStatus::AVAILABLE);
+                }
+            ])
             ->orderBy('id')
             ->get();
 
@@ -95,13 +97,15 @@ class HomeController extends Controller
         $activeStoreId = $activeBranch['id'] ?? $stores->first()?->id;
 
         $branches = $stores
-            ->map(fn (Store $s): array => HandleInertiaRequests::formatBranch($s))
+            ->map(fn(Store $s): array => HandleInertiaRequests::formatBranch($s))
             ->values()
             ->all();
 
-        $categories = BikeCategory::withCount(['bikes' => function ($query): void {
-            $query->where('status', BikeStatus::AVAILABLE);
-        }])->get();
+        $categories = BikeCategory::withCount([
+            'bikes' => function ($query): void {
+                $query->where('status', BikeStatus::AVAILABLE);
+            }
+        ])->get();
 
         $pickupPoints = PickupPoint::where('is_active', true)
             ->orderBy('sort_order')
@@ -113,12 +117,12 @@ class HomeController extends Controller
         $returnTime = $request->query('return_time', '08:00');
 
         $allServiceItems = ServiceItem::whereIn('status', ['available', 'active'])
-            ->with(['images' => fn ($q) => $q->orderBy('sort_order'), 'store'])
+            ->with(['images' => fn($q) => $q->orderBy('sort_order'), 'store'])
             ->orderBy('sort_order')
             ->get();
 
         $branchServiceItems = $activeStoreId
-            ? $allServiceItems->filter(fn (ServiceItem $item): bool => (int) $item->store_id === (int) $activeStoreId)->values()
+            ? $allServiceItems->filter(fn(ServiceItem $item): bool => (int) $item->store_id === (int) $activeStoreId)->values()
             : $allServiceItems;
 
         $enabledServices = $activeBranch['enabled_services'] ?? [];
@@ -170,7 +174,7 @@ class HomeController extends Controller
             ];
         })->values()->all();
 
-        $serviceCategories = $allServiceItems->groupBy('service_type')->map(fn ($items, $type): array => [
+        $serviceCategories = $allServiceItems->groupBy('service_type')->map(fn($items, $type): array => [
             'service_type' => $type,
             'count' => $items->count(),
             'min_price' => (float) $items->min('price_base'),
@@ -183,12 +187,12 @@ class HomeController extends Controller
             ->latest()
             ->take(6)
             ->get()
-            ->map(fn (Review $r): array => [
+            ->map(fn(Review $r): array => [
                 'id' => $r->id,
                 'rating' => (int) $r->rating,
                 'comment' => $r->comment,
                 'customer_name' => $r->user?->name ?? 'Verified Traveler',
-                'bike_name' => $r->bike ? trim(($r->bike->brand ?? '').' '.($r->bike->model_name ?? '')) : 'Coastal Rental',
+                'bike_name' => $r->bike ? trim(($r->bike->brand ?? '') . ' ' . ($r->bike->model_name ?? '')) : 'Coastal Rental',
                 'created_at' => $r->created_at?->toISOString(),
             ]);
 

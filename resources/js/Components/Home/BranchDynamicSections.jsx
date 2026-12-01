@@ -1,5 +1,5 @@
-import React, { useMemo } from 'react';
-import { Link } from '@inertiajs/react';
+import React, { useMemo, useState } from 'react';
+import { Link, router } from '@inertiajs/react';
 import {
     Box,
     Typography,
@@ -46,15 +46,20 @@ const SERVICE_ICONS = {
 
 export default function BranchDynamicSections({
     activeBranch = null,
+    branches = [],
     branchServices = [],
+    onSelectBranch = null,
 }) {
     const { mode } = useColorMode();
     const isDark = mode === 'dark';
+    const [openFaqIndex, setOpenFaqIndex] = useState(0);
 
     const branchLabel = activeBranch?.city || activeBranch?.name || 'Our Hub';
     const branchSlug = activeBranch?.slug || '';
+    const branchDisplayHub = `${(activeBranch?.name || branchLabel).replace(/\s*Hub$/i, '')} Hub`;
     const branchPhone = activeBranch?.phone || '+91 86609 89586';
     const branchWhatsapp = (activeBranch?.whatsapp_number || activeBranch?.whatsapp || branchPhone).replace(/\D/g, '');
+    const branchEmail = activeBranch?.email || 'contact@whizwheels.in';
 
     const services = useMemo(() => (
         Array.isArray(branchServices) && branchServices.length > 0
@@ -69,26 +74,23 @@ export default function BranchDynamicSections({
                 {
                     name: 'Netrani Island Coral Reef',
                     tag: 'Scuba & Snorkeling',
-                    distance: '19 km offshore',
-                    desc: 'Crystal-clear visibility, PADI certified instructors, and vibrant marine life.',
+                    distance: '19 km',
+                    desc: 'Crystal-clear visibility, PADI certified instructors, and vibrant coral reef marine life offshore.',
                     image: '/images/services/netrani_scuba_dive.webp',
-                    href: `/${branchSlug}/services/scuba`,
                 },
                 {
                     name: 'Murudeshwar Temple & Beach',
                     tag: 'Heritage & Coast',
-                    distance: '1 km from Hub',
-                    desc: 'Iconic 20-storey Raja Gopura, giant Shiva statue, and sunset promenade.',
+                    distance: '1 km',
+                    desc: 'Iconic 20-storey Raja Gopura, towering Shiva statue, and golden Arabian Sea sunset promenade.',
                     image: '/images/explore/murudeshwar/murudeshwar-temple.webp',
-                    href: '/explore/murudeshwar',
                 },
                 {
                     name: 'Idagunji Mahaganapathi Temple',
                     tag: 'Heritage & Pilgrimage',
-                    distance: '12 km via NH-66',
-                    desc: 'Famous coastal Ganesha temple surrounded by lush green hills.',
+                    distance: '12 km',
+                    desc: 'Renowned coastal Ganesha temple nestled amidst lush Western Ghats greenery along NH-66.',
                     image: '/images/explore/murudeshwar/murudeshwar-temple.webp',
-                    href: '/explore/murudeshwar',
                 },
             ];
         }
@@ -97,26 +99,23 @@ export default function BranchDynamicSections({
                 {
                     name: 'Sharavathi Backwater & Mangroves',
                     tag: 'Backwater Cruise',
-                    distance: '3 km from Hub',
-                    desc: 'Serene river island cruises and golden-hour mangrove boardwalk trails.',
+                    distance: '3 km',
+                    desc: 'Serene river island cruises and golden-hour mangrove boardwalk trails along the estuary.',
                     image: '/images/explore/honnavar/sharavathi-backwater.webp',
-                    href: `/${branchSlug}/services/boating`,
                 },
                 {
                     name: 'Eco Beach (Kasarkod)',
                     tag: 'Blue Flag Beach',
-                    distance: '4 km from Hub',
-                    desc: 'Pristine Blue Flag shoreline right where the Sharavathi meets the Arabian Sea.',
+                    distance: '4 km',
+                    desc: 'Pristine Blue Flag shoreline right where the Sharavathi River meets the Arabian Sea.',
                     image: '/images/explore/honnavar/eco-beach.webp',
-                    href: '/explore/honnavar/eco-beach',
                 },
                 {
                     name: 'Apsarakonda Falls & Beach',
                     tag: 'Nature & Sea',
-                    distance: '7 km from Hub',
-                    desc: 'Coastal waterfall, landscaped cliff garden, and peaceful Arabian Sea cove.',
+                    distance: '7 km',
+                    desc: 'Coastal waterfall, landscaped cliff garden, and peaceful Arabian Sea cove near Honnavar.',
                     image: '/images/explore/honnavar/apsarakonda-falls.webp',
-                    href: '/explore/honnavar/apsarakonda',
                 },
             ];
         }
@@ -124,50 +123,72 @@ export default function BranchDynamicSections({
             {
                 name: `${branchLabel} Coastal Trails`,
                 tag: 'Scenic Ride',
-                distance: 'Near Hub',
-                desc: `Explore beaches, cliff viewpoints, and coastal highways starting from ${activeBranch?.name || branchLabel}.`,
+                distance: '2 km',
+                desc: `Explore beaches, cliff viewpoints, and coastal highways starting right from ${branchDisplayHub}.`,
                 image: '/images/explore/honnavar/eco-beach.webp',
-                href: branchSlug ? `/${branchSlug}/services/bikes` : '/services/bikes',
             },
             {
                 name: `${branchLabel} Heritage & Local Spots`,
                 tag: 'Culture & Sightseeing',
-                distance: 'Local Highlights',
-                desc: `Discover iconic temples, forts, and local coastal cuisine around ${branchLabel}.`,
+                distance: '5 km',
+                desc: `Discover iconic temples, forts, and authentic coastal cuisine around ${branchLabel}.`,
                 image: '/images/explore/murudeshwar/murudeshwar-temple.webp',
-                href: '/explore',
             },
             {
                 name: 'Coastal Sunset & Beach Loops',
                 tag: 'Half-Day Trip',
-                distance: 'Flexible',
-                desc: `Self-drive scooters or private AC cabs tailored around ${branchLabel}.`,
+                distance: '8 km',
+                desc: `Self-drive scooters or private AC cabs tailored for relaxed coastal loops around ${branchLabel}.`,
                 image: '/images/explore/honnavar/apsarakonda-falls.webp',
-                href: '/explore',
             },
         ];
-    }, [branchSlug, branchLabel, activeBranch?.name]);
+    }, [branchSlug, branchLabel, branchDisplayHub]);
 
+    const branchAddress = [activeBranch?.address_line, activeBranch?.city, activeBranch?.state, activeBranch?.pincode].filter(Boolean).join(', ');
     const faqs = useMemo(() => [
         {
-            q: `How does pickup work at the ${branchLabel} Hub?`,
-            a: `Book online in 30 seconds to receive an instant QR pass. At pickup, simply show your QR pass and original Driving Licence at our ${branchLabel} Hub—no online document uploads required.`,
+            q: `Where is the ${branchDisplayHub} pickup hub located and what are the timings?`,
+            a: `Our ${branchDisplayHub} is located at ${branchAddress || `${branchLabel}, Coastal Karnataka`} and operates ${activeBranch?.operating_hours_label || 'Open 24/7'}. You can also choose railway station or landmark pickup points during booking.`,
         },
         {
-            q: 'Are taxes and helmets included in the displayed price?',
-            a: 'Yes! Every displayed tariff is inclusive of all taxes. Bike rentals include 2 sanitized ISI helmets and ₹0 security deposit on standard bookings.',
+            q: 'What documents are required at pickup?',
+            a: 'No online document uploads are needed! Simply present your original physical Driving Licence (1 valid licence per rider for group bookings) and a government ID at the hub counter for a 30-second verification.',
         },
         {
-            q: `What services are available in ${branchLabel}?`,
-            a: `Our ${branchLabel} hub currently offers ${services.map((s) => s.label).join(', ')}. Switch branches anytime in the search bar or header.`,
+            q: 'Is there any security deposit or hidden tax?',
+            a: '₹0 Security Deposit on standard online bookings! All displayed rental and activity tariffs are inclusive of applicable taxes with zero hidden charges.',
         },
-    ], [branchLabel, services]);
+        {
+            q: 'Can we book multiple bikes for a group or combine cabs, stays & activities?',
+            a: `Yes! On the ${branchLabel} Bikes page you can use the + / - stepper on each model to book multiple bikes in one checkout. You can also book AC cabs, boating, scuba, homestays, and guides directly from our service pages.`,
+        },
+        {
+            q: 'What is the fuel, helmet, and cancellation policy?',
+            a: 'Two-wheelers are handed over with 2 complimentary sanitized ISI helmets on a level-to-level fuel policy. Cancel up to 12 hours before pickup for a full refund, or reschedule dates for free subject to availability.',
+        },
+    ], [branchDisplayHub, branchAddress, branchLabel, activeBranch?.operating_hours_label]);
 
     const whatsappDigits = (activeBranch?.whatsapp_number || activeBranch?.whatsapp || activeBranch?.phone || '918660989586').replace(/\D/g, '');
     const mapsUrl = activeBranch?.google_maps_url
-        || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${activeBranch?.name || branchLabel} ${activeBranch?.address_line || ''}`)}`;
+        || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${branchDisplayHub} ${branchAddress}`)}`;
+    const hasMapTarget = Boolean(
+        (Number.isFinite(Number(activeBranch?.latitude)) && Number(activeBranch?.latitude) !== 0 && Number.isFinite(Number(activeBranch?.longitude)) && Number(activeBranch?.longitude) !== 0)
+        || branchAddress
+    );
+    const mapEmbedQuery = (Number.isFinite(Number(activeBranch?.latitude)) && Number(activeBranch?.latitude) !== 0 && Number.isFinite(Number(activeBranch?.longitude)) && Number(activeBranch?.longitude) !== 0)
+        ? `${activeBranch.latitude},${activeBranch.longitude}`
+        : `${branchDisplayHub}, ${branchAddress}`;
+    const mapEmbedUrl = `https://maps.google.com/maps?q=${encodeURIComponent(mapEmbedQuery)}&z=15&output=embed`;
 
-    const branchDisplayHub = `${(activeBranch?.name || branchLabel).replace(/\s*Hub$/i, '')} Hub`;
+    const handleHubPillClick = (branch) => {
+        if (!branch || branch.slug === branchSlug) return;
+        if (typeof onSelectBranch === 'function') {
+            onSelectBranch(branch);
+            return;
+        }
+        router.get('/', { branch: branch.slug }, { preserveScroll: true, preserveState: true });
+    };
+
     const serviceGridClass = (services.length === 4 || services.length >= 7)
         ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6'
         : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6';
@@ -263,120 +284,273 @@ export default function BranchDynamicSections({
                 </Box>
             </Box>
 
-            {/* SECTION 4: COASTAL DESTINATIONS, ACTIVE HUB CARD & FAQS */}
+            {/* SECTION 4: EXPLORE AROUND ACTIVE BRANCH + FAQS + DEDICATED CONTACT & HUB MAP */}
             <Box component="section" sx={{ py: 7, px: 4, bgcolor: isDark ? '#0D1527' : '#F8FAFC' }}>
-                <Box sx={{ maxWidth: 1440, mx: 'auto' }}>
-                    <Typography variant="h4" component="h2" sx={{ fontWeight: 900, color: isDark ? '#F8FAFC' : '#0F172A', mb: 3 }}>
-                        Explore Around {branchLabel}
-                    </Typography>
-
-                    <Grid container spacing={3} sx={{ mb: 6 }}>
-                        {destinations.map((dest) => (
-                            <Grid key={dest.name} size={{ xs: 12, md: 4 }}>
-                                <Paper
-                                    component={Link}
-                                    href={dest.href}
-                                    elevation={0}
-                                    sx={{
-                                        display: 'block',
-                                        height: '100%',
-                                        textDecoration: 'none',
-                                        borderRadius: 3.5,
-                                        overflow: 'hidden',
-                                        bgcolor: isDark ? '#131D2F' : '#FFFFFF',
-                                        border: 1,
-                                        borderColor: isDark ? 'rgba(255,255,255,0.08)' : '#E2E8F0',
-                                    }}
-                                >
-                                    <Box component="img" src={dest.image} alt={dest.name} loading="lazy" sx={{ width: '100%', height: 170, objectFit: 'cover' }} />
-                                    <Box sx={{ p: 2.5 }}>
-                                        <Typography variant="caption" sx={{ fontWeight: 800, color: '#F59E0B' }}>
-                                            {dest.tag} · {dest.distance}
-                                        </Typography>
-                                        <Typography variant="h6" sx={{ fontWeight: 850, color: isDark ? '#F8FAFC' : '#0F172A', mt: 0.4, mb: 0.6 }}>
-                                            {dest.name}
-                                        </Typography>
-                                        <Typography variant="body2" sx={{ color: isDark ? '#94A3B8' : '#64748B', fontSize: '0.84rem' }}>
-                                            {dest.desc}
-                                        </Typography>
-                                    </Box>
-                                </Paper>
-                            </Grid>
-                        ))}
-                    </Grid>
-
-                    <Grid container spacing={4} alignItems="flex-start">
-                        <Grid size={{ xs: 12, md: 5 }}>
-                            <Paper
-                                elevation={0}
-                                sx={{
-                                    p: 3.5,
-                                    borderRadius: 4,
-                                    bgcolor: isDark ? '#131D2F' : '#FFFFFF',
-                                    border: 1,
-                                    borderColor: isDark ? 'rgba(56,189,248,0.25)' : '#CCFBF1',
-                                }}
+                <div className="max-w-[1440px] mx-auto space-y-14">
+                    {/* Explore Around Active Branch (aspect-[4/3] Destination Cards) */}
+                    <div>
+                        <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
+                            <div>
+                                <p className={`m-0 text-xs font-extrabold uppercase tracking-wider ${isDark ? 'text-sky-400' : 'text-teal-700'}`}>
+                                    Coastal Highlights
+                                </p>
+                                <h2 className={`m-0 mt-1 text-2xl md:text-3xl font-black tracking-tight ${isDark ? 'text-slate-50' : 'text-slate-900'}`}>
+                                    Explore Around {branchDisplayHub}
+                                </h2>
+                            </div>
+                            <Link
+                                href={`/${branchSlug}/services/bikes`}
+                                className={`text-sm font-bold no-underline ${isDark ? 'text-sky-400 hover:text-sky-300' : 'text-teal-700 hover:text-teal-800'}`}
                             >
-                                <Typography variant="caption" sx={{ fontWeight: 850, textTransform: 'uppercase', color: isDark ? '#38BDF8' : '#0F766E' }}>
-                                    Active Operational Hub
-                                </Typography>
-                                <Typography variant="h5" sx={{ fontWeight: 900, color: isDark ? '#F8FAFC' : '#0F172A', mt: 0.5, mb: 1 }}>
-                                    {activeBranch?.name || `${branchLabel} Hub`}
-                                </Typography>
-                                <Typography variant="body2" sx={{ color: isDark ? '#CBD5E1' : '#334155', mb: 1.5 }}>
-                                    {[activeBranch?.address_line, activeBranch?.city, activeBranch?.state, activeBranch?.pincode].filter(Boolean).join(', ')}
-                                </Typography>
-                                <Typography variant="caption" sx={{ display: 'block', color: isDark ? '#34D399' : '#059669', fontWeight: 750, mb: 2.5 }}>
-                                    Hours: {activeBranch?.operating_hours_label || 'Open 24/7'}
-                                </Typography>
+                                Rent a Bike to Visit →
+                            </Link>
+                        </div>
 
-                                <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
-                                    <Button component="a" href={mapsUrl} target="_blank" rel="noreferrer" variant="outlined" size="small" startIcon={<DirectionsIcon />} sx={{ textTransform: 'none', fontWeight: 800, borderRadius: 2 }}>
-                                        Directions ↗
-                                    </Button>
-                                    <Button component="a" href={`tel:${activeBranch?.phone || '+918660989586'}`} variant="outlined" size="small" startIcon={<PhoneIcon />} sx={{ textTransform: 'none', fontWeight: 800, borderRadius: 2 }}>
-                                        {activeBranch?.phone || '+91 86609 89586'}
-                                    </Button>
-                                    <Button component="a" href={`https://wa.me/${whatsappDigits}`} target="_blank" rel="noreferrer" variant="contained" size="small" startIcon={<WhatsAppIcon />} sx={{ textTransform: 'none', fontWeight: 800, borderRadius: 2, bgcolor: '#10B981', color: '#FFFFFF', '&:hover': { bgcolor: '#059669' } }}>
-                                        WhatsApp
-                                    </Button>
-                                </Box>
-                            </Paper>
-                        </Grid>
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            {destinations.map((dest) => (
+                                <Link
+                                    key={dest.name}
+                                    href={`/${branchSlug}/services/bikes`}
+                                    className={`group flex flex-col rounded-2xl border overflow-hidden no-underline transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg ${
+                                        isDark ? 'bg-[#131D2F] border-white/10' : 'bg-white border-slate-200 shadow-xs'
+                                    }`}
+                                >
+                                    <div className="w-full aspect-[4/3] overflow-hidden relative bg-slate-900">
+                                        <img
+                                            src={dest.image}
+                                            alt={dest.name}
+                                            loading="lazy"
+                                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                        />
+                                        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-transparent" />
+                                        <span className="absolute top-3 left-3 inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold text-white bg-slate-950/65 backdrop-blur-md border border-white/15">
+                                            {dest.distance} from {branchDisplayHub}
+                                        </span>
+                                        <span className="absolute bottom-3 left-3 text-[11px] font-extrabold uppercase tracking-wider text-amber-300">
+                                            {dest.tag}
+                                        </span>
+                                    </div>
+                                    <div className="p-5 flex-1 flex flex-col justify-between gap-3">
+                                        <div>
+                                            <h3 className={`m-0 text-lg font-extrabold tracking-tight ${isDark ? 'text-slate-50' : 'text-slate-900'}`}>
+                                                {dest.name}
+                                            </h3>
+                                            <p className={`m-0 mt-1.5 text-sm leading-relaxed line-clamp-2 ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
+                                                {dest.desc}
+                                            </p>
+                                        </div>
+                                        <span className={`inline-flex items-center text-xs font-extrabold ${isDark ? 'text-sky-400' : 'text-teal-700'}`}>
+                                            Rent a Bike to Visit →
+                                        </span>
+                                    </div>
+                                </Link>
+                            ))}
+                        </div>
+                    </div>
 
-                        <Grid size={{ xs: 12, md: 7 }}>
-                            <Typography variant="h5" sx={{ fontWeight: 900, color: isDark ? '#F8FAFC' : '#0F172A', mb: 2 }}>
-                                Quick Answers for {branchLabel}
-                            </Typography>
-                            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
-                                {faqs.map((faq) => (
-                                    <Accordion
-                                        key={faq.q}
-                                        elevation={0}
-                                        sx={{
-                                            borderRadius: '14px !important',
-                                            bgcolor: isDark ? '#131D2F' : '#FFFFFF',
-                                            border: 1,
-                                            borderColor: isDark ? 'rgba(255,255,255,0.08)' : '#E2E8F0',
-                                            '&:before': { display: 'none' },
-                                        }}
+                    {/* Enhanced 2-Column FAQ Section */}
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                        <div className="lg:col-span-4 space-y-4">
+                            <p className={`m-0 text-xs font-extrabold uppercase tracking-wider ${isDark ? 'text-sky-400' : 'text-teal-700'}`}>
+                                FREQUENTLY ASKED QUESTIONS
+                            </p>
+                            <h2 className={`m-0 text-2xl md:text-3xl font-black tracking-tight ${isDark ? 'text-slate-50' : 'text-slate-900'}`}>
+                                Quick Answers for {branchDisplayHub}
+                            </h2>
+                            <p className={`m-0 text-sm leading-relaxed ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
+                                Everything you need to know about pickup, original Driving Licence checks, ₹0 deposit, and group bookings at {branchLabel}.
+                            </p>
+
+                            <div className={`p-4 rounded-2xl border ${isDark ? 'bg-[#131D2F] border-white/10' : 'bg-white border-slate-200 shadow-xs'}`}>
+                                <p className={`m-0 text-xs font-extrabold ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>
+                                    Still have questions for {branchLabel}?
+                                </p>
+                                <p className={`m-0 mt-1 text-xs ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
+                                    Talk directly with our {branchDisplayHub} ground team.
+                                </p>
+                                <div className="mt-3 flex flex-wrap gap-2">
+                                    <a
+                                        href={`https://wa.me/${whatsappDigits}`}
+                                        target="_blank"
+                                        rel="noreferrer"
+                                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white no-underline hover:bg-emerald-700 transition"
                                     >
-                                        <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-                                            <Typography sx={{ fontWeight: 800, fontSize: '0.94rem', color: isDark ? '#F8FAFC' : '#0F172A' }}>
+                                        <WhatsAppIcon sx={{ fontSize: 15 }} />
+                                        <span>WhatsApp</span>
+                                    </a>
+                                    <a
+                                        href={`tel:${branchPhone.replace(/\s+/g, '')}`}
+                                        className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border no-underline transition ${
+                                            isDark ? 'border-white/15 text-slate-100 hover:bg-white/5' : 'border-slate-300 text-slate-800 hover:bg-slate-50'
+                                        }`}
+                                    >
+                                        <PhoneIcon sx={{ fontSize: 15 }} />
+                                        <span>Call Desk</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="lg:col-span-8 space-y-3">
+                            {faqs.map((faq, idx) => {
+                                const isOpen = openFaqIndex === idx;
+                                return (
+                                    <div
+                                        key={faq.q}
+                                        className={`rounded-2xl border overflow-hidden transition-colors ${
+                                            isDark ? 'bg-[#131D2F] border-white/10' : 'bg-white border-slate-200'
+                                        }`}
+                                    >
+                                        <button
+                                            type="button"
+                                            onClick={() => setOpenFaqIndex(isOpen ? -1 : idx)}
+                                            className="w-full px-5 py-4 flex items-center justify-between gap-4 text-left bg-transparent border-0 cursor-pointer"
+                                        >
+                                            <span className={`text-sm md:text-base font-extrabold ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>
                                                 {faq.q}
-                                            </Typography>
-                                        </AccordionSummary>
-                                        <AccordionDetails>
-                                            <Typography variant="body2" sx={{ color: isDark ? '#94A3B8' : '#64748B', lineHeight: 1.6 }}>
+                                            </span>
+                                            <ExpandMoreIcon
+                                                sx={{
+                                                    fontSize: 20,
+                                                    color: isDark ? '#94A3B8' : '#64748B',
+                                                    transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+                                                    transition: 'transform 0.2s ease',
+                                                    flexShrink: 0,
+                                                }}
+                                            />
+                                        </button>
+                                        {isOpen && (
+                                            <div className={`px-5 pb-4 pt-0 text-sm leading-relaxed ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
                                                 {faq.a}
-                                            </Typography>
-                                        </AccordionDetails>
-                                    </Accordion>
-                                ))}
-                            </Box>
-                        </Grid>
-                    </Grid>
-                </Box>
+                                            </div>
+                                        )}
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    </div>
+
+                    {/* Dedicated Contact Us & Active Hub Map Section */}
+                    <div
+                        className={`rounded-3xl border shadow-sm overflow-hidden grid grid-cols-1 lg:grid-cols-12 ${
+                            isDark ? 'bg-[#131D2F] border-white/10' : 'bg-white border-slate-200'
+                        }`}
+                    >
+                        <div className="lg:col-span-5 p-6 md:p-8 flex flex-col justify-between gap-6">
+                            <div>
+                                <div className="flex flex-wrap items-center gap-2 mb-4">
+                                    <span className="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25">
+                                        ACTIVE HUB · {(activeBranch?.operating_hours_label || 'OPEN 24/7').toUpperCase()}
+                                    </span>
+                                </div>
+
+                                {branches.length > 1 && (
+                                    <div className="flex flex-wrap gap-1.5 mb-4">
+                                        {branches.map((b) => {
+                                            const isCurrent = b.slug === branchSlug;
+                                            return (
+                                                <button
+                                                    key={b.id || b.slug}
+                                                    type="button"
+                                                    onClick={() => handleHubPillClick(b)}
+                                                    className={`px-3 py-1 rounded-full text-xs font-bold border cursor-pointer transition ${
+                                                        isCurrent
+                                                            ? (isDark ? 'bg-sky-400 text-slate-950 border-sky-400' : 'bg-slate-900 text-white border-slate-900')
+                                                            : (isDark ? 'bg-white/5 text-slate-300 border-white/15 hover:border-sky-400' : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-slate-400')
+                                                    }`}
+                                                >
+                                                    {(b.name || b.city || '').replace(/\s*Hub$/i, '')} Hub
+                                                </button>
+                                            );
+                                        })}
+                                    </div>
+                                )}
+
+                                <h2 className={`m-0 text-2xl font-black tracking-tight ${isDark ? 'text-slate-50' : 'text-slate-900'}`}>
+                                    G.K. WhizWheel — {branchDisplayHub}
+                                </h2>
+                                <p className={`m-0 mt-2 text-sm leading-relaxed ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
+                                    {branchAddress || `${branchLabel}, Coastal Karnataka`}
+                                </p>
+
+                                <div className={`mt-4 space-y-2 text-sm ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
+                                    <div>
+                                        <span className="font-bold">Hours:</span> {activeBranch?.operating_hours_label || 'Open 24/7'}
+                                    </div>
+                                    <div>
+                                        <span className="font-bold">Phone:</span>{' '}
+                                        <a href={`tel:${branchPhone.replace(/\s+/g, '')}`} className={`font-bold no-underline ${isDark ? 'text-sky-400' : 'text-teal-700'}`}>
+                                            {branchPhone}
+                                        </a>
+                                    </div>
+                                    <div>
+                                        <span className="font-bold">WhatsApp:</span>{' '}
+                                        <a href={`https://wa.me/${whatsappDigits}`} target="_blank" rel="noreferrer" className="font-bold text-emerald-600 no-underline">
+                                            +{whatsappDigits}
+                                        </a>
+                                    </div>
+                                    <div>
+                                        <span className="font-bold">Email:</span>{' '}
+                                        <a href={`mailto:${branchEmail}`} className={`font-semibold no-underline ${isDark ? 'text-slate-200' : 'text-slate-800'}`}>
+                                            {branchEmail}
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="flex flex-wrap gap-2.5 pt-2">
+                                <a
+                                    href={`tel:${branchPhone.replace(/\s+/g, '')}`}
+                                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-900 text-white no-underline hover:bg-slate-800 transition"
+                                >
+                                    <PhoneIcon sx={{ fontSize: 15 }} />
+                                    <span>Call Hub Desk</span>
+                                </a>
+                                <a
+                                    href={`https://wa.me/${whatsappDigits}`}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 text-white no-underline hover:bg-emerald-700 transition"
+                                >
+                                    <WhatsAppIcon sx={{ fontSize: 15 }} />
+                                    <span>WhatsApp Chat</span>
+                                </a>
+                                <a
+                                    href={mapsUrl}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className={`inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold border no-underline transition ${
+                                        isDark ? 'border-white/15 text-slate-100 hover:bg-white/5' : 'border-slate-300 text-slate-800 hover:bg-slate-50'
+                                    }`}
+                                >
+                                    <DirectionsIcon sx={{ fontSize: 15 }} />
+                                    <span>Open in Google Maps ↗</span>
+                                </a>
+                            </div>
+                        </div>
+
+                        <div className="lg:col-span-7 min-h-[280px] lg:min-h-[360px] bg-slate-100 relative">
+                            {hasMapTarget ? (
+                                <iframe
+                                    title={`${branchDisplayHub} Location Map`}
+                                    src={mapEmbedUrl}
+                                    loading="lazy"
+                                    referrerPolicy="no-referrer-when-downgrade"
+                                    className="w-full h-full min-h-[280px] lg:min-h-[360px] border-0"
+                                    allowFullScreen
+                                />
+                            ) : (
+                                <div className="w-full h-full min-h-[280px] flex flex-col items-center justify-center p-6 text-center bg-slate-100 text-slate-700">
+                                    <LocationOnIcon sx={{ fontSize: 40, color: '#0F766E', mb: 1 }} />
+                                    <p className="m-0 text-sm font-bold">{branchDisplayHub}</p>
+                                    <a href={mapsUrl} target="_blank" rel="noreferrer" className="mt-2 text-xs font-bold text-teal-700">
+                                        Open in Google Maps ↗
+                                    </a>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </div>
             </Box>
         </>
     );

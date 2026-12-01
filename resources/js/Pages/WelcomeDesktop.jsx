@@ -1338,7 +1338,23 @@ export default function Welcome({
             {/* Dynamic Branch-Scoped Sections Below Hero */}
             <BranchDynamicSections
                 activeBranch={serverActiveBranch || activeBranch}
+                branches={branches.length > 0 ? branches : branchList}
                 branchServices={branchServices}
+                onSelectBranch={(targetBranch) => {
+                    if (!targetBranch) return;
+                    const targetSlug = targetBranch.slug || String(targetBranch.city || targetBranch.name || '').toLowerCase();
+                    setSearchStore(targetBranch.id);
+                    handleBranchSwitch(targetBranch.id);
+                    router.get('/', {
+                        branch: targetSlug,
+                        start_date: startDate || today,
+                        end_date: endDate || today,
+                    }, {
+                        preserveScroll: true,
+                        preserveState: true,
+                        only: ['activeBranch', 'branches', 'branchServices', 'featuredBikes', 'featuredOtherServices', 'filters'],
+                    });
+                }}
             />
 
             {/* Universal Service Booking & Inquiry Modal */}
