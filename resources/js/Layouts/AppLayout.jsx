@@ -54,7 +54,7 @@ import DescriptionIcon from '@mui/icons-material/Description';
 import DirectionsCarIcon from '@mui/icons-material/DirectionsCar';
 import HouseIcon from '@mui/icons-material/House';
 import SailingIcon from '@mui/icons-material/Sailing';
-import ScubaDivingIcon from '@mui/icons-material/ScubaDiving';
+import WavesIcon from '@mui/icons-material/Waves';
 import HikingIcon from '@mui/icons-material/Hiking';
 import CardTravelIcon from '@mui/icons-material/CardTravel';
 import StarIcon from '@mui/icons-material/Star';
@@ -74,7 +74,7 @@ const SERVICE_ICON_MAP = {
     homestays: <HouseIcon sx={{ color: '#059669', fontSize: 22 }} />,
     rooms: <HouseIcon sx={{ color: '#059669', fontSize: 22 }} />,
     boating: <SailingIcon sx={{ color: '#2563EB', fontSize: 22 }} />,
-    scuba: <ScubaDivingIcon sx={{ color: '#0D9488', fontSize: 22 }} />,
+    scuba: <WavesIcon sx={{ color: '#0D9488', fontSize: 22 }} />,
     guide: <HikingIcon sx={{ color: '#D97706', fontSize: 22 }} />,
     tours: <CardTravelIcon sx={{ color: '#7C3AED', fontSize: 22 }} />,
 };
@@ -1398,7 +1398,7 @@ export default function AppLayout({ children, fullWidth = false, noFooterMargin 
 
                                     <Box
                                         component="a"
-                                        href={`https://wa.me/${(activeBranch.whatsapp_number || activeBranch.whatsapp || activeBranch.phone || primaryWhatsappDigits).replace(/\D/g, '')}?text=${encodeURIComponent(`Hi GK WhizWheel ${activeBranch.name || activeBranch.city} Hub, I would like to enquire about your services.`)}`}
+                                        href={`https://wa.me/${(activeBranch.whatsapp_number || activeBranch.whatsapp || activeBranch.phone || primaryWhatsappDigits).replace(/\D/g, '')}?text=${encodeURIComponent(`Hi GK WhizWheel ${(activeBranch.name || activeBranch.city || '').replace(/\s*Hub$/i, '')} Hub, I would like to enquire about your services.`)}`}
                                         target="_blank"
                                         rel="noopener noreferrer"
                                         aria-label={`WhatsApp ${activeBranch.city || 'branch'} desk`}

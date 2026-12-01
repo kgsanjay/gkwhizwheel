@@ -193,14 +193,14 @@ export default function WelcomeMobile({
                     tag: 'Heritage & Coast',
                     distance: '1 km',
                     desc: 'Iconic 20-storey Raja Gopura, Shiva statue, and sunset promenade.',
-                    image: '/images/explore/murudeshwar/murudeshwar-temple.webp',
+                    image: '/images/places/murudeshwar_temple.webp',
                 },
                 {
                     name: 'Idagunji Mahaganapathi Temple',
                     tag: 'Heritage & Pilgrimage',
                     distance: '12 km',
                     desc: 'Renowned coastal Ganesha temple amidst lush green hills.',
-                    image: '/images/explore/murudeshwar/murudeshwar-temple.webp',
+                    image: '/images/explore/gokarna/mahabaleshwar-temple.webp',
                 },
             ];
         }
@@ -405,7 +405,16 @@ export default function WelcomeMobile({
                                 className={`w-[82vw] shrink-0 snap-start rounded-2xl border overflow-hidden no-underline flex flex-col justify-between ${surfaceBg}`}
                             >
                                 <div className="w-full aspect-[4/3] overflow-hidden relative bg-slate-900">
-                                    <img src={dest.image} alt={dest.name} loading="lazy" className="w-full h-full object-cover" />
+                                    <img
+                                        src={dest.image}
+                                        alt={dest.name}
+                                        loading="lazy"
+                                        className="w-full h-full object-cover"
+                                        onError={(e) => {
+                                            e.currentTarget.onerror = null;
+                                            e.currentTarget.src = '/images/placeholders/placeholder-tours.svg';
+                                        }}
+                                    />
                                     <div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-transparent" />
                                     <span className="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full text-[10px] font-bold text-white bg-slate-950/65 backdrop-blur-md border border-white/15">
                                         {dest.distance} from {branchDisplayHub}

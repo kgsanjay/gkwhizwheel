@@ -469,17 +469,22 @@ export default function Welcome({
         boating: 'boating', cabs: 'taxi', scuba: 'scuba',
         homestays: 'homestay', tours: 'tours',
     })[currentHeroSlide.id];
-    const heroService = publishedServices.find((item) => item.service_type === heroServiceType);
+    const heroService = publishedServices.find(
+        (item) => item.service_type === heroServiceType && (!activeBranch?.id || Number(item.store_id) === Number(activeBranch.id))
+    ) || publishedServices.find((item) => item.service_type === heroServiceType);
+    const branchHeroService = (branchServices || []).find((s) => s.slug === currentHeroSlide.id);
     const activeSlide = {
         ...currentHeroSlide,
         image: currentHeroSlide.id === 'bikes'
             ? featuredBikeImage
-            : heroService?.primary_image_url || heroService?.image_url || null,
+            : (currentHeroSlide.id === 'scuba'
+                ? (currentHeroSlide.image || branchHeroService?.image_url || heroService?.primary_image_url)
+                : (branchHeroService?.image_url || heroService?.primary_image_url || heroService?.image_url || currentHeroSlide.image || null)),
         subtitle: currentHeroSlide.id === 'bikes'
             ? (apiBikes.length
                 ? `Browse ${apiBikes.length} listed bike(s) from live inventory. Choose dates for exact rates.`
                 : 'Check the live bike catalog for current availability and pricing.')
-            : heroService?.description || 'Explore published service options and confirm pricing before booking.',
+            : branchHeroService?.description || heroService?.description || currentHeroSlide.subtitle || 'Explore published service options and confirm pricing before booking.',
     };
     const getBranchMapUrl = (store) => (
         store?.google_maps_url

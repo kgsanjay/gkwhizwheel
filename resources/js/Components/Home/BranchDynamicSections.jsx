@@ -83,14 +83,14 @@ export default function BranchDynamicSections({
                     tag: 'Heritage & Coast',
                     distance: '1 km',
                     desc: 'Iconic 20-storey Raja Gopura, towering Shiva statue, and golden Arabian Sea sunset promenade.',
-                    image: '/images/explore/murudeshwar/murudeshwar-temple.webp',
+                    image: '/images/places/murudeshwar_temple.webp',
                 },
                 {
                     name: 'Idagunji Mahaganapathi Temple',
                     tag: 'Heritage & Pilgrimage',
                     distance: '12 km',
                     desc: 'Renowned coastal Ganesha temple nestled amidst lush Western Ghats greenery along NH-66.',
-                    image: '/images/explore/murudeshwar/murudeshwar-temple.webp',
+                    image: '/images/explore/gokarna/mahabaleshwar-temple.webp',
                 },
             ];
         }
@@ -321,6 +321,10 @@ export default function BranchDynamicSections({
                                             alt={dest.name}
                                             loading="lazy"
                                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                            onError={(e) => {
+                                                e.currentTarget.onerror = null;
+                                                e.currentTarget.src = '/images/placeholders/placeholder-tours.svg';
+                                            }}
                                         />
                                         <div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-transparent" />
                                         <span className="absolute top-3 left-3 inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold text-white bg-slate-950/65 backdrop-blur-md border border-white/15">
