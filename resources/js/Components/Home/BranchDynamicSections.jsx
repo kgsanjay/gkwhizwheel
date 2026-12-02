@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Link, router } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
 import {
     Box,
     Typography,
@@ -54,13 +54,14 @@ export default function BranchDynamicSections({
     const { mode } = useColorMode();
     const isDark = mode === 'dark';
     const [openFaqIndex, setOpenFaqIndex] = useState(0);
+    const { site_settings: siteSettings = {} } = usePage().props;
 
     const branchLabel = getBranchCityName(activeBranch, 'Our');
     const branchSlug = activeBranch?.slug || '';
     const branchDisplayHub = `${branchLabel} Hub`;
-    const branchPhone = activeBranch?.phone || '+91 86609 89586';
-    const branchWhatsapp = (activeBranch?.whatsapp_number || activeBranch?.whatsapp || branchPhone).replace(/\D/g, '');
-    const branchEmail = activeBranch?.email || 'contact@whizwheels.in';
+    const branchPhone = activeBranch?.phone || siteSettings.primary_phone || '';
+    const branchWhatsapp = (activeBranch?.whatsapp_number || activeBranch?.whatsapp || branchPhone || siteSettings.whatsapp_number || '').replace(/\D/g, '');
+    const branchEmail = activeBranch?.email || siteSettings.support_email || '';
 
     const services = useMemo(() => (
         Array.isArray(branchServices) && branchServices.length > 0
@@ -169,7 +170,7 @@ export default function BranchDynamicSections({
         },
     ], [branchDisplayHub, branchAddress, branchLabel, activeBranch?.operating_hours_label]);
 
-    const whatsappDigits = (activeBranch?.whatsapp_number || activeBranch?.whatsapp || activeBranch?.phone || '918660989586').replace(/\D/g, '');
+    const whatsappDigits = (activeBranch?.whatsapp_number || activeBranch?.whatsapp || activeBranch?.phone || siteSettings.whatsapp_number || '').replace(/\D/g, '');
     const mapsUrl = activeBranch?.google_maps_url
         || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${branchDisplayHub} ${branchAddress}`)}`;
     const hasMapTarget = Boolean(
@@ -275,12 +276,16 @@ export default function BranchDynamicSections({
                         ))}
                     </Grid>
                     <Box sx={{ mt: 4, display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: 1.5 }}>
-                        <Button component="a" href={`tel:${branchPhone}`} variant="outlined" startIcon={<PhoneIcon />} sx={{ textTransform: 'none', fontWeight: 800, borderRadius: 2.5 }}>
-                            Call {branchLabel} Desk ({branchPhone})
-                        </Button>
-                        <Button component="a" href={`https://wa.me/${branchWhatsapp}`} target="_blank" rel="noreferrer" variant="contained" startIcon={<WhatsAppIcon />} sx={{ textTransform: 'none', fontWeight: 800, borderRadius: 2.5, bgcolor: '#10B981', color: '#FFFFFF', '&:hover': { bgcolor: '#059669' } }}>
-                            WhatsApp Desk
-                        </Button>
+                        {branchPhone && (
+                            <Button component="a" href={`tel:${branchPhone}`} variant="outlined" startIcon={<PhoneIcon />} sx={{ textTransform: 'none', fontWeight: 800, borderRadius: 2.5 }}>
+                                Call {branchLabel} Desk ({branchPhone})
+                            </Button>
+                        )}
+                        {branchWhatsapp && (
+                            <Button component="a" href={`https://wa.me/${branchWhatsapp}`} target="_blank" rel="noreferrer" variant="contained" startIcon={<WhatsAppIcon />} sx={{ textTransform: 'none', fontWeight: 800, borderRadius: 2.5, bgcolor: '#10B981', color: '#FFFFFF', '&:hover': { bgcolor: '#059669' } }}>
+                                WhatsApp Desk
+                            </Button>
+                        )}
                     </Box>
                 </Box>
             </Box>
@@ -532,44 +537,54 @@ export default function BranchDynamicSections({
                                     <div>
                                         <span className="font-bold">Hours:</span> {activeBranch?.operating_hours_label || 'Open 24/7'}
                                     </div>
-                                    <div>
-                                        <span className="font-bold">Phone:</span>{' '}
-                                        <a href={`tel:${branchPhone.replace(/\s+/g, '')}`} className={`font-bold no-underline ${isDark ? 'text-sky-400' : 'text-teal-700'}`}>
-                                            {branchPhone}
-                                        </a>
-                                    </div>
-                                    <div>
-                                        <span className="font-bold">WhatsApp:</span>{' '}
-                                        <a href={`https://wa.me/${whatsappDigits}`} target="_blank" rel="noreferrer" className="font-bold text-emerald-600 no-underline">
-                                            +{whatsappDigits}
-                                        </a>
-                                    </div>
-                                    <div>
-                                        <span className="font-bold">Email:</span>{' '}
-                                        <a href={`mailto:${branchEmail}`} className={`font-semibold no-underline ${isDark ? 'text-slate-200' : 'text-slate-800'}`}>
-                                            {branchEmail}
-                                        </a>
-                                    </div>
+                                    {branchPhone && (
+                                        <div>
+                                            <span className="font-bold">Phone:</span>{' '}
+                                            <a href={`tel:${branchPhone.replace(/\s+/g, '')}`} className={`font-bold no-underline ${isDark ? 'text-sky-400' : 'text-teal-700'}`}>
+                                                {branchPhone}
+                                            </a>
+                                        </div>
+                                    )}
+                                    {whatsappDigits && (
+                                        <div>
+                                            <span className="font-bold">WhatsApp:</span>{' '}
+                                            <a href={`https://wa.me/${whatsappDigits}`} target="_blank" rel="noreferrer" className="font-bold text-emerald-600 no-underline">
+                                                +{whatsappDigits}
+                                            </a>
+                                        </div>
+                                    )}
+                                    {branchEmail && (
+                                        <div>
+                                            <span className="font-bold">Email:</span>{' '}
+                                            <a href={`mailto:${branchEmail}`} className={`font-semibold no-underline ${isDark ? 'text-slate-200' : 'text-slate-800'}`}>
+                                                {branchEmail}
+                                            </a>
+                                        </div>
+                                    )}
                                 </div>
                             </div>
 
                             <div className="flex flex-wrap gap-2.5 pt-2">
-                                <a
-                                    href={`tel:${branchPhone.replace(/\s+/g, '')}`}
-                                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-900 text-white no-underline hover:bg-slate-800 transition"
-                                >
-                                    <PhoneIcon sx={{ fontSize: 15 }} />
-                                    <span>Call Hub Desk</span>
-                                </a>
-                                <a
-                                    href={`https://wa.me/${whatsappDigits}`}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 text-white no-underline hover:bg-emerald-700 transition"
-                                >
-                                    <WhatsAppIcon sx={{ fontSize: 15 }} />
-                                    <span>WhatsApp Chat</span>
-                                </a>
+                                {branchPhone && (
+                                    <a
+                                        href={`tel:${branchPhone.replace(/\s+/g, '')}`}
+                                        className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-900 text-white no-underline hover:bg-slate-800 transition"
+                                    >
+                                        <PhoneIcon sx={{ fontSize: 15 }} />
+                                        <span>Call Hub Desk</span>
+                                    </a>
+                                )}
+                                {whatsappDigits && (
+                                    <a
+                                        href={`https://wa.me/${whatsappDigits}`}
+                                        target="_blank"
+                                        rel="noreferrer"
+                                        className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 text-white no-underline hover:bg-emerald-700 transition"
+                                    >
+                                        <WhatsAppIcon sx={{ fontSize: 15 }} />
+                                        <span>WhatsApp Chat</span>
+                                    </a>
+                                )}
                                 <a
                                     href={mapsUrl}
                                     target="_blank"

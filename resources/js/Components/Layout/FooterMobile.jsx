@@ -8,13 +8,13 @@ import VerifiedUserIcon from '@mui/icons-material/VerifiedUser';
 export default function FooterMobile({
     activeBranch = null,
     branches = [],
-    primaryPhone = '+918660989586',
-    primaryWhatsappDigits = '918660989586',
+    primaryPhone = '',
+    primaryWhatsappDigits = '',
 }) {
     const branchList = Array.isArray(branches) && branches.length > 0 ? branches : (activeBranch ? [activeBranch] : []);
     const currentBranch = activeBranch || branchList[0] || {};
     const branchDisplayHub = `${(currentBranch.name || currentBranch.city || 'Our').replace(/\s*Hub$/i, '')} Hub`;
-    const branchSlug = (currentBranch.slug || currentBranch.city || 'honnavar').toLowerCase();
+    const branchSlug = (currentBranch.slug || currentBranch.city || '').toLowerCase();
     const activeWhatsapp = (currentBranch.whatsapp_number || currentBranch.whatsapp || currentBranch.phone || primaryWhatsappDigits).replace(/\D/g, '');
     const activePhone = currentBranch.phone || primaryPhone;
 

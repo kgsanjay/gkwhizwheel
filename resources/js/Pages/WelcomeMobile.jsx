@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { Link, router } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
 import PhoneIcon from '@mui/icons-material/Phone';
 import WhatsAppIcon from '@mui/icons-material/WhatsApp';
 import DirectionsIcon from '@mui/icons-material/Directions';
@@ -26,6 +26,7 @@ export default function WelcomeMobile({
 }) {
     const { mode } = useColorMode();
     const isDark = mode === 'dark';
+    const { site_settings: siteSettings = {} } = usePage().props;
 
     const fallbackBranch = activeBranch || branches?.[0] || {};
     const branchLabel = getBranchCityName(fallbackBranch, 'Our');
@@ -179,7 +180,8 @@ export default function WelcomeMobile({
         });
     };
 
-    const whatsappDigits = (activeBranch?.whatsapp_number || activeBranch?.whatsapp || activeBranch?.phone || '918660989586').replace(/\D/g, '');
+    const branchPhone = activeBranch?.phone || siteSettings.primary_phone || '';
+    const whatsappDigits = (activeBranch?.whatsapp_number || activeBranch?.whatsapp || activeBranch?.phone || siteSettings.whatsapp_number || '').replace(/\D/g, '');
     const branchDisplayHub = `${branchLabel} Hub`;
     const branchAddress = formatBranchAddress(activeBranch, branchLabel);
     const mapsUrl = activeBranch?.google_maps_url
@@ -192,7 +194,7 @@ export default function WelcomeMobile({
         ? `${activeBranch.latitude},${activeBranch.longitude}`
         : `${branchDisplayHub}, ${branchAddress}`;
     const mapEmbedUrl = `https://maps.google.com/maps?q=${encodeURIComponent(mapEmbedQuery)}&z=15&output=embed`;
-    const branchEmail = activeBranch?.email || 'contact@whizwheels.in';
+    const branchEmail = activeBranch?.email || siteSettings.support_email || '';
 
     const destinations = useMemo(() => {
         if (branchSlug.includes('murudeshwar')) {
@@ -569,26 +571,32 @@ export default function WelcomeMobile({
                         <p className={`text-xs mt-1 ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
                             {branchAddress || `${branchLabel}, Coastal Karnataka`}
                         </p>
-                        <p className={`text-[11px] mt-1 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-                            {branchEmail} · {activeBranch?.phone || '+91 86609 89586'}
-                        </p>
+                        {(branchEmail || branchPhone) && (
+                            <p className={`text-[11px] mt-1 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                                {[branchEmail, branchPhone].filter(Boolean).join(' · ')}
+                            </p>
+                        )}
                         <div className="mt-3 grid grid-cols-3 gap-2">
-                            <a
-                                href={`tel:${(activeBranch?.phone || '+918660989586').replace(/\s+/g, '')}`}
-                                className={`inline-flex items-center justify-center gap-1 px-2 py-2.5 rounded-xl text-xs font-bold border no-underline ${isDark ? 'border-white/15 text-slate-100' : 'border-slate-300 text-slate-800'}`}
-                            >
-                                <PhoneIcon sx={{ fontSize: 15 }} />
-                                <span>Call</span>
-                            </a>
-                            <a
-                                href={`https://wa.me/${whatsappDigits}`}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="inline-flex items-center justify-center gap-1 px-2 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 text-white no-underline"
-                            >
-                                <WhatsAppIcon sx={{ fontSize: 15 }} />
-                                <span>WhatsApp</span>
-                            </a>
+                            {branchPhone && (
+                                <a
+                                    href={`tel:${branchPhone.replace(/\s+/g, '')}`}
+                                    className={`inline-flex items-center justify-center gap-1 px-2 py-2.5 rounded-xl text-xs font-bold border no-underline ${isDark ? 'border-white/15 text-slate-100' : 'border-slate-300 text-slate-800'}`}
+                                >
+                                    <PhoneIcon sx={{ fontSize: 15 }} />
+                                    <span>Call</span>
+                                </a>
+                            )}
+                            {whatsappDigits && (
+                                <a
+                                    href={`https://wa.me/${whatsappDigits}`}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="inline-flex items-center justify-center gap-1 px-2 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 text-white no-underline"
+                                >
+                                    <WhatsAppIcon sx={{ fontSize: 15 }} />
+                                    <span>WhatsApp</span>
+                                </a>
+                            )}
                             <a
                                 href={mapsUrl}
                                 target="_blank"

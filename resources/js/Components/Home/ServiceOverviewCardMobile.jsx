@@ -4,7 +4,7 @@ import { getServicePlaceholder } from '../../utils/placeholder';
 
 function formatTariff(service) {
     if (!service?.min_price) {
-        return 'Instant Desk Quote';
+        return 'View Rates';
     }
     const unit = String(service.price_unit || 'booking').replace(/^per\s+/i, '');
     return `From ₹${Number(service.min_price).toLocaleString('en-IN')} / ${unit}`;

@@ -283,10 +283,11 @@ export default function Welcome({
     pickupPoints = [],
 }) {
     const { public_branches: publicBranches = [], site_settings: siteSettings = {} } = usePage().props;
-    const dynamicPrimaryPhone = siteSettings.primary_phone || publicBranches[0]?.phone || stores[0]?.phone || '+918660989586';
-    const dynamicPrimaryEmail = siteSettings.support_email || publicBranches[0]?.email || 'contact@whizwheels.in';
-    const dynamicPrimaryWhatsapp = (siteSettings.whatsapp_number || publicBranches[0]?.whatsapp || dynamicPrimaryPhone).replace(/\D/g, '') || '918660989586';
-    const dynamicOperatingHours = siteSettings.operating_hours_label || publicBranches[0]?.operating_hours_label || 'Open 24/7';
+    const activeBranchContact = activeBranch || publicBranches[0] || stores[0] || {};
+    const dynamicPrimaryPhone = activeBranchContact?.phone || siteSettings.primary_phone || '';
+    const dynamicPrimaryEmail = activeBranchContact?.email || siteSettings.support_email || '';
+    const dynamicPrimaryWhatsapp = (activeBranchContact?.whatsapp_number || activeBranchContact?.whatsapp || siteSettings.whatsapp_number || dynamicPrimaryPhone).replace(/\D/g, '');
+    const dynamicOperatingHours = activeBranchContact?.operating_hours_label || siteSettings.operating_hours_label || 'Open 24/7';
     const dynamicTagline = siteSettings.tagline || 'Coastal Travel Hub • Rides, Stays & Experiences';
 
     const { data: bikeCatalogResponse } = useQuery({
@@ -516,8 +517,8 @@ export default function Welcome({
 
     const handleSearch = (e) => {
         e.preventDefault();
-        const branchObj = branchList.find((b) => String(b.id) === String(searchStore)) || activeBranch;
-        const branchSlug = (branchObj?.slug || branchObj?.city || 'honnavar').toLowerCase();
+        const branchObj = branchList.find((b) => String(b.id) === String(searchStore)) || activeBranch || branchList[0];
+        const branchSlug = (branchObj?.slug || branchObj?.city || '').toLowerCase();
         const params = new URLSearchParams();
         if (searchStore) params.append('store_id', searchStore);
         if (searchCategory) params.append('category_id', searchCategory);
@@ -531,28 +532,30 @@ export default function Welcome({
     const structuredData = {
         "@context": "https://schema.org",
         "@type": "LocalBusiness",
-        "name": "GK WhizWheel - Travel, Rentals & Coastal Experiences",
-        "alternateName": ["GK WhizWheels", "G.K. WhizWheel", "Whizwheels Honnavar"],
-        "sameAs": [siteSettings.google_maps_reviews_url || "https://share.google/GoM4iOgiuUIa7ZfwV"],
+        "name": `GK WhizWheel - ${activeBranchContact?.name || 'Travel, Rentals & Coastal Experiences'}`,
+        "alternateName": ["GK WhizWheels", "G.K. WhizWheel"],
+        ...(siteSettings.google_maps_reviews_url ? { "sameAs": [siteSettings.google_maps_reviews_url] } : {}),
         "description": "Travel and rental services across coastal Karnataka, including scooters, motorcycles, cabs, boating, scuba diving, homestays, local guides and tour packages.",
         "image": "https://whizwheels.in/images/logo.png",
-        "telephone": "+918660989586",
-        "email": dynamicPrimaryEmail,
+        ...(dynamicPrimaryPhone ? { "telephone": dynamicPrimaryPhone } : {}),
+        ...(dynamicPrimaryEmail ? { "email": dynamicPrimaryEmail } : {}),
         "url": "https://whizwheels.in/",
         "priceRange": "Contact for current rates",
         "address": {
             "@type": "PostalAddress",
-            "streetAddress": "Palya Main Rd, near Honnavar Railway Station",
-            "addressLocality": "Honnavar",
-            "addressRegion": "Karnataka",
-            "postalCode": "581334",
+            "streetAddress": activeBranchContact?.address_line || '',
+            "addressLocality": activeBranchContact?.city || '',
+            "addressRegion": activeBranchContact?.state || 'Karnataka',
+            "postalCode": activeBranchContact?.pincode || '',
             "addressCountry": "IN"
         },
-        "geo": {
-            "@type": "GeoCoordinates",
-            "latitude": 14.2802,
-            "longitude": 74.4437
-        },
+        ...(activeBranchContact?.latitude && activeBranchContact?.longitude ? {
+            "geo": {
+                "@type": "GeoCoordinates",
+                "latitude": Number(activeBranchContact.latitude),
+                "longitude": Number(activeBranchContact.longitude)
+            }
+        } : {}),
         "openingHoursSpecification": [
             {
                 "@type": "OpeningHoursSpecification",
@@ -751,7 +754,7 @@ export default function Welcome({
             ========================================================================== */}
             {(() => {
                 const activeBranchCity = (activeBranch?.city || activeBranch?.name || branchCitiesLabel || 'Coastal Karnataka').replace(/\s*Hub$/i, '');
-                const activeBranchSlug = activeBranch?.slug || branchList[0]?.slug || 'honnavar';
+                const activeBranchSlug = activeBranch?.slug || branchList[0]?.slug || '';
                 const enabledServiceNames = (activeBranch?.enabled_services || []).map((s) => s.label).slice(0, 4).join(', ');
                 const slideHref = activeSlide.href?.startsWith(`/${activeBranchSlug}/`)
                     ? activeSlide.href

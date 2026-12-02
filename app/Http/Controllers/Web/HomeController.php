@@ -133,8 +133,13 @@ class HomeController extends Controller
                 ->where('weekday_rate', '>', 0)
                 ->min('weekday_rate')
             : null;
-        if ($minBikeRate === null) {
-            $minBikeRate = BikeCategory::where('base_daily_rate', '>', 0)->min('base_daily_rate');
+        if ($minBikeRate === null && $activeStoreId) {
+            $minBikeRate = Bike::query()
+                ->join('bike_categories', 'bikes.category_id', '=', 'bike_categories.id')
+                ->where('bikes.current_store_id', $activeStoreId)
+                ->where('bikes.status', BikeStatus::AVAILABLE)
+                ->where('bike_categories.base_daily_rate', '>', 0)
+                ->min('bike_categories.base_daily_rate');
         }
 
         // Build branchServices strictly from activeBranch.enabled_services (overview cards only)

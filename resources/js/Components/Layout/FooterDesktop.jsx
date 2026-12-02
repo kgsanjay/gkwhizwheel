@@ -9,8 +9,8 @@ import VerifiedUserIcon from '@mui/icons-material/VerifiedUser';
 export default function FooterDesktop({
     activeBranch = null,
     branches = [],
-    primaryPhone = '+918660989586',
-    primaryWhatsappDigits = '918660989586',
+    primaryPhone = '',
+    primaryWhatsappDigits = '',
     siteSettings = {},
     compactMobileFooter = false,
     noFooterMargin = false,
@@ -19,7 +19,7 @@ export default function FooterDesktop({
     const currentBranch = activeBranch || branchList[0] || {};
     const branchLabel = currentBranch.city || currentBranch.name || 'Coastal Karnataka';
     const branchDisplayHub = `${(currentBranch.name || branchLabel).replace(/\s*Hub$/i, '')} Hub`;
-    const branchSlug = (currentBranch.slug || currentBranch.city || 'honnavar').toLowerCase();
+    const branchSlug = (currentBranch.slug || currentBranch.city || '').toLowerCase();
     const enabledServices = Array.isArray(currentBranch.enabled_services) && currentBranch.enabled_services.length > 0
         ? currentBranch.enabled_services
         : [
