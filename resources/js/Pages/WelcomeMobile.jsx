@@ -529,13 +529,13 @@ export default function WelcomeMobile({
                 {/* Active Hub Contact Card */}
                 <div className={`rounded-2xl border overflow-hidden ${surfaceBg}`}>
                     {hasMapTarget && (
-                        <div className="w-full h-36 bg-slate-100 border-b border-slate-200/60 dark:border-white/10">
+                        <div className="w-full aspect-square bg-slate-100 border-b border-slate-200/60 dark:border-white/10">
                             <iframe
                                 title={`${branchDisplayHub} Location Map`}
                                 src={mapEmbedUrl}
                                 loading="lazy"
                                 referrerPolicy="no-referrer-when-downgrade"
-                                className="w-full h-36 border-0"
+                                className="w-full h-full border-0"
                                 allowFullScreen
                             />
                         </div>
