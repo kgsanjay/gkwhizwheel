@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { Link, router, usePage } from '@inertiajs/react';
 import PhoneIcon from '@mui/icons-material/Phone';
 import WhatsAppIcon from '@mui/icons-material/WhatsApp';
@@ -39,11 +39,26 @@ export default function WelcomeMobile({
     ), [branchServices, activeBranch]);
 
     const [activeTab, setActiveTab] = useState(services[0]?.slug || 'bikes');
+    const [heroSlideIdx, setHeroSlideIdx] = useState(0);
+    const touchStartXRef = useRef(null);
+
     useEffect(() => {
         if (services.length > 0 && !services.some((s) => s.slug === activeTab)) {
             setActiveTab(services[0].slug);
         }
     }, [services, activeTab]);
+
+    useEffect(() => {
+        setHeroSlideIdx(0);
+    }, [branchSlug]);
+
+    useEffect(() => {
+        if (services.length <= 1) return undefined;
+        const timer = setInterval(() => {
+            setHeroSlideIdx((prev) => (prev + 1) % services.length);
+        }, 4500);
+        return () => clearInterval(timer);
+    }, [services.length]);
 
     const today = getIstDate(0);
     const tomorrow = getIstDate(1);
@@ -297,18 +312,122 @@ export default function WelcomeMobile({
                 description={`Book verified ${services.map((s) => s.label).join(', ')} in ${branchLabel} with instant QR pass.`}
             />
 
-            {/* COMPACT COASTAL HERO + SHARED UNIFIED SERVICE SEARCH */}
+            {/* COMPACT COASTAL HERO + SHOWCASE CARD + SHARED UNIFIED SERVICE SEARCH */}
             <section className={`px-3.5 pt-3.5 pb-4 border-b ${isDark ? 'bg-[#0B1120] border-white/10' : 'bg-gradient-to-b from-amber-50/60 via-white to-slate-50/40 border-slate-200'}`}>
                 <div>
-                    <p className={`m-0 text-[11px] font-bold uppercase tracking-wider ${isDark ? 'text-teal-400' : 'text-teal-700'}`}>
-                        {branchDisplayHub} · {activeBranch?.operating_hours_label || 'Open 24/7'}
-                    </p>
-                    <h1 className={`mt-1 mb-0 text-[21px] font-extrabold tracking-tight leading-snug ${isDark ? 'text-slate-50' : 'text-slate-900'}`}>
-                        Explore {branchLabel} on Your Terms
+                    {/* Top Pill Row */}
+                    <div className="flex items-center flex-wrap gap-1.5 mb-2">
+                        <span
+                            className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-extrabold border ${
+                                isDark
+                                    ? 'bg-teal-950/60 text-teal-300 border-teal-500/30'
+                                    : 'bg-teal-50 text-teal-800 border-teal-200/80'
+                            }`}
+                        >
+                            {activeBranch?.operating_hours_label || 'Open 24/7'} · {branchDisplayHub}
+                        </span>
+                        <span
+                            className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-extrabold border ${
+                                isDark
+                                    ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+                                    : 'bg-amber-50 text-amber-800 border-amber-200/80'
+                            }`}
+                        >
+                            {siteSettings.google_rating_label || '5.0 ★ Google Rated'}
+                        </span>
+                    </div>
+
+                    {/* Signature Two-Tone Headline */}
+                    <h1 className={`m-0 text-[24px] font-extrabold tracking-tight leading-[1.15] balance-text ${isDark ? 'text-slate-50' : 'text-slate-900'}`}>
+                        Explore Coastal Karnataka
+                        <span className={`block mt-0.5 ${isDark ? 'text-teal-400' : 'text-teal-700'}`}>
+                            Rides, Stays &amp; Experiences.
+                        </span>
                     </h1>
-                    <p className={`text-xs mt-1 mb-3 ${isDark ? 'text-slate-300' : 'text-slate-600'} font-medium`}>
-                        ✓ Instant QR Pass · ✓ Original DL at Hub · ✓ Incl. All Taxes
+
+                    {/* Dynamic DB Subtitle */}
+                    <p className={`m-0 mt-1.5 mb-3 text-xs leading-relaxed line-clamp-2 ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
+                        Book {services.map((s) => s.label).slice(0, 4).join(', ')} in {branchLabel} with instant QR pass.
                     </p>
+
+                    {/* Compact aspect-[16/9] Interactive Service Showcase Card */}
+                    {services.length > 0 && (() => {
+                        const safeIdx = heroSlideIdx % services.length;
+                        const slide = services[safeIdx] || services[0];
+                        const slideImage = slide.slug === 'scuba'
+                            ? (slide.image_url && !slide.image_url.includes('placeholder') ? slide.image_url : '/images/services/netrani_scuba_dive.webp')
+                            : (slide.image_url || slide.cover_image || getServicePlaceholder(slide.slug));
+                        const slideRate = slide.min_price
+                            ? `From ₹${Number(slide.min_price).toLocaleString('en-IN')} / ${String(slide.price_unit || 'booking').replace(/^per[_\s]+/i, '')}`
+                            : 'Instant Booking';
+
+                        return (
+                            <div
+                                className={`mb-3.5 aspect-[16/9] rounded-2xl overflow-hidden relative shadow-sm border ${
+                                    isDark ? 'border-white/10 bg-slate-900' : 'border-slate-200/80 bg-slate-900'
+                                }`}
+                                onTouchStart={(e) => {
+                                    touchStartXRef.current = e.touches?.[0]?.clientX ?? null;
+                                }}
+                                onTouchEnd={(e) => {
+                                    const startX = touchStartXRef.current;
+                                    const endX = e.changedTouches?.[0]?.clientX ?? null;
+                                    touchStartXRef.current = null;
+                                    if (startX === null || endX === null || services.length <= 1) return;
+                                    const delta = endX - startX;
+                                    if (delta < -40) {
+                                        setHeroSlideIdx((prev) => (prev + 1) % services.length);
+                                    } else if (delta > 40) {
+                                        setHeroSlideIdx((prev) => (prev - 1 + services.length) % services.length);
+                                    }
+                                }}
+                            >
+                                <img
+                                    src={slideImage}
+                                    alt={slide.label}
+                                    fetchPriority="high"
+                                    decoding="async"
+                                    className="w-full h-full object-cover"
+                                    onError={(e) => {
+                                        e.currentTarget.onerror = null;
+                                        e.currentTarget.src = getServicePlaceholder(slide.slug);
+                                    }}
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-900/30 to-transparent" />
+                                <div className="absolute inset-x-0 bottom-0 p-3.5 flex items-end justify-between gap-2">
+                                    <div className="min-w-0">
+                                        <p className="m-0 text-base font-extrabold text-white truncate leading-tight">
+                                            {slide.label}
+                                        </p>
+                                        <p className="m-0 mt-0.5 text-[11px] font-bold text-amber-300">
+                                            {slideRate}
+                                        </p>
+                                        {services.length > 1 && (
+                                            <div className="flex items-center gap-1.5 mt-2">
+                                                {services.map((s, idx) => (
+                                                    <button
+                                                        key={s.slug}
+                                                        type="button"
+                                                        aria-label={`Show ${s.label}`}
+                                                        onClick={() => setHeroSlideIdx(idx)}
+                                                        className={`h-1.5 rounded-full border-0 p-0 cursor-pointer transition-all ${
+                                                            idx === safeIdx ? 'w-4 bg-amber-400' : 'w-1.5 bg-white/45'
+                                                        }`}
+                                                    />
+                                                ))}
+                                            </div>
+                                        )}
+                                    </div>
+                                    <Link
+                                        href={`/${branchSlug}/services/${slide.slug}`}
+                                        className="shrink-0 px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold no-underline shadow-sm"
+                                    >
+                                        Book Now →
+                                    </Link>
+                                </div>
+                            </div>
+                        );
+                    })()}
 
                     <UnifiedServiceSearchMobile
                     activeBranch={activeBranch}
@@ -357,6 +476,15 @@ export default function WelcomeMobile({
                     setSearchQuery={setSearchQuery}
                     onSubmit={handleSearchSubmit}
                 />
+
+                    {/* Single-Row Horizontal Trust Strip */}
+                    <div className={`mt-3 flex items-center justify-center gap-2 text-[11px] font-bold whitespace-nowrap overflow-x-auto no-scrollbar ${isDark ? 'text-emerald-400' : 'text-emerald-700'}`}>
+                        <span>✓ ₹0 Security Deposit</span>
+                        <span className="opacity-40">·</span>
+                        <span>✓ Instant QR Pass</span>
+                        <span className="opacity-40">·</span>
+                        <span>✓ Original DL at Hub</span>
+                    </div>
                 </div>
             </section>
 
