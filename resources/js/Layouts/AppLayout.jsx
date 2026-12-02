@@ -2,6 +2,8 @@ import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { usePage, Link, router } from '@inertiajs/react';
 import FooterDesktop from '../Components/Layout/FooterDesktop';
 import FooterMobile from '../Components/Layout/FooterMobile';
+import { withViewTransition } from '../utils/viewTransition';
+import { getBranchCityName } from '../utils/branchAddress';
 import {
     AppBar,
     Toolbar,
@@ -234,8 +236,39 @@ export default function AppLayout({ children, fullWidth = false, noFooterMargin 
     };
 
     const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
-    const [mobileServicesOpen, setMobileServicesOpen] = useState(false);
+    const [mobileServicesOpen, setMobileServicesOpen] = useState(true);
+    const [mobileServicesSheetOpen, setMobileServicesSheetOpen] = useState(false);
+    const [menuBranchSlug, setMenuBranchSlug] = useState(() => activeBranchSlug || publicBranches[0]?.slug || '');
     const [isScrolled, setIsScrolled] = useState(false);
+
+    useEffect(() => {
+        if (activeBranchSlug) {
+            setMenuBranchSlug(activeBranchSlug);
+        }
+    }, [activeBranchSlug]);
+
+    const selectedMenuBranch = useMemo(
+        () => publicBranches.find((b) => b.slug === menuBranchSlug) || activeBranch || publicBranches[0] || null,
+        [publicBranches, menuBranchSlug, activeBranch]
+    );
+    const selectedMenuBranchCity = getBranchCityName(selectedMenuBranch, 'Our');
+    const selectedMenuBranchServices = Array.isArray(selectedMenuBranch?.enabled_services)
+        ? selectedMenuBranch.enabled_services
+        : visibleServicesList;
+    const selectedMenuPhone = selectedMenuBranch?.phone || primaryPhone || '';
+    const selectedMenuWhatsappDigits = (
+        selectedMenuBranch?.whatsapp_number
+        || selectedMenuBranch?.whatsapp
+        || selectedMenuPhone
+        || primaryWhatsappDigits
+        || ''
+    ).replace(/\D/g, '');
+
+    const handleSelectMenuBranch = (slug) => {
+        withViewTransition(() => {
+            setMenuBranchSlug(slug);
+        });
+    };
 
     useEffect(() => {
         const handleScroll = () => {
@@ -1668,7 +1701,7 @@ export default function AppLayout({ children, fullWidth = false, noFooterMargin 
                 onClose={handleCloseMobileDrawer}
                 PaperProps={{
                     sx: {
-                        width: { xs: '86vw', sm: 380 },
+                        width: { xs: '88vw', sm: 380 },
                         maxWidth: 400,
                         bgcolor: isDark ? '#0F172A' : '#FFFFFF',
                         color: isDark ? '#F8FAFC' : '#0F172A',
@@ -1679,6 +1712,7 @@ export default function AppLayout({ children, fullWidth = false, noFooterMargin 
                             : '-10px 0 30px rgba(15, 23, 42, 0.1)',
                         display: 'flex',
                         flexDirection: 'column',
+                        overscrollBehavior: 'contain',
                     },
                 }}
             >
@@ -2090,62 +2124,116 @@ export default function AppLayout({ children, fullWidth = false, noFooterMargin 
                             </ListItemButton>
                         </ListItem>
 
-                        {/* Collapsible Branch Services List */}
+                        {/* Collapsible Branch-Wise Services Switcher + 2-Col Tiles + Promo */}
                         <Collapse in={mobileServicesOpen} timeout="auto" unmountOnExit>
-                            <Box
-                                sx={{
-                                    pl: 2,
-                                    pr: 0.5,
-                                    py: 0.5,
-                                    mb: 1,
-                                    ml: 2,
-                                    borderLeft: isDark ? '2px solid rgba(245, 158, 11, 0.3)' : '2px solid rgba(217, 119, 6, 0.3)',
-                                }}
-                            >
-                                {visibleServicesList.map((svc, sIdx) => {
-                                    const active = isServiceLinkActive(svc);
-                                    return (
-                                        <ListItemButton
-                                            key={sIdx}
-                                            component={Link}
-                                            href={getServiceHref(svc)}
+                            <div className="mb-3 pt-1">
+                                {/* Segmented Branch Switcher */}
+                                {publicBranches.length > 0 && (
+                                    <div className={`flex items-center gap-1.5 overflow-x-auto no-scrollbar p-1 rounded-xl mb-2.5 ${isDark ? 'bg-slate-900 border border-white/10' : 'bg-slate-100 border border-slate-200/80'}`}>
+                                        {publicBranches.map((b) => {
+                                            const bCity = getBranchCityName(b);
+                                            const isSelected = b.slug === selectedMenuBranch?.slug;
+                                            return (
+                                                <button
+                                                    key={b.id || b.slug}
+                                                    type="button"
+                                                    onClick={() => handleSelectMenuBranch(b.slug)}
+                                                    className={`flex-1 shrink-0 px-2.5 py-1.5 rounded-lg text-xs font-extrabold border-0 cursor-pointer transition ${
+                                                        isSelected
+                                                            ? isDark
+                                                                ? 'bg-sky-400 text-slate-950 shadow-xs'
+                                                                : 'bg-white text-teal-800 shadow-xs'
+                                                            : isDark
+                                                                ? 'bg-transparent text-slate-300'
+                                                                : 'bg-transparent text-slate-600'
+                                                    }`}
+                                                >
+                                                    {bCity}
+                                                </button>
+                                            );
+                                        })}
+                                    </div>
+                                )}
+
+                                {/* 2-Column Thumb-Friendly Service Tiles */}
+                                <div className="grid grid-cols-2 gap-2.5">
+                                    {selectedMenuBranchServices.map((svc, sIdx) => (
+                                        <Link
+                                            key={`${selectedMenuBranch?.slug}-${svc.slug}-${sIdx}`}
+                                            href={`/${selectedMenuBranch?.slug || activeBranchSlug}/services/${svc.slug}`}
                                             onClick={handleCloseMobileDrawer}
-                                            sx={{
-                                                py: 0.8,
-                                                px: 1.2,
-                                                mb: 0.3,
-                                                borderRadius: 2,
-                                                bgcolor: active
-                                                    ? (isDark ? 'rgba(245, 158, 11, 0.12)' : 'rgba(245, 158, 11, 0.08)')
-                                                    : 'transparent',
-                                                '&:hover': {
-                                                    bgcolor: isDark ? 'rgba(255, 255, 255, 0.05)' : '#F1F5F9',
-                                                },
-                                            }}
+                                            className={`rounded-xl border p-3 flex items-center gap-2.5 no-underline active:scale-[0.98] transition ${
+                                                isDark
+                                                    ? 'border-white/10 bg-white/5 text-slate-100'
+                                                    : 'border-slate-200/90 bg-slate-50/70 text-slate-900'
+                                            }`}
                                         >
-                                            <ListItemIcon sx={{ minWidth: 32 }}>
+                                            <span
+                                                className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
+                                                    isDark ? 'bg-teal-500/20 text-teal-300' : 'bg-teal-50 text-teal-700'
+                                                }`}
+                                            >
                                                 {renderServiceIcon(svc)}
-                                            </ListItemIcon>
-                                            <ListItemText
-                                                primary={svc.label || svc.title}
-                                                secondary={svc.badge}
-                                                primaryTypographyProps={{
-                                                    fontWeight: active ? 800 : 600,
-                                                    fontSize: '0.84rem',
-                                                    color: active
-                                                        ? (isDark ? '#FBBF24' : '#B45309')
-                                                        : (isDark ? '#F1F5F9' : '#1E293B'),
+                                            </span>
+                                            <span className="text-xs font-bold line-clamp-1">
+                                                {svc.label || svc.title}
+                                            </span>
+                                        </Link>
+                                    ))}
+                                </div>
+
+                                {/* DB-Driven Offer / Promo Card */}
+                                <div className="mt-2.5 rounded-xl bg-gradient-to-r from-slate-900 via-teal-950 to-slate-900 text-white p-3.5 border border-white/10">
+                                    {activePromo ? (
+                                        <div className="flex items-center justify-between gap-2">
+                                            <div className="min-w-0">
+                                                <p className="m-0 text-[10px] font-extrabold uppercase tracking-wider text-amber-300">
+                                                    SPECIAL OFFER
+                                                </p>
+                                                <p className="m-0 text-sm font-black text-white truncate">
+                                                    {activePromo.discount_label}
+                                                </p>
+                                            </div>
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    if (typeof navigator !== 'undefined' && navigator.clipboard) {
+                                                        navigator.clipboard.writeText(activePromo.code);
+                                                        setPromoCopied(true);
+                                                        setTimeout(() => setPromoCopied(false), 1800);
+                                                    }
                                                 }}
-                                                secondaryTypographyProps={{
-                                                    fontSize: '0.7rem',
-                                                    color: isDark ? '#94A3B8' : '#64748B',
-                                                    fontWeight: 600,
-                                                }}
-                                            />
-                                        </ListItemButton>
-                                    );
-                                })}
-                            </Box>
+                                                className="shrink-0 px-3 py-1.5 rounded-lg bg-amber-400 text-slate-950 text-[11px] font-extrabold border-0 cursor-pointer"
+                                            >
+                                                {promoCopied ? 'Copied! ✓' : `Copy ${activePromo.code}`}
+                                            </button>
+                                        </div>
+                                    ) : (
+                                        <div className="flex items-center justify-between gap-2">
+                                            <div className="min-w-0">
+                                                <p className="m-0 text-[11px] font-extrabold text-amber-300">
+                                                    ₹0 Security Deposit · Instant QR Pass
+                                                </p>
+                                            </div>
+                                            <Link
+                                                href={`/${selectedMenuBranch?.slug || activeBranchSlug}/services/bikes`}
+                                                onClick={handleCloseMobileDrawer}
+                                                className="shrink-0 px-2.5 py-1.5 rounded-lg bg-amber-400 text-slate-950 text-[11px] font-extrabold no-underline"
+                                            >
+                                                Book in {selectedMenuBranchCity} →
+                                            </Link>
+                                        </div>
+                                    )}
+                                </div>
+
+                                <Link
+                                    href={`/services?branch=${encodeURIComponent(selectedMenuBranch?.slug || activeBranchSlug)}`}
+                                    onClick={handleCloseMobileDrawer}
+                                    className={`mt-2.5 inline-flex items-center text-xs font-extrabold no-underline ${isDark ? 'text-sky-400' : 'text-teal-700'}`}
+                                >
+                                    View All Services →
+                                </Link>
+                            </div>
                         </Collapse>
 
                         {/* Travel Guides Link */}
@@ -2217,8 +2305,9 @@ export default function AppLayout({ children, fullWidth = false, noFooterMargin 
                         </ListItem>
                     </List>
 
-                    {/* 24/7 Desk Hotline Box */}
+                    {/* Hub Quick-Contact Box (Bound to Selected Menu Branch) */}
                     <Box
+                        className="pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))]"
                         sx={{
                             p: 2,
                             borderRadius: 3,
@@ -2227,49 +2316,34 @@ export default function AppLayout({ children, fullWidth = false, noFooterMargin 
                         }}
                     >
                         <Typography variant="caption" sx={{ color: isDark ? '#34D399' : '#15803D', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.04em', display: 'block', mb: 0.5 }}>
-                            Our active service branches
+                            {selectedMenuBranchCity} Hub Desk
                         </Typography>
-                        <Typography variant="body2" sx={{ color: isDark ? '#E2E8F0' : '#1E293B', fontWeight: 700, mb: 1.5, fontSize: '0.84rem' }}>
-                            {locationLabel} · Contact us to arrange pickup and services.
+                        <Typography variant="body2" sx={{ color: isDark ? '#E2E8F0' : '#1E293B', fontWeight: 700, mb: 1.5, fontSize: '0.82rem' }}>
+                            {selectedMenuBranch?.address_line || `${selectedMenuBranchCity}, Coastal Karnataka`}
                         </Typography>
 
-                        <Stack spacing={1}>
-                            <Button
-                                component="a"
-                                href={`tel:${primaryPhone}`}
-                                variant="contained"
-                                color="warning"
-                                size="small"
-                                startIcon={<PhoneIcon />}
-                                fullWidth
-                                sx={{
-                                    fontWeight: 850,
-                                    bgcolor: '#F59E0B',
-                                    color: '#0F172A',
-                                    '&:hover': { bgcolor: '#D97706' },
-                                }}
-                            >
-                                Call {formatBranchPhone(primaryPhone)}
-                            </Button>
-                            <Button
-                                component="a"
-                                href={whatsappGeneralUrl}
-                                target="_blank"
-                                rel="noreferrer"
-                                variant="contained"
-                                color="success"
-                                size="small"
-                                startIcon={<WhatsAppIcon />}
-                                fullWidth
-                                sx={{
-                                    fontWeight: 850,
-                                    bgcolor: '#16A34A',
-                                    '&:hover': { bgcolor: '#15803D' },
-                                }}
-                            >
-                                WhatsApp Booking
-                            </Button>
-                        </Stack>
+                        <div className="grid grid-cols-2 gap-2">
+                            {selectedMenuPhone && (
+                                <a
+                                    href={`tel:${String(selectedMenuPhone).replace(/\s+/g, '')}`}
+                                    className="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-extrabold bg-amber-400 text-slate-950 no-underline"
+                                >
+                                    <PhoneIcon sx={{ fontSize: 15 }} />
+                                    <span>Call {selectedMenuBranchCity}</span>
+                                </a>
+                            )}
+                            {selectedMenuWhatsappDigits && (
+                                <a
+                                    href={`https://wa.me/${selectedMenuWhatsappDigits}`}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-extrabold bg-emerald-600 text-white no-underline"
+                                >
+                                    <WhatsAppIcon sx={{ fontSize: 15 }} />
+                                    <span>WhatsApp</span>
+                                </a>
+                            )}
+                        </div>
                     </Box>
                 </Box>
 
@@ -2459,20 +2533,23 @@ export default function AppLayout({ children, fullWidth = false, noFooterMargin 
                     )}
                 </Box>
 
-                {/* Tab 3: All Services */}
+                {/* Tab 3: Branch Services Bottom Sheet */}
                 <Box
-                    component={Link}
-                    href="/services"
+                    component="button"
+                    type="button"
+                    onClick={() => setMobileServicesSheetOpen(true)}
                     sx={{
                         display: 'flex',
                         flexDirection: 'column',
                         alignItems: 'center',
                         justifyContent: 'center',
-                        textDecoration: 'none',
+                        bgcolor: 'transparent',
+                        border: 0,
+                        cursor: 'pointer',
                         py: 0.4,
                         px: 0.25,
                         position: 'relative',
-                        color: isServicesActive ? '#F59E0B' : (isDark ? '#94A3B8' : '#64748B'),
+                        color: (isServicesActive || mobileServicesSheetOpen) ? '#F59E0B' : (isDark ? '#94A3B8' : '#64748B'),
                         transition: 'all 0.15s ease',
                         '&:active': { transform: 'scale(0.92)' },
                     }}
@@ -2586,6 +2663,172 @@ export default function AppLayout({ children, fullWidth = false, noFooterMargin 
                     </Typography>
                 </Box>
             </Box>
+
+            {/* Mobile Branch Services Bottom Sheet (Opened by Bottom Nav Services Tab) */}
+            <Drawer
+                anchor="bottom"
+                open={mobileServicesSheetOpen}
+                onClose={() => setMobileServicesSheetOpen(false)}
+                PaperProps={{
+                    sx: {
+                        borderTopLeftRadius: 20,
+                        borderTopRightRadius: 20,
+                        maxHeight: '85vh',
+                        bgcolor: isDark ? '#0F172A' : '#FFFFFF',
+                        color: isDark ? '#F8FAFC' : '#0F172A',
+                        backgroundImage: 'none',
+                        overscrollBehavior: 'contain',
+                    },
+                }}
+            >
+                <div className="px-4 pt-3 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] overflow-y-auto">
+                    <div className="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-700 mx-auto mb-3" />
+                    <div className="flex items-center justify-between gap-2 mb-3">
+                        <div>
+                            <p className="m-0 text-sm font-black">Services by Branch</p>
+                            <p className={`m-0 text-[11px] ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                                Select a coastal hub to view live services
+                            </p>
+                        </div>
+                        <button
+                            type="button"
+                            onClick={() => setMobileServicesSheetOpen(false)}
+                            aria-label="Close services sheet"
+                            className={`p-1.5 rounded-full border-0 cursor-pointer ${isDark ? 'bg-white/10 text-slate-200' : 'bg-slate-100 text-slate-700'}`}
+                        >
+                            <CloseIcon sx={{ fontSize: 18 }} />
+                        </button>
+                    </div>
+
+                    {publicBranches.length > 0 && (
+                        <div className={`flex items-center gap-1.5 overflow-x-auto no-scrollbar p-1 rounded-xl mb-3 ${isDark ? 'bg-slate-900 border border-white/10' : 'bg-slate-100 border border-slate-200/80'}`}>
+                            {publicBranches.map((b) => {
+                                const bCity = getBranchCityName(b);
+                                const isSelected = b.slug === selectedMenuBranch?.slug;
+                                return (
+                                    <button
+                                        key={`sheet-${b.id || b.slug}`}
+                                        type="button"
+                                        onClick={() => handleSelectMenuBranch(b.slug)}
+                                        className={`flex-1 shrink-0 px-3 py-1.5 rounded-lg text-xs font-extrabold border-0 cursor-pointer transition ${
+                                            isSelected
+                                                ? isDark
+                                                    ? 'bg-sky-400 text-slate-950 shadow-xs'
+                                                    : 'bg-white text-teal-800 shadow-xs'
+                                                : isDark
+                                                    ? 'bg-transparent text-slate-300'
+                                                    : 'bg-transparent text-slate-600'
+                                        }`}
+                                    >
+                                        {bCity}
+                                    </button>
+                                );
+                            })}
+                        </div>
+                    )}
+
+                    <div className="grid grid-cols-2 gap-2.5">
+                        {selectedMenuBranchServices.map((svc, sIdx) => (
+                            <Link
+                                key={`sheet-${selectedMenuBranch?.slug}-${svc.slug}-${sIdx}`}
+                                href={`/${selectedMenuBranch?.slug || activeBranchSlug}/services/${svc.slug}`}
+                                onClick={() => setMobileServicesSheetOpen(false)}
+                                className={`rounded-xl border p-3 flex items-center gap-2.5 no-underline active:scale-[0.98] transition ${
+                                    isDark
+                                        ? 'border-white/10 bg-white/5 text-slate-100'
+                                        : 'border-slate-200/90 bg-slate-50/70 text-slate-900'
+                                }`}
+                            >
+                                <span
+                                    className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
+                                        isDark ? 'bg-teal-500/20 text-teal-300' : 'bg-teal-50 text-teal-700'
+                                    }`}
+                                >
+                                    {renderServiceIcon(svc)}
+                                </span>
+                                <span className="text-xs font-bold line-clamp-1">
+                                    {svc.label || svc.title}
+                                </span>
+                            </Link>
+                        ))}
+                    </div>
+
+                    <div className="mt-3 rounded-xl bg-gradient-to-r from-slate-900 via-teal-950 to-slate-900 text-white p-3.5 border border-white/10">
+                        {activePromo ? (
+                            <div className="flex items-center justify-between gap-2">
+                                <div className="min-w-0">
+                                    <p className="m-0 text-[10px] font-extrabold uppercase tracking-wider text-amber-300">
+                                        SPECIAL OFFER
+                                    </p>
+                                    <p className="m-0 text-sm font-black text-white truncate">
+                                        {activePromo.discount_label}
+                                    </p>
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        if (typeof navigator !== 'undefined' && navigator.clipboard) {
+                                            navigator.clipboard.writeText(activePromo.code);
+                                            setPromoCopied(true);
+                                            setTimeout(() => setPromoCopied(false), 1800);
+                                        }
+                                    }}
+                                    className="shrink-0 px-3 py-1.5 rounded-lg bg-amber-400 text-slate-950 text-[11px] font-extrabold border-0 cursor-pointer"
+                                >
+                                    {promoCopied ? 'Copied! ✓' : `Copy ${activePromo.code}`}
+                                </button>
+                            </div>
+                        ) : (
+                            <div className="flex items-center justify-between gap-2">
+                                <p className="m-0 text-[11px] font-extrabold text-amber-300">
+                                    ₹0 Security Deposit · Instant QR Pass
+                                </p>
+                                <Link
+                                    href={`/${selectedMenuBranch?.slug || activeBranchSlug}/services/bikes`}
+                                    onClick={() => setMobileServicesSheetOpen(false)}
+                                    className="shrink-0 px-2.5 py-1.5 rounded-lg bg-amber-400 text-slate-950 text-[11px] font-extrabold no-underline"
+                                >
+                                    Book in {selectedMenuBranchCity} →
+                                </Link>
+                            </div>
+                        )}
+                    </div>
+
+                    <div className="mt-3 flex items-center justify-between gap-2">
+                        <Link
+                            href={`/services?branch=${encodeURIComponent(selectedMenuBranch?.slug || activeBranchSlug)}`}
+                            onClick={() => setMobileServicesSheetOpen(false)}
+                            className={`text-xs font-extrabold no-underline ${isDark ? 'text-sky-400' : 'text-teal-700'}`}
+                        >
+                            View All Services →
+                        </Link>
+                        <div className="flex items-center gap-2">
+                            {selectedMenuPhone && (
+                                <a
+                                    href={`tel:${String(selectedMenuPhone).replace(/\s+/g, '')}`}
+                                    className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold border no-underline ${
+                                        isDark ? 'border-white/15 text-slate-200' : 'border-slate-300 text-slate-800'
+                                    }`}
+                                >
+                                    <PhoneIcon sx={{ fontSize: 14 }} />
+                                    <span>Call {selectedMenuBranchCity}</span>
+                                </a>
+                            )}
+                            {selectedMenuWhatsappDigits && (
+                                <a
+                                    href={`https://wa.me/${selectedMenuWhatsappDigits}`}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white no-underline"
+                                >
+                                    <WhatsAppIcon sx={{ fontSize: 14 }} />
+                                    <span>WhatsApp</span>
+                                </a>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            </Drawer>
         </Box>
     );
 }
