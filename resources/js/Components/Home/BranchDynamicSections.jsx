@@ -290,24 +290,74 @@ export default function BranchDynamicSections({
                 <div className="max-w-[1440px] mx-auto space-y-14">
                     {/* Explore Around Active Branch (aspect-[4/3] Destination Cards) */}
                     <div>
-                        <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
+                        <div className="flex flex-wrap items-end justify-between gap-4 mb-4 md:mb-6">
                             <div>
                                 <p className={`m-0 text-xs font-extrabold uppercase tracking-wider ${isDark ? 'text-sky-400' : 'text-teal-700'}`}>
                                     Coastal Highlights
                                 </p>
-                                <h2 className={`m-0 mt-1 text-2xl md:text-3xl font-black tracking-tight ${isDark ? 'text-slate-50' : 'text-slate-900'}`}>
-                                    Explore Around {branchDisplayHub}
+                                <h2 className={`m-0 mt-1 text-xl md:text-3xl font-black tracking-tight ${isDark ? 'text-slate-50' : 'text-slate-900'}`}>
+                                    Explore Around {branchLabel}
                                 </h2>
                             </div>
                             <Link
                                 href={`/${branchSlug}/services/bikes`}
-                                className={`text-sm font-bold no-underline ${isDark ? 'text-sky-400 hover:text-sky-300' : 'text-teal-700 hover:text-teal-800'}`}
+                                className={`md:hidden text-xs font-bold no-underline ${isDark ? 'text-sky-400' : 'text-teal-700'}`}
+                            >
+                                View All →
+                            </Link>
+                            <Link
+                                href={`/${branchSlug}/services/bikes`}
+                                className={`hidden md:inline-block text-sm font-bold no-underline ${isDark ? 'text-sky-400 hover:text-sky-300' : 'text-teal-700 hover:text-teal-800'}`}
                             >
                                 Rent a Bike to Visit →
                             </Link>
                         </div>
 
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        {/* Mobile (< 768px): Edge-to-edge Horizontal Snap Carousel */}
+                        <div className="md:hidden -mx-4 px-4 flex gap-3.5 overflow-x-auto snap-x snap-mandatory no-scrollbar scroll-pl-4">
+                            {destinations.map((dest) => (
+                                <Link
+                                    key={dest.name}
+                                    href={`/${branchSlug}/services/bikes`}
+                                    className={`w-[72vw] max-w-[272px] shrink-0 snap-start rounded-2xl border shadow-xs overflow-hidden flex flex-col no-underline ${
+                                        isDark ? 'bg-[#131D2F] border-white/10' : 'bg-white border-slate-200/90'
+                                    }`}
+                                >
+                                    <div className={`aspect-[4/3] w-full overflow-hidden relative ${isDark ? 'bg-slate-800' : 'bg-slate-100'}`}>
+                                        <img
+                                            src={dest.image}
+                                            alt={dest.name}
+                                            loading="lazy"
+                                            className="object-cover w-full h-full"
+                                            onError={(e) => {
+                                                e.currentTarget.onerror = null;
+                                                e.currentTarget.src = '/images/explore/honnavar/eco-beach.webp';
+                                            }}
+                                        />
+                                        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/55 via-transparent to-transparent" />
+                                        <span className="absolute top-2.5 left-2.5 inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold text-white bg-slate-950/65 backdrop-blur-md border border-white/15">
+                                            {dest.distance} away
+                                        </span>
+                                    </div>
+                                    <div className="p-3.5 flex-1 flex flex-col justify-between">
+                                        <div>
+                                            <h3 className={`m-0 text-sm font-extrabold line-clamp-1 ${isDark ? 'text-slate-50' : 'text-slate-900'}`}>
+                                                {dest.name}
+                                            </h3>
+                                            <p className={`m-0 mt-1 text-xs line-clamp-2 ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
+                                                {dest.desc}
+                                            </p>
+                                        </div>
+                                        <span className={`inline-block mt-2.5 text-xs font-bold ${isDark ? 'text-sky-400' : 'text-teal-700'}`}>
+                                            Plan Ride Here →
+                                        </span>
+                                    </div>
+                                </Link>
+                            ))}
+                        </div>
+
+                        {/* Desktop (>= 768px): 3-Column Grid (Untouched) */}
+                        <div className="hidden md:grid md:grid-cols-3 gap-6">
                             {destinations.map((dest) => (
                                 <Link
                                     key={dest.name}
@@ -324,7 +374,7 @@ export default function BranchDynamicSections({
                                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                                             onError={(e) => {
                                                 e.currentTarget.onerror = null;
-                                                e.currentTarget.src = '/images/placeholders/placeholder-tours.svg';
+                                                e.currentTarget.src = '/images/explore/honnavar/eco-beach.webp';
                                             }}
                                         />
                                         <div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-transparent" />

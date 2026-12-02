@@ -433,44 +433,48 @@ export default function WelcomeMobile({
                 <div className="mb-5">
                     <div className="flex items-center justify-between mb-2.5">
                         <h2 className={`m-0 text-base font-extrabold ${isDark ? 'text-slate-50' : 'text-slate-900'}`}>
-                            Explore Around {branchDisplayHub}
+                            Explore Around {branchLabel}
                         </h2>
                         <Link href={`/${branchSlug}/services/bikes`} className={`text-xs font-bold no-underline ${isDark ? 'text-sky-400' : 'text-teal-700'}`}>
-                            Rent a Bike →
+                            View All →
                         </Link>
                     </div>
-                    <div className="flex gap-3.5 overflow-x-auto snap-x snap-mandatory no-scrollbar -mx-3.5 px-3.5">
+                    <div className="-mx-3.5 px-3.5 flex gap-3.5 overflow-x-auto snap-x snap-mandatory no-scrollbar scroll-pl-3.5">
                         {destinations.map((dest) => (
                             <Link
                                 key={dest.name}
                                 href={`/${branchSlug}/services/bikes`}
-                                className={`w-[80vw] max-w-[310px] shrink-0 snap-start rounded-2xl border overflow-hidden no-underline flex flex-col justify-between ${surfaceBg}`}
+                                className={`w-[72vw] max-w-[272px] shrink-0 snap-start rounded-2xl border shadow-xs overflow-hidden flex flex-col no-underline ${
+                                    isDark ? 'bg-[#131D2F] border-white/10 text-slate-100' : 'bg-white border-slate-200/90 text-slate-900'
+                                }`}
                             >
-                                <div className="w-full aspect-[4/3] overflow-hidden relative bg-slate-900">
+                                <div className={`aspect-[4/3] w-full overflow-hidden relative ${isDark ? 'bg-slate-800' : 'bg-slate-100'}`}>
                                     <img
                                         src={dest.image}
                                         alt={dest.name}
                                         loading="lazy"
-                                        className="w-full h-full object-cover"
+                                        className="object-cover w-full h-full"
                                         onError={(e) => {
                                             e.currentTarget.onerror = null;
-                                            e.currentTarget.src = '/images/placeholders/placeholder-tours.svg';
+                                            e.currentTarget.src = '/images/explore/honnavar/eco-beach.webp';
                                         }}
                                     />
-                                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950/65 via-transparent to-transparent" />
+                                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950/55 via-transparent to-transparent" />
                                     <span className="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full text-[10px] font-bold text-white bg-slate-950/65 backdrop-blur-md border border-white/15">
                                         {dest.distance} away
                                     </span>
                                 </div>
-                                <div className="p-3.5">
-                                    <p className={`m-0 text-sm font-extrabold line-clamp-1 ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>
-                                        {dest.name}
-                                    </p>
-                                    <p className={`m-0 mt-1 text-xs line-clamp-2 ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
-                                        {dest.desc}
-                                    </p>
-                                    <span className={`inline-block mt-2 text-xs font-extrabold ${isDark ? 'text-sky-400' : 'text-teal-700'}`}>
-                                        Rent a Bike to Visit →
+                                <div className="p-3.5 flex-1 flex flex-col justify-between">
+                                    <div>
+                                        <p className={`m-0 text-sm font-extrabold line-clamp-1 ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>
+                                            {dest.name}
+                                        </p>
+                                        <p className={`m-0 mt-1 text-xs line-clamp-2 ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
+                                            {dest.desc}
+                                        </p>
+                                    </div>
+                                    <span className={`inline-block mt-2.5 text-xs font-bold ${isDark ? 'text-sky-400' : 'text-teal-700'}`}>
+                                        Plan Ride Here →
                                     </span>
                                 </div>
                             </Link>
