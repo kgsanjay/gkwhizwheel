@@ -12,11 +12,13 @@ use App\Models\Bike;
 use App\Models\BikeModel;
 use App\Models\Booking;
 use App\Models\BookingItem;
+use App\Models\BranchBikeModelPrice;
 use App\Models\CabFareRule;
 use App\Models\CabVehicle;
 use App\Models\PickupPoint;
 use App\Models\ServiceItem;
 use App\Models\Store;
+use App\Http\Middleware\HandleInertiaRequests;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -513,6 +515,127 @@ class BranchServiceLandingWebController extends Controller
                 'title' => $seoTitle,
                 'description' => $seoDescription,
             ],
+        ]);
+    }
+
+    /**
+     * Render the global /services directory page scoped by DB branches & live inventory rates.
+     */
+    public function index(Request $request): Response
+    {
+        $stores = Store::where('status', StoreStatus::ACTIVE)
+            ->orderBy('id')
+            ->get();
+
+        $branches = $stores
+            ->map(fn (Store $s): array => HandleInertiaRequests::formatBranch($s))
+            ->values()
+            ->all();
+
+        $allServiceItems = ServiceItem::whereIn('status', ['available', 'active'])
+            ->with(['images' => fn ($q) => $q->orderBy('sort_order')])
+            ->orderBy('sort_order')
+            ->get();
+
+        $branchBikeMinRates = BranchBikeModelPrice::query()
+            ->where('weekday_rate', '>', 0)
+            ->selectRaw('store_id, MIN(weekday_rate) as min_rate')
+            ->groupBy('store_id')
+            ->pluck('min_rate', 'store_id');
+
+        $fallbackBikeMinRates = Bike::query()
+            ->join('bike_categories', 'bikes.category_id', '=', 'bike_categories.id')
+            ->where('bikes.status', BikeStatus::AVAILABLE)
+            ->where('bike_categories.base_daily_rate', '>', 0)
+            ->selectRaw('bikes.current_store_id as store_id, MIN(bike_categories.base_daily_rate) as min_rate')
+            ->groupBy('bikes.current_store_id')
+            ->pluck('min_rate', 'store_id');
+
+        $serviceDefaults = [
+            'bikes' => ['service_type' => 'two_wheelers', 'image' => '/images/services/two_wheelers.webp', 'unit' => 'per day', 'desc' => 'Self-drive scooters & motorcycles with 2 free ISI helmets and ₹0 deposit.'],
+            'cabs' => ['service_type' => 'taxi', 'image' => '/images/services/taxi.webp', 'unit' => 'per km', 'desc' => 'Clean AC sedans, SUVs & Tempo Travellers with verified local chauffeurs.'],
+            'homestays' => ['service_type' => 'homestay', 'image' => '/images/services/homestay.webp', 'unit' => 'per night', 'desc' => 'Verified coastal cottages, riverfront rooms & heritage villas.'],
+            'rooms' => ['service_type' => 'homestay', 'image' => '/images/services/homestay.webp', 'unit' => 'per night', 'desc' => 'Clean AC temple-view rooms and beachfront coastal stays.'],
+            'boating' => ['service_type' => 'boating', 'image' => '/images/services/boating.webp', 'unit' => 'per trip', 'desc' => 'Sharavathi mangrove cruises, island rides & golden-hour estuary safaris.'],
+            'scuba' => ['service_type' => 'scuba', 'image' => '/images/services/scuba.webp', 'unit' => 'per person', 'desc' => 'PADI & SSI certified Netrani Island coral reef diving with 4K GoPro footage.'],
+            'guide' => ['service_type' => 'guide', 'image' => '/images/services/guide.webp', 'unit' => 'per trip', 'desc' => 'Native coastal storytellers for Mirjan Fort, Yana Caves & waterfall trails.'],
+            'tours' => ['service_type' => 'tours', 'image' => '/images/services/tour.webp', 'unit' => 'per booking', 'desc' => 'All-inclusive coastal Karnataka itineraries with stays, rides & activities.'],
+        ];
+
+        $catalogBySlug = [];
+        foreach ($branches as $branch) {
+            $storeId = (int) $branch['id'];
+            $branchCity = trim((string) preg_replace('/\s+Hub$/i', '', (string) ($branch['city'] ?: $branch['name'])));
+
+            foreach ($branch['enabled_services'] ?? [] as $svc) {
+                $slug = (string) ($svc['slug'] ?? '');
+                if ($slug === '') {
+                    continue;
+                }
+                $meta = $serviceDefaults[$slug] ?? [
+                    'service_type' => $slug,
+                    'image' => '/images/services/two_wheelers.webp',
+                    'unit' => 'per booking',
+                    'desc' => '',
+                ];
+                $serviceType = $meta['service_type'];
+
+                if ($slug === 'bikes') {
+                    $rawRate = $branchBikeMinRates[$storeId] ?? $fallbackBikeMinRates[$storeId] ?? null;
+                    $branchMinPrice = $rawRate !== null ? round((float) $rawRate) : null;
+                    $rateUnit = 'per day';
+                    $coverImage = $meta['image'];
+                    $desc = $meta['desc'];
+                } else {
+                    $matching = $allServiceItems->filter(
+                        fn (ServiceItem $item): bool => (int) $item->store_id === $storeId && $item->service_type === $serviceType
+                    );
+                    $firstItem = $matching->first();
+                    $rawRate = $matching->where('price_base', '>', 0)->min('price_base');
+                    $branchMinPrice = $rawRate !== null ? round((float) $rawRate) : null;
+                    $rateUnit = $firstItem?->price_unit ?: $meta['unit'];
+                    $coverImage = $firstItem?->primary_image_url ?: $meta['image'];
+                    $desc = $meta['desc'] ?: ($firstItem?->description ?? '');
+                }
+
+                if (! isset($catalogBySlug[$slug])) {
+                    $catalogBySlug[$slug] = [
+                        'id' => $slug,
+                        'slug' => $slug,
+                        'name' => $svc['label'] ?? Str::title($slug),
+                        'description' => $desc,
+                        'cover_image' => $coverImage,
+                        'min_price' => $branchMinPrice,
+                        'rate_unit' => $rateUnit,
+                        'enabled_branches' => [],
+                    ];
+                } elseif ($branchMinPrice !== null && ($catalogBySlug[$slug]['min_price'] === null || $branchMinPrice < $catalogBySlug[$slug]['min_price'])) {
+                    $catalogBySlug[$slug]['min_price'] = $branchMinPrice;
+                }
+
+                $catalogBySlug[$slug]['enabled_branches'][] = [
+                    'id' => $storeId,
+                    'slug' => $branch['slug'],
+                    'name' => $branch['name'],
+                    'city' => $branchCity,
+                    'min_price' => $branchMinPrice,
+                    'rate_unit' => $rateUnit,
+                    'url' => "/{$branch['slug']}/services/{$slug}",
+                ];
+            }
+        }
+
+        $requestedBranch = strtolower(trim((string) $request->query('branch', 'all')));
+        $matchedBranch = collect($branches)->first(
+            fn (array $b): bool => strtolower((string) $b['slug']) === $requestedBranch
+                || strtolower((string) ($b['city'] ?? '')) === $requestedBranch
+        );
+        $initialBranchSlug = $matchedBranch ? $matchedBranch['slug'] : 'all';
+
+        return Inertia::render('Services', [
+            'branches' => $branches,
+            'services' => array_values($catalogBySlug),
+            'initialBranchSlug' => $initialBranchSlug,
         ]);
     }
 }

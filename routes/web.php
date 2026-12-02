@@ -28,16 +28,7 @@ Route::redirect('/bikes', '/services/bikes', 301);
 Route::redirect('/services/two-wheelers', '/services/bikes', 301);
 Route::get('/bikes/{id}', [\App\Http\Controllers\Web\BikeWebController::class, 'show'])->name('bikes.show');
 
-Route::get('/services', function () {
-    $availableItems = \App\Models\ServiceItem::whereIn('status', ['available', 'active'])
-        ->with(['images' => fn ($q) => $q->orderBy('sort_order')])
-        ->orderBy('sort_order')
-        ->get();
-
-    return Inertia::render('Services', [
-        'availableItems' => $availableItems,
-    ]);
-})->name('services');
+Route::get('/services', [\App\Http\Controllers\Web\BranchServiceLandingWebController::class, 'index'])->name('services');
 Route::get('/services/{slug}', function (string $slug) {
     $serviceTypeMap = [
         'two-wheelers' => 'two_wheelers',

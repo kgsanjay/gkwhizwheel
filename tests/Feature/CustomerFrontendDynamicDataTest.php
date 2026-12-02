@@ -342,4 +342,29 @@ class CustomerFrontendDynamicDataTest extends TestCase
                 ->has('featuredOtherServices', 0)
             );
     }
+
+    public function test_services_directory_returns_live_db_branches_and_branch_scoped_services(): void
+    {
+        $this->get('/services')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Services')
+                ->where('initialBranchSlug', 'all')
+                ->has('branches', 2)
+                ->where('branches.0.slug', 'honnavar')
+                ->where('branches.1.slug', 'murudeshwar')
+                ->has('services', 4)
+                ->where('services.0.slug', 'bikes')
+                ->where('services.0.min_price', 500)
+                ->has('services.0.enabled_branches', 2)
+            );
+
+        $this->get('/services?branch=murudeshwar')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Services')
+                ->where('initialBranchSlug', 'murudeshwar')
+                ->has('branches', 2)
+            );
+    }
 }
