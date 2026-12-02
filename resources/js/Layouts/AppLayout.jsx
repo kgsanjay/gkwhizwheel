@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { usePage, Link, router } from '@inertiajs/react';
 import FooterDesktop from '../Components/Layout/FooterDesktop';
 import FooterMobile from '../Components/Layout/FooterMobile';
@@ -91,7 +91,7 @@ const renderServiceIcon = (svc) => {
 };
 
 export default function AppLayout({ children, fullWidth = false, noFooterMargin = false, compactMobileFooter = false }) {
-    const { auth, flash, public_branches: publicBranches = [], activeBranch: sharedActiveBranch = null, site_settings: siteSettings = {} } = usePage().props;
+    const { auth, flash, public_branches: publicBranches = [], activeBranch: sharedActiveBranch = null, active_promo: activePromo = null, site_settings: siteSettings = {} } = usePage().props;
     const { url = '/' } = usePage();
     const { mode, toggleColorMode } = useColorMode();
     const isDark = mode === 'dark';
@@ -143,6 +143,8 @@ export default function AppLayout({ children, fullWidth = false, noFooterMargin 
 
     const [servicesAnchorEl, setServicesAnchorEl] = useState(null);
     const isServicesOpen = Boolean(servicesAnchorEl);
+    const servicesCloseTimerRef = useRef(null);
+    const [promoCopied, setPromoCopied] = useState(false);
 
     const [branchMenuAnchor, setBranchMenuAnchor] = useState(null);
     const isBranchMenuOpen = Boolean(branchMenuAnchor);
@@ -249,13 +251,36 @@ export default function AppLayout({ children, fullWidth = false, noFooterMargin 
         return () => window.removeEventListener('scroll', handleScroll);
     }, []);
 
-    const handleOpenServicesMenu = (event) => {
+    const clearServicesCloseTimer = () => {
+        if (servicesCloseTimerRef.current) {
+            clearTimeout(servicesCloseTimerRef.current);
+            servicesCloseTimerRef.current = null;
+        }
+    };
+
+    const handleHoverServicesOpen = (event) => {
+        clearServicesCloseTimer();
         setServicesAnchorEl(event.currentTarget);
     };
 
+    const handleHoverServicesClose = () => {
+        clearServicesCloseTimer();
+        servicesCloseTimerRef.current = setTimeout(() => {
+            setServicesAnchorEl(null);
+        }, 120);
+    };
+
+    const handleOpenServicesMenu = (event) => {
+        clearServicesCloseTimer();
+        setServicesAnchorEl((prev) => (prev ? null : event.currentTarget));
+    };
+
     const handleCloseServicesMenu = () => {
+        clearServicesCloseTimer();
         setServicesAnchorEl(null);
     };
+
+    useEffect(() => () => clearServicesCloseTimer(), []);
 
     const handleOpenUserMenu = (event) => {
         setUserMenuAnchor(event.currentTarget);
@@ -652,12 +677,14 @@ export default function AppLayout({ children, fullWidth = false, noFooterMargin 
                                 About
                             </Button>
 
-                            {/* Desktop 2-Column Services Mega Menu Dropdown */}
+                            {/* Desktop 3-Column Branch-Wise Services Mega Menu Dropdown */}
                             <Button
                                 id="desktop-services-mega-menu-btn"
                                 aria-controls={isServicesOpen ? 'desktop-services-popover' : undefined}
                                 aria-haspopup="true"
-                                aria-expanded={isServicesOpen ? 'true' : undefined}
+                                aria-expanded={isServicesOpen ? 'true' : 'false'}
+                                onMouseEnter={handleHoverServicesOpen}
+                                onMouseLeave={handleHoverServicesClose}
                                 onClick={handleOpenServicesMenu}
                                 endIcon={
                                     <KeyboardArrowDownIcon
@@ -1394,12 +1421,14 @@ export default function AppLayout({ children, fullWidth = false, noFooterMargin 
                 </Collapse>
             </AppBar>
 
-            {/* Desktop 2-Column Services Mega Menu Popover */}
+            {/* Desktop 3-Column Branch-Wise Services Mega Menu Popover */}
             <Popover
                 id="desktop-services-popover"
                 open={isServicesOpen}
                 anchorEl={servicesAnchorEl}
                 onClose={handleCloseServicesMenu}
+                disableRestoreFocus
+                sx={{ pointerEvents: 'none' }}
                 anchorOrigin={{
                     vertical: 'bottom',
                     horizontal: 'left',
@@ -1410,166 +1439,226 @@ export default function AppLayout({ children, fullWidth = false, noFooterMargin 
                 }}
                 slotProps={{
                     paper: {
+                        onMouseEnter: clearServicesCloseTimer,
+                        onMouseLeave: handleHoverServicesClose,
                         sx: {
+                            pointerEvents: 'auto',
                             mt: 1.5,
-                            width: 720,
+                            width: 820,
                             maxWidth: '92vw',
                             p: 2.5,
-                            borderRadius: 3.5,
+                            borderRadius: 4,
                             bgcolor: isDark ? '#0F172A' : '#FFFFFF',
                             color: isDark ? '#F8FAFC' : '#0F172A',
-                            border: isDark ? '1px solid rgba(255, 255, 255, 0.12)' : '1px solid #E2E8F0',
+                            border: isDark ? '1px solid rgba(255, 255, 255, 0.12)' : '1px solid rgba(226, 232, 240, 0.9)',
                             boxShadow: isDark
-                                ? '0 25px 50px -12px rgba(0,0,0,0.8), 0 0 0 1px rgba(255,255,255,0.08)'
+                                ? '0 25px 50px -12px rgba(0,0,0,0.85), 0 0 0 1px rgba(255,255,255,0.08)'
                                 : '0 25px 50px -12px rgba(15, 23, 42, 0.18), 0 1px 3px rgba(0,0,0,0.05)',
                             backgroundImage: 'none',
                         },
                     },
                 }}
             >
-                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', pb: 1.5, mb: 2, borderBottom: isDark ? '1px solid rgba(255, 255, 255, 0.08)' : '1px solid #E2E8F0' }}>
-                    <Box>
-                        <Typography variant="subtitle2" sx={{ fontWeight: 850, color: isDark ? '#FBBF24' : '#B45309', letterSpacing: '0.04em', textTransform: 'uppercase', fontSize: '0.76rem' }}>
-                            Coastal Karnataka Travel & Rental Services
-                        </Typography>
-                        <Typography variant="body2" sx={{ color: isDark ? '#CBD5E1' : '#475569', fontSize: '0.82rem', mt: 0.2 }}>
-                            Verified local fleet, stay accommodations & water adventure packages
-                        </Typography>
-                    </Box>
-                    <Chip
-                        label={activeBranch ? `${activeBranch.city || activeBranch.name} Hub · ${visibleServicesList.length} Services` : `${visibleServicesList.length} Services`}
-                        size="small"
-                        sx={{
-                            bgcolor: isDark ? 'rgba(16, 185, 129, 0.15)' : 'rgba(16, 185, 129, 0.1)',
-                            color: isDark ? '#34D399' : '#047857',
-                            fontWeight: 800,
-                            fontSize: '0.72rem',
-                            border: '1px solid rgba(16, 185, 129, 0.3)',
-                        }}
-                    />
-                </Box>
+                {(() => {
+                    const branchOne = publicBranches.find((b) => (b.slug || '').toLowerCase().includes('honnavar')) || publicBranches[0] || null;
+                    const branchTwo = publicBranches.find((b) => (b.slug || '').toLowerCase().includes('murudeshwar') && b.id !== branchOne?.id)
+                        || publicBranches.find((b) => b.id !== branchOne?.id)
+                        || null;
+                    const extraBranches = publicBranches.filter((b) => b.id !== branchOne?.id && b.id !== branchTwo?.id);
+                    const activeBranchCity = (activeBranch?.city || activeBranch?.name || 'Coastal').replace(/\s+Hub$/i, '').trim();
 
-                {/* 2-Column Desktop Grid */}
-                <Grid container spacing={1.5}>
-                    {visibleServicesList.map((svc, idx) => (
-                        <Grid key={idx} size={{ xs: 12, sm: 6 }}>
-                            <Box
-                                component={Link}
-                                href={getServiceHref(svc)}
-                                onClick={handleCloseServicesMenu}
-                                sx={{
-                                    display: 'flex',
-                                    alignItems: 'flex-start',
-                                    gap: 1.5,
-                                    p: 1.4,
-                                    borderRadius: 2.5,
-                                    textDecoration: 'none',
-                                    color: 'inherit',
-                                    transition: 'all 0.18s ease',
-                                    border: '1px solid transparent',
-                                    bgcolor: isServiceLinkActive(svc)
-                                        ? (isDark ? 'rgba(245, 158, 11, 0.12)' : 'rgba(245, 158, 11, 0.07)')
-                                        : 'transparent',
-                                    '&:hover': {
-                                        bgcolor: isDark ? 'rgba(255, 255, 255, 0.06)' : '#F8FAFC',
-                                        borderColor: isDark ? 'rgba(255, 255, 255, 0.12)' : '#E2E8F0',
-                                        transform: 'translateY(-1px)',
-                                    },
-                                    '&:focus-visible': {
-                                        outline: '2px solid #F59E0B',
-                                    },
-                                }}
+                    const renderBranchColumn = (branchObj, withLeftBorder = false) => {
+                        if (!branchObj) return null;
+                        const bCity = (branchObj.city || branchObj.name || '').replace(/\s+Hub$/i, '').trim();
+                        const bServices = Array.isArray(branchObj.enabled_services) ? branchObj.enabled_services : [];
+                        return (
+                            <div
+                                className={`col-span-4 ${
+                                    withLeftBorder
+                                        ? isDark
+                                            ? 'border-l border-white/10 pl-5'
+                                            : 'border-l border-slate-100 pl-5'
+                                        : ''
+                                }`}
                             >
-                                <Box
-                                    sx={{
-                                        p: 1,
-                                        borderRadius: 2,
-                                        bgcolor: isDark ? 'rgba(255, 255, 255, 0.06)' : '#F1F5F9',
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                        justifyContent: 'center',
-                                        flexShrink: 0,
-                                    }}
-                                >
-                                    {renderServiceIcon(svc)}
-                                </Box>
-                                <Box sx={{ minWidth: 0, flexGrow: 1 }}>
-                                    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1 }}>
-                                        <Typography variant="subtitle2" sx={{ fontWeight: 800, fontSize: '0.88rem', color: isDark ? '#FFFFFF' : '#0F172A', lineHeight: 1.25 }}>
-                                            {svc.label || svc.title}
-                                        </Typography>
-                                        {svc.badge && (
-                                            <Chip
-                                                label={svc.badge}
-                                                size="small"
-                                                sx={{
-                                                    height: 18,
-                                                    fontSize: '0.65rem',
-                                                    fontWeight: 800,
-                                                    bgcolor: isDark ? 'rgba(245, 158, 11, 0.12)' : 'rgba(245, 158, 11, 0.1)',
-                                                    color: isDark ? '#FBBF24' : '#92400E',
-                                                }}
-                                            />
-                                        )}
-                                    </Box>
-                                    <Typography variant="caption" sx={{ color: isDark ? '#94A3B8' : '#64748B', display: 'block', mt: 0.3, lineHeight: 1.35 }}>
-                                        {svc.desc}
-                                    </Typography>
-                                </Box>
-                            </Box>
-                        </Grid>
-                    ))}
-                </Grid>
+                                <div className="flex items-center justify-between gap-2 mb-3">
+                                    <div className="flex items-center gap-1.5 min-w-0">
+                                        <LocationOnIcon sx={{ fontSize: 16, color: isDark ? '#38BDF8' : '#0F766E' }} />
+                                        <span className={`text-sm font-extrabold truncate ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                                            {bCity}
+                                        </span>
+                                    </div>
+                                    <span
+                                        className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
+                                            isDark ? 'bg-white/10 text-slate-300' : 'bg-slate-100 text-slate-600'
+                                        }`}
+                                    >
+                                        {bServices.length} Services
+                                    </span>
+                                </div>
+                                <div className="space-y-1">
+                                    {bServices.map((svc) => (
+                                        <Link
+                                            key={`${branchObj.slug}-${svc.slug}`}
+                                            href={svc.url || `/${branchObj.slug}/services/${svc.slug}`}
+                                            onClick={handleCloseServicesMenu}
+                                            className={`group flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-xl no-underline transition-colors ${
+                                                isDark
+                                                    ? 'text-slate-200 hover:bg-white/5'
+                                                    : 'text-slate-800 hover:bg-slate-50'
+                                            }`}
+                                        >
+                                            <div className="flex items-center gap-2.5 min-w-0">
+                                                <span
+                                                    className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
+                                                        isDark ? 'bg-white/10' : 'bg-slate-100'
+                                                    }`}
+                                                >
+                                                    {renderServiceIcon(svc)}
+                                                </span>
+                                                <span className="text-xs font-bold truncate">
+                                                    {svc.label || svc.name}
+                                                </span>
+                                            </div>
+                                            <span className="text-xs font-bold opacity-0 group-hover:opacity-100 transition-opacity text-amber-500">
+                                                →
+                                            </span>
+                                        </Link>
+                                    ))}
+                                </div>
+                            </div>
+                        );
+                    };
 
-                {/* Mega Menu Footer Banner */}
-                <Box
-                    sx={{
-                        mt: 2,
-                        pt: 1.5,
-                        borderTop: isDark ? '1px solid rgba(255, 255, 255, 0.08)' : '1px solid #E2E8F0',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        flexWrap: 'wrap',
-                        gap: 1,
-                    }}
-                >
-                    <Typography variant="caption" sx={{ color: isDark ? '#CBD5E1' : '#475569', fontWeight: 600 }}>
-                        ⚡ 24/7 On-Demand Booking • Honnavar (Palya Main Rd) &amp; Murudeshwar (Temple Main Rd)
-                    </Typography>
-                    <Stack direction="row" spacing={2} alignItems="center">
-                        <Button
-                            component={Link}
-                            href="/blog"
-                            onClick={handleCloseServicesMenu}
-                            size="small"
-                            sx={{
-                                fontWeight: 800,
-                                fontSize: '0.8rem',
-                                color: isDark ? '#38BDF8' : '#0284C7',
-                                textTransform: 'none',
-                                '&:hover': { textDecoration: 'underline' },
-                            }}
-                        >
-                            Travel Guides &amp; Blogs →
-                        </Button>
-                        <Button
-                            component={Link}
-                            href="/services"
-                            onClick={handleCloseServicesMenu}
-                            size="small"
-                            sx={{
-                                fontWeight: 850,
-                                fontSize: '0.8rem',
-                                color: isDark ? '#FBBF24' : '#B45309',
-                                textTransform: 'none',
-                                '&:hover': { textDecoration: 'underline' },
-                            }}
-                        >
-                            Explore All 7 Services Hub →
-                        </Button>
-                    </Stack>
-                </Box>
+                    return (
+                        <div>
+                            <div className="grid grid-cols-12 gap-5">
+                                {renderBranchColumn(branchOne, false)}
+                                {renderBranchColumn(branchTwo, true)}
+
+                                {/* Column 3: Offers & Promo Spotlight Card */}
+                                <div className="col-span-4">
+                                    <div className="h-full rounded-xl bg-gradient-to-br from-slate-900 via-teal-950 to-slate-900 text-white p-4 flex flex-col justify-between gap-3 border border-white/10">
+                                        <div>
+                                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-amber-400/20 text-amber-300 border border-amber-400/30">
+                                                {activePromo ? 'SPECIAL OFFER' : 'INSTANT BOOKING'}
+                                            </span>
+                                            {activePromo ? (
+                                                <>
+                                                    <h4 className="m-0 mt-2.5 text-lg font-black tracking-tight text-white">
+                                                        {activePromo.discount_label}
+                                                    </h4>
+                                                    <p className="m-0 mt-1 text-xs leading-relaxed text-slate-300">
+                                                        {activePromo.description}
+                                                    </p>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => {
+                                                            if (typeof navigator !== 'undefined' && navigator.clipboard) {
+                                                                navigator.clipboard.writeText(activePromo.code);
+                                                                setPromoCopied(true);
+                                                                setTimeout(() => setPromoCopied(false), 1800);
+                                                            }
+                                                        }}
+                                                        className="mt-3 w-full px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 border border-dashed border-amber-300/50 text-xs font-extrabold text-amber-300 flex items-center justify-between cursor-pointer transition"
+                                                    >
+                                                        <span>Code: {activePromo.code}</span>
+                                                        <span className="text-[10px] text-white">
+                                                            {promoCopied ? 'Copied! ✓' : 'Copy'}
+                                                        </span>
+                                                    </button>
+                                                </>
+                                            ) : (
+                                                <>
+                                                    <h4 className="m-0 mt-2.5 text-base font-black tracking-tight text-white">
+                                                        Ride Coastal Karnataka
+                                                    </h4>
+                                                    <p className="m-0 mt-1.5 text-xs leading-relaxed text-slate-300">
+                                                        ₹0 Security Deposit · 2 Free Helmets · Instant QR Pass
+                                                    </p>
+                                                </>
+                                            )}
+                                        </div>
+
+                                        <Link
+                                            href={`/${activeBranchSlug}/services/bikes`}
+                                            onClick={handleCloseServicesMenu}
+                                            className="w-full py-2 px-3 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold text-center no-underline transition"
+                                        >
+                                            {activePromo ? 'Claim & Book →' : `Explore ${activeBranchCity} Rides →`}
+                                        </Link>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {extraBranches.length > 0 && (
+                                <div className={`mt-3 pt-3 border-t flex items-center flex-wrap gap-2 text-xs ${isDark ? 'border-white/10 text-slate-300' : 'border-slate-100 text-slate-600'}`}>
+                                    <span className="font-bold">More Hubs:</span>
+                                    {extraBranches.map((eb) => {
+                                        const ebCity = (eb.city || eb.name || '').replace(/\s+Hub$/i, '').trim();
+                                        return (
+                                            <Link
+                                                key={eb.id || eb.slug}
+                                                href={`/${eb.slug}/services/${eb.enabled_services?.[0]?.slug || 'bikes'}`}
+                                                onClick={handleCloseServicesMenu}
+                                                className={`px-2.5 py-1 rounded-full text-xs font-bold no-underline border ${
+                                                    isDark ? 'border-white/15 text-slate-200 hover:bg-white/10' : 'border-slate-200 text-slate-700 hover:bg-slate-50'
+                                                }`}
+                                            >
+                                                {ebCity} ({eb.enabled_services?.length || 0})
+                                            </Link>
+                                        );
+                                    })}
+                                </div>
+                            )}
+
+                            {/* Clean Mega Menu Footer Bar */}
+                            <div
+                                className={`mt-4 pt-3.5 border-t flex items-center justify-between gap-4 text-xs ${
+                                    isDark ? 'border-white/10 text-slate-300' : 'border-slate-100 text-slate-600'
+                                }`}
+                            >
+                                <div className="flex items-center gap-3 flex-wrap font-semibold">
+                                    {[branchOne, branchTwo]
+                                        .filter((b) => b && b.phone)
+                                        .map((b, idx) => {
+                                            const bCity = (b.city || b.name || '').replace(/\s+Hub$/i, '').trim();
+                                            return (
+                                                <React.Fragment key={b.id || b.slug}>
+                                                    {idx > 0 && <span className="opacity-40">·</span>}
+                                                    <span>
+                                                        {bCity}:{' '}
+                                                        <a
+                                                            href={`tel:${String(b.phone).replace(/\s+/g, '')}`}
+                                                            className={`font-bold no-underline ${isDark ? 'text-sky-400' : 'text-teal-700'}`}
+                                                        >
+                                                            {b.phone}
+                                                        </a>
+                                                    </span>
+                                                </React.Fragment>
+                                            );
+                                        })}
+                                </div>
+                                <div className="flex items-center gap-4 shrink-0">
+                                    <Link
+                                        href="/blog"
+                                        onClick={handleCloseServicesMenu}
+                                        className={`font-bold no-underline ${isDark ? 'text-sky-400 hover:underline' : 'text-sky-700 hover:underline'}`}
+                                    >
+                                        Travel Guides &amp; Blogs →
+                                    </Link>
+                                    <Link
+                                        href="/services"
+                                        onClick={handleCloseServicesMenu}
+                                        className={`font-extrabold no-underline ${isDark ? 'text-amber-400 hover:underline' : 'text-amber-700 hover:underline'}`}
+                                    >
+                                        View All Services →
+                                    </Link>
+                                </div>
+                            </div>
+                        </div>
+                    );
+                })()}
             </Popover>
 
             {/* Right-Side Mobile Drawer Menu Window */}

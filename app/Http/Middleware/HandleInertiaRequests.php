@@ -50,6 +50,7 @@ class HandleInertiaRequests extends Middleware
             'site_settings' => fn () => \App\Models\SiteSetting::getAllSettings(),
             'public_branches' => $publicBranches,
             'activeBranch' => fn () => self::resolveActiveBranch($request),
+            'active_promo' => fn () => self::resolveActivePromo(),
             'auth' => [
                 'user' => ($webUser = \Illuminate\Support\Facades\Auth::guard('web')->user() ?? ($request->is('admin*') ? \Illuminate\Support\Facades\Auth::guard('admin')->user() : null)) ? $this->formatUser($webUser) : null,
                 'admin' => ($adminUser = \Illuminate\Support\Facades\Auth::guard('admin')->user()) ? $this->formatUser($adminUser) : null,
@@ -179,6 +180,53 @@ class HandleInertiaRequests extends Middleware
         }
 
         return $formatted;
+    }
+
+    /**
+     * Resolve the top active, non-expired public coupon from the coupons table.
+     *
+     * @return array<string, mixed>|null
+     */
+    public static function resolveActivePromo(): ?array
+    {
+        $today = now()->toDateString();
+
+        $coupon = \App\Models\Coupon::query()
+            ->where('is_active', true)
+            ->where(function ($query) use ($today): void {
+                $query->whereNull('valid_from')
+                    ->orWhereDate('valid_from', '<=', $today);
+            })
+            ->where(function ($query) use ($today): void {
+                $query->whereNull('valid_until')
+                    ->orWhereDate('valid_until', '>=', $today);
+            })
+            ->orderByRaw('CASE WHEN store_id IS NULL THEN 0 ELSE 1 END')
+            ->latest('id')
+            ->first();
+
+        if (! $coupon) {
+            return null;
+        }
+
+        $type = $coupon->discount_type instanceof \App\Enums\DiscountType
+            ? $coupon->discount_type
+            : \App\Enums\DiscountType::tryFrom((string) $coupon->discount_type);
+
+        $isPercent = $type === \App\Enums\DiscountType::PERCENTAGE;
+        $amount = (int) round((float) $coupon->value);
+
+        return [
+            'id' => $coupon->id,
+            'code' => $coupon->code,
+            'discount_type' => $type?->value ?? (string) $coupon->discount_type,
+            'value' => (float) $coupon->value,
+            'discount_label' => $isPercent ? "{$amount}% OFF" : "₹{$amount} OFF",
+            'description' => $isPercent
+                ? "Save {$amount}% on your coastal booking at checkout."
+                : "Flat ₹{$amount} instant savings on your coastal booking.",
+            'valid_until' => $coupon->valid_until?->toDateString(),
+        ];
     }
 
     /**

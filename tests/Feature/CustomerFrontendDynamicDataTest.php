@@ -158,6 +158,11 @@ class CustomerFrontendDynamicDataTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Welcome')
                 ->where('activeBranch.slug', 'honnavar')
+                ->has('public_branches', 2)
+                ->where('public_branches.0.slug', 'honnavar')
+                ->has('public_branches.0.enabled_services', 3)
+                ->where('public_branches.1.slug', 'murudeshwar')
+                ->has('public_branches.1.enabled_services', 2)
                 ->has('branches', 2)
                 ->has('branchServices', 3)
                 ->where('branchServices.0.slug', 'bikes')
