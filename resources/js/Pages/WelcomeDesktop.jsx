@@ -283,7 +283,7 @@ export default function Welcome({
     pickupPoints = [],
 }) {
     const { public_branches: publicBranches = [], site_settings: siteSettings = {} } = usePage().props;
-    const activeBranchContact = activeBranch || publicBranches[0] || stores[0] || {};
+    const activeBranchContact = serverActiveBranch || publicBranches[0] || stores[0] || {};
     const dynamicPrimaryPhone = activeBranchContact?.phone || siteSettings.primary_phone || '';
     const dynamicPrimaryEmail = activeBranchContact?.email || siteSettings.support_email || '';
     const dynamicPrimaryWhatsapp = (activeBranchContact?.whatsapp_number || activeBranchContact?.whatsapp || siteSettings.whatsapp_number || dynamicPrimaryPhone).replace(/\D/g, '');
