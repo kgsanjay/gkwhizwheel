@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import AdminLayout from '../../../Layouts/AdminLayout';
 import { useColorMode } from '../../../theme/ColorModeContext';
@@ -31,6 +31,9 @@ import {
     Divider,
     ToggleButton,
     ToggleButtonGroup,
+    Menu,
+    ListItemIcon,
+    ListItemText,
 } from '@mui/material';
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
 import ViewListIcon from '@mui/icons-material/ViewList';
@@ -54,6 +57,9 @@ import CancelIcon from '@mui/icons-material/Cancel';
 import LanguageIcon from '@mui/icons-material/Language';
 import StorefrontIcon from '@mui/icons-material/Storefront';
 import AddIcon from '@mui/icons-material/Add';
+import DownloadIcon from '@mui/icons-material/Download';
+import MoreVertIcon from '@mui/icons-material/MoreVert';
+import QrCode2Icon from '@mui/icons-material/QrCode2';
 import HandoverWizardModal from '../../../Components/BookingModals/HandoverWizardModal';
 import ReturnInspectionWizardModal from '../../../Components/BookingModals/ReturnInspectionWizardModal';
 
@@ -84,6 +90,56 @@ export default function BookingsIndex({
     // Modal inspection wizards state
     const [handoverBooking, setHandoverBooking] = useState(null);
     const [returnBooking, setReturnBooking] = useState(null);
+    const [actionMenuState, setActionMenuState] = useState({ anchorEl: null, booking: null });
+
+    useEffect(() => {
+        setSelectedStore(filters.store_id || '');
+    }, [filters.store_id]);
+
+    const handleQuickStatusUpdate = (booking, nextStatus) => {
+        setActionMenuState({ anchorEl: null, booking: null });
+        router.put(`/admin/bookings/${booking.id}`, {
+            start_date: booking.start_date,
+            end_date: booking.end_date,
+            pickup_store_id: booking.pickup_store?.id,
+            return_store_id: booking.return_store?.id || booking.pickup_store?.id,
+            status: nextStatus,
+        }, {
+            preserveScroll: true,
+        });
+    };
+
+    const handleExportCsv = () => {
+        const headers = ['Booking Ref', 'Channel', 'Customer', 'Phone', 'Bike', 'Reg No', 'Start Date', 'End Date', 'Pickup Hub', 'Status', 'Total', 'Paid', 'Balance'];
+        const rows = (bookings.data || []).map((b) => {
+            const bal = Math.max(0, (b.total_amount || 0) - (b.paid_amount || 0));
+            return [
+                b.booking_reference,
+                b.channel,
+                b.user?.name || '',
+                b.user?.phone || '',
+                b.bike?.model || '',
+                b.bike?.registration_number || '',
+                b.start_date || '',
+                b.end_date || '',
+                b.pickup_store?.name || '',
+                b.status,
+                b.total_amount || 0,
+                b.paid_amount || 0,
+                bal,
+            ].map((val) => `"${String(val).replace(/"/g, '""')}"`).join(',');
+        });
+        const csvContent = [headers.join(','), ...rows].join('\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.setAttribute('download', `bookings-export-${new Date().toISOString().slice(0, 10)}.csv`);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+    };
 
     const handleFilterChange = (overrides = {}) => {
         const queryParams = {
@@ -204,23 +260,52 @@ export default function BookingsIndex({
         return map;
     }, [calendar_events, calendarDays]);
 
-    const getStatusChipProps = (status) => {
+    const renderStatusBadge = (status) => {
         switch (status) {
             case 'confirmed':
-                return { label: 'Confirmed', color: 'primary' };
+                return (
+                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-900 text-white">
+                        Confirmed
+                    </span>
+                );
             case 'handed_over':
-                return { label: 'Active Rental', color: 'warning' };
+                return (
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                        Active Rental
+                    </span>
+                );
+            case 'held':
+                return (
+                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
+                        Held
+                    </span>
+                );
+            case 'pending_payment':
+                return (
+                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-50 text-sky-800 border border-sky-200">
+                        Payment Due
+                    </span>
+                );
+            case 'cancelled':
+                return (
+                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                        Cancelled
+                    </span>
+                );
             case 'returned':
             case 'completed':
-                return { label: 'Returned', color: 'success' };
-            case 'cancelled':
-                return { label: 'Cancelled', color: 'error' };
-            case 'held':
-                return { label: 'Held', color: 'secondary' };
-            case 'pending_payment':
-                return { label: 'Payment Due', color: 'info' };
+                return (
+                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-teal-50 text-teal-800 border border-teal-200">
+                        Returned
+                    </span>
+                );
             default:
-                return { label: status, color: 'default' };
+                return (
+                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700 border border-slate-200">
+                        {status}
+                    </span>
+                );
         }
     };
 
@@ -283,7 +368,7 @@ export default function BookingsIndex({
                     </Button>
                     <Button
                         component={Link}
-                        href="/admin/services/two_wheelers/bookings/create"
+                        href={selectedStore ? `/admin/services/two_wheelers/bookings/create?store_id=${encodeURIComponent(selectedStore)}` : '/admin/services/two_wheelers/bookings/create'}
                         variant="contained"
                         startIcon={<AddIcon />}
                         sx={{
@@ -418,9 +503,69 @@ export default function BookingsIndex({
                     boxShadow: '0 2px 10px rgba(0,0,0,0.02)',
                 }}
             >
-                <Grid container spacing={2} alignItems="center">
-                    {/* View Mode Toggle: List, Cards, Calendar */}
-                    <Grid size={{ xs: 12, md: 3.5 }}>
+                {/* Row 1: 1-Click Status Quick-Pills + Export CSV */}
+                <div className="flex flex-wrap items-center justify-between gap-2.5 pb-3 mb-3 border-b border-slate-200/80 dark:border-white/10">
+                    <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                        {[
+                            { value: '', label: 'All', count: stats.total ?? 0 },
+                            { value: 'confirmed', label: 'Confirmed', count: stats.confirmed ?? 0 },
+                            { value: 'handed_over', label: 'Active On-Road', count: stats.active_rentals ?? 0 },
+                            { value: 'held', label: 'Held', count: stats.held ?? 0 },
+                            { value: 'pending_payment', label: 'Payment Due', count: stats.pending_payment ?? 0 },
+                            { value: 'cancelled', label: 'Cancelled', count: stats.cancelled ?? 0 },
+                        ].map((tab) => {
+                            const isActive = selectedStatus === tab.value;
+                            return (
+                                <button
+                                    key={tab.value || 'all'}
+                                    type="button"
+                                    onClick={() => {
+                                        setSelectedStatus(tab.value);
+                                        handleFilterChange({ status: tab.value });
+                                    }}
+                                    className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border transition cursor-pointer ${
+                                        isActive
+                                            ? isDark
+                                                ? 'bg-sky-400 text-slate-950 border-sky-400'
+                                                : 'bg-slate-900 text-white border-slate-900'
+                                            : isDark
+                                                ? 'bg-slate-900 text-slate-300 border-white/10 hover:border-white/25'
+                                                : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                                    }`}
+                                >
+                                    <span>{tab.label}</span>
+                                    <span
+                                        className={`px-1.5 py-0.2 rounded-full text-[10px] font-extrabold tabular-nums ${
+                                            isActive
+                                                ? isDark
+                                                    ? 'bg-slate-950/20 text-slate-950'
+                                                    : 'bg-white/20 text-white'
+                                                : isDark
+                                                    ? 'bg-white/10 text-slate-300'
+                                                    : 'bg-slate-200/80 text-slate-700'
+                                        }`}
+                                    >
+                                        {tab.count}
+                                    </span>
+                                </button>
+                            );
+                        })}
+                    </div>
+
+                    <Button
+                        size="small"
+                        variant="outlined"
+                        startIcon={<DownloadIcon fontSize="small" />}
+                        onClick={handleExportCsv}
+                        sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2, shrink: 0 }}
+                    >
+                        Export CSV
+                    </Button>
+                </div>
+
+                {/* Row 2: Aligned Filter Grid */}
+                <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-center">
+                    <div className="md:col-span-3">
                         <ToggleButtonGroup
                             value={viewMode}
                             exclusive
@@ -429,39 +574,37 @@ export default function BookingsIndex({
                             onChange={(_, val) => val && handleViewModeChange(val)}
                         >
                             <ToggleButton value="list" aria-label="list view">
-                                <ViewListIcon fontSize="small" sx={{ mr: 0.8 }} />
+                                <ViewListIcon fontSize="small" sx={{ mr: 0.6 }} />
                                 List
                             </ToggleButton>
                             <ToggleButton value="cards" aria-label="card view">
-                                <ViewModuleIcon fontSize="small" sx={{ mr: 0.8 }} />
+                                <ViewModuleIcon fontSize="small" sx={{ mr: 0.6 }} />
                                 Cards
                             </ToggleButton>
                             <ToggleButton value="calendar" aria-label="calendar view">
-                                <CalendarMonthIcon fontSize="small" sx={{ mr: 0.8 }} />
+                                <CalendarMonthIcon fontSize="small" sx={{ mr: 0.6 }} />
                                 Calendar
                             </ToggleButton>
                         </ToggleButtonGroup>
-                    </Grid>
+                    </div>
 
-                    {/* Search Field */}
-                    <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+                    <div className="md:col-span-3">
                         <TextField
                             size="small"
                             fullWidth
-                            placeholder="Search Ref, Customer, Bike..."
+                            placeholder="Ref, Customer, Phone, Reg No..."
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
                             onKeyDown={(e) => e.key === 'Enter' && handleFilterChange()}
                             slotProps={{
                                 input: {
-                                    startAdornment: <SearchIcon sx={{ color: 'text.secondary', mr: 1, fontSize: 20 }} />,
+                                    startAdornment: <SearchIcon sx={{ color: 'text.secondary', mr: 1, fontSize: 18 }} />,
                                 },
                             }}
                         />
-                    </Grid>
+                    </div>
 
-                    {/* Store Filter */}
-                    <Grid size={{ xs: 6, sm: 3, md: 2 }}>
+                    <div className="md:col-span-2">
                         <TextField
                             select
                             size="small"
@@ -475,15 +618,14 @@ export default function BookingsIndex({
                         >
                             <MenuItem value="">All Hubs</MenuItem>
                             {stores.map((s) => (
-                                <MenuItem key={s.id} value={s.id}>
-                                    {s.name} ({s.city})
+                                <MenuItem key={s.id} value={String(s.id)}>
+                                    {s.name}
                                 </MenuItem>
                             ))}
                         </TextField>
-                    </Grid>
+                    </div>
 
-                    {/* Channel Filter */}
-                    <Grid size={{ xs: 6, sm: 3, md: 1.5 }}>
+                    <div className="md:col-span-1">
                         <TextField
                             select
                             size="small"
@@ -502,89 +644,66 @@ export default function BookingsIndex({
                                 </MenuItem>
                             ))}
                         </TextField>
-                    </Grid>
+                    </div>
 
-                    {/* Status Filter */}
-                    <Grid size={{ xs: 6, sm: 3, md: 2 }}>
-                        <TextField
-                            select
-                            size="small"
-                            fullWidth
-                            label="Status"
-                            value={selectedStatus}
-                            onChange={(e) => {
-                                setSelectedStatus(e.target.value);
-                                handleFilterChange({ status: e.target.value });
-                            }}
-                        >
-                            <MenuItem value="">All Statuses</MenuItem>
-                            {statuses.map((st) => (
-                                <MenuItem key={st.value} value={st.value}>
-                                    {st.label}
-                                </MenuItem>
-                            ))}
-                        </TextField>
-                    </Grid>
-                </Grid>
-
-                {/* Sub-row for Date Filters & Reset */}
-                <Box sx={{ mt: 2, pt: 1.5, borderTop: '1px solid', borderColor: 'divider', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 1.5 }}>
-                    <Stack direction="row" spacing={1.5} alignItems="center" sx={{ flexWrap: 'wrap', gap: 1 }}>
+                    <div className="md:col-span-3 grid grid-cols-2 gap-2 items-center">
                         <TextField
                             type="date"
                             size="small"
-                            label="From"
+                            fullWidth
+                            label="From Date"
                             InputLabelProps={{ shrink: true }}
                             value={dateFrom}
                             onChange={(e) => {
                                 setDateFrom(e.target.value);
                                 handleFilterChange({ date_from: e.target.value });
                             }}
-                            sx={{ width: 145 }}
                         />
-                        <TextField
-                            type="date"
-                            size="small"
-                            label="To"
-                            InputLabelProps={{ shrink: true }}
-                            value={dateTo}
-                            onChange={(e) => {
-                                setDateTo(e.target.value);
-                                handleFilterChange({ date_to: e.target.value });
-                            }}
-                            sx={{ width: 145 }}
-                        />
-                        {(searchTerm || selectedStore || selectedChannel || selectedStatus || dateFrom || dateTo) && (
-                            <Button
+                        <div className="flex items-center gap-1.5">
+                            <TextField
+                                type="date"
                                 size="small"
-                                variant="outlined"
-                                color="inherit"
-                                onClick={handleResetFilters}
-                                startIcon={<FilterListOffIcon />}
-                                sx={{ textTransform: 'none', fontWeight: 600 }}
-                            >
-                                Reset Filters
-                            </Button>
-                        )}
-                    </Stack>
+                                fullWidth
+                                label="To Date"
+                                InputLabelProps={{ shrink: true }}
+                                value={dateTo}
+                                onChange={(e) => {
+                                    setDateTo(e.target.value);
+                                    handleFilterChange({ date_to: e.target.value });
+                                }}
+                            />
+                            {(searchTerm || selectedStore || selectedChannel || selectedStatus || dateFrom || dateTo) && (
+                                <Tooltip title="Reset Filters">
+                                    <IconButton
+                                        size="small"
+                                        onClick={handleResetFilters}
+                                        aria-label="Reset Filters"
+                                        sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 2 }}
+                                    >
+                                        <FilterListOffIcon fontSize="small" />
+                                    </IconButton>
+                                </Tooltip>
+                            )}
+                        </div>
+                    </div>
+                </div>
 
-                    {viewMode === 'calendar' && (
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                            <Button size="small" variant="outlined" startIcon={<TodayIcon />} onClick={handleTodayMonth}>
-                                Today
-                            </Button>
-                            <IconButton size="small" onClick={handlePrevMonth}>
-                                <ChevronLeftIcon />
-                            </IconButton>
-                            <Typography variant="subtitle1" fontWeight={700} sx={{ minWidth: 140, textAlign: 'center' }}>
-                                {monthLabel}
-                            </Typography>
-                            <IconButton size="small" onClick={handleNextMonth}>
-                                <ChevronRightIcon />
-                            </IconButton>
-                        </Box>
-                    )}
-                </Box>
+                {viewMode === 'calendar' && (
+                    <Box sx={{ mt: 2, pt: 1.5, borderTop: '1px solid', borderColor: 'divider', display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 1 }}>
+                        <Button size="small" variant="outlined" startIcon={<TodayIcon />} onClick={handleTodayMonth}>
+                            Today
+                        </Button>
+                        <IconButton size="small" onClick={handlePrevMonth}>
+                            <ChevronLeftIcon />
+                        </IconButton>
+                        <Typography variant="subtitle1" fontWeight={700} sx={{ minWidth: 140, textAlign: 'center' }}>
+                            {monthLabel}
+                        </Typography>
+                        <IconButton size="small" onClick={handleNextMonth}>
+                            <ChevronRightIcon />
+                        </IconButton>
+                    </Box>
+                )}
             </Card>
 
             {/* ========================================================================= */}
@@ -605,7 +724,6 @@ export default function BookingsIndex({
                     ) : (
                         <Grid container spacing={2.5}>
                             {bookings.data.map((b) => {
-                                const chipProps = getStatusChipProps(b.status);
                                 const waUrl = getWhatsAppUrl(b.user?.phone, b.user?.name, b.booking_reference);
                                 const balance = Math.max(0, (b.total_amount || 0) - (b.paid_amount || 0));
 
@@ -627,9 +745,16 @@ export default function BookingsIndex({
                                                 {/* Header Bar */}
                                                 <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1.5 }}>
                                                     <Box>
-                                                        <Typography variant="h6" fontWeight={800} color="primary.main">
-                                                            #{b.booking_reference}
-                                                        </Typography>
+                                                        <div className="flex items-center gap-1.5 flex-wrap">
+                                                            <Typography variant="h6" fontWeight={800} color="primary.main">
+                                                                #{b.booking_reference}
+                                                            </Typography>
+                                                            {b.is_group && (
+                                                                <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                                                                    Group ×{b.items_count}
+                                                                </span>
+                                                            )}
+                                                        </div>
                                                         <Chip
                                                             size="small"
                                                             variant="outlined"
@@ -638,7 +763,7 @@ export default function BookingsIndex({
                                                             sx={{ mt: 0.5, height: 20, fontSize: '0.68rem', fontWeight: 600 }}
                                                         />
                                                     </Box>
-                                                    <Chip size="small" {...chipProps} sx={{ fontWeight: 700 }} />
+                                                    {renderStatusBadge(b.status)}
                                                 </Box>
 
                                                 {/* Customer Block */}
@@ -945,16 +1070,22 @@ export default function BookingsIndex({
                                     </TableRow>
                                 ) : (
                                     bookings.data.map((b) => {
-                                        const chipProps = getStatusChipProps(b.status);
                                         const waUrl = getWhatsAppUrl(b.user?.phone, b.user?.name, b.booking_reference);
                                         const balance = Math.max(0, (b.total_amount || 0) - (b.paid_amount || 0));
 
                                         return (
                                             <TableRow key={b.id} hover>
                                                 <TableCell>
-                                                    <Typography variant="body2" fontWeight={800} color="primary.main">
-                                                        #{b.booking_reference}
-                                                    </Typography>
+                                                    <div className="flex items-center gap-1.5 flex-wrap">
+                                                        <Typography variant="body2" fontWeight={800} color="primary.main">
+                                                            #{b.booking_reference}
+                                                        </Typography>
+                                                        {b.is_group && (
+                                                            <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                                                                Group ×{b.items_count}
+                                                            </span>
+                                                        )}
+                                                    </div>
                                                     <Chip
                                                         size="small"
                                                         variant="outlined"
@@ -1037,33 +1168,35 @@ export default function BookingsIndex({
                                                     )}
                                                 </TableCell>
                                                 <TableCell>
-                                                    <Chip size="small" {...chipProps} sx={{ fontWeight: 700 }} />
+                                                    {renderStatusBadge(b.status)}
                                                 </TableCell>
                                                 <TableCell align="right">
-                                                    <Typography variant="body2" fontWeight={800}>
-                                                        ₹{b.total_amount.toLocaleString('en-IN')}
-                                                    </Typography>
-                                                    {balance > 0 ? (
-                                                        <Typography variant="caption" color="warning.main" display="block" fontWeight={700}>
-                                                            Due: ₹{balance.toLocaleString('en-IN')}
+                                                    <div className="tabular-nums text-right">
+                                                        <Typography variant="body2" fontWeight={800} className="tabular-nums">
+                                                            ₹{Number(b.total_amount || 0).toLocaleString('en-IN')}
                                                         </Typography>
-                                                    ) : (
-                                                        <Typography variant="caption" color="success.main" display="block" fontWeight={700}>
-                                                            Fully Paid
-                                                        </Typography>
-                                                    )}
+                                                        {balance > 0 ? (
+                                                            <Typography variant="caption" display="block" fontWeight={700} className="tabular-nums text-amber-700 dark:text-amber-400">
+                                                                Due: ₹{balance.toLocaleString('en-IN')}
+                                                            </Typography>
+                                                        ) : (
+                                                            <Typography variant="caption" display="block" fontWeight={700} className="text-emerald-700 dark:text-emerald-400">
+                                                                Fully Paid
+                                                            </Typography>
+                                                        )}
+                                                    </div>
                                                 </TableCell>
                                                 <TableCell align="center">
                                                     <Stack direction="row" spacing={0.8} justifyContent="center" alignItems="center">
                                                         {b.status === 'confirmed' && (
-                                                            <Tooltip title="Start Bike Handover Inspection">
+                                                            <Tooltip title="Start Bike Handover Inspection (Original DL Check)">
                                                                 <Button
                                                                     variant="contained"
                                                                     size="small"
                                                                     color="primary"
                                                                     startIcon={<TwoWheelerIcon sx={{ fontSize: 15 }} />}
                                                                     onClick={() => setHandoverBooking(b)}
-                                                                    sx={{ textTransform: 'none', py: 0.3, px: 1, fontSize: '0.75rem', fontWeight: 700 }}
+                                                                    sx={{ textTransform: 'none', py: 0.4, px: 1.2, fontSize: '0.75rem', fontWeight: 700, borderRadius: 2 }}
                                                                 >
                                                                     Handover
                                                                 </Button>
@@ -1077,34 +1210,35 @@ export default function BookingsIndex({
                                                                     color="warning"
                                                                     startIcon={<AssignmentReturnIcon sx={{ fontSize: 15 }} />}
                                                                     onClick={() => setReturnBooking(b)}
-                                                                    sx={{ textTransform: 'none', py: 0.3, px: 1, fontSize: '0.75rem', fontWeight: 700 }}
+                                                                    sx={{ textTransform: 'none', py: 0.4, px: 1.2, fontSize: '0.75rem', fontWeight: 700, borderRadius: 2 }}
                                                                 >
                                                                     Return
                                                                 </Button>
                                                             </Tooltip>
                                                         )}
-                                                        <Tooltip title="Edit Booking Details">
-                                                            <IconButton
-                                                                component={Link}
-                                                                href={`/admin/bookings/${b.id}/edit`}
-                                                                size="small"
-                                                                color="primary"
-                                                            >
-                                                                <EditIcon fontSize="small" />
-                                                            </IconButton>
-                                                        </Tooltip>
-                                                        {b.paid_amount > 0 && (
-                                                            <Tooltip title="Process Refund">
-                                                                <IconButton
-                                                                    component={Link}
-                                                                    href={`/admin/bookings/${b.id}/refund`}
+                                                        {(b.status === 'held' || b.status === 'pending_payment') && (
+                                                            <Tooltip title="Confirm Booking">
+                                                                <Button
+                                                                    variant="outlined"
                                                                     size="small"
-                                                                    color="secondary"
+                                                                    color="success"
+                                                                    startIcon={<CheckCircleIcon sx={{ fontSize: 15 }} />}
+                                                                    onClick={() => handleQuickStatusUpdate(b, 'confirmed')}
+                                                                    sx={{ textTransform: 'none', py: 0.4, px: 1.2, fontSize: '0.75rem', fontWeight: 700, borderRadius: 2 }}
                                                                 >
-                                                                    <CurrencyRupeeIcon fontSize="small" />
-                                                                </IconButton>
+                                                                    Confirm
+                                                                </Button>
                                                             </Tooltip>
                                                         )}
+                                                        <Tooltip title="More Actions (QR Pass, WhatsApp, Edit, Cancel)">
+                                                            <IconButton
+                                                                size="small"
+                                                                aria-label={`More actions for ${b.booking_reference}`}
+                                                                onClick={(e) => setActionMenuState({ anchorEl: e.currentTarget, booking: b })}
+                                                            >
+                                                                <MoreVertIcon fontSize="small" />
+                                                            </IconButton>
+                                                        </Tooltip>
                                                     </Stack>
                                                 </TableCell>
                                             </TableRow>
@@ -1303,6 +1437,70 @@ export default function BookingsIndex({
                 booking={returnBooking}
                 stores={stores}
             />
+
+            {/* Row Actions Dropdown Menu */}
+            <Menu
+                anchorEl={actionMenuState.anchorEl}
+                open={Boolean(actionMenuState.anchorEl)}
+                onClose={() => setActionMenuState({ anchorEl: null, booking: null })}
+                anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+                transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+            >
+                {actionMenuState.booking && [
+                    <MenuItem
+                        key="qr"
+                        component={Link}
+                        href={`/staff/scan?ref=${encodeURIComponent(actionMenuState.booking.booking_reference)}`}
+                        onClick={() => setActionMenuState({ anchorEl: null, booking: null })}
+                    >
+                        <ListItemIcon><QrCode2Icon fontSize="small" /></ListItemIcon>
+                        <ListItemText>View / QR Pass</ListItemText>
+                    </MenuItem>,
+                    actionMenuState.booking.user?.phone && (
+                        <MenuItem
+                            key="wa"
+                            component="a"
+                            href={getWhatsAppUrl(actionMenuState.booking.user.phone, actionMenuState.booking.user.name, actionMenuState.booking.booking_reference)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={() => setActionMenuState({ anchorEl: null, booking: null })}
+                        >
+                            <ListItemIcon><WhatsAppIcon fontSize="small" sx={{ color: '#25D366' }} /></ListItemIcon>
+                            <ListItemText>WhatsApp Customer</ListItemText>
+                        </MenuItem>
+                    ),
+                    <MenuItem
+                        key="edit"
+                        component={Link}
+                        href={`/admin/bookings/${actionMenuState.booking.id}/edit`}
+                        onClick={() => setActionMenuState({ anchorEl: null, booking: null })}
+                    >
+                        <ListItemIcon><EditIcon fontSize="small" /></ListItemIcon>
+                        <ListItemText>Edit Booking</ListItemText>
+                    </MenuItem>,
+                    actionMenuState.booking.paid_amount > 0 && (
+                        <MenuItem
+                            key="refund"
+                            component={Link}
+                            href={`/admin/bookings/${actionMenuState.booking.id}/refund`}
+                            onClick={() => setActionMenuState({ anchorEl: null, booking: null })}
+                        >
+                            <ListItemIcon><CurrencyRupeeIcon fontSize="small" /></ListItemIcon>
+                            <ListItemText>Process Refund</ListItemText>
+                        </MenuItem>
+                    ),
+                    actionMenuState.booking.status !== 'cancelled' && actionMenuState.booking.status !== 'returned' && actionMenuState.booking.status !== 'completed' && (
+                        <MenuItem
+                            key="cancel"
+                            onClick={() => handleQuickStatusUpdate(actionMenuState.booking, 'cancelled')}
+                            sx={{ color: 'error.main' }}
+                        >
+                            <ListItemIcon><CancelIcon fontSize="small" color="error" /></ListItemIcon>
+                            <ListItemText>Cancel Booking</ListItemText>
+                        </MenuItem>
+                    ),
+                ].filter(Boolean)}
+            </Menu>
         </AdminLayout>
     );
 }

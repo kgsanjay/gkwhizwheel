@@ -49,11 +49,11 @@ class AdminBookingWebController extends Controller
         $isSuperAdmin = $user->role === UserRole::SUPER_ADMIN;
 
         $query = Booking::query()
-            ->with(['bike.category', 'user', 'pickupStore', 'returnStore', 'payments', 'refunds', 'conditionLogs.photos', 'addons']);
+            ->with(['bike.category', 'user', 'pickupStore', 'returnStore', 'payments', 'refunds', 'conditionLogs.photos', 'addons', 'items']);
 
         // Scope to user's assigned stores if not super admin
         if (! $isSuperAdmin) {
-            $userStoreIds = $user->stores()->pluck('stores.id')->all();
+            $userStoreIds = $user->accessibleStoreIds();
             $query->where(function ($q) use ($userStoreIds): void {
                 $q->whereIn('pickup_store_id', $userStoreIds)
                     ->orWhereIn('return_store_id', $userStoreIds);
@@ -168,14 +168,20 @@ class AdminBookingWebController extends Controller
         // List bookings (paginated 15 per page)
         $bookings = $query->orderByDesc('created_at')->paginate(15)->withQueryString();
 
-        // Stats summary
+        // Stats summary (scoped to user's stores and active store_id filter)
         $today = Carbon::today()->toDateString();
         $baseStatsQuery = Booking::query();
         if (! $isSuperAdmin) {
-            $userStoreIds = $user->stores()->pluck('stores.id')->all();
+            $userStoreIds = $user->accessibleStoreIds();
             $baseStatsQuery->where(function ($q) use ($userStoreIds): void {
                 $q->whereIn('pickup_store_id', $userStoreIds)
                     ->orWhereIn('return_store_id', $userStoreIds);
+            });
+        }
+        if ($storeId) {
+            $baseStatsQuery->where(function ($q) use ($storeId): void {
+                $q->where('pickup_store_id', (int) $storeId)
+                    ->orWhere('return_store_id', (int) $storeId);
             });
         }
 
@@ -183,6 +189,8 @@ class AdminBookingWebController extends Controller
             'total' => (clone $baseStatsQuery)->count(),
             'confirmed' => (clone $baseStatsQuery)->where('status', BookingStatus::CONFIRMED)->count(),
             'active_rentals' => (clone $baseStatsQuery)->where('status', BookingStatus::HANDED_OVER)->count(),
+            'held' => (clone $baseStatsQuery)->where('status', BookingStatus::HELD)->count(),
+            'pending_payment' => (clone $baseStatsQuery)->where('status', BookingStatus::PENDING_PAYMENT)->count(),
             'returned' => (clone $baseStatsQuery)->whereIn('status', [BookingStatus::RETURNED, BookingStatus::COMPLETED])->count(),
             'cancelled' => (clone $baseStatsQuery)->where('status', BookingStatus::CANCELLED)->count(),
             'today_handovers' => (clone $baseStatsQuery)
@@ -196,13 +204,15 @@ class AdminBookingWebController extends Controller
         ];
 
         $stores = Store::where('status', StoreStatus::ACTIVE)
-            ->when(! $isSuperAdmin, fn ($q) => $q->whereIn('id', $user->getAuthorizedStoreIds() ?? []))
+            ->when(! $isSuperAdmin, fn ($q) => $q->whereIn('id', $user->accessibleStoreIds()))
             ->orderBy('name')->get(['id', 'name', 'city']);
 
         return Inertia::render('Admin/Bookings/Index', [
             'bookings' => $bookings->through(fn (Booking $b): array => [
                 'id' => $b->id,
                 'booking_reference' => $b->booking_reference,
+                'items_count' => $b->items->count(),
+                'is_group' => $b->items->count() > 1,
                 'channel' => $b->channel instanceof BookingChannel ? $b->channel->value : (string) $b->channel,
                 'status' => $b->status instanceof BookingStatus ? $b->status->value : (string) $b->status,
                 'start_date' => $b->start_date?->toDateString(),
