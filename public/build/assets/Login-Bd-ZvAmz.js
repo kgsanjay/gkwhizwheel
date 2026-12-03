@@ -1,0 +1,1 @@
+import{j as i}from"./vendor-react-DhOFyskA.js";import{u as r}from"./useIsMobile-FPDjtrd7.js";import t from"./LoginDesktop-DbdESEOw.js";import m from"./LoginMobile-DbdESEOw.js";import"./app-BxsILZAB.js";/* empty css            */import"./vendor-mui-CZiOiD7w.js";function j(o){return r()?i.jsx(m,{...o}):i.jsx(t,{...o})}export{j as default};

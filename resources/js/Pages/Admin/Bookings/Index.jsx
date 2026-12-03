@@ -379,7 +379,7 @@ export default function BookingsIndex({
                             boxShadow: '0 4px 14px rgba(25, 118, 210, 0.3)',
                         }}
                     >
-                        + New Rental
+                        New Rental
                     </Button>
                 </Stack>
             </Box>
@@ -646,39 +646,47 @@ export default function BookingsIndex({
                         </TextField>
                     </div>
 
-                    <div className="md:col-span-3 grid grid-cols-2 gap-2 items-center">
-                        <TextField
-                            type="date"
-                            size="small"
-                            fullWidth
-                            label="From Date"
-                            InputLabelProps={{ shrink: true }}
-                            value={dateFrom}
-                            onChange={(e) => {
-                                setDateFrom(e.target.value);
-                                handleFilterChange({ date_from: e.target.value });
-                            }}
-                        />
-                        <div className="flex items-center gap-1.5">
+                    <div className="md:col-span-3 grid grid-cols-2 gap-2 items-end">
+                        <div>
+                            <label htmlFor="admin-bookings-date-from" className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-0.5">
+                                From Date
+                            </label>
                             <TextField
+                                id="admin-bookings-date-from"
                                 type="date"
                                 size="small"
                                 fullWidth
-                                label="To Date"
-                                InputLabelProps={{ shrink: true }}
-                                value={dateTo}
+                                value={dateFrom}
                                 onChange={(e) => {
-                                    setDateTo(e.target.value);
-                                    handleFilterChange({ date_to: e.target.value });
+                                    setDateFrom(e.target.value);
+                                    handleFilterChange({ date_from: e.target.value });
                                 }}
                             />
+                        </div>
+                        <div className="flex items-end gap-1.5">
+                            <div className="flex-1 min-w-0">
+                                <label htmlFor="admin-bookings-date-to" className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-0.5">
+                                    To Date
+                                </label>
+                                <TextField
+                                    id="admin-bookings-date-to"
+                                    type="date"
+                                    size="small"
+                                    fullWidth
+                                    value={dateTo}
+                                    onChange={(e) => {
+                                        setDateTo(e.target.value);
+                                        handleFilterChange({ date_to: e.target.value });
+                                    }}
+                                />
+                            </div>
                             {(searchTerm || selectedStore || selectedChannel || selectedStatus || dateFrom || dateTo) && (
                                 <Tooltip title="Reset Filters">
                                     <IconButton
                                         size="small"
                                         onClick={handleResetFilters}
                                         aria-label="Reset Filters"
-                                        sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 2 }}
+                                        sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 2, mb: 0.25 }}
                                     >
                                         <FilterListOffIcon fontSize="small" />
                                     </IconButton>
