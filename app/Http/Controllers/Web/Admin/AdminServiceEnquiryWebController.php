@@ -184,6 +184,11 @@ class AdminServiceEnquiryWebController extends Controller
 
     public function index(Request $request): Response
     {
+        return Inertia::render('Admin/ServiceEnquiries/Index', $this->getIndexProps($request));
+    }
+
+    public function getIndexProps(Request $request): array
+    {
         $user = $request->user();
         abort_unless($user && ($user->isSuperAdmin() || $user->isAdmin() || $user->isManager()), 403);
 
@@ -210,7 +215,7 @@ class AdminServiceEnquiryWebController extends Controller
             }
         }
 
-        return Inertia::render('Admin/ServiceEnquiries/Index', [
+        return [
             'proposalItems' => $proposalQuery->orderBy('service_type')->orderBy('name')->get(['id', 'name', 'service_type', 'store_id']),
             'enquiries' => $enquiryQuery->paginate(30)->through(fn (ServiceEnquiry $e): array => [
                 'id' => $e->id,
@@ -228,6 +233,6 @@ class AdminServiceEnquiryWebController extends Controller
                 'status' => $e->status,
                 'created_at' => $e->created_at?->format('Y-m-d H:i'),
             ]),
-        ]);
+        ];
     }
 }

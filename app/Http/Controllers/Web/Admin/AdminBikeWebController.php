@@ -174,6 +174,9 @@ class AdminBikeWebController extends Controller
             ];
         })->values()->all();
 
+        $user = $request->user();
+        $canManageModelsAndPricing = $user?->isSuperAdmin() || $user?->isAdmin();
+
         return Inertia::render('Admin/Bikes/Index', [
             'bikes' => $formattedBikes,
             'categories' => $categories->map(fn ($c) => ['id' => $c->id, 'name' => $c->name])->values()->all(),
@@ -192,6 +195,12 @@ class AdminBikeWebController extends Controller
                 'rented' => $rentedCount,
                 'drifted' => $driftedCount,
             ],
+            'active_tab' => (string) $request->query('tab', 'inventory'),
+            'initial_action' => (string) $request->query('action', ''),
+            'edit_bike_id' => $request->query('edit') ? (int) $request->query('edit') : null,
+            'models_props' => $canManageModelsAndPricing ? app(AdminBikeModelWebController::class)->getIndexProps($request) : null,
+            'pricing_props' => $canManageModelsAndPricing ? app(AdminPricingRuleWebController::class)->getIndexProps($request) : null,
+            'relocations_props' => app(BikeRelocationController::class)->getIndexProps($request),
         ]);
     }
 

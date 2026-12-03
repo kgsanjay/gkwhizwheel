@@ -19,12 +19,17 @@ class AdminPickupPointWebController extends Controller
 {
     public function index(Request $request): Response
     {
+        return Inertia::render('Admin/PickupPoints/Index', $this->getIndexProps($request));
+    }
+
+    public function getIndexProps(Request $request): array
+    {
         $user = $request->user();
         abort_unless($user?->isSuperAdmin() || $user?->isAdmin(), 403);
         $isSuperAdmin = $user->isSuperAdmin();
         $accessible = $user->accessibleStoreIds();
 
-        return Inertia::render('Admin/PickupPoints/Index', [
+        return [
             'stores' => Store::where('status', StoreStatus::ACTIVE)
                 ->when(! $isSuperAdmin, fn ($q) => $q->whereIn('id', $accessible))
                 ->orderBy('city')
@@ -34,7 +39,7 @@ class AdminPickupPointWebController extends Controller
                 ->orderBy('store_id')
                 ->orderBy('sort_order')
                 ->get(),
-        ]);
+        ];
     }
 
     public function store(Request $request): RedirectResponse

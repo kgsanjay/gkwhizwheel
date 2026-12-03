@@ -56,6 +56,7 @@ export default function CabOperations({
     drivers = [],
     disputes = [],
     notificationEvents = [],
+    embedded = false,
 }) {
     const { mode } = useColorMode();
     const isDark = mode === 'dark';
@@ -157,9 +158,9 @@ export default function CabOperations({
         }
     };
 
-    return (
-        <AdminLayout title="Taxi & Cab Operations Desk">
-            <Head title="Cab Operations - Admin" />
+    const content = (
+        <>
+            {!embedded && <Head title="Cab Operations - Admin" />}
 
             <Stack spacing={3.5}>
                 {/* Header Section */}
@@ -900,6 +901,8 @@ export default function CabOperations({
                     )}
                 </Box>
             </Stack>
-        </AdminLayout>
+        </>
     );
+
+    return embedded ? content : <AdminLayout title="Taxi & Cab Operations Desk">{content}</AdminLayout>;
 }

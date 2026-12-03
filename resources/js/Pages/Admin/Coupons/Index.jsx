@@ -52,6 +52,7 @@ export default function CouponsIndex({
     discount_types = [],
     stats = {},
     filters = {},
+    embedded = false,
 }) {
     const [searchCode, setSearchCode] = useState(filters.code || '');
     const [selectedStatus, setSelectedStatus] = useState(filters.status || '');
@@ -177,9 +178,9 @@ export default function CouponsIndex({
         return <Chip label="Active Window" size="small" color="success" variant="outlined" sx={{ fontWeight: 600 }} />;
     };
 
-    return (
-        <AdminLayout title="Discount Coupons">
-            <Head title="Discount Coupons - Admin" />
+    const content = (
+        <>
+            {!embedded && <Head title="Discount Coupons - Admin" />}
 
             {/* Header */}
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: { xs: 'flex-start', sm: 'center' }, flexDirection: { xs: 'column', sm: 'row' }, gap: 2, mb: 4 }}>
@@ -729,6 +730,8 @@ export default function CouponsIndex({
                 onClose={() => setCopiedCode(null)}
                 message={`Copied ${copiedCode} to clipboard`}
             />
-        </AdminLayout>
+        </>
     );
+
+    return embedded ? content : <AdminLayout title="Discount Coupons">{content}</AdminLayout>;
 }

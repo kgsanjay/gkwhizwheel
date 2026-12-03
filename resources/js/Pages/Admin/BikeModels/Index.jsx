@@ -71,6 +71,7 @@ export default function BikeModelsIndex({
     categories = [],
     stores = [],
     unlinked_units = 0,
+    embedded = false,
 }) {
     const theme = useTheme();
     const isDark = theme.palette.mode === 'dark';
@@ -362,9 +363,9 @@ export default function BikeModelsIndex({
 
     const storeName = (id) => stores.find((store) => Number(store.id) === Number(id))?.name || `Branch #${id}`;
 
-    return (
-        <AdminLayout title="Bike Model Catalog">
-            <Head title="Bike Models - GK WhizWheel Admin" />
+    const content = (
+        <>
+            {!embedded && <Head title="Bike Models - GK WhizWheel Admin" />}
 
             <Box sx={{ p: { xs: 2, sm: 3 } }}>
                 {/* Header Strip */}
@@ -2248,6 +2249,8 @@ export default function BikeModelsIndex({
                     <ListItemText primary="Delete Model" primaryTypographyProps={{ color: 'error.main', fontWeight: 700 }} />
                 </MenuItem>
             </Menu>
-        </AdminLayout>
+        </>
     );
+
+    return embedded ? content : <AdminLayout title="Bike Model Catalog">{content}</AdminLayout>;
 }

@@ -88,6 +88,7 @@ export default function StaffIndex({
     filters = {},
     roles = [],
     available_services = [],
+    embedded = false,
 }) {
     const { mode } = useColorMode();
     const isDark = mode === 'dark';
@@ -266,9 +267,9 @@ export default function StaffIndex({
         return `https://wa.me/${standard}?text=${msg}`;
     };
 
-    return (
-        <AdminLayout title="Staff Management">
-            <Head title="Staff Management - Admin" />
+    const content = (
+        <>
+            {!embedded && <Head title="Staff Management - Admin" />}
 
             <Box sx={{ maxWidth: 1400, mx: 'auto', px: { xs: 1, sm: 2, md: 3 }, py: { xs: 1.5, sm: 2.5 } }}>
                 {/* Header Action Bar */}
@@ -1797,6 +1798,8 @@ export default function StaffIndex({
                 message={toastMessage}
                 anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
             />
-        </AdminLayout>
+        </>
     );
+
+    return embedded ? content : <AdminLayout title="Staff Management">{content}</AdminLayout>;
 }

@@ -1,6 +1,9 @@
 import React, { useState } from 'react';
-import { Head, Link, router, usePage } from '@inertiajs/react';
+import { Head, Link, router, usePage, useForm } from '@inertiajs/react';
 import AdminLayout from '../../../Layouts/AdminLayout';
+import BikeModelsIndex from '../BikeModels/Index';
+import PricingIndex from '../Pricing/Index';
+import RelocationsIndex from '../Relocations/Index';
 import {
     Box,
     Typography,
@@ -33,6 +36,9 @@ import {
     CircularProgress,
     Tooltip,
     Checkbox,
+    Tabs,
+    Tab,
+    Drawer,
 } from '@mui/material';
 import ViewListIcon from '@mui/icons-material/ViewList';
 import ViewModuleIcon from '@mui/icons-material/ViewModule';
@@ -59,9 +65,46 @@ export default function BikesIndex({
     stores = [],
     filters = {},
     stats = {},
+    active_tab = 'inventory',
+    initial_action = '',
+    models_props = null,
+    pricing_props = null,
+    relocations_props = null,
 }) {
     const { auth } = usePage().props;
     const isManager = (auth?.admin?.role || auth?.user?.role) === 'staff';
+
+    const normalizedInitialTab = active_tab === 'tariffs' ? 'models' : active_tab;
+    const [workspaceTab, setWorkspaceTab] = useState(normalizedInitialTab || 'inventory');
+    const [modelsSubTab, setModelsSubTab] = useState(active_tab === 'tariffs' ? 'tariffs' : 'models');
+    const [addDrawerOpen, setAddDrawerOpen] = useState(initial_action === 'create' && !isManager);
+
+    const addBikeForm = useForm({
+        brand: '',
+        model_name: '',
+        registration_number: '',
+        category_id: categories[0]?.id || '',
+        home_store_id: stores[0]?.id || '',
+        current_store_id: stores[0]?.id || '',
+        fuel_type: 'petrol',
+        transmission: 'gearless',
+        status: 'available',
+        odometer_reading: 0,
+        base_daily_rate_override: '',
+        weekend_daily_rate_override: '',
+        deposit_amount_override: '',
+    });
+
+    const handleAddBikeSubmit = (e) => {
+        e.preventDefault();
+        addBikeForm.post('/admin/bikes', {
+            preserveScroll: true,
+            onSuccess: () => {
+                setAddDrawerOpen(false);
+                addBikeForm.reset('brand', 'model_name', 'registration_number', 'base_daily_rate_override', 'weekend_daily_rate_override', 'deposit_amount_override');
+            },
+        });
+    };
 
     const [viewMode, setViewMode] = useState('list');
     const [search, setSearch] = useState(filters.search || '');
@@ -341,9 +384,74 @@ export default function BikesIndex({
     };
 
     return (
-        <AdminLayout title="Fleet Inventory">
-            <Head title="Fleet Inventory - GkWhizWheel Admin" />
+        <AdminLayout title="Bike Fleet">
+            <Head title="Bike Fleet - GkWhizWheel Admin" />
 
+            {/* Workspace Tabs */}
+            <Paper
+                elevation={0}
+                sx={{
+                    mb: 3,
+                    borderBottom: '1px solid',
+                    borderColor: 'divider',
+                    bgcolor: 'transparent',
+                }}
+            >
+                <Tabs
+                    value={workspaceTab}
+                    onChange={(_, val) => setWorkspaceTab(val)}
+                    variant="scrollable"
+                    scrollButtons="auto"
+                    sx={{ '& .MuiTab-root': { textTransform: 'none', fontWeight: 700, fontSize: '0.9rem' } }}
+                >
+                    <Tab value="inventory" label={`Individual Bikes (${stats.total ?? bikes.length})`} />
+                    {(models_props || pricing_props) && (
+                        <Tab value="models" label="Models & Tariffs" />
+                    )}
+                    {relocations_props && (
+                        <Tab
+                            value="relocations"
+                            label={`Branch Relocations${relocations_props?.tasks?.total ? ` (${relocations_props.tasks.total})` : ''}`}
+                        />
+                    )}
+                </Tabs>
+            </Paper>
+
+            {workspaceTab === 'models' && (models_props || pricing_props) && (
+                <Box>
+                    <Stack direction="row" spacing={1} sx={{ mb: 2.5 }}>
+                        {models_props && (
+                            <Button
+                                variant={modelsSubTab === 'models' ? 'contained' : 'outlined'}
+                                size="small"
+                                onClick={() => setModelsSubTab('models')}
+                                sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2 }}
+                            >
+                                Bike Model Catalog
+                            </Button>
+                        )}
+                        {pricing_props && (
+                            <Button
+                                variant={modelsSubTab === 'tariffs' ? 'contained' : 'outlined'}
+                                size="small"
+                                onClick={() => setModelsSubTab('tariffs')}
+                                sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2 }}
+                            >
+                                Dynamic Tariffs & Surge
+                            </Button>
+                        )}
+                    </Stack>
+                    {modelsSubTab === 'models' && models_props && <BikeModelsIndex {...models_props} embedded />}
+                    {modelsSubTab === 'tariffs' && pricing_props && <PricingIndex {...pricing_props} embedded />}
+                </Box>
+            )}
+
+            {workspaceTab === 'relocations' && relocations_props && (
+                <RelocationsIndex {...relocations_props} embedded />
+            )}
+
+            {workspaceTab === 'inventory' && (
+                <>
             {/* Page Header */}
             <Box sx={{ mb: 3, display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, justifyContent: 'space-between', alignItems: { sm: 'center' }, gap: 2 }}>
                 <Box>
@@ -387,8 +495,7 @@ export default function BikesIndex({
                             Bulk CSV Import
                         </Button>
                         <Button
-                            component={Link}
-                            href="/admin/bikes/create"
+                            onClick={() => setAddDrawerOpen(true)}
                             variant="contained"
                             color="secondary"
                             startIcon={<AddIcon />}
@@ -1381,6 +1488,78 @@ export default function BikesIndex({
                     </DialogActions>
                 </form>
             </Dialog>
+                </>
+            )}
+
+            {/* Slide-over Drawer for + Add New Bike */}
+            <Drawer
+                anchor="right"
+                open={addDrawerOpen}
+                onClose={() => setAddDrawerOpen(false)}
+                PaperProps={{ sx: { width: { xs: '100%', sm: 460 }, p: 3, overflowX: 'hidden' } }}
+            >
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+                    <Typography variant="h6" fontWeight={800}>Add New Bike to Fleet</Typography>
+                    <IconButton onClick={() => setAddDrawerOpen(false)} size="small"><CloseIcon /></IconButton>
+                </Box>
+                <Divider sx={{ mb: 2.5 }} />
+                {Object.keys(addBikeForm.errors).length > 0 && (
+                    <Alert severity="error" sx={{ mb: 2 }}>{Object.values(addBikeForm.errors)[0]}</Alert>
+                )}
+                <Box component="form" onSubmit={handleAddBikeSubmit}>
+                    <Stack spacing={2}>
+                        <Grid container spacing={1.5}>
+                            <Grid size={{ xs: 12, sm: 6 }}>
+                                <TextField label="Brand" size="small" fullWidth required value={addBikeForm.data.brand} onChange={(e) => addBikeForm.setData('brand', e.target.value)} placeholder="Honda" />
+                            </Grid>
+                            <Grid size={{ xs: 12, sm: 6 }}>
+                                <TextField label="Model Name" size="small" fullWidth required value={addBikeForm.data.model_name} onChange={(e) => addBikeForm.setData('model_name', e.target.value)} placeholder="Activa 6G" />
+                            </Grid>
+                        </Grid>
+                        <TextField label="Registration Number" size="small" fullWidth required value={addBikeForm.data.registration_number} onChange={(e) => addBikeForm.setData('registration_number', e.target.value.toUpperCase())} placeholder="KA47AB1234" />
+                        <Grid container spacing={1.5}>
+                            <Grid size={{ xs: 12, sm: 6 }}>
+                                <TextField select label="Category" size="small" fullWidth required value={addBikeForm.data.category_id} onChange={(e) => addBikeForm.setData('category_id', e.target.value)}>
+                                    {categories.map((c) => <MenuItem key={c.id} value={c.id}>{c.name}</MenuItem>)}
+                                </TextField>
+                            </Grid>
+                            <Grid size={{ xs: 12, sm: 6 }}>
+                                <TextField select label="Home & Current Hub" size="small" fullWidth required value={addBikeForm.data.home_store_id} onChange={(e) => addBikeForm.setData((p) => ({ ...p, home_store_id: e.target.value, current_store_id: e.target.value }))}>
+                                    {stores.map((s) => <MenuItem key={s.id} value={s.id}>{s.name}</MenuItem>)}
+                                </TextField>
+                            </Grid>
+                        </Grid>
+                        <Grid container spacing={1.5}>
+                            <Grid size={{ xs: 6 }}>
+                                <TextField select label="Fuel Type" size="small" fullWidth value={addBikeForm.data.fuel_type} onChange={(e) => addBikeForm.setData('fuel_type', e.target.value)}>
+                                    <MenuItem value="petrol">Petrol</MenuItem>
+                                    <MenuItem value="electric">Electric</MenuItem>
+                                </TextField>
+                            </Grid>
+                            <Grid size={{ xs: 6 }}>
+                                <TextField select label="Transmission" size="small" fullWidth value={addBikeForm.data.transmission} onChange={(e) => addBikeForm.setData('transmission', e.target.value)}>
+                                    <MenuItem value="gearless">Gearless / Scooter</MenuItem>
+                                    <MenuItem value="manual">Manual / Geared</MenuItem>
+                                </TextField>
+                            </Grid>
+                        </Grid>
+                        <Grid container spacing={1.5}>
+                            <Grid size={{ xs: 4 }}>
+                                <TextField label="Weekday Rate (₹)" type="number" size="small" fullWidth value={addBikeForm.data.base_daily_rate_override} onChange={(e) => addBikeForm.setData('base_daily_rate_override', e.target.value)} />
+                            </Grid>
+                            <Grid size={{ xs: 4 }}>
+                                <TextField label="Weekend Rate (₹)" type="number" size="small" fullWidth value={addBikeForm.data.weekend_daily_rate_override} onChange={(e) => addBikeForm.setData('weekend_daily_rate_override', e.target.value)} />
+                            </Grid>
+                            <Grid size={{ xs: 4 }}>
+                                <TextField label="Deposit (₹)" type="number" size="small" fullWidth value={addBikeForm.data.deposit_amount_override} onChange={(e) => addBikeForm.setData('deposit_amount_override', e.target.value)} />
+                            </Grid>
+                        </Grid>
+                        <Button type="submit" variant="contained" size="large" disabled={addBikeForm.processing} sx={{ borderRadius: 2, fontWeight: 700, textTransform: 'none' }}>
+                            {addBikeForm.processing ? 'Saving Bike...' : 'Add Bike to Fleet'}
+                        </Button>
+                    </Stack>
+                </Box>
+            </Drawer>
         </AdminLayout>
     );
 }

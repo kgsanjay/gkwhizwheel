@@ -22,6 +22,11 @@ class AdminServiceCategoryWebController extends Controller
      */
     public function index(Request $request): Response
     {
+        return Inertia::render('Admin/Services/Categories/Index', $this->getIndexProps($request));
+    }
+
+    public function getIndexProps(Request $request): array
+    {
         /** @var \App\Models\User $user */
         $user = $request->user();
         $configs = AdminServiceWebController::getServiceConfigs();
@@ -70,14 +75,14 @@ class AdminServiceCategoryWebController extends Controller
             ->pluck('count', 'service_type')
             ->all();
 
-        return Inertia::render('Admin/Services/Categories/Index', [
+        return [
             'categories' => $categories,
             'activeServiceType' => $serviceType,
             'activeServiceConfig' => $configs[$serviceType] ?? null,
             'serviceConfigs' => $configs,
             'availableServices' => $availableServices,
             'serviceCategoryCounts' => $serviceCategoryCounts,
-        ]);
+        ];
     }
 
     /**

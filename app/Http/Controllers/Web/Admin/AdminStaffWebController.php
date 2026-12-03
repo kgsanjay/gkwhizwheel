@@ -26,6 +26,11 @@ class AdminStaffWebController extends Controller
      */
     public function index(Request $request): Response
     {
+        return Inertia::render('Admin/Staff/Index', $this->getIndexProps($request));
+    }
+
+    public function getIndexProps(Request $request): array
+    {
         $user = $request->user();
         abort_unless($user?->isSuperAdmin() || $user?->isAdmin(), 403);
         $isSuperAdmin = $user->isSuperAdmin();
@@ -86,7 +91,7 @@ class AdminStaffWebController extends Controller
             ->orderBy('name')
             ->get(['id', 'name', 'city']);
 
-        return Inertia::render('Admin/Staff/Index', [
+        return [
             'staff' => $staffMembers->map(fn (User $u): array => [
                 'id' => $u->id,
                 'name' => $u->name,
@@ -127,7 +132,7 @@ class AdminStaffWebController extends Controller
                 : [
                     ['value' => UserRole::STAFF->value, 'label' => 'Manager / Ground Staff'],
                 ],
-        ]);
+        ];
     }
 
     /**

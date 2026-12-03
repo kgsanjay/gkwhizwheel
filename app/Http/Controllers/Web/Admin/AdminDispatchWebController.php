@@ -25,6 +25,11 @@ class AdminDispatchWebController extends Controller
      */
     public function index(Request $request): Response
     {
+        return Inertia::render('Admin/Dispatch/Index', $this->getIndexProps($request));
+    }
+
+    public function getIndexProps(Request $request): array
+    {
         $user = $request->user();
         $isSuperAdmin = $user->role === UserRole::SUPER_ADMIN;
 
@@ -231,7 +236,7 @@ class AdminDispatchWebController extends Controller
             'returns_today' => count(array_filter($events, fn ($e) => ($e['end_date'] ?? $e['end']) === $today->toDateString() && in_array($e['status'], ['handed_over', 'in_progress'], true))),
         ];
 
-        return Inertia::render('Admin/Dispatch/Index', [
+        return [
             'resources' => $resources,
             'events' => $events,
             'stats' => $stats,
@@ -256,6 +261,6 @@ class AdminDispatchWebController extends Controller
                 'name' => $assignedStore->name,
                 'city' => $assignedStore->city,
             ] : null,
-        ]);
+        ];
     }
 }

@@ -1,6 +1,9 @@
 import React, { useState } from 'react';
-import { Head, useForm, usePage, router } from '@inertiajs/react';
+import { Head, useForm, usePage, router, Link } from '@inertiajs/react';
 import AdminLayout from '../../../Layouts/AdminLayout';
+import StoresIndex from '../Stores/Index';
+import PickupPointsIndex from '../PickupPoints/Index';
+import StaffIndex from '../Staff/Index';
 import {
     Box,
     Typography,
@@ -16,6 +19,8 @@ import {
     Card,
     CardContent,
     Chip,
+    Tabs,
+    Tab,
 } from '@mui/material';
 import SaveIcon from '@mui/icons-material/Save';
 import PhoneIcon from '@mui/icons-material/Phone';
@@ -31,10 +36,21 @@ import CachedIcon from '@mui/icons-material/Cached';
 import VerifiedUserIcon from '@mui/icons-material/VerifiedUser';
 import RestoreIcon from '@mui/icons-material/Restore';
 
-export default function SettingsIndex({ settings = {} }) {
+export default function SettingsIndex({
+    settings = {},
+    active_tab = 'branches',
+    is_super_admin = false,
+    stores_props = null,
+    pickup_points_props = null,
+    staff_props = null,
+}) {
     const { auth, flash } = usePage().props;
-    const isSuperAdmin = (auth?.admin?.role || auth?.user?.role) === 'super_admin';
+    const isSuperAdmin = is_super_admin || (auth?.admin?.role || auth?.user?.role) === 'super_admin';
 
+    const initialTab = active_tab === 'pickup-points' ? 'branches' : active_tab;
+    const [tab, setTab] = useState(
+        ['branches', 'staff', 'platform'].includes(initialTab) ? initialTab : 'branches'
+    );
     const [maintenanceLoading, setMaintenanceLoading] = useState(null);
 
     const { data, setData, post, processing, errors, recentlySuccessful } = useForm({
@@ -69,9 +85,36 @@ export default function SettingsIndex({ settings = {} }) {
     };
 
     return (
-        <AdminLayout title="Global Platform Settings">
-            <Head title="Global Site Settings - Admin" />
+        <AdminLayout title="Branches & Settings">
+            <Head title="Branches & Settings - Admin" />
 
+            <Paper elevation={0} sx={{ mb: 3, borderBottom: '1px solid', borderColor: 'divider', bgcolor: 'transparent' }}>
+                <Tabs
+                    value={tab}
+                    onChange={(_, val) => setTab(val)}
+                    variant="scrollable"
+                    scrollButtons="auto"
+                    sx={{ '& .MuiTab-root': { textTransform: 'none', fontWeight: 700, fontSize: '0.9rem' } }}
+                >
+                    <Tab value="branches" label="Branches & Pickup Points" />
+                    <Tab value="staff" label="Staff & Roles" />
+                    {isSuperAdmin && <Tab value="platform" label="Platform Settings" />}
+                </Tabs>
+            </Paper>
+
+            {tab === 'branches' && (
+                <Stack spacing={4}>
+                    {stores_props && <StoresIndex {...stores_props} embedded />}
+                    {pickup_points_props && <PickupPointsIndex {...pickup_points_props} embedded />}
+                </Stack>
+            )}
+
+            {tab === 'staff' && staff_props && (
+                <StaffIndex {...staff_props} embedded />
+            )}
+
+            {tab === 'platform' && isSuperAdmin && (
+                <>
             <Box sx={{ mb: 4, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 2 }}>
                 <Box>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 0.5 }}>
@@ -416,6 +459,18 @@ export default function SettingsIndex({ settings = {} }) {
                     </Button>
                 </Box>
             </form>
+
+            <Divider sx={{ my: 4 }} />
+            <Stack direction="row" spacing={1.5}>
+                <Button component={Link} href="/admin/logs" variant="outlined" sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2 }}>
+                    View System Logs &amp; Alerts
+                </Button>
+                <Button component={Link} href="/admin/reports" variant="outlined" sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2 }}>
+                    View Reports &amp; Analytics
+                </Button>
+            </Stack>
+                </>
+            )}
         </AdminLayout>
     );
 }

@@ -29,6 +29,11 @@ class AdminBikeModelWebController extends Controller
 {
     public function index(Request $request): Response
     {
+        return Inertia::render('Admin/BikeModels/Index', $this->getIndexProps($request));
+    }
+
+    public function getIndexProps(Request $request): array
+    {
         $user = $request->user();
         abort_unless($user?->isSuperAdmin() || $user?->isAdmin(), 403);
         $isSuperAdmin = $user->isSuperAdmin();
@@ -49,7 +54,7 @@ class AdminBikeModelWebController extends Controller
             ->when(! $isSuperAdmin, fn ($q) => $accessible === [] ? $q->whereRaw('1 = 0') : $q->whereIn('id', $accessible))
             ->orderBy('name')->get(['id', 'name', 'city']);
 
-        return Inertia::render('Admin/BikeModels/Index', [
+        return [
             'models' => $models->map(function (BikeModel $model) use ($byModel, $stores, $isSuperAdmin, $accessible): array {
                 $units = $byModel->get($model->id, collect());
                 $scopedBranchPrices = $isSuperAdmin
@@ -103,7 +108,7 @@ class AdminBikeModelWebController extends Controller
                 ->whereNull('bike_model_id')
                 ->when(! $isSuperAdmin, fn ($q) => $accessible === [] ? $q->whereRaw('1 = 0') : $q->whereIn('current_store_id', $accessible))
                 ->count(),
-        ]);
+        ];
     }
 
     /**

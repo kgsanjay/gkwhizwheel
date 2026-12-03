@@ -28,6 +28,11 @@ class AdminPricingRuleWebController extends Controller
      */
     public function index(Request $request): Response
     {
+        return Inertia::render('Admin/Pricing/Index', $this->getIndexProps($request));
+    }
+
+    public function getIndexProps(Request $request): array
+    {
         Gate::authorize('viewAny', PricingRule::class);
 
         $user = $request->user();
@@ -84,7 +89,7 @@ class AdminPricingRuleWebController extends Controller
             ->orderBy('name')
             ->get(['id', 'name', 'service_type', 'price_base']);
 
-        return Inertia::render('Admin/Pricing/Index', [
+        return [
             'rules' => $rules->map(fn (PricingRule $rule): array => [
                 'id' => $rule->id,
                 'name' => $rule->name,
@@ -158,7 +163,7 @@ class AdminPricingRuleWebController extends Controller
                 'is_active' => $request->query('is_active', ''),
                 'category_id' => $request->query('category_id', ''),
             ],
-        ]);
+        ];
     }
 
     /**

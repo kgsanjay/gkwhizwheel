@@ -25,6 +25,11 @@ class AdminCouponWebController extends Controller
      */
     public function index(Request $request): Response
     {
+        return Inertia::render('Admin/Coupons/Index', $this->getIndexProps($request));
+    }
+
+    public function getIndexProps(Request $request): array
+    {
         Gate::authorize('viewAny', Coupon::class);
 
         $user = $request->user();
@@ -66,7 +71,7 @@ class AdminCouponWebController extends Controller
             'total_redemptions' => CouponUsage::count(),
         ];
 
-        return Inertia::render('Admin/Coupons/Index', [
+        return [
             'coupons' => $coupons->map(function (Coupon $coupon) use ($today): array {
                 $isExpired = $coupon->valid_until !== null && $coupon->valid_until->toDateString() < $today;
                 $isUpcoming = $coupon->valid_from !== null && $coupon->valid_from->toDateString() > $today;
@@ -99,7 +104,7 @@ class AdminCouponWebController extends Controller
                 'code' => $request->query('code', ''),
                 'status' => $request->query('status', ''),
             ],
-        ]);
+        ];
     }
 
     /**

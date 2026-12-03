@@ -62,6 +62,7 @@ export default function StoresIndex({
     stats = {},
     filters = {},
     cities = [],
+    embedded = false,
 }) {
     const { mode } = useColorMode();
     const isDark = mode === 'dark';
@@ -164,9 +165,9 @@ export default function StoresIndex({
         return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${store.name}, ${store.city}, Karnataka`)}`;
     };
 
-    return (
-        <AdminLayout title="Store Hubs & Locations">
-            <Head title="Store Hubs - Admin" />
+    const content = (
+        <>
+            {!embedded && <Head title="Store Hubs - Admin" />}
 
             {/* Page Header */}
             <Box
@@ -1098,6 +1099,8 @@ export default function StoresIndex({
                     {toastMessage}
                 </Alert>
             </Snackbar>
-        </AdminLayout>
+        </>
     );
+
+    return embedded ? content : <AdminLayout title="Store Hubs & Locations">{content}</AdminLayout>;
 }

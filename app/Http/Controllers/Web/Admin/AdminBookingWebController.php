@@ -207,6 +207,22 @@ class AdminBookingWebController extends Controller
             ->when(! $isSuperAdmin, fn ($q) => $q->whereIn('id', $user->accessibleStoreIds()))
             ->orderBy('name')->get(['id', 'name', 'city']);
 
+        $requestedViewMode = (string) $request->query('view', $request->query('view_mode', 'list'));
+        if ($requestedViewMode === 'timeline') {
+            $requestedViewMode = 'calendar';
+        }
+
+        $twoWheelerItems = \App\Models\ServiceItem::query()
+            ->where('service_type', 'two_wheelers')
+            ->where('status', 'available')
+            ->when(! $isSuperAdmin, fn ($q) => $q->whereIn('store_id', $user->accessibleStoreIds()))
+            ->orderBy('name')
+            ->get(['id', 'name', 'store_id', 'price_base']);
+
+        $dispatchData = $requestedViewMode === 'calendar'
+            ? app(AdminDispatchWebController::class)->getIndexProps($request)
+            : null;
+
         return Inertia::render('Admin/Bookings/Index', [
             'bookings' => $bookings->through(fn (Booking $b): array => [
                 'id' => $b->id,
@@ -283,9 +299,12 @@ class AdminBookingWebController extends Controller
                 'status' => $request->query('status', ''),
                 'date_from' => $request->query('date_from', ''),
                 'date_to' => $request->query('date_to', ''),
-                'view_mode' => $request->query('view_mode', 'list'),
+                'view_mode' => $requestedViewMode,
                 'month' => $calendarMonth,
             ],
+            'initial_action' => (string) $request->query('action', ''),
+            'two_wheeler_items' => $twoWheelerItems,
+            'dispatch_data' => $dispatchData,
         ]);
     }
 

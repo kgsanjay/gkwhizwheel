@@ -244,16 +244,29 @@ Route::middleware(['admin.timeout', 'admin.auth', 'auth:admin'])->prefix('staff'
 Route::middleware(['admin.timeout', 'admin.auth', 'auth:admin'])->prefix('admin')->group(function (): void {
     Route::get('/', [\App\Http\Controllers\Web\Admin\AdminDashboardController::class, 'index'])->name('admin.index');
     Route::get('/dashboard', [\App\Http\Controllers\Web\Admin\AdminDashboardController::class, 'index'])->name('admin.dashboard');
-    Route::get('/relocations', [\App\Http\Controllers\Web\Admin\BikeRelocationController::class, 'index'])->name('admin.relocations.index');
+    Route::get('/scan', fn () => redirect()->route('staff.scan.index'))->name('admin.scan');
+    Route::get('/relocations', function (\Illuminate\Http\Request $request) {
+        if ($request->expectsJson()) {
+            return app(\App\Http\Controllers\Web\Admin\BikeRelocationController::class)->index($request);
+        }
+
+        return redirect()->route('admin.bikes.index', array_filter([
+            'tab' => 'relocations',
+            'store_id' => $request->query('store_id'),
+        ]), 301);
+    })->name('admin.relocations.index');
     Route::post('/relocations/{id}/confirm-receipt', [\App\Http\Controllers\Web\Admin\BikeRelocationController::class, 'confirmReceipt'])
         ->middleware('role:super_admin')->name('admin.relocations.confirm-receipt');
     Route::post('/relocations/{id}/dismiss', [\App\Http\Controllers\Web\Admin\BikeRelocationController::class, 'dismiss'])
         ->middleware('role:super_admin')->name('admin.relocations.dismiss');
     Route::post('/relocations/{id}/status', [\App\Http\Controllers\Web\Admin\BikeRelocationController::class, 'updateStatus'])
         ->name('admin.relocations.update-status');
-    Route::get('/dispatch', [\App\Http\Controllers\Web\Admin\AdminDispatchWebController::class, 'index'])->name('admin.dispatch.index');
-    Route::get('/operations', fn () => redirect()->route('admin.bookings.index', ['status' => 'confirmed']))->name('admin.operations');
-    Route::get('/customers', fn () => redirect()->route('admin.bookings.index'))->name('admin.customers');
+    Route::get('/dispatch', fn (\Illuminate\Http\Request $request) => redirect()->route('admin.bookings.index', array_filter([
+        'view' => 'timeline',
+        'store_id' => $request->query('store_id'),
+    ]), 301))->name('admin.dispatch.index');
+    Route::get('/operations', fn () => redirect()->route('admin.bookings.index', ['status' => 'confirmed'], 301))->name('admin.operations');
+    Route::get('/customers', fn () => redirect()->route('admin.growth.index', ['tab' => 'customers'], 301))->name('admin.customers');
 
     // Ground Coordinator QR Scanner & Fast Check-In
     Route::get('/check-in', [\App\Http\Controllers\Web\Admin\AdminCheckInWebController::class, 'index'])->name('admin.check-in.index');
@@ -262,7 +275,12 @@ Route::middleware(['admin.timeout', 'admin.auth', 'auth:admin'])->prefix('admin'
     Route::post('/check-in/{type}/{id}/process', [\App\Http\Controllers\Web\Admin\AdminCheckInWebController::class, 'process'])->name('admin.check-in.process');
 
     // Bike Inventory
-    Route::get('/bike-models', [\App\Http\Controllers\Web\Admin\AdminBikeModelWebController::class, 'index'])->name('admin.bike-models.index');
+    Route::get('/bike-models', function (\Illuminate\Http\Request $request) {
+        $user = $request->user();
+        abort_unless($user?->isSuperAdmin() || $user?->isAdmin(), 403);
+
+        return redirect()->route('admin.bikes.index', ['tab' => 'models'], 301);
+    })->name('admin.bike-models.index');
     Route::post('/bike-models', [\App\Http\Controllers\Web\Admin\AdminBikeModelWebController::class, 'store'])->name('admin.bike-models.store');
     Route::match(['put', 'post'], '/bike-models/{id}', [\App\Http\Controllers\Web\Admin\AdminBikeModelWebController::class, 'update'])->name('admin.bike-models.update');
     Route::match(['patch', 'post'], '/bike-models/{id}/toggle-active', [\App\Http\Controllers\Web\Admin\AdminBikeModelWebController::class, 'toggleActive'])->name('admin.bike-models.toggle-active');
@@ -274,7 +292,11 @@ Route::middleware(['admin.timeout', 'admin.auth', 'auth:admin'])->prefix('admin'
     Route::post('/bikes/{id}/quick-price', [\App\Http\Controllers\Web\Admin\AdminBikeWebController::class, 'quickPrice'])->name('admin.bikes.quick-price');
     Route::post('/bikes/{id}/toggle-maintenance', [\App\Http\Controllers\Web\Admin\AdminBikeWebController::class, 'toggleMaintenance'])->name('admin.bikes.toggle-maintenance');
     Route::post('/bikes/{id}/upload-document', [\App\Http\Controllers\Web\Admin\AdminBikeWebController::class, 'uploadDocument'])->name('admin.bikes.upload-document');
-    Route::get('/bikes/create', [\App\Http\Controllers\Web\Admin\AdminBikeWebController::class, 'create'])->name('admin.bikes.create');
+    Route::get('/bikes/create', function () {
+        \Illuminate\Support\Facades\Gate::authorize('create', \App\Models\Bike::class);
+
+        return redirect()->route('admin.bikes.index', ['action' => 'create'], 301);
+    })->name('admin.bikes.create');
     Route::post('/bikes', [\App\Http\Controllers\Web\Admin\AdminBikeWebController::class, 'store'])->name('admin.bikes.store');
     Route::get('/bikes/export-sample-csv', [\App\Http\Controllers\Web\Admin\AdminBikeWebController::class, 'exportSampleCsv'])->name('admin.bikes.export-sample-csv');
     Route::post('/bikes/import-csv', [\App\Http\Controllers\Web\Admin\AdminBikeWebController::class, 'importCsv'])->name('admin.bikes.import-csv');
@@ -297,7 +319,8 @@ Route::middleware(['admin.timeout', 'admin.auth', 'auth:admin'])->prefix('admin'
     // Branch-scoped cab operations UI (no gateway refunds or customer confirmations).
     Route::post('/cab-disputes/{id}/transition', [\App\Http\Controllers\Web\Admin\AdminCabDisputeController::class, 'transition'])->name('admin.cab-disputes.transition');
     Route::post('/cab-bookings/{bookingId}/disputes', [\App\Http\Controllers\Web\Admin\AdminCabDisputeController::class, 'store'])->name('admin.cab-bookings.disputes.store');
-    Route::get('/cab-operations', [\App\Http\Controllers\Web\Admin\AdminCabOperationsController::class, 'index'])->name('admin.cab-operations.index');
+    Route::get('/cabs', [\App\Http\Controllers\Web\Admin\AdminCabsWorkspaceController::class, 'index'])->name('admin.cabs.index');
+    Route::get('/cab-operations', fn (\Illuminate\Http\Request $request) => redirect()->route('admin.cabs.index', ['tab' => 'bookings'], 301))->name('admin.cab-operations.index');
 
     // Verified cab dispatch (no customer instant booking or payment).
     Route::get('/cab-dispatches', [\App\Http\Controllers\Web\Admin\AdminCabDispatchController::class, 'index'])->name('admin.cab-dispatches.index');
@@ -312,8 +335,14 @@ Route::middleware(['admin.timeout', 'admin.auth', 'auth:admin'])->prefix('admin'
 
     // Pricing, Coupons, Stores & Reports (Super Admin and Branch Admin only)
     Route::middleware('role:super_admin,store_manager,admin')->group(function (): void {
+        // Consolidated Customers & Promos Workspace
+        Route::get('/growth', [\App\Http\Controllers\Web\Admin\AdminGrowthWorkspaceController::class, 'index'])->name('admin.growth.index');
+
         // Dynamic Pricing Rules
-        Route::get('/pricing', [\App\Http\Controllers\Web\Admin\AdminPricingRuleWebController::class, 'index'])->name('admin.pricing.index');
+        Route::get('/pricing', fn (\Illuminate\Http\Request $request) => redirect()->route('admin.bikes.index', array_filter([
+            'tab' => 'tariffs',
+            'rule_type' => $request->query('rule_type'),
+        ]), 301))->name('admin.pricing.index');
         Route::post('/pricing', [\App\Http\Controllers\Web\Admin\AdminPricingRuleWebController::class, 'store'])->name('admin.pricing.store');
         Route::post('/pricing/simulate-quote', [\App\Http\Controllers\Web\Admin\AdminPricingRuleWebController::class, 'simulateQuote'])->name('admin.pricing.simulate-quote');
         Route::match(['post', 'put'], '/pricing/{id}', [\App\Http\Controllers\Web\Admin\AdminPricingRuleWebController::class, 'update'])->name('admin.pricing.update');
@@ -321,15 +350,22 @@ Route::middleware(['admin.timeout', 'admin.auth', 'auth:admin'])->prefix('admin'
         Route::delete('/pricing/{id}', [\App\Http\Controllers\Web\Admin\AdminPricingRuleWebController::class, 'destroy'])->name('admin.pricing.destroy');
 
         // Discount Coupons
-        Route::get('/coupons', [\App\Http\Controllers\Web\Admin\AdminCouponWebController::class, 'index'])->name('admin.coupons.index');
+        Route::get('/coupons', fn (\Illuminate\Http\Request $request) => redirect()->route('admin.growth.index', array_filter([
+            'tab' => 'coupons',
+            'code' => $request->query('code'),
+        ]), 301))->name('admin.coupons.index');
         Route::post('/coupons', [\App\Http\Controllers\Web\Admin\AdminCouponWebController::class, 'store'])->name('admin.coupons.store');
         Route::match(['post', 'put'], '/coupons/{id}', [\App\Http\Controllers\Web\Admin\AdminCouponWebController::class, 'update'])->name('admin.coupons.update');
         Route::post('/coupons/{id}/toggle', [\App\Http\Controllers\Web\Admin\AdminCouponWebController::class, 'toggle'])->name('admin.coupons.toggle');
         Route::delete('/coupons/{id}', [\App\Http\Controllers\Web\Admin\AdminCouponWebController::class, 'destroy'])->name('admin.coupons.destroy');
 
         // Stores & Hubs
-        Route::get('/stores', [\App\Http\Controllers\Web\Admin\AdminStoreWebController::class, 'index'])->name('admin.stores.index');
-        Route::get('/stores/create', [\App\Http\Controllers\Web\Admin\AdminStoreWebController::class, 'create'])->name('admin.stores.create');
+        Route::get('/stores', fn () => redirect()->route('admin.settings.index', ['tab' => 'branches'], 301))->name('admin.stores.index');
+        Route::get('/stores/create', function () {
+            \Illuminate\Support\Facades\Gate::authorize('create', \App\Models\Store::class);
+
+            return redirect()->route('admin.settings.index', ['tab' => 'branches', 'action' => 'create'], 301);
+        })->name('admin.stores.create');
         Route::post('/stores', [\App\Http\Controllers\Web\Admin\AdminStoreWebController::class, 'store'])->name('admin.stores.store');
         Route::get('/stores/{id}/edit', [\App\Http\Controllers\Web\Admin\AdminStoreWebController::class, 'edit'])->name('admin.stores.edit');
         Route::match(['post', 'put'], '/stores/{id}', [\App\Http\Controllers\Web\Admin\AdminStoreWebController::class, 'update'])->name('admin.stores.update');
@@ -338,7 +374,7 @@ Route::middleware(['admin.timeout', 'admin.auth', 'auth:admin'])->prefix('admin'
         Route::delete('/stores/{id}', [\App\Http\Controllers\Web\Admin\AdminStoreWebController::class, 'destroy'])->name('admin.stores.destroy')->middleware('role:super_admin');
 
         // Pickup/return points belong to a branch, not an additional store.
-        Route::get('/pickup-points', [\App\Http\Controllers\Web\Admin\AdminPickupPointWebController::class, 'index'])->name('admin.pickup-points.index');
+        Route::get('/pickup-points', fn () => redirect()->route('admin.settings.index', ['tab' => 'pickup-points'], 301))->name('admin.pickup-points.index');
         Route::post('/pickup-points', [\App\Http\Controllers\Web\Admin\AdminPickupPointWebController::class, 'store'])->name('admin.pickup-points.store');
         Route::post('/pickup-points/{id}', [\App\Http\Controllers\Web\Admin\AdminPickupPointWebController::class, 'update'])->name('admin.pickup-points.update');
         Route::post('/pickup-points/{id}/toggle', [\App\Http\Controllers\Web\Admin\AdminPickupPointWebController::class, 'toggle'])->name('admin.pickup-points.toggle');
@@ -349,9 +385,15 @@ Route::middleware(['admin.timeout', 'admin.auth', 'auth:admin'])->prefix('admin'
         Route::get('/compliance-audit', fn () => redirect()->route('admin.logs.index', ['action' => 'handover.compliance_override']))->name('admin.compliance-audit.index');
     });
 
-    // Staff Management & System Logs (Super Admin and Branch Admin)
+    // Staff Management, Settings & System Logs (Super Admin and Branch Admin)
     Route::middleware('role:super_admin,store_manager,admin')->group(function (): void {
-        Route::get('/staff', [\App\Http\Controllers\Web\Admin\AdminStaffWebController::class, 'index'])->name('admin.staff.index');
+        Route::get('/settings', [\App\Http\Controllers\Web\Admin\AdminSettingsWebController::class, 'index'])->name('admin.settings.index');
+        Route::get('/staff', fn (\Illuminate\Http\Request $request) => redirect()->route('admin.settings.index', array_filter([
+            'tab' => 'staff',
+            'role' => $request->query('role'),
+            'search' => $request->query('search'),
+            'store_id' => $request->query('store_id'),
+        ]), 301))->name('admin.staff.index');
         Route::post('/staff', [\App\Http\Controllers\Web\Admin\AdminStaffWebController::class, 'store'])->name('admin.staff.store');
         Route::match(['post', 'put'], '/staff/{id}', [\App\Http\Controllers\Web\Admin\AdminStaffWebController::class, 'update'])->name('admin.staff.update');
         Route::post('/staff/{id}/toggle-status', [\App\Http\Controllers\Web\Admin\AdminStaffWebController::class, 'toggleStatus'])->name('admin.staff.toggle-status');
@@ -363,15 +405,18 @@ Route::middleware(['admin.timeout', 'admin.auth', 'auth:admin'])->prefix('admin'
         Route::post('/logs/notifications/{id}/resend', [\App\Http\Controllers\Web\Admin\AdminLogWebController::class, 'resendNotification'])->name('admin.logs.notifications.resend');
     });
 
-    // Global Platform Settings (Super Admin only)
+    // Global Platform Settings mutations (Super Admin only)
     Route::middleware('role:super_admin')->group(function (): void {
-        Route::get('/settings', [\App\Http\Controllers\Web\Admin\AdminSettingsWebController::class, 'index'])->name('admin.settings.index');
         Route::post('/settings', [\App\Http\Controllers\Web\Admin\AdminSettingsWebController::class, 'update'])->name('admin.settings.update');
         Route::post('/settings/maintenance', [\App\Http\Controllers\Web\Admin\AdminSettingsWebController::class, 'maintenanceAction'])->name('admin.settings.maintenance');
     });
 
+    // Consolidated Stays & Experiences Hub
+    Route::get('/services-hub', [\App\Http\Controllers\Web\Admin\AdminServicesHubController::class, 'index'])
+        ->middleware('role:super_admin,store_manager,admin,staff')->name('admin.services-hub.index');
+
     // Six non-bike service enquiries are not confirmed or payable bookings.
-    Route::get('/service-enquiries', [\App\Http\Controllers\Web\Admin\AdminServiceEnquiryWebController::class, 'index'])
+    Route::get('/service-enquiries', fn () => redirect()->route('admin.services-hub.index', ['tab' => 'bookings'], 301))
         ->middleware('role:super_admin,store_manager,admin,staff')->name('admin.service-enquiries.index');
 
     Route::post('/service-enquiries/{id}/proposal', [\App\Http\Controllers\Web\Admin\AdminServiceEnquiryWebController::class, 'createProposal'])
@@ -409,8 +454,26 @@ Route::middleware(['admin.timeout', 'admin.auth', 'auth:admin'])->prefix('admin'
 
     // Multi-Service Items & Bookings (Online & Offline)
     Route::prefix('services/{serviceType}')->middleware(['service.access'])->group(function (): void {
-        Route::get('/items', [\App\Http\Controllers\Web\Admin\AdminServiceWebController::class, 'items'])->name('admin.services.items.index');
-        Route::get('/items/create', [\App\Http\Controllers\Web\Admin\AdminServiceWebController::class, 'createItem'])->name('admin.services.items.create');
+        Route::get('/items', function (string $serviceType) {
+            if ($serviceType === 'two_wheelers') {
+                return redirect()->route('admin.bikes.index', [], 301);
+            }
+            if ($serviceType === 'taxi') {
+                return redirect()->route('admin.cabs.index', ['tab' => 'fleet'], 301);
+            }
+
+            return redirect()->route('admin.services-hub.index', ['service' => $serviceType, 'tab' => 'packages'], 301);
+        })->name('admin.services.items.index');
+        Route::get('/items/create', function (string $serviceType) {
+            if ($serviceType === 'two_wheelers') {
+                return redirect()->route('admin.bikes.index', ['action' => 'create'], 301);
+            }
+            if ($serviceType === 'taxi') {
+                return redirect()->route('admin.cabs.index', ['tab' => 'fleet', 'action' => 'create'], 301);
+            }
+
+            return redirect()->route('admin.services-hub.index', ['service' => $serviceType, 'tab' => 'packages', 'action' => 'create'], 301);
+        })->name('admin.services.items.create');
         Route::post('/items', [\App\Http\Controllers\Web\Admin\AdminServiceWebController::class, 'storeItem'])->name('admin.services.items.store');
         Route::get('/items/{id}/edit', [\App\Http\Controllers\Web\Admin\AdminServiceWebController::class, 'editItem'])->name('admin.services.items.edit');
         Route::match(['post', 'put'], '/items/{id}', [\App\Http\Controllers\Web\Admin\AdminServiceWebController::class, 'updateItem'])->name('admin.services.items.update');
@@ -418,8 +481,26 @@ Route::middleware(['admin.timeout', 'admin.auth', 'auth:admin'])->prefix('admin'
         Route::get('/items/{itemId}/documents/{documentId}', [\App\Http\Controllers\Web\Admin\AdminServiceWebController::class, 'downloadDocument'])->name('admin.services.items.documents.download');
         Route::delete('/items/{itemId}/documents/{documentId}', [\App\Http\Controllers\Web\Admin\AdminServiceWebController::class, 'destroyDocument'])->name('admin.services.items.documents.destroy');
 
-        Route::get('/bookings', [\App\Http\Controllers\Web\Admin\AdminServiceWebController::class, 'bookings'])->name('admin.services.bookings.index');
-        Route::get('/bookings/create', [\App\Http\Controllers\Web\Admin\AdminServiceWebController::class, 'createBooking'])->name('admin.services.bookings.create');
+        Route::get('/bookings', function (string $serviceType) {
+            if ($serviceType === 'two_wheelers') {
+                return redirect()->route('admin.bookings.index', [], 301);
+            }
+            if ($serviceType === 'taxi') {
+                return redirect()->route('admin.cabs.index', ['tab' => 'bookings'], 301);
+            }
+
+            return redirect()->route('admin.services-hub.index', ['service' => $serviceType, 'tab' => 'bookings'], 301);
+        })->name('admin.services.bookings.index');
+        Route::get('/bookings/create', function (string $serviceType) {
+            if ($serviceType === 'two_wheelers') {
+                return redirect()->route('admin.bookings.index', ['action' => 'create'], 301);
+            }
+            if ($serviceType === 'taxi') {
+                return redirect()->route('admin.cabs.index', ['tab' => 'bookings', 'action' => 'create'], 301);
+            }
+
+            return redirect()->route('admin.services-hub.index', ['service' => $serviceType, 'tab' => 'bookings', 'action' => 'create'], 301);
+        })->name('admin.services.bookings.create');
         Route::post('/bookings', [\App\Http\Controllers\Web\Admin\AdminServiceWebController::class, 'storeBooking'])->name('admin.services.bookings.store');
         Route::get('/bookings/{id}', [\App\Http\Controllers\Web\Admin\AdminServiceWebController::class, 'showBooking'])->name('admin.services.bookings.show');
         Route::post('/bookings/{id}/approve', [\App\Http\Controllers\Web\Admin\AdminServiceApprovalController::class, 'approveForService'])->name('admin.services.bookings.approve');

@@ -79,7 +79,7 @@ const DRAWER_WIDTH = 268;
 
 const MENU_SECTIONS = [
     {
-        title: 'Core & Overview',
+        title: 'Operations',
         roles: ['super_admin', 'store_manager', 'staff'],
         items: [
             {
@@ -89,270 +89,61 @@ const MENU_SECTIONS = [
                 roles: ['super_admin', 'store_manager', 'staff'],
             },
             {
-                label: 'Service Enquiries',
-                path: '/admin/service-enquiries',
-                icon: <ReceiptLongIcon sx={{ fontSize: 20 }} />,
-                roles: ['super_admin', 'store_manager', 'admin', 'staff'],
-            },
-            {
                 label: 'Ground Pass Scanner',
-                path: '/admin/check-in',
+                path: '/staff/scan',
                 icon: <QrCodeScannerIcon sx={{ fontSize: 20 }} />,
                 roles: ['super_admin', 'store_manager', 'staff'],
             },
-            {
-                label: 'Visual Dispatch Board',
-                path: '/admin/dispatch',
-                icon: <CalendarMonthIcon sx={{ fontSize: 20 }} />,
-                roles: ['super_admin', 'store_manager', 'staff'],
-            },
-            {
-                label: 'Bike Relocations',
-                path: '/admin/relocations',
-                icon: <SwapHorizontalCircleIcon sx={{ fontSize: 20 }} />,
-                roles: ['super_admin', 'store_manager', 'staff'],
-            },
         ],
     },
     {
-        title: 'Two-Wheeler Rentals',
-        serviceSlug: 'two_wheelers',
+        title: 'Fleet & Verticals',
         roles: ['super_admin', 'store_manager', 'staff'],
         items: [
-            {
-                label: 'Fleet & Bikes',
-                icon: <TwoWheelerIcon sx={{ fontSize: 20 }} />,
-                roles: ['super_admin', 'store_manager', 'staff'],
-                basePath: '/admin/bikes',
-                children: [
-                    { label: 'All Fleet Inventory', path: '/admin/bikes', roles: ['super_admin', 'store_manager', 'staff'] },
-                    { label: 'Bike Model Catalog', path: '/admin/bike-models', roles: ['super_admin', 'store_manager', 'admin'] },
-                    { label: 'Add New Bike', path: '/admin/bikes/create', roles: ['super_admin', 'store_manager'] },
-                    { label: 'Dynamic Tariffs & Surge', path: '/admin/pricing', roles: ['super_admin', 'store_manager'] },
-                    { label: 'Discount Coupons', path: '/admin/coupons', roles: ['super_admin', 'store_manager', 'admin'] },
-                ],
-            },
             {
                 label: 'Bike Bookings',
+                path: '/admin/bookings',
+                serviceSlug: 'two_wheelers',
                 icon: <ReceiptLongIcon sx={{ fontSize: 20 }} />,
                 roles: ['super_admin', 'store_manager', 'staff'],
-                basePath: '/admin/bookings',
-                children: [
-                    { label: 'All Bike Bookings', path: '/admin/bookings', roles: ['super_admin', 'store_manager', 'staff'] },
-                    { label: 'Pickups & Handover', path: '/admin/bookings?status=confirmed', roles: ['super_admin', 'store_manager', 'staff'] },
-                    { label: 'Returns Due / Active', path: '/admin/bookings?status=handed_over', roles: ['super_admin', 'store_manager', 'staff'] },
-                    { label: '+ New Offline Rental', path: '/admin/services/two_wheelers/bookings/create', roles: ['super_admin', 'store_manager', 'staff'] },
-                ],
             },
-        ],
-    },
-    {
-        title: 'Taxi & Cab Services',
-        serviceSlug: 'taxi',
-        roles: ['super_admin', 'store_manager', 'staff'],
-        items: [
             {
-                label: 'Cab Fleet & Drivers',
+                label: 'Bike Fleet',
+                path: '/admin/bikes',
+                serviceSlug: 'two_wheelers',
+                icon: <TwoWheelerIcon sx={{ fontSize: 20 }} />,
+                roles: ['super_admin', 'store_manager', 'staff'],
+            },
+            {
+                label: 'Cabs & Drivers',
+                path: '/admin/cabs',
+                serviceSlug: 'taxi',
                 icon: <LocalTaxiIcon sx={{ fontSize: 20 }} />,
                 roles: ['super_admin', 'store_manager', 'staff'],
-                basePath: '/admin/services/taxi/items',
-                children: [
-                    { label: 'All Cabs & Vehicles', path: '/admin/services/taxi/items', roles: ['super_admin', 'store_manager', 'staff'] },
-                    { label: 'Add New Vehicle', path: '/admin/services/taxi/items/create', roles: ['super_admin', 'store_manager'] },
-                ],
             },
             {
-                label: 'Taxi Bookings',
-                icon: <ReceiptLongIcon sx={{ fontSize: 20 }} />,
-                roles: ['super_admin', 'store_manager', 'staff'],
-                basePath: '/admin/services/taxi/bookings',
-                children: [
-                    { label: 'All Taxi Bookings', path: '/admin/services/taxi/bookings', roles: ['super_admin', 'store_manager', 'staff'] },
-                    { label: 'Cab Dispatches', path: '/admin/cab-dispatches', roles: ['super_admin', 'store_manager', 'staff'] },
-                    { label: 'Cab Operations Desk', path: '/admin/cab-operations', roles: ['super_admin', 'store_manager', 'staff'] },
-                    { label: '+ New Offline Booking', path: '/admin/services/taxi/bookings/create', roles: ['super_admin', 'store_manager', 'staff'] },
-                ],
-            },
-        ],
-    },
-    {
-        title: 'Backwater Boating',
-        serviceSlug: 'boating',
-        roles: ['super_admin', 'store_manager', 'staff'],
-        items: [
-            {
-                label: 'Boats & Cruises',
-                icon: <DirectionsBoatIcon sx={{ fontSize: 20 }} />,
-                roles: ['super_admin', 'store_manager', 'staff'],
-                basePath: '/admin/services/boating/items',
-                children: [
-                    { label: 'All Boats & Packages', path: '/admin/services/boating/items', roles: ['super_admin', 'store_manager', 'staff'] },
-                    { label: 'Add Boat Package', path: '/admin/services/boating/items/create', roles: ['super_admin', 'store_manager'] },
-                ],
-            },
-            {
-                label: 'Boating Bookings',
-                icon: <ReceiptLongIcon sx={{ fontSize: 20 }} />,
-                roles: ['super_admin', 'store_manager', 'staff'],
-                basePath: '/admin/services/boating/bookings',
-                children: [
-                    { label: 'All Boating Bookings', path: '/admin/services/boating/bookings', roles: ['super_admin', 'store_manager', 'staff'] },
-                    { label: '+ New Offline Booking', path: '/admin/services/boating/bookings/create', roles: ['super_admin', 'store_manager', 'staff'] },
-                ],
-            },
-        ],
-    },
-    {
-        title: 'Netrani Scuba Diving',
-        serviceSlug: 'scuba',
-        roles: ['super_admin', 'store_manager', 'staff'],
-        items: [
-            {
-                label: 'Dive Packages & Batches',
-                icon: <ScubaDivingIcon sx={{ fontSize: 20 }} />,
-                roles: ['super_admin', 'store_manager', 'staff'],
-                basePath: '/admin/services/scuba/items',
-                children: [
-                    { label: 'All Dive Offerings', path: '/admin/services/scuba/items', roles: ['super_admin', 'store_manager', 'staff'] },
-                    { label: 'Add Dive Package', path: '/admin/services/scuba/items/create', roles: ['super_admin', 'store_manager'] },
-                ],
-            },
-            {
-                label: 'Scuba Bookings',
-                icon: <ReceiptLongIcon sx={{ fontSize: 20 }} />,
-                roles: ['super_admin', 'store_manager', 'staff'],
-                basePath: '/admin/services/scuba/bookings',
-                children: [
-                    { label: 'All Scuba Bookings', path: '/admin/services/scuba/bookings', roles: ['super_admin', 'store_manager', 'staff'] },
-                    { label: '+ New Offline Booking', path: '/admin/services/scuba/bookings/create', roles: ['super_admin', 'store_manager', 'staff'] },
-                ],
-            },
-        ],
-    },
-    {
-        title: 'Coastal Homestays',
-        serviceSlug: 'homestay',
-        roles: ['super_admin', 'store_manager', 'staff'],
-        items: [
-            {
-                label: 'Rooms & Properties',
-                icon: <HomeWorkIcon sx={{ fontSize: 20 }} />,
-                roles: ['super_admin', 'store_manager', 'staff'],
-                basePath: '/admin/services/homestay/items',
-                children: [
-                    { label: 'All Homestay Rooms', path: '/admin/services/homestay/items', roles: ['super_admin', 'store_manager', 'staff'] },
-                    { label: 'Add Homestay Room', path: '/admin/services/homestay/items/create', roles: ['super_admin', 'store_manager'] },
-                ],
-            },
-            {
-                label: 'Homestay Bookings',
-                icon: <ReceiptLongIcon sx={{ fontSize: 20 }} />,
-                roles: ['super_admin', 'store_manager', 'staff'],
-                basePath: '/admin/services/homestay/bookings',
-                children: [
-                    { label: 'All Stay Bookings', path: '/admin/services/homestay/bookings', roles: ['super_admin', 'store_manager', 'staff'] },
-                    { label: '+ New Offline Booking', path: '/admin/services/homestay/bookings/create', roles: ['super_admin', 'store_manager', 'staff'] },
-                ],
-            },
-        ],
-    },
-    {
-        title: 'Local Travel Guide',
-        serviceSlug: 'guide',
-        roles: ['super_admin', 'store_manager', 'staff'],
-        items: [
-            {
-                label: 'Guides & Trails',
+                label: 'Stays & Experiences',
+                path: '/admin/services-hub',
+                anyServiceSlugs: ['homestay', 'boating', 'scuba', 'guide', 'tours'],
                 icon: <ExploreIcon sx={{ fontSize: 20 }} />,
                 roles: ['super_admin', 'store_manager', 'staff'],
-                basePath: '/admin/services/guide/items',
-                children: [
-                    { label: 'All Guide Packages', path: '/admin/services/guide/items', roles: ['super_admin', 'store_manager', 'staff'] },
-                    { label: 'Add Guide Profile', path: '/admin/services/guide/items/create', roles: ['super_admin', 'store_manager'] },
-                ],
-            },
-            {
-                label: 'Guide Bookings',
-                icon: <ReceiptLongIcon sx={{ fontSize: 20 }} />,
-                roles: ['super_admin', 'store_manager', 'staff'],
-                basePath: '/admin/services/guide/bookings',
-                children: [
-                    { label: 'All Guide Bookings', path: '/admin/services/guide/bookings', roles: ['super_admin', 'store_manager', 'staff'] },
-                    { label: '+ New Offline Booking', path: '/admin/services/guide/bookings/create', roles: ['super_admin', 'store_manager', 'staff'] },
-                ],
             },
         ],
     },
     {
-        title: 'Karnataka Tour Packages',
-        serviceSlug: 'tours',
-        roles: ['super_admin', 'store_manager', 'staff'],
-        items: [
-            {
-                label: 'Tour Itineraries',
-                icon: <LuggageIcon sx={{ fontSize: 20 }} />,
-                roles: ['super_admin', 'store_manager', 'staff'],
-                basePath: '/admin/services/tours/items',
-                children: [
-                    { label: 'All Tour Circuits', path: '/admin/services/tours/items', roles: ['super_admin', 'store_manager', 'staff'] },
-                    { label: 'Add Tour Package', path: '/admin/services/tours/items/create', roles: ['super_admin', 'store_manager'] },
-                ],
-            },
-            {
-                label: 'Tour Bookings',
-                icon: <ReceiptLongIcon sx={{ fontSize: 20 }} />,
-                roles: ['super_admin', 'store_manager', 'staff'],
-                basePath: '/admin/services/tours/bookings',
-                children: [
-                    { label: 'All Tour Bookings', path: '/admin/services/tours/bookings', roles: ['super_admin', 'store_manager', 'staff'] },
-                    { label: '+ New Offline Booking', path: '/admin/services/tours/bookings/create', roles: ['super_admin', 'store_manager', 'staff'] },
-                ],
-            },
-        ],
-    },
-    {
-        title: 'HQ Administration',
+        title: 'Growth & Admin',
         roles: ['super_admin', 'store_manager'],
         items: [
             {
-                label: 'Stores & Hubs',
-                icon: <StorefrontIcon sx={{ fontSize: 20 }} />,
-                roles: ['super_admin', 'store_manager', 'admin'],
-                basePath: '/admin/stores',
-                children: [
-                    { label: 'All Hub Locations', path: '/admin/stores', roles: ['super_admin', 'store_manager', 'admin'] },
-                    { label: 'Pickup & Return Points', path: '/admin/pickup-points', roles: ['super_admin', 'store_manager', 'admin'] },
-                    { label: 'Add New Hub', path: '/admin/stores/create', roles: ['super_admin'] },
-                ],
-            },
-            {
-                label: 'Staff Management',
-                path: '/admin/staff',
-                icon: <BadgeIcon sx={{ fontSize: 20 }} />,
-                roles: ['super_admin', 'store_manager', 'admin'],
-            },
-            {
-                label: 'Global Site Settings',
-                path: '/admin/settings',
-                icon: <TuneIcon sx={{ fontSize: 20 }} />,
-                roles: ['super_admin'],
-            },
-            {
-                label: 'System Logs & Alerts',
-                path: '/admin/logs',
-                icon: <HistoryEduIcon sx={{ fontSize: 20 }} />,
-                roles: ['super_admin', 'store_manager', 'admin'],
-            },
-            {
-                label: 'Service Categories',
-                path: '/admin/services/categories',
+                label: 'Customers & Promos',
+                path: '/admin/growth',
                 icon: <CategoryIcon sx={{ fontSize: 20 }} />,
                 roles: ['super_admin', 'store_manager'],
             },
             {
-                label: 'Reports & Analytics',
-                path: '/admin/reports',
-                icon: <AssessmentIcon sx={{ fontSize: 20 }} />,
+                label: 'Branches & Settings',
+                path: '/admin/settings',
+                icon: <TuneIcon sx={{ fontSize: 20 }} />,
                 roles: ['super_admin', 'store_manager'],
             },
         ],
@@ -362,29 +153,18 @@ const MENU_SECTIONS = [
 // Helper to resolve live count for sidebar items
 const getCountForItem = (itemLabel, serviceSlug, sidebarCounts) => {
     if (!sidebarCounts) return 0;
-    const lower = itemLabel.toLowerCase();
 
-    // Do not show count badge on "create" or "+ new" action links
-    if (lower.includes('+ new') || lower.includes('add ') || lower.includes('create')) {
-        return 0;
-    }
-
-    if (serviceSlug) {
-        if (lower.includes('booking')) {
-            return Number(sidebarCounts.services?.[serviceSlug] || 0);
-        }
-    }
-
-    if (itemLabel === 'Bike Bookings' || itemLabel === 'All Bike Bookings') {
+    if (itemLabel === 'Bike Bookings') {
         return Number(sidebarCounts.bikes?.total || 0);
     }
-    if (itemLabel === 'Pickups & Handover') {
-        return Number(sidebarCounts.bikes?.pickups || 0);
+    if (itemLabel === 'Cabs & Drivers') {
+        return Number(sidebarCounts.services?.taxi || 0);
     }
-    if (itemLabel === 'Returns Due / Active') {
-        return Number(sidebarCounts.bikes?.returns || 0);
+    if (itemLabel === 'Stays & Experiences') {
+        const services = sidebarCounts.services || {};
+        return ['homestay', 'boating', 'scuba', 'guide', 'tours'].reduce((sum, slug) => sum + Number(services[slug] || 0), 0);
     }
-    if (itemLabel === 'Staff Management') {
+    if (itemLabel === 'Branches & Settings') {
         return Number(sidebarCounts.staff || 0);
     }
 
@@ -394,11 +174,8 @@ const getCountForItem = (itemLabel, serviceSlug, sidebarCounts) => {
 // Helper to resolve aggregate count for section headers
 const getCountForSection = (section, sidebarCounts) => {
     if (!sidebarCounts) return 0;
-    if (section.serviceSlug) {
-        return Number(sidebarCounts.services?.[section.serviceSlug] || 0);
-    }
-    if (section.title === 'Two-Wheeler Rentals') {
-        return Number(sidebarCounts.bikes?.total || 0);
+    if (section.title === 'Fleet & Verticals') {
+        return Number(sidebarCounts.bikes?.total || 0) + Number(sidebarCounts.services_total || 0);
     }
     return 0;
 };
@@ -603,7 +380,13 @@ export default function AdminLayout({ children, title, currentStore }) {
         } else if (url.startsWith('/admin/staff')) {
             crumbs.push({ label: 'Staff Team', path: '/admin/staff' });
         } else if (url.startsWith('/admin/settings')) {
-            crumbs.push({ label: 'Global Site Settings', path: '/admin/settings' });
+            crumbs.push({ label: 'Branches & Settings', path: '/admin/settings' });
+        } else if (url.startsWith('/admin/cabs')) {
+            crumbs.push({ label: 'Cabs & Drivers', path: '/admin/cabs' });
+        } else if (url.startsWith('/admin/services-hub')) {
+            crumbs.push({ label: 'Stays & Experiences', path: '/admin/services-hub' });
+        } else if (url.startsWith('/admin/growth')) {
+            crumbs.push({ label: 'Customers & Promos', path: '/admin/growth' });
         } else if (url.startsWith('/admin/logs')) {
             crumbs.push({ label: 'System Logs & Alerts', path: '/admin/logs' });
         } else if (url.startsWith('/admin/services/')) {
@@ -790,7 +573,13 @@ export default function AdminLayout({ children, title, currentStore }) {
                             </Box>
                             <List dense disablePadding>
                                 {section.items
-                                    .filter((item) => item.roles.includes(userRole))
+                                    .filter((item) => {
+                                        if (!item.roles.includes(userRole)) return false;
+                                        if (isSuperAdmin) return true;
+                                        if (item.serviceSlug && !assignedServices.includes(item.serviceSlug)) return false;
+                                        if (item.anyServiceSlugs && !item.anyServiceSlugs.some((slug) => assignedServices.includes(slug))) return false;
+                                        return true;
+                                    })
                                     .map((item) => {
                                         const itemCount = getCountForItem(item.label, section.serviceSlug, sidebar_counts);
 

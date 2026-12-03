@@ -60,7 +60,7 @@ const BLANK_FORM = {
     sort_order: 0,
 };
 
-export default function PickupPointsIndex({ stores = [], points = [] }) {
+export default function PickupPointsIndex({ stores = [], points = [], embedded = false }) {
     const [form, setForm] = useState(BLANK_FORM);
     const [editingId, setEditingId] = useState(null);
     const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -206,9 +206,9 @@ export default function PickupPointsIndex({ stores = [], points = [] }) {
     const draftCount = points.filter((p) => !p.is_active).length;
     const activeBranchesCovered = new Set(points.map((p) => p.store_id)).size;
 
-    return (
-        <AdminLayout title="Pickup & Return Meeting Points">
-            <Head title="Pickup Points | G.K. WhizWheel Admin" />
+    const content = (
+        <>
+            {!embedded && <Head title="Pickup Points | G.K. WhizWheel Admin" />}
 
             <Stack spacing={3}>
                 {/* Header & Metric Summary */}
@@ -805,6 +805,8 @@ export default function PickupPointsIndex({ stores = [], points = [] }) {
                     </Button>
                 </DialogActions>
             </Dialog>
-        </AdminLayout>
+        </>
     );
+
+    return embedded ? content : <AdminLayout title="Pickup & Return Meeting Points">{content}</AdminLayout>;
 }

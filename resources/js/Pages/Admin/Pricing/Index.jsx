@@ -91,6 +91,7 @@ export default function PricingIndex({
     rate_types = [],
     stats = {},
     filters = {},
+    embedded = false,
 }) {
     const muiTheme = useTheme();
     const isDark = muiTheme.palette.mode === 'dark';
@@ -363,9 +364,9 @@ export default function PricingIndex({
         return item.service_type === data.service_type;
     });
 
-    return (
-        <AdminLayout title="Dynamic Pricing & Surge Engine">
-            <Head title="Dynamic Pricing Rules & Surge Engine - Admin" />
+    const content = (
+        <>
+            {!embedded && <Head title="Dynamic Pricing Rules & Surge Engine - Admin" />}
 
             {/* Header */}
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: { xs: 'flex-start', sm: 'center' }, flexDirection: { xs: 'column', sm: 'row' }, gap: 2, mb: 3 }}>
@@ -1341,6 +1342,8 @@ export default function PricingIndex({
                     </Button>
                 </DialogActions>
             </Dialog>
-        </AdminLayout>
+        </>
     );
+
+    return embedded ? content : <AdminLayout title="Dynamic Pricing & Surge Engine">{content}</AdminLayout>;
 }

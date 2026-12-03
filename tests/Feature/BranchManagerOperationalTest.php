@@ -613,8 +613,9 @@ test('branch manager can manage cab dispatches and service enquiries but cannot 
         'status' => 'requested',
     ]);
 
-    // Manager can view enquiries
+    // Manager can view enquiries (redirects cleanly to consolidated Services Hub)
     $this->actingAs($this->honnavarManager)
+        ->followingRedirects()
         ->get('/admin/service-enquiries')
         ->assertOk();
 

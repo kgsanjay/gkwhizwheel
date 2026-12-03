@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, Link, router, useForm } from '@inertiajs/react';
 import AdminLayout from '../../../Layouts/AdminLayout';
+import DispatchIndex from '../Dispatch/Index';
 import { useColorMode } from '../../../theme/ColorModeContext';
 import {
     Box,
@@ -34,7 +35,10 @@ import {
     Menu,
     ListItemIcon,
     ListItemText,
+    Drawer,
+    Alert,
 } from '@mui/material';
+import CloseIcon from '@mui/icons-material/Close';
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
 import ViewListIcon from '@mui/icons-material/ViewList';
 import ViewModuleIcon from '@mui/icons-material/ViewModule';
@@ -71,11 +75,43 @@ export default function BookingsIndex({
     statuses = [],
     channels = [],
     filters = {},
+    initial_action = '',
+    two_wheeler_items = [],
+    dispatch_data = null,
 }) {
     const { mode } = useColorMode();
     const isDark = mode === 'dark';
 
     const [viewMode, setViewMode] = useState(filters.view_mode || 'list');
+    const [createDrawerOpen, setCreateDrawerOpen] = useState(initial_action === 'create');
+    const offlineForm = useForm({
+        service_item_id: two_wheeler_items[0]?.id || '',
+        store_id: filters.store_id || stores[0]?.id || '',
+        customer_name: '',
+        customer_phone: '',
+        customer_email: '',
+        booking_channel: 'offline_walkin',
+        start_datetime: new Date().toISOString().slice(0, 16),
+        end_datetime: new Date(Date.now() + 86400000).toISOString().slice(0, 16),
+        quantity: 1,
+        base_amount: two_wheeler_items[0]?.price_base || 500,
+        advance_paid: 0,
+        payment_method: 'cash',
+        status: 'held',
+        customer_notes: '',
+        admin_notes: '',
+    });
+
+    const handleOfflineCreateSubmit = (e) => {
+        e.preventDefault();
+        offlineForm.post('/admin/services/two_wheelers/bookings', {
+            preserveScroll: true,
+            onSuccess: () => {
+                setCreateDrawerOpen(false);
+                offlineForm.reset('customer_name', 'customer_phone', 'customer_email', 'customer_notes', 'admin_notes');
+            },
+        });
+    };
     const [searchTerm, setSearchTerm] = useState(filters.search || '');
     const [selectedStore, setSelectedStore] = useState(filters.store_id || '');
     const [selectedChannel, setSelectedChannel] = useState(filters.channel || '');
@@ -367,8 +403,7 @@ export default function BookingsIndex({
                         Scan / Lookup Booking QR
                     </Button>
                     <Button
-                        component={Link}
-                        href={selectedStore ? `/admin/services/two_wheelers/bookings/create?store_id=${encodeURIComponent(selectedStore)}` : '/admin/services/two_wheelers/bookings/create'}
+                        onClick={() => setCreateDrawerOpen(true)}
                         variant="contained"
                         startIcon={<AddIcon />}
                         sx={{
@@ -952,9 +987,14 @@ export default function BookingsIndex({
             )}
 
             {/* ========================================================================= */}
-            {/* VIEW MODE: CALENDAR */}
+            {/* VIEW MODE: CALENDAR / TIMELINE DISPATCH */}
             {/* ========================================================================= */}
-            {viewMode === 'calendar' && (
+            {viewMode === 'calendar' && dispatch_data && (
+                <Box sx={{ mb: 3 }}>
+                    <DispatchIndex {...dispatch_data} embedded />
+                </Box>
+            )}
+            {viewMode === 'calendar' && !dispatch_data && (
                 <Card sx={{ borderRadius: 3, overflow: 'hidden', border: '1px solid', borderColor: 'divider', bgcolor: 'background.paper', boxShadow: '0 2px 12px rgba(0,0,0,0.04)' }}>
                     {/* Days of Week Header */}
                     <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', bgcolor: isDark ? 'rgba(255,255,255,0.04)' : 'background.default', borderBottom: '1px solid', borderColor: 'divider', textAlign: 'center', py: 1 }}>
@@ -1509,6 +1549,174 @@ export default function BookingsIndex({
                     ),
                 ].filter(Boolean)}
             </Menu>
+
+            {/* Slide-over Drawer for + New Offline Rental */}
+            <Drawer
+                anchor="right"
+                open={createDrawerOpen}
+                onClose={() => setCreateDrawerOpen(false)}
+                PaperProps={{ sx: { width: { xs: '100%', sm: 460 }, p: 3, overflowX: 'hidden' } }}
+            >
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+                    <Typography variant="h6" fontWeight={800}>
+                        New Offline Two-Wheeler Rental
+                    </Typography>
+                    <IconButton onClick={() => setCreateDrawerOpen(false)} size="small">
+                        <CloseIcon />
+                    </IconButton>
+                </Box>
+                <Divider sx={{ mb: 2.5 }} />
+                {Object.keys(offlineForm.errors).length > 0 && (
+                    <Alert severity="error" sx={{ mb: 2 }}>
+                        {Object.values(offlineForm.errors)[0]}
+                    </Alert>
+                )}
+                <Box component="form" onSubmit={handleOfflineCreateSubmit}>
+                    <Stack spacing={2}>
+                        <TextField
+                            select
+                            label="Branch Hub"
+                            size="small"
+                            fullWidth
+                            value={offlineForm.data.store_id}
+                            onChange={(e) => offlineForm.setData('store_id', e.target.value)}
+                            required
+                        >
+                            {stores.map((s) => (
+                                <MenuItem key={s.id} value={s.id}>{s.name} ({s.city})</MenuItem>
+                            ))}
+                        </TextField>
+                        <TextField
+                            select
+                            label="Vehicle / Tariff Package"
+                            size="small"
+                            fullWidth
+                            value={offlineForm.data.service_item_id}
+                            onChange={(e) => {
+                                const id = e.target.value;
+                                const found = two_wheeler_items.find((i) => String(i.id) === String(id));
+                                offlineForm.setData((prev) => ({
+                                    ...prev,
+                                    service_item_id: id,
+                                    base_amount: found ? found.price_base : prev.base_amount,
+                                }));
+                            }}
+                        >
+                            <MenuItem value="">Custom / Walk-in Allocation</MenuItem>
+                            {two_wheeler_items.map((item) => (
+                                <MenuItem key={item.id} value={item.id}>
+                                    {item.name} (₹{item.price_base}/day)
+                                </MenuItem>
+                            ))}
+                        </TextField>
+                        <TextField
+                            label="Customer Name"
+                            size="small"
+                            fullWidth
+                            value={offlineForm.data.customer_name}
+                            onChange={(e) => offlineForm.setData('customer_name', e.target.value)}
+                            required
+                        />
+                        <TextField
+                            label="Customer Phone (10 digits)"
+                            size="small"
+                            fullWidth
+                            value={offlineForm.data.customer_phone}
+                            onChange={(e) => offlineForm.setData('customer_phone', e.target.value)}
+                            required
+                        />
+                        <TextField
+                            label="Customer Email (Optional)"
+                            type="email"
+                            size="small"
+                            fullWidth
+                            value={offlineForm.data.customer_email}
+                            onChange={(e) => offlineForm.setData('customer_email', e.target.value)}
+                        />
+                        <TextField
+                            select
+                            label="Booking Channel"
+                            size="small"
+                            fullWidth
+                            value={offlineForm.data.booking_channel}
+                            onChange={(e) => offlineForm.setData('booking_channel', e.target.value)}
+                        >
+                            <MenuItem value="offline_walkin">Walk-In Counter</MenuItem>
+                            <MenuItem value="offline_phone">Phone / WhatsApp</MenuItem>
+                        </TextField>
+                        <Grid container spacing={1.5}>
+                            <Grid size={{ xs: 12, sm: 6 }}>
+                                <TextField
+                                    label="Pickup Date & Time"
+                                    type="datetime-local"
+                                    size="small"
+                                    fullWidth
+                                    InputLabelProps={{ shrink: true }}
+                                    value={offlineForm.data.start_datetime}
+                                    onChange={(e) => offlineForm.setData('start_datetime', e.target.value)}
+                                    required
+                                />
+                            </Grid>
+                            <Grid size={{ xs: 12, sm: 6 }}>
+                                <TextField
+                                    label="Return Date & Time"
+                                    type="datetime-local"
+                                    size="small"
+                                    fullWidth
+                                    InputLabelProps={{ shrink: true }}
+                                    value={offlineForm.data.end_datetime}
+                                    onChange={(e) => offlineForm.setData('end_datetime', e.target.value)}
+                                    required
+                                />
+                            </Grid>
+                        </Grid>
+                        <Grid container spacing={1.5}>
+                            <Grid size={{ xs: 6 }}>
+                                <TextField
+                                    label="Quantity"
+                                    type="number"
+                                    size="small"
+                                    fullWidth
+                                    inputProps={{ min: 1 }}
+                                    value={offlineForm.data.quantity}
+                                    onChange={(e) => offlineForm.setData('quantity', Number(e.target.value) || 1)}
+                                    required
+                                />
+                            </Grid>
+                            <Grid size={{ xs: 6 }}>
+                                <TextField
+                                    label="Estimated Base Amount (₹)"
+                                    type="number"
+                                    size="small"
+                                    fullWidth
+                                    inputProps={{ min: 0 }}
+                                    value={offlineForm.data.base_amount}
+                                    onChange={(e) => offlineForm.setData('base_amount', Number(e.target.value) || 0)}
+                                    required
+                                />
+                            </Grid>
+                        </Grid>
+                        <TextField
+                            label="Admin / Staff Notes"
+                            size="small"
+                            fullWidth
+                            multiline
+                            rows={2}
+                            value={offlineForm.data.admin_notes}
+                            onChange={(e) => offlineForm.setData('admin_notes', e.target.value)}
+                        />
+                        <Button
+                            type="submit"
+                            variant="contained"
+                            size="large"
+                            disabled={offlineForm.processing}
+                            sx={{ borderRadius: 2, fontWeight: 700, textTransform: 'none' }}
+                        >
+                            {offlineForm.processing ? 'Creating Rental Hold...' : 'Create Offline Rental'}
+                        </Button>
+                    </Stack>
+                </Box>
+            </Drawer>
         </AdminLayout>
     );
 }

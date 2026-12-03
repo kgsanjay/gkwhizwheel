@@ -19,10 +19,20 @@ class AdminSettingsWebController extends Controller
     /**
      * Display the global site settings management page.
      */
-    public function index(): Response
+    public function index(Request $request): Response
     {
+        $user = $request->user();
+        abort_unless($user?->isSuperAdmin() || $user?->isAdmin(), 403);
+        $isSuperAdmin = $user->isSuperAdmin();
+
         return Inertia::render('Admin/Settings/Index', [
-            'settings' => SiteSetting::getAllSettings(),
+            'active_tab' => (string) $request->query('tab', 'branches'),
+            'initial_action' => (string) $request->query('action', ''),
+            'is_super_admin' => $isSuperAdmin,
+            'stores_props' => app(AdminStoreWebController::class)->getIndexProps($request),
+            'pickup_points_props' => app(AdminPickupPointWebController::class)->getIndexProps($request),
+            'staff_props' => app(AdminStaffWebController::class)->getIndexProps($request),
+            'settings' => $isSuperAdmin ? SiteSetting::getAllSettings() : [],
         ]);
     }
 

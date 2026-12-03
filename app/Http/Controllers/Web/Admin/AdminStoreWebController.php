@@ -28,6 +28,11 @@ class AdminStoreWebController extends Controller
      */
     public function index(Request $request): Response
     {
+        return Inertia::render('Admin/Stores/Index', $this->getIndexProps($request));
+    }
+
+    public function getIndexProps(Request $request): array
+    {
         Gate::authorize('viewAny', Store::class);
 
         $user = $request->user();
@@ -66,7 +71,7 @@ class AdminStoreWebController extends Controller
             'total_bikes' => $isSuperAdmin ? Bike::count() : Bike::whereIn('current_store_id', $accessible)->count(),
         ];
 
-        return Inertia::render('Admin/Stores/Index', [
+        return [
             'stores' => $stores->map(fn (Store $store): array => [
                 'id' => $store->id,
                 'name' => $store->name,
@@ -95,7 +100,7 @@ class AdminStoreWebController extends Controller
                 'status' => $request->query('status', ''),
             ],
             'cities' => Store::query()->distinct()->pluck('city')->filter()->values(),
-        ]);
+        ];
     }
 
     /**

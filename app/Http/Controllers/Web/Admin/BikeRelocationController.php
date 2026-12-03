@@ -63,23 +63,7 @@ class BikeRelocationController extends Controller
         ])->all();
 
         if (! $request->expectsJson()) {
-            $stores = Store::where('status', StoreStatus::ACTIVE)
-                ->when(
-                    $user->role !== UserRole::SUPER_ADMIN,
-                    fn ($query) => $query->whereIn('id', $user->accessibleStoreIds())
-                )
-                ->orderBy('name')->get(['id', 'name', 'city']);
-            return Inertia::render('Admin/Relocations/Index', [
-                'tasks' => [
-                    'data' => $items,
-                    'current_page' => $tasks->currentPage(),
-                    'last_page' => $tasks->lastPage(),
-                    'total' => $tasks->total(),
-                ],
-                'stores' => $stores,
-                'filters' => ['store_id' => $request->query('store_id')],
-                'can_confirm' => $user->role === UserRole::SUPER_ADMIN,
-            ]);
+            return Inertia::render('Admin/Relocations/Index', $this->getIndexProps($request));
         }
 
         return response()->json([
@@ -87,6 +71,64 @@ class BikeRelocationController extends Controller
             'data' => $items,
             'meta' => ['total' => $tasks->total(), 'current_page' => $tasks->currentPage()],
         ]);
+    }
+
+    public function getIndexProps(Request $request): array
+    {
+        $user = $request->user();
+        abort_unless(in_array($user?->role, [UserRole::SUPER_ADMIN, UserRole::STORE_MANAGER, UserRole::STAFF], true), 403);
+
+        $query = BikeRelocationTask::query()->with(['bike', 'affectedBooking'])
+            ->whereIn('status', ['open', 'in_transit']);
+        if ($user->role !== UserRole::SUPER_ADMIN) {
+            $accessibleStores = $user->accessibleStoreIds();
+            $query->where(function ($q) use ($accessibleStores) {
+                $q->whereIn('required_store_id', $accessibleStores)
+                  ->orWhereIn('from_store_id', $accessibleStores);
+            });
+        }
+        if ($request->filled('store_id')) {
+            $requestedStore = $request->integer('store_id');
+            if ($user->role !== UserRole::SUPER_ADMIN) {
+                abort_unless(in_array($requestedStore, $user->accessibleStoreIds(), true), 403);
+            }
+            $query->where(function ($q) use ($requestedStore) {
+                $q->where('required_store_id', $requestedStore)
+                  ->orWhere('from_store_id', $requestedStore);
+            });
+        }
+
+        $tasks = $query->orderBy('id')->paginate(20);
+        $items = $tasks->getCollection()->map(fn (BikeRelocationTask $task): array => [
+            'id' => $task->id,
+            'status' => $task->status,
+            'bike_id' => $task->bike_id,
+            'bike_registration' => $task->bike?->registration_number,
+            'affected_booking_id' => $task->affected_booking_id,
+            'affected_booking_reference' => $task->affectedBooking?->booking_reference,
+            'from_store_id' => $task->from_store_id,
+            'required_store_id' => $task->required_store_id,
+            'pickup_date' => $task->affectedBooking?->start_date?->toDateString(),
+        ])->all();
+
+        $stores = Store::where('status', StoreStatus::ACTIVE)
+            ->when(
+                $user->role !== UserRole::SUPER_ADMIN,
+                fn ($query) => $query->whereIn('id', $user->accessibleStoreIds())
+            )
+            ->orderBy('name')->get(['id', 'name', 'city']);
+
+        return [
+            'tasks' => [
+                'data' => $items,
+                'current_page' => $tasks->currentPage(),
+                'last_page' => $tasks->lastPage(),
+                'total' => $tasks->total(),
+            ],
+            'stores' => $stores,
+            'filters' => ['store_id' => $request->query('store_id')],
+            'can_confirm' => $user->role === UserRole::SUPER_ADMIN,
+        ];
     }
 
     /**

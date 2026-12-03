@@ -13,7 +13,7 @@ import AdminLayout from '../../../Layouts/AdminLayout';
 
 export default function RelocationsIndex({
     tasks = { data: [], current_page: 1, last_page: 1, total: 0 },
-    stores = [], filters = {}, can_confirm = false,
+    stores = [], filters = {}, can_confirm = false, embedded = false,
 }) {
     const [selected, setSelected] = useState(null);
     const [confirmed, setConfirmed] = useState(false);
@@ -72,9 +72,9 @@ export default function RelocationsIndex({
         ...(filters.store_id ? { store_id: filters.store_id } : {}), page,
     }, { preserveState: true, preserveScroll: true });
 
-    return (
-        <AdminLayout title="Bike Relocations">
-            <Head title="Bike Relocations - GK WhizWheel" />
+    const content = (
+        <>
+            {!embedded && <Head title="Bike Relocations - GK WhizWheel" />}
             <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" alignItems={{ sm: 'center' }} spacing={2} sx={{ mb: 3 }}>
                 <Box>
                     <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 1 }}>
@@ -239,6 +239,8 @@ export default function RelocationsIndex({
                         onClick={dismissAlert}>Dismiss obsolete task</Button>
                 </DialogActions>
             </Dialog>
-        </AdminLayout>
+        </>
     );
+
+    return embedded ? content : <AdminLayout title="Bike Relocations">{content}</AdminLayout>;
 }

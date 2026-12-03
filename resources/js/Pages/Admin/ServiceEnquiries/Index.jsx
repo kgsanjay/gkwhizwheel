@@ -43,10 +43,11 @@ function ProposalAction({ enquiry, proposalItems = [] }) {
     </Stack>;
 }
 
-export default function ServiceEnquiriesIndex({ enquiries = { data: [], links: [] }, proposalItems = [] }) {
+export default function ServiceEnquiriesIndex({ enquiries = { data: [], links: [] }, proposalItems = [], embedded = false }) {
     const [statusErrors, setStatusErrors] = useState({});
-    return <AdminLayout title="Service Enquiries">
-        <Head title="Service Enquiries | G.K. WhizWheel" />
+    const content = (
+        <>
+            {!embedded && <Head title="Service Enquiries | G.K. WhizWheel" />}
         <Stack spacing={3}>
             <Box>
                 <Typography variant="h4" fontWeight={800}>Service enquiries</Typography>
@@ -101,5 +102,8 @@ export default function ServiceEnquiriesIndex({ enquiries = { data: [], links: [
                 </Stack>
             </CardContent></Card>
         </Stack>
-    </AdminLayout>;
+        </>
+    );
+
+    return embedded ? content : <AdminLayout title="Service Enquiries">{content}</AdminLayout>;
 }

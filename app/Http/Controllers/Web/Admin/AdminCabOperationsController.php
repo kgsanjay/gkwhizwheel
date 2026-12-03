@@ -21,6 +21,11 @@ final class AdminCabOperationsController extends Controller
 {
     public function index(Request $request): Response
     {
+        return Inertia::render('Admin/Cabs/Operations', $this->getIndexProps($request));
+    }
+
+    public function getIndexProps(Request $request): array
+    {
         abort_unless($request->user()?->canManageService('taxi'), 403);
         $authorized = $request->user()->getAuthorizedStoreIds();
         $scope = static function ($query) use ($authorized) {
@@ -84,11 +89,11 @@ final class AdminCabOperationsController extends Controller
             'id', 'store_id', 'service_item_id', 'name', 'status',
         ]);
 
-        return Inertia::render('Admin/Cabs/Operations', [
+        return [
             'dispatches' => $dispatches, 'reschedules' => $proposals,
             'refundReviews' => $reviews, 'disputes' => $disputes, 'bookings' => $bookings,
             'vehicles' => $vehicles, 'drivers' => $drivers,
             'notificationEvents' => $notifications,
-        ]);
+        ];
     }
 }

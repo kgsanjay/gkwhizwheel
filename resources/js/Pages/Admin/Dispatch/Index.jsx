@@ -55,6 +55,7 @@ export default function DispatchIndex({
     allowed_services = [],
     stores = [],
     current_store = null,
+    embedded = false,
 }) {
     const theme = useTheme();
     const isDark = theme.palette.mode === 'dark';
@@ -182,9 +183,9 @@ export default function DispatchIndex({
         }, { preserveState: true });
     };
 
-    return (
-        <AdminLayout title="Visual Dispatch & Schedule Board" currentStore={current_store}>
-            <Head title="Visual Dispatch Board - GK WhizWheels" />
+    const content = (
+        <>
+            {!embedded && <Head title="Visual Dispatch Board - GK WhizWheels" />}
 
             {/* Top Toolbar / Ops Header */}
             <Box
@@ -887,6 +888,8 @@ export default function DispatchIndex({
                     </Box>
                 )}
             </Drawer>
-        </AdminLayout>
+        </>
     );
+
+    return embedded ? content : <AdminLayout title="Visual Dispatch & Schedule Board" currentStore={current_store}>{content}</AdminLayout>;
 }
