@@ -78,10 +78,35 @@ class AdminCabsWorkspaceController extends Controller
                 'status' => $item->status,
             ]);
 
-        $cabRates = $scope(CabFareRule::query())
+        $cabRates = $scope(CabFareRule::query()->with('serviceItem:id,name'))
             ->orderByDesc('id')
             ->limit(50)
-            ->get(['id', 'store_id', 'service_item_id', 'base_fare_paise', 'per_km_paise', 'status']);
+            ->get([
+                'id',
+                'store_id',
+                'service_item_id',
+                'trip_type',
+                'route_class',
+                'fixed_route_amount',
+                'per_km_amount',
+                'minimum_amount',
+                'hourly_amount',
+                'is_approved',
+                'is_active',
+            ])
+            ->map(fn (CabFareRule $rule): array => [
+                'id' => $rule->id,
+                'store_id' => $rule->store_id,
+                'service_item_name' => $rule->serviceItem?->name,
+                'trip_type' => $rule->trip_type,
+                'route_class' => $rule->route_class,
+                'fixed_route_amount' => $rule->fixed_route_amount !== null ? (float) $rule->fixed_route_amount : null,
+                'per_km_amount' => $rule->per_km_amount !== null ? (float) $rule->per_km_amount : null,
+                'minimum_amount' => $rule->minimum_amount !== null ? (float) $rule->minimum_amount : null,
+                'hourly_amount' => $rule->hourly_amount !== null ? (float) $rule->hourly_amount : null,
+                'is_approved' => (bool) $rule->is_approved,
+                'is_active' => (bool) $rule->is_active,
+            ]);
 
         $stores = Store::where('status', StoreStatus::ACTIVE)
             ->when($authorized !== null, fn ($q) => $q->whereIn('id', $authorized))

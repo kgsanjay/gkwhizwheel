@@ -277,3 +277,36 @@ test('admin dashboard provides summary stat cards across all 7 service lines', f
             ->has('metrics.fleet_maintenance')
     );
 });
+
+test('super admin and branch admin can load consolidated cabs workspace without errors', function (): void {
+    $this->actingAs($this->superAdmin)
+        ->get('/admin/cabs')
+        ->assertOk()
+        ->assertInertia(
+            fn (Assert $page) => $page
+                ->component('Admin/Cabs/Workspace')
+                ->where('active_tab', 'bookings')
+                ->has('taxi_bookings')
+                ->has('taxi_items')
+                ->has('cab_rates')
+        );
+
+    $this->actingAs($this->superAdmin)
+        ->get('/admin/cabs?tab=fleet')
+        ->assertOk()
+        ->assertInertia(
+            fn (Assert $page) => $page
+                ->component('Admin/Cabs/Workspace')
+                ->where('active_tab', 'fleet')
+        );
+
+    \Illuminate\Support\Facades\DB::table('service_user')->insert([
+        'user_id' => $this->storeManager->id,
+        'service_type' => 'taxi',
+    ]);
+
+    $this->actingAs($this->storeManager)
+        ->get('/admin/cabs')
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->component('Admin/Cabs/Workspace'));
+});

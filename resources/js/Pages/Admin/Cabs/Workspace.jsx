@@ -343,8 +343,8 @@ export default function CabsWorkspace({
                                     <Table size="small">
                                         <TableHead>
                                             <TableRow>
-                                                <TableCell>Class</TableCell>
-                                                <TableCell>Base Fare</TableCell>
+                                                <TableCell>Route / Trip</TableCell>
+                                                <TableCell>Base / Min Fare</TableCell>
                                                 <TableCell>Per Km</TableCell>
                                                 <TableCell>Status</TableCell>
                                             </TableRow>
@@ -352,10 +352,22 @@ export default function CabsWorkspace({
                                         <TableBody>
                                             {cab_rates.map((r) => (
                                                 <TableRow key={r.id}>
-                                                    <TableCell sx={{ fontWeight: 700, textTransform: 'capitalize' }}>{r.vehicle_class}</TableCell>
-                                                    <TableCell>₹{((r.base_fare_paise || 0) / 100).toFixed(0)}</TableCell>
-                                                    <TableCell>₹{((r.per_km_paise || 0) / 100).toFixed(0)}/km</TableCell>
-                                                    <TableCell><Chip label={r.status} size="small" /></TableCell>
+                                                    <TableCell sx={{ fontWeight: 700, textTransform: 'capitalize' }}>
+                                                        {r.route_class || 'Standard'} · {String(r.trip_type || 'local').replaceAll('_', ' ')}
+                                                    </TableCell>
+                                                    <TableCell>
+                                                        ₹{Number(r.fixed_route_amount ?? r.minimum_amount ?? r.hourly_amount ?? 0).toLocaleString('en-IN')}
+                                                    </TableCell>
+                                                    <TableCell>
+                                                        {r.per_km_amount != null ? `₹${Number(r.per_km_amount).toLocaleString('en-IN')}/km` : '—'}
+                                                    </TableCell>
+                                                    <TableCell>
+                                                        <Chip
+                                                            label={r.is_active ? 'Active' : r.is_approved ? 'Approved' : 'Draft'}
+                                                            size="small"
+                                                            color={r.is_active ? 'success' : 'default'}
+                                                        />
+                                                    </TableCell>
                                                 </TableRow>
                                             ))}
                                         </TableBody>
