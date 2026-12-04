@@ -105,14 +105,16 @@ export default function CabsWorkspace({
         <AdminLayout title="Cabs & Drivers">
             <Head title="Cabs & Drivers - GK WhizWheel Admin" />
 
-            <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, justifyContent: 'space-between', alignItems: { sm: 'center' }, gap: 2, mb: 2 }}>
-                <Box>
-                    <Typography variant="h4" fontWeight={800} sx={{ letterSpacing: '-0.02em' }}>
+            <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, justifyContent: 'space-between', alignItems: { sm: 'center' }, gap: 1.5, mb: 2 }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}>
+                    <Typography variant="h5" component="h1" fontWeight={800} sx={{ letterSpacing: '-0.02em' }}>
                         Cabs &amp; Drivers
                     </Typography>
-                    <Typography variant="body2" color="text.secondary">
-                        Unified taxi bookings, dispatch operations, cab fleet vehicles, drivers, and fare tariffs.
-                    </Typography>
+                    <Chip
+                        label={`${taxi_bookings.length}`}
+                        size="small"
+                        sx={{ fontWeight: 800, height: 22, fontSize: '0.72rem', fontVariantNumeric: 'tabular-nums' }}
+                    />
                 </Box>
                 <Stack direction="row" spacing={1.5}>
                     <Button

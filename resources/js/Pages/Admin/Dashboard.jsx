@@ -196,82 +196,33 @@ export default function AdminDashboard({
                 </Box>
             )}
 
-            {/* Top Toolbar / Ops Header */}
-            <Box
-                sx={{
-                    mb: 3,
-                    p: { xs: 2, sm: 2.5 },
-                    borderRadius: 3,
-                    bgcolor: 'background.paper',
-                    border: '1px solid',
-                    borderColor: 'divider',
-                    boxShadow: isDark ? 'none' : '0 1px 3px rgba(0,0,0,0.03)',
-                    display: 'flex',
-                    flexDirection: { xs: 'column', md: 'row' },
-                    justifyContent: 'space-between',
-                    alignItems: { md: 'center' },
-                    gap: 2,
-                }}
-            >
-                <Box>
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap', mb: 0.5 }}>
-                        <Typography variant="h5" sx={{ fontWeight: 800, color: 'text.primary', letterSpacing: '-0.02em' }}>
-                            Operations Console
-                        </Typography>
-                        <Chip
-                            label="PRO HUB"
-                            size="small"
-                            sx={{
-                                height: 20,
-                                fontSize: '0.65rem',
-                                fontWeight: 800,
-                                bgcolor: isDark ? 'rgba(245, 158, 11, 0.18)' : '#0F172A',
-                                color: isDark ? '#FBBF24' : '#FFFFFF',
-                                border: isDark ? '1px solid rgba(245, 158, 11, 0.35)' : 'none',
-                                borderRadius: 1,
-                                letterSpacing: '0.04em',
-                            }}
-                        />
-                        <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.6, px: 1, py: 0.25, borderRadius: 10, bgcolor: isDark ? 'rgba(16, 185, 129, 0.15)' : '#ECFDF5', border: '1px solid', borderColor: isDark ? 'rgba(16, 185, 129, 0.3)' : '#A7F3D0' }}>
-                            <Box sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: 'success.main' }} />
-                            <Typography sx={{ fontSize: '0.72rem', fontWeight: 700, color: isDark ? '#34D399' : '#065F46' }}>
-                                {service_metrics.length > 0 ? `Cluster Active · ${service_metrics.length} Services Online` : 'Cluster Online'}
-                            </Typography>
-                        </Box>
-                    </Box>
-                    <Typography variant="body2" sx={{ color: 'text.secondary', fontSize: '0.85rem' }}>
-                        {isSuperAdmin
-                            ? 'All-store system overview and operational metrics across Karnataka hubs.'
-                            : `Operational console for ${current_store?.name || 'Assigned Hub'}.`}
+            {/* Compact Page Header */}
+            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 1.5, mb: 2.5 }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}>
+                    <Typography variant="h5" component="h1" sx={{ fontWeight: 800, color: 'text.primary', letterSpacing: '-0.02em' }}>
+                        Dashboard
                     </Typography>
-                </Box>
-
-                <Stack direction="row" spacing={1.5} alignItems="center" flexWrap="wrap">
-                    <Button
-                        component={Link}
-                        href="/staff/scan"
-                        variant="outlined"
+                    <Chip
+                        label={`${metrics.active_rentals ?? 0} Active`}
                         size="small"
-                        startIcon={<QrCodeScannerIcon />}
-                        sx={{
-                            textTransform: 'none',
-                            fontWeight: 700,
-                            borderRadius: 2,
-                            px: 2,
-                            py: 0.8,
-                            color: isDark ? '#34D399' : '#059669',
-                            borderColor: isDark ? 'rgba(16, 185, 129, 0.4)' : 'rgba(16, 185, 129, 0.4)',
-                            bgcolor: isDark ? 'rgba(16, 185, 129, 0.15)' : '#ECFDF5',
-                            '&:hover': {
-                                bgcolor: isDark ? 'rgba(16, 185, 129, 0.25)' : '#D1FAE5',
-                                borderColor: 'success.main',
-                            },
-                            fontSize: '0.82rem',
-                        }}
-                    >
-                        Scan / Lookup Booking QR
-                    </Button>
-                </Stack>
+                        sx={{ fontWeight: 800, height: 22, fontSize: '0.72rem', fontVariantNumeric: 'tabular-nums' }}
+                    />
+                </Box>
+                <Button
+                    component={Link}
+                    href="/staff/scan"
+                    variant="outlined"
+                    size="small"
+                    startIcon={<QrCodeScannerIcon sx={{ fontSize: 16 }} />}
+                    sx={{
+                        textTransform: 'none',
+                        fontWeight: 700,
+                        borderRadius: 2,
+                        fontSize: '0.8rem',
+                    }}
+                >
+                    Scan Pass
+                </Button>
             </Box>
 
             {/* 4-Action Hub Console for Branch Admin / Manager / Staff */}

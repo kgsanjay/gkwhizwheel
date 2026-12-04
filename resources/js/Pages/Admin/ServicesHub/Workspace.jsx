@@ -124,14 +124,16 @@ export default function ServicesHubWorkspace({
         <AdminLayout title="Stays & Experiences">
             <Head title="Stays & Experiences - GK WhizWheel Admin" />
 
-            <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, justifyContent: 'space-between', alignItems: { sm: 'center' }, gap: 2, mb: 2.5 }}>
-                <Box>
-                    <Typography variant="h4" fontWeight={800} sx={{ letterSpacing: '-0.02em' }}>
+            <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, justifyContent: 'space-between', alignItems: { sm: 'center' }, gap: 1.5, mb: 2 }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}>
+                    <Typography variant="h5" component="h1" fontWeight={800} sx={{ letterSpacing: '-0.02em' }}>
                         Stays &amp; Experiences
                     </Typography>
-                    <Typography variant="body2" color="text.secondary">
-                        Unified hub for Homestays, Backwater Boating, Scuba Diving, Local Guides, Tour Packages &amp; Enquiries.
-                    </Typography>
+                    <Chip
+                        label={`${service_bookings.length}`}
+                        size="small"
+                        sx={{ fontWeight: 800, height: 22, fontSize: '0.72rem', fontVariantNumeric: 'tabular-nums' }}
+                    />
                 </Box>
                 <Stack direction="row" spacing={1.5}>
                     <Button

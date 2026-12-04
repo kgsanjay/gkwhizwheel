@@ -1147,25 +1147,6 @@ export default function AdminLayout({ children, title, currentStore }) {
 
                     {/* Right Controls & Quick Actions */}
                     <Stack direction="row" spacing={{ xs: 0.5, sm: 1 }} alignItems="center">
-                        {/* Live Operational Status Indicator */}
-                        <Box
-                            sx={{
-                                display: { xs: 'none', md: 'flex' },
-                                alignItems: 'center',
-                                gap: 0.7,
-                                px: 1.2,
-                                py: 0.5,
-                                borderRadius: 2,
-                                bgcolor: isDark ? 'rgba(34, 197, 94, 0.1)' : '#F0FDF4',
-                                border: '1px solid rgba(34, 197, 94, 0.25)',
-                            }}
-                        >
-                            <Box sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: 'success.main', boxShadow: (t) => `0 0 6px ${t.palette.success.main}` }} />
-                            <Typography sx={{ fontSize: '0.72rem', fontWeight: 800, color: 'success.main' }}>
-                                7 Services Online
-                            </Typography>
-                        </Box>
-
                         {/* Quick Ground Scanner Button (Hidden on Mobile because Scan Pass is in bottom navigation) */}
                         <Button
                             component={Link}

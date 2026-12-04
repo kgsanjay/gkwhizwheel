@@ -453,14 +453,16 @@ export default function BikesIndex({
             {workspaceTab === 'inventory' && (
                 <>
             {/* Page Header */}
-            <Box sx={{ mb: 3, display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, justifyContent: 'space-between', alignItems: { sm: 'center' }, gap: 2 }}>
-                <Box>
-                    <Typography variant="h4" sx={{ fontWeight: 800, color: 'text.primary', letterSpacing: '-0.02em' }}>
-                        Fleet Management
+            <Box sx={{ mb: 2.5, display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, justifyContent: 'space-between', alignItems: { sm: 'center' }, gap: 1.5 }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}>
+                    <Typography variant="h5" component="h1" sx={{ fontWeight: 800, color: 'text.primary', letterSpacing: '-0.02em' }}>
+                        Bike Fleet
                     </Typography>
-                    <Typography variant="body2" sx={{ color: 'text.secondary', mt: 0.5 }}>
-                        Manage vehicle profiles, regulatory documents, live hub tracking, and bulk onboarding.
-                    </Typography>
+                    <Chip
+                        label={`${stats.total ?? bikes.length}`}
+                        size="small"
+                        sx={{ fontWeight: 800, height: 22, fontSize: '0.72rem', fontVariantNumeric: 'tabular-nums' }}
+                    />
                 </Box>
 
                 {!isManager && (

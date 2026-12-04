@@ -363,28 +363,22 @@ export default function BookingsIndex({
                     alignItems: { xs: 'flex-start', md: 'center' },
                     flexDirection: { xs: 'column', md: 'row' },
                     gap: 2,
-                    mb: 3.5,
+                    mb: 2.5,
                 }}
             >
-                <Box>
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 0.5 }}>
-                        <TwoWheelerIcon sx={{ color: 'primary.main', fontSize: 32 }} />
-                        <Typography
-                            variant="h4"
-                            component="h1"
-                            sx={{ fontWeight: 800, color: 'text.primary', letterSpacing: '-0.02em' }}
-                        >
-                            Two-Wheeler Rental Bookings
-                        </Typography>
-                        <Chip
-                            label={`${stats.total ?? 0} Total`}
-                            size="small"
-                            sx={{ fontWeight: 800, height: 24, fontSize: '0.72rem' }}
-                        />
-                    </Box>
-                    <Typography variant="body2" color="text.secondary">
-                        Manage rental reservations, walk-in check-ins, customer handovers, return inspections, and deposit refunds.
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}>
+                    <Typography
+                        variant="h5"
+                        component="h1"
+                        sx={{ fontWeight: 800, color: 'text.primary', letterSpacing: '-0.02em' }}
+                    >
+                        Bike Bookings
                     </Typography>
+                    <Chip
+                        label={`${stats.total ?? 0}`}
+                        size="small"
+                        sx={{ fontWeight: 800, height: 22, fontSize: '0.72rem', fontVariantNumeric: 'tabular-nums' }}
+                    />
                 </Box>
                 <Stack direction="row" spacing={1.5} sx={{ flexWrap: 'wrap', gap: 1 }}>
                     <Button

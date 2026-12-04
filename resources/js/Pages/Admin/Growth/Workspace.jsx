@@ -49,13 +49,15 @@ export default function GrowthWorkspace({
         <AdminLayout title="Customers & Promos">
             <Head title="Customers & Promos - GK WhizWheel Admin" />
 
-            <Box sx={{ mb: 2 }}>
-                <Typography variant="h4" fontWeight={800} sx={{ letterSpacing: '-0.02em' }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, mb: 2 }}>
+                <Typography variant="h5" component="h1" fontWeight={800} sx={{ letterSpacing: '-0.02em' }}>
                     Customers &amp; Promos
                 </Typography>
-                <Typography variant="body2" color="text.secondary">
-                    Manage customer KYC profiles, discount coupons, and verified rider reviews.
-                </Typography>
+                <Chip
+                    label={`${customers.length}`}
+                    size="small"
+                    sx={{ fontWeight: 800, height: 22, fontSize: '0.72rem', fontVariantNumeric: 'tabular-nums' }}
+                />
             </Box>
 
             <Paper elevation={0} sx={{ mb: 3, borderBottom: '1px solid', borderColor: 'divider', bgcolor: 'transparent' }}>
