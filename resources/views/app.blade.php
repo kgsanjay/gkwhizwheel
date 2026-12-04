@@ -34,6 +34,20 @@
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
         <meta name="apple-mobile-web-app-title" content="WhizWheel Ops">
 
+        <!-- Pre-paint Theme Sync (CSP Nonced) -->
+        <script nonce="{{ app()->bound('csp-nonce') ? app('csp-nonce') : '' }}">
+            (function () {
+                try {
+                    var saved = localStorage.getItem('whizwheel_color_mode');
+                    var mode = (saved === 'light' || saved === 'dark') ? saved : 'dark';
+                    var root = document.documentElement;
+                    root.classList.toggle('dark', mode === 'dark');
+                    root.dataset.theme = mode;
+                    root.style.colorScheme = mode;
+                } catch (e) {}
+            })();
+        </script>
+
         <!-- Scripts and Styles -->
         @viteReactRefresh
         @vite(['resources/css/app.css', 'resources/js/app.jsx'])
