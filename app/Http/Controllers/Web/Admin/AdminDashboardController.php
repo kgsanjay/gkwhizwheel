@@ -291,6 +291,7 @@ class AdminDashboardController extends Controller
                     'store_id' => $branch->id,
                     'store_name' => $branch->name,
                     'city' => $branch->city,
+                    'address_line' => $branch->address_line,
                     'total_fleet' => $bTotalFleet,
                     'available_bikes' => $bAvailableBikes,
                     'active_bookings_today' => $bActiveBookingsToday,

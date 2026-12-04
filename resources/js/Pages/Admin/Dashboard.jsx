@@ -247,61 +247,6 @@ export default function AdminDashboard({
                 </Box>
 
                 <Stack direction="row" spacing={1.5} alignItems="center" flexWrap="wrap">
-                    {/* Store Hub Switcher if multiple */}
-                    {stores.length > 1 && isSuperAdmin && (
-                        <>
-                            <Button
-                                size="small"
-                                variant="outlined"
-                                onClick={(e) => setStoreAnchorEl(e.currentTarget)}
-                                endIcon={<KeyboardArrowDownIcon />}
-                                startIcon={<StoreIcon sx={{ fontSize: 16 }} />}
-                                sx={{
-                                    textTransform: 'none',
-                                    fontWeight: 700,
-                                    color: 'text.primary',
-                                    borderColor: 'divider',
-                                    borderRadius: 2,
-                                    fontSize: '0.8rem',
-                                    bgcolor: isDark ? 'rgba(255, 255, 255, 0.05)' : '#F8FAFC',
-                                }}
-                            >
-                                {current_store ? current_store.name : 'All Hubs & Stores'}
-                            </Button>
-                            <Menu
-                                anchorEl={storeAnchorEl}
-                                open={Boolean(storeAnchorEl)}
-                                onClose={() => setStoreAnchorEl(null)}
-                                PaperProps={{ sx: { borderRadius: 2, mt: 0.5, minWidth: 200, boxShadow: '0 4px 20px rgba(0,0,0,0.2)' } }}
-                            >
-                                <MenuItem
-                                    onClick={() => {
-                                        setStoreAnchorEl(null);
-                                        router.get('/admin/dashboard');
-                                    }}
-                                    selected={!current_store}
-                                    sx={{ fontSize: '0.85rem', fontWeight: 600 }}
-                                >
-                                    All Hubs & Stores
-                                </MenuItem>
-                                <Divider />
-                                {stores.map((s) => (
-                                    <MenuItem
-                                        key={s.id}
-                                        onClick={() => {
-                                            setStoreAnchorEl(null);
-                                            router.get(`/admin/dashboard?store_id=${s.id}`);
-                                        }}
-                                        selected={current_store?.id === s.id}
-                                        sx={{ fontSize: '0.85rem', fontWeight: 600 }}
-                                    >
-                                        {s.name} ({s.city})
-                                    </MenuItem>
-                                ))}
-                            </Menu>
-                        </>
-                    )}
-
                     <Button
                         component={Link}
                         href="/staff/scan"
@@ -325,28 +270,6 @@ export default function AdminDashboard({
                         }}
                     >
                         Scan / Lookup Booking QR
-                    </Button>
-
-                    <Button
-                        component={Link}
-                        href="/admin/services/bookings/create"
-                        variant="contained"
-                        size="small"
-                        startIcon={<AddIcon />}
-                        sx={{
-                            textTransform: 'none',
-                            fontWeight: 700,
-                            borderRadius: 2,
-                            px: 2,
-                            py: 0.8,
-                            bgcolor: isDark ? '#F59E0B' : '#0F172A',
-                            color: isDark ? '#0F172A' : '#FFFFFF',
-                            '&:hover': { bgcolor: isDark ? '#D97706' : '#1E293B' },
-                            fontSize: '0.82rem',
-                            boxShadow: '0 1px 2px rgba(0,0,0,0.1)',
-                        }}
-                    >
-                        + Walk-In Booking
                     </Button>
                 </Stack>
             </Box>
@@ -786,7 +709,7 @@ export default function AdminDashboard({
                                                         {bc.store_name}
                                                     </Typography>
                                                     <Typography sx={{ fontSize: '0.72rem', color: 'text.secondary' }}>
-                                                        {bc.city} Hub
+                                                        {bc.address_line ? `${bc.address_line}, ${bc.city}` : bc.city}
                                                     </Typography>
                                                 </Box>
                                             </Box>

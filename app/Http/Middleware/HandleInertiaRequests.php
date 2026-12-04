@@ -63,7 +63,14 @@ class HandleInertiaRequests extends Middleware
                     ])->count(),
                     'pickups' => \App\Models\Booking::where('status', \App\Enums\BookingStatus::CONFIRMED)->count(),
                     'returns' => \App\Models\Booking::where('status', \App\Enums\BookingStatus::HANDED_OVER)->count(),
+                    'today_attention' => \App\Models\Booking::where(function ($q): void {
+                        $today = now()->toDateString();
+                        $q->where('status', \App\Enums\BookingStatus::PENDING_PAYMENT)
+                            ->orWhere(fn ($sub) => $sub->where('status', \App\Enums\BookingStatus::CONFIRMED)->whereDate('start_date', '<=', $today))
+                            ->orWhere(fn ($sub) => $sub->where('status', \App\Enums\BookingStatus::HANDED_OVER)->whereDate('end_date', '<=', $today));
+                    })->count(),
                 ],
+                'enquiries' => \App\Models\ServiceEnquiry::whereIn('status', ['requested', 'reviewing'])->count(),
                 'services' => \App\Models\ServiceBooking::select('service_type', \Illuminate\Support\Facades\DB::raw('count(*) as count'))
                     ->whereIn('status', ['confirmed', 'pending'])
                     ->groupBy('service_type')

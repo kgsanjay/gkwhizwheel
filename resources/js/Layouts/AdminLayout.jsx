@@ -73,13 +73,16 @@ import Alert from '@mui/material/Alert';
 import PlaceIcon from '@mui/icons-material/Place';
 import TuneIcon from '@mui/icons-material/Tune';
 import HistoryEduIcon from '@mui/icons-material/HistoryEdu';
+import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
+import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import { useColorMode } from '../theme/ColorModeContext';
 
-const DRAWER_WIDTH = 268;
+const DRAWER_WIDTH = 256;
+const COLLAPSED_DRAWER_WIDTH = 72;
 
 const MENU_SECTIONS = [
     {
-        title: 'Operations',
+        title: 'Daily Desk',
         roles: ['super_admin', 'store_manager', 'staff'],
         items: [
             {
@@ -89,29 +92,10 @@ const MENU_SECTIONS = [
                 roles: ['super_admin', 'store_manager', 'staff'],
             },
             {
-                label: 'Ground Pass Scanner',
-                path: '/staff/scan',
-                icon: <QrCodeScannerIcon sx={{ fontSize: 20 }} />,
-                roles: ['super_admin', 'store_manager', 'staff'],
-            },
-        ],
-    },
-    {
-        title: 'Fleet & Verticals',
-        roles: ['super_admin', 'store_manager', 'staff'],
-        items: [
-            {
                 label: 'Bike Bookings',
                 path: '/admin/bookings',
                 serviceSlug: 'two_wheelers',
                 icon: <ReceiptLongIcon sx={{ fontSize: 20 }} />,
-                roles: ['super_admin', 'store_manager', 'staff'],
-            },
-            {
-                label: 'Bike Fleet',
-                path: '/admin/bikes',
-                serviceSlug: 'two_wheelers',
-                icon: <TwoWheelerIcon sx={{ fontSize: 20 }} />,
                 roles: ['super_admin', 'store_manager', 'staff'],
             },
             {
@@ -126,6 +110,19 @@ const MENU_SECTIONS = [
                 path: '/admin/services-hub',
                 anyServiceSlugs: ['homestay', 'boating', 'scuba', 'guide', 'tours'],
                 icon: <ExploreIcon sx={{ fontSize: 20 }} />,
+                roles: ['super_admin', 'store_manager', 'staff'],
+            },
+        ],
+    },
+    {
+        title: 'Assets & Inventory',
+        roles: ['super_admin', 'store_manager', 'staff'],
+        items: [
+            {
+                label: 'Bike Fleet & Relocations',
+                path: '/admin/bikes',
+                serviceSlug: 'two_wheelers',
+                icon: <TwoWheelerIcon sx={{ fontSize: 20 }} />,
                 roles: ['super_admin', 'store_manager', 'staff'],
             },
         ],
@@ -150,35 +147,22 @@ const MENU_SECTIONS = [
     },
 ];
 
-// Helper to resolve live count for sidebar items
+// Helper to resolve pending/today actionable count for sidebar items
 const getCountForItem = (itemLabel, serviceSlug, sidebarCounts) => {
     if (!sidebarCounts) return 0;
 
     if (itemLabel === 'Bike Bookings') {
-        return Number(sidebarCounts.bikes?.total || 0);
-    }
-    if (itemLabel === 'Cabs & Drivers') {
-        return Number(sidebarCounts.services?.taxi || 0);
+        return Number(sidebarCounts.bikes?.today_attention ?? sidebarCounts.bikes?.total ?? 0);
     }
     if (itemLabel === 'Stays & Experiences') {
-        const services = sidebarCounts.services || {};
-        return ['homestay', 'boating', 'scuba', 'guide', 'tours'].reduce((sum, slug) => sum + Number(services[slug] || 0), 0);
-    }
-    if (itemLabel === 'Branches & Settings') {
-        return Number(sidebarCounts.staff || 0);
+        return Number(sidebarCounts.enquiries ?? 0);
     }
 
     return 0;
 };
 
-// Helper to resolve aggregate count for section headers
-const getCountForSection = (section, sidebarCounts) => {
-    if (!sidebarCounts) return 0;
-    if (section.title === 'Fleet & Verticals') {
-        return Number(sidebarCounts.bikes?.total || 0) + Number(sidebarCounts.services_total || 0);
-    }
-    return 0;
-};
+// Section headers never display floating badges
+const getCountForSection = () => 0;
 
 export default function AdminLayout({ children, title, currentStore }) {
     const { auth, sidebar_counts, flash, public_branches: publicBranches = [] } = usePage().props;
@@ -274,12 +258,35 @@ export default function AdminLayout({ children, title, currentStore }) {
         }
     };
 
-    // Global keyboard shortcut for Command Palette (Cmd+K / Ctrl+K)
+    // Global keyboard shortcut for Command Palette (Cmd+K / Ctrl+K) and Sidebar Collapse (Cmd+B / Ctrl+B)
+    const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
+        if (typeof window !== 'undefined') {
+            return localStorage.getItem('admin_sidebar_collapsed') === 'true';
+        }
+        return false;
+    });
+
+    const toggleSidebarCollapsed = () => {
+        setSidebarCollapsed((prev) => {
+            const next = !prev;
+            if (typeof window !== 'undefined') {
+                localStorage.setItem('admin_sidebar_collapsed', String(next));
+            }
+            return next;
+        });
+    };
+
+    const currentDrawerWidth = sidebarCollapsed ? COLLAPSED_DRAWER_WIDTH : DRAWER_WIDTH;
+
     useEffect(() => {
         const handleKeyDown = (e) => {
             if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
                 e.preventDefault();
                 setSearchOpen((prev) => !prev);
+            }
+            if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'b') {
+                e.preventDefault();
+                toggleSidebarCollapsed();
             }
         };
         window.addEventListener('keydown', handleKeyDown);
@@ -459,118 +466,125 @@ export default function AdminLayout({ children, title, currentStore }) {
     const drawerContent = (
         <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', bgcolor: sidebarBg, color: parentActiveColor }}>
             {/* Header Brand Workspace Header */}
-            <Box sx={{ p: 2, display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: `1px solid ${sidebarBorder}` }}>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, minWidth: 0 }}>
-                    <Box
+            <Box
+                sx={{
+                    p: sidebarCollapsed ? 1.25 : 2,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: sidebarCollapsed ? 'center' : 'space-between',
+                    borderBottom: `1px solid ${sidebarBorder}`,
+                    minHeight: 58,
+                }}
+            >
+                {!sidebarCollapsed && (
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, minWidth: 0 }}>
+                        <Box
+                            sx={{
+                                width: 34,
+                                height: 34,
+                                bgcolor: isDark ? 'background.paper' : 'grey.900',
+                                color: 'warning.main',
+                                borderRadius: '9px',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                border: '1px solid rgba(245, 158, 11, 0.35)',
+                                boxShadow: '0 2px 8px rgba(0,0,0,0.2)',
+                                flexShrink: 0,
+                            }}
+                        >
+                            <ElectricBoltIcon sx={{ fontSize: 18 }} />
+                        </Box>
+                        <Box sx={{ minWidth: 0 }}>
+                            <Typography variant="subtitle2" noWrap sx={{ fontWeight: 800, lineHeight: 1.2, letterSpacing: '-0.02em', color: 'text.primary' }}>
+                                GK WhizWheel
+                            </Typography>
+                            <Stack direction="row" alignItems="center" spacing={0.6} sx={{ mt: 0.2 }}>
+                                <Box sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: 'success.main', boxShadow: (t) => `0 0 6px ${t.palette.success.main}` }} />
+                                <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.66rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                                    Ops Console
+                                </Typography>
+                            </Stack>
+                        </Box>
+                    </Box>
+                )}
+                <Tooltip title={sidebarCollapsed ? 'Expand sidebar (⌘B)' : 'Collapse sidebar (⌘B)'} placement="right">
+                    <IconButton
+                        size="small"
+                        onClick={toggleSidebarCollapsed}
+                        aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
                         sx={{
-                            width: 36,
-                            height: 36,
-                            bgcolor: isDark ? 'background.paper' : 'grey.900',
-                            color: 'warning.main',
-                            borderRadius: '9px',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            border: '1px solid rgba(245, 158, 11, 0.35)',
-                            boxShadow: '0 2px 8px rgba(0,0,0,0.2)',
-                            flexShrink: 0,
+                            display: { xs: 'none', md: 'inline-flex' },
+                            color: 'text.secondary',
+                            border: `1px solid ${sidebarBorder}`,
+                            borderRadius: 1.5,
+                            p: 0.5,
+                            '&:hover': {
+                                color: 'warning.main',
+                                borderColor: 'warning.main',
+                                bgcolor: isDark ? 'rgba(245, 158, 11, 0.1)' : 'rgba(245, 158, 11, 0.08)',
+                            },
                         }}
                     >
-                        <ElectricBoltIcon sx={{ fontSize: 20 }} />
-                    </Box>
-                    <Box sx={{ minWidth: 0 }}>
-                        <Typography variant="subtitle2" noWrap sx={{ fontWeight: 800, lineHeight: 1.2, letterSpacing: '-0.02em', color: 'text.primary' }}>
-                            GK WhizWheel
-                        </Typography>
-                        <Stack direction="row" alignItems="center" spacing={0.6} sx={{ mt: 0.2 }}>
-                            <Box sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: 'success.main', boxShadow: (t) => `0 0 6px ${t.palette.success.main}` }} />
-                            <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.68rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                                Ops Console
-                            </Typography>
-                        </Stack>
-                    </Box>
-                </Box>
-                <Chip
-                    label="PRO"
-                    size="small"
-                    sx={{
-                        height: 18,
-                        fontSize: '0.62rem',
-                        fontWeight: 900,
-                        bgcolor: isDark ? 'rgba(245, 158, 11, 0.16)' : 'rgba(245, 158, 11, 0.12)',
-                        color: isDark ? '#FBBF24' : '#B45309',
-                        border: '1px solid rgba(245, 158, 11, 0.25)',
-                    }}
-                />
+                        {sidebarCollapsed ? <ChevronRightIcon sx={{ fontSize: 18 }} /> : <ChevronLeftIcon sx={{ fontSize: 18 }} />}
+                    </IconButton>
+                </Tooltip>
             </Box>
 
             {/* Quick Command Trigger in Sidebar */}
-            <Box sx={{ px: 2, pt: 1.5, pb: 0.5 }}>
-                <Box
-                    onClick={() => setSearchOpen(true)}
-                    sx={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        px: 1.2,
-                        py: 0.7,
-                        borderRadius: 1.8,
-                        border: `1px solid ${sidebarBorder}`,
-                        bgcolor: isDark ? 'rgba(255, 255, 255, 0.03)' : '#F8FAFC',
-                        color: 'text.secondary',
-                        cursor: 'pointer',
-                        transition: 'all 0.15s ease',
-                        '&:hover': {
-                            borderColor: 'warning.main',
-                            color: 'text.primary',
-                        },
-                    }}
-                >
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                        <SearchIcon sx={{ fontSize: 16, color: 'text.disabled' }} />
-                        <Typography sx={{ fontSize: '0.78rem', fontWeight: 500 }}>Quick Jump...</Typography>
+            {!sidebarCollapsed && (
+                <Box sx={{ px: 2, pt: 1.5, pb: 0.5 }}>
+                    <Box
+                        onClick={() => setSearchOpen(true)}
+                        sx={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            px: 1.2,
+                            py: 0.7,
+                            borderRadius: 1.8,
+                            border: `1px solid ${sidebarBorder}`,
+                            bgcolor: isDark ? 'rgba(255, 255, 255, 0.03)' : '#F8FAFC',
+                            color: 'text.secondary',
+                            cursor: 'pointer',
+                            transition: 'all 0.15s ease',
+                            '&:hover': {
+                                borderColor: 'warning.main',
+                                color: 'text.primary',
+                            },
+                        }}
+                    >
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                            <SearchIcon sx={{ fontSize: 16, color: 'text.disabled' }} />
+                            <Typography sx={{ fontSize: '0.78rem', fontWeight: 500 }}>Quick Jump...</Typography>
+                        </Box>
+                        <Typography sx={{ fontSize: '0.66rem', fontWeight: 800, bgcolor: isDark ? '#1E293B' : '#E2E8F0', px: 0.6, py: 0.1, borderRadius: 1 }}>
+                            ⌘K
+                        </Typography>
                     </Box>
-                    <Typography sx={{ fontSize: '0.66rem', fontWeight: 800, bgcolor: isDark ? '#1E293B' : '#E2E8F0', px: 0.6, py: 0.1, borderRadius: 1 }}>
-                        ⌘K
-                    </Typography>
                 </Box>
-            </Box>
+            )}
 
             {/* Navigation Lists */}
             <Box sx={{ flexGrow: 1, overflowY: 'auto', py: 1 }}>
                 {MENU_SECTIONS.filter(isSectionAuthorized).map((section) => {
-                    const sectionCount = getCountForSection(section, sidebar_counts);
                     return (
-                        <Box key={section.title} sx={{ mb: 1.2 }}>
-                            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', px: 2.2, py: 0.4 }}>
-                                <Typography
-                                    sx={{
-                                        color: subheaderColor,
-                                        fontSize: '0.66rem',
-                                        fontWeight: 800,
-                                        textTransform: 'uppercase',
-                                        letterSpacing: '0.08em',
-                                    }}
-                                >
-                                    {section.title}
-                                </Typography>
-                                {sectionCount > 0 && (
-                                    <Box
+                        <Box key={section.title} sx={{ mb: sidebarCollapsed ? 1 : 1.4 }}>
+                            {!sidebarCollapsed && (
+                                <Box sx={{ display: 'flex', alignItems: 'center', px: 2.2, py: 0.4 }}>
+                                    <Typography
                                         sx={{
-                                            fontSize: '0.62rem',
+                                            color: subheaderColor,
+                                            fontSize: '0.66rem',
                                             fontWeight: 800,
-                                            color: isDark ? '#FBBF24' : '#B45309',
-                                            bgcolor: isDark ? 'rgba(245, 158, 11, 0.15)' : 'rgba(245, 158, 11, 0.12)',
-                                            px: 0.7,
-                                            py: 0.1,
-                                            borderRadius: 10,
-                                            border: '1px solid rgba(245, 158, 11, 0.25)',
+                                            textTransform: 'uppercase',
+                                            letterSpacing: '0.08em',
                                         }}
                                     >
-                                        {sectionCount}
-                                    </Box>
-                                )}
-                            </Box>
+                                        {section.title}
+                                    </Typography>
+                                </Box>
+                            )}
                             <List dense disablePadding>
                                 {section.items
                                     .filter((item) => {
@@ -751,66 +765,101 @@ export default function AdminLayout({ children, title, currentStore }) {
 
                                         // 2. Direct Single Link
                                         const isCurrent = url === item.path || (item.path !== '/admin/dashboard' && url.startsWith(item.path));
-                                        return (
-                                            <ListItem key={item.label} disablePadding sx={{ px: 1.2, py: 0.15 }}>
-                                                <ListItemButton
-                                                    component={Link}
-                                                    href={item.path}
-                                                    selected={isCurrent}
-                                                    onClick={() => setMobileOpen(false)}
+                                        const navButton = (
+                                            <ListItemButton
+                                                component={Link}
+                                                href={item.path}
+                                                selected={isCurrent}
+                                                onClick={() => setMobileOpen(false)}
+                                                sx={{
+                                                    position: 'relative',
+                                                    borderRadius: 1.8,
+                                                    py: 0.85,
+                                                    px: sidebarCollapsed ? 0 : 1.4,
+                                                    justifyContent: sidebarCollapsed ? 'center' : 'flex-start',
+                                                    color: isCurrent ? (isDark ? '#FFFFFF' : '#0F172A') : parentInactiveColor,
+                                                    bgcolor: isCurrent ? 'rgba(245, 158, 11, 0.1)' : 'transparent',
+                                                    '&::before': isCurrent
+                                                        ? {
+                                                              content: '""',
+                                                              position: 'absolute',
+                                                              left: 0,
+                                                              top: '50%',
+                                                              transform: 'translateY(-50%)',
+                                                              width: 4,
+                                                              height: 20,
+                                                              borderRadius: '0 9999px 9999px 0',
+                                                              bgcolor: '#F59E0B',
+                                                          }
+                                                        : undefined,
+                                                    '&:hover': {
+                                                        bgcolor: parentHoverBg,
+                                                        color: parentActiveColor,
+                                                    },
+                                                    '&.Mui-selected': {
+                                                        bgcolor: 'rgba(245, 158, 11, 0.1)',
+                                                        color: isDark ? '#FFFFFF' : '#0F172A',
+                                                    },
+                                                    '&.Mui-selected:hover': {
+                                                        bgcolor: 'rgba(245, 158, 11, 0.15)',
+                                                    },
+                                                }}
+                                            >
+                                                <ListItemIcon
                                                     sx={{
-                                                        borderRadius: 1.8,
-                                                        py: 0.8,
-                                                        px: 1.2,
-                                                        color: isCurrent ? (isDark ? '#FFFFFF' : '#0F172A') : parentInactiveColor,
-                                                        bgcolor: isCurrent ? (isDark ? 'rgba(245, 158, 11, 0.15)' : 'rgba(245, 158, 11, 0.12)') : 'transparent',
-                                                        borderLeft: isCurrent ? '3px solid #F59E0B' : '3px solid transparent',
-                                                        '&:hover': {
-                                                            bgcolor: parentHoverBg,
-                                                            color: parentActiveColor,
-                                                        },
-                                                        '&.Mui-selected': {
-                                                            bgcolor: isDark ? 'rgba(245, 158, 11, 0.15)' : 'rgba(245, 158, 11, 0.12)',
-                                                            color: isDark ? '#FFFFFF' : '#0F172A',
-                                                        },
+                                                        minWidth: sidebarCollapsed ? 0 : 32,
+                                                        justifyContent: 'center',
+                                                        color: isCurrent ? '#F59E0B' : parentInactiveColor,
                                                     }}
                                                 >
-                                                    <ListItemIcon
-                                                        sx={{
-                                                            minWidth: 32,
-                                                            color: isCurrent ? '#F59E0B' : parentInactiveColor,
-                                                        }}
-                                                    >
-                                                        {item.icon}
-                                                    </ListItemIcon>
-                                                    <ListItemText
-                                                        primary={item.label}
-                                                        primaryTypographyProps={{
-                                                            fontSize: '0.84rem',
-                                                            fontWeight: isCurrent ? 700 : 500,
-                                                            color: isCurrent ? (isDark ? '#FFFFFF' : '#0F172A') : parentInactiveColor,
-                                                        }}
-                                                    />
-                                                    {itemCount > 0 && (
-                                                        <Box
-                                                            sx={{
-                                                                px: 0.8,
-                                                                py: 0.15,
-                                                                borderRadius: 10,
-                                                                fontSize: '0.68rem',
-                                                                fontWeight: 800,
-                                                                lineHeight: 1.2,
-                                                                bgcolor: isDark ? 'rgba(245, 158, 11, 0.22)' : 'rgba(245, 158, 11, 0.14)',
-                                                                color: isDark ? '#FBBF24' : '#B45309',
-                                                                border: isDark ? '1px solid rgba(245, 158, 11, 0.35)' : '1px solid rgba(245, 158, 11, 0.25)',
-                                                                ml: 'auto',
-                                                                flexShrink: 0,
+                                                    {item.icon}
+                                                </ListItemIcon>
+                                                {!sidebarCollapsed && (
+                                                    <>
+                                                        <ListItemText
+                                                            primary={item.label}
+                                                            primaryTypographyProps={{
+                                                                fontSize: '0.84rem',
+                                                                fontWeight: isCurrent ? 600 : 500,
+                                                                color: isCurrent ? (isDark ? '#FFFFFF' : '#0F172A') : parentInactiveColor,
                                                             }}
-                                                        >
-                                                            {itemCount}
-                                                        </Box>
-                                                    )}
-                                                </ListItemButton>
+                                                        />
+                                                        {itemCount > 0 && (
+                                                            <Box
+                                                                sx={{
+                                                                    px: 0.8,
+                                                                    py: 0.15,
+                                                                    borderRadius: 10,
+                                                                    fontSize: '0.68rem',
+                                                                    fontWeight: 800,
+                                                                    lineHeight: 1.2,
+                                                                    bgcolor: isDark ? 'rgba(245, 158, 11, 0.22)' : 'rgba(245, 158, 11, 0.14)',
+                                                                    color: isDark ? '#FBBF24' : '#B45309',
+                                                                    border: isDark ? '1px solid rgba(245, 158, 11, 0.35)' : '1px solid rgba(245, 158, 11, 0.25)',
+                                                                    ml: 'auto',
+                                                                    flexShrink: 0,
+                                                                }}
+                                                            >
+                                                                {itemCount}
+                                                            </Box>
+                                                        )}
+                                                    </>
+                                                )}
+                                            </ListItemButton>
+                                        );
+
+                                        return (
+                                            <ListItem key={item.label} disablePadding sx={{ px: sidebarCollapsed ? 1 : 1.2, py: 0.15 }}>
+                                                {sidebarCollapsed ? (
+                                                    <Tooltip
+                                                        title={itemCount > 0 ? `${item.label} (${itemCount})` : item.label}
+                                                        placement="right"
+                                                    >
+                                                        {navButton}
+                                                    </Tooltip>
+                                                ) : (
+                                                    navButton
+                                                )}
                                             </ListItem>
                                         );
                                     })}
@@ -820,76 +869,24 @@ export default function AdminLayout({ children, title, currentStore }) {
                 })}
             </Box>
 
-            {/* PWA Ops App Install Callout */}
-            {!isStandalone && (
-                <Box sx={{ px: 1.8, py: 1 }}>
-                    <Paper
-                        elevation={0}
-                        sx={{
-                            p: 1.5,
-                            borderRadius: 2,
-                            bgcolor: isDark ? 'rgba(245, 158, 11, 0.08)' : 'rgba(245, 158, 11, 0.07)',
-                            border: '1px dashed',
-                            borderColor: 'warning.main',
-                            display: 'flex',
-                            flexDirection: 'column',
-                            gap: 1,
-                        }}
-                    >
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                            <Box
-                                sx={{
-                                    bgcolor: 'warning.main',
-                                    color: 'grey.900',
-                                    width: 28,
-                                    height: 28,
-                                    borderRadius: 1.5,
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    justifyContent: 'center',
-                                    flexShrink: 0,
-                                }}
-                            >
-                                <InstallMobileIcon sx={{ fontSize: 16 }} />
-                            </Box>
-                            <Box sx={{ minWidth: 0 }}>
-                                <Typography sx={{ fontSize: '0.78rem', fontWeight: 800, color: 'text.primary', lineHeight: 1.2 }}>
-                                    WhizWheel App
-                                </Typography>
-                                <Typography sx={{ fontSize: '0.68rem', color: 'text.secondary' }}>
-                                    Offline scanner & dispatch
-                                </Typography>
-                            </Box>
-                        </Box>
-                        <Button
-                            size="small"
-                            variant="contained"
-                            color="secondary"
-                            onClick={handleInstallClick}
-                            startIcon={<AppShortcutIcon sx={{ fontSize: 14 }} />}
-                            sx={{
-                                py: 0.4,
-                                fontSize: '0.72rem',
-                                fontWeight: 800,
-                                borderRadius: 1.5,
-                                textTransform: 'none',
-                            }}
-                        >
-                            Install Ops App
-                        </Button>
-                    </Paper>
-                </Box>
-            )}
-
             {/* Sidebar User Footer */}
             <Divider sx={{ borderColor: sidebarBorder }} />
-            <Box sx={{ p: 1.8, bgcolor: footerBg, display: 'flex', alignItems: 'center', gap: 1.5 }}>
+            <Box
+                sx={{
+                    p: sidebarCollapsed ? 1.2 : 1.8,
+                    bgcolor: footerBg,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: sidebarCollapsed ? 'center' : 'flex-start',
+                    gap: sidebarCollapsed ? 0 : 1.5,
+                }}
+            >
                 <Avatar
                     sx={{
                         bgcolor: isDark ? 'background.paper' : 'grey.900',
                         color: 'warning.main',
-                        width: 36,
-                        height: 36,
+                        width: 34,
+                        height: 34,
                         fontWeight: 800,
                         fontSize: '0.85rem',
                         border: '1px solid rgba(245, 158, 11, 0.3)',
@@ -897,29 +894,33 @@ export default function AdminLayout({ children, title, currentStore }) {
                 >
                     {user?.name ? user.name.charAt(0).toUpperCase() : 'U'}
                 </Avatar>
-                <Box sx={{ flexGrow: 1, minWidth: 0 }}>
-                    <Typography variant="subtitle2" noWrap sx={{ fontWeight: 800, fontSize: '0.82rem', color: 'text.primary' }}>
-                        {user?.name || 'Administrator'}
-                    </Typography>
-                    <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', fontSize: '0.68rem' }}>
-                        {roleBadge.label}
-                    </Typography>
-                </Box>
-                <Tooltip title="Sign Out">
-                    <IconButton
-                        size="small"
-                        onClick={handleLogout}
-                        sx={{
-                            color: 'error.main',
-                            bgcolor: isDark ? 'rgba(239, 68, 68, 0.12)' : 'rgba(239, 68, 68, 0.08)',
-                            '&:hover': {
-                                bgcolor: isDark ? 'rgba(239, 68, 68, 0.25)' : 'rgba(239, 68, 68, 0.18)',
-                            },
-                        }}
-                    >
-                        <LogoutIcon sx={{ fontSize: 16 }} />
-                    </IconButton>
-                </Tooltip>
+                {!sidebarCollapsed && (
+                    <>
+                        <Box sx={{ flexGrow: 1, minWidth: 0 }}>
+                            <Typography variant="subtitle2" noWrap sx={{ fontWeight: 800, fontSize: '0.82rem', color: 'text.primary' }}>
+                                {user?.name || 'Administrator'}
+                            </Typography>
+                            <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', fontSize: '0.68rem' }}>
+                                {roleBadge.label}
+                            </Typography>
+                        </Box>
+                        <Tooltip title="Sign Out">
+                            <IconButton
+                                size="small"
+                                onClick={handleLogout}
+                                sx={{
+                                    color: 'error.main',
+                                    bgcolor: isDark ? 'rgba(239, 68, 68, 0.12)' : 'rgba(239, 68, 68, 0.08)',
+                                    '&:hover': {
+                                        bgcolor: isDark ? 'rgba(239, 68, 68, 0.25)' : 'rgba(239, 68, 68, 0.18)',
+                                    },
+                                }}
+                            >
+                                <LogoutIcon sx={{ fontSize: 16 }} />
+                            </IconButton>
+                        </Tooltip>
+                    </>
+                )}
             </Box>
         </Box>
     );
@@ -933,8 +934,9 @@ export default function AdminLayout({ children, title, currentStore }) {
                 position="fixed"
                 elevation={0}
                 sx={{
-                    width: { md: `calc(100% - ${DRAWER_WIDTH}px)` },
-                    ml: { md: `${DRAWER_WIDTH}px` },
+                    width: { md: `calc(100% - ${currentDrawerWidth}px)` },
+                    ml: { md: `${currentDrawerWidth}px` },
+                    transition: 'width 200ms cubic-bezier(0.4, 0, 0.2, 1), margin-left 200ms cubic-bezier(0.4, 0, 0.2, 1)',
                     bgcolor: isDark ? 'rgba(11, 15, 25, 0.85)' : 'rgba(255, 255, 255, 0.85)',
                     backdropFilter: 'blur(16px)',
                     color: 'text.primary',
@@ -1397,7 +1399,7 @@ export default function AdminLayout({ children, title, currentStore }) {
                                 </ListItemIcon>
                                 Live Guest Website
                             </MenuItem>
-                            {!isStandalone && (
+                            {!isStandalone && Boolean(installPrompt) && (
                                 <MenuItem onClick={() => { handleProfileMenuClose(); handleInstallClick(); }}>
                                     <ListItemIcon>
                                         <InstallMobileIcon fontSize="small" sx={{ color: 'warning.main' }} />
@@ -1420,7 +1422,11 @@ export default function AdminLayout({ children, title, currentStore }) {
             {/* Sidebar Drawers */}
             <Box
                 component="nav"
-                sx={{ width: { md: DRAWER_WIDTH }, flexShrink: { md: 0 } }}
+                sx={{
+                    width: { md: currentDrawerWidth },
+                    flexShrink: { md: 0 },
+                    transition: 'width 200ms cubic-bezier(0.4, 0, 0.2, 1)',
+                }}
                 aria-label="admin navigation"
             >
                 {/* Mobile Drawer */}
@@ -1449,7 +1455,9 @@ export default function AdminLayout({ children, title, currentStore }) {
                         display: { xs: 'none', md: 'block' },
                         '& .MuiDrawer-paper': {
                             boxSizing: 'border-box',
-                            width: DRAWER_WIDTH,
+                            width: currentDrawerWidth,
+                            overflowX: 'hidden',
+                            transition: 'width 200ms cubic-bezier(0.4, 0, 0.2, 1)',
                             borderRight: `1px solid ${sidebarBorder}`,
                             borderTop: 'none',
                             borderBottom: 'none',
@@ -1470,7 +1478,8 @@ export default function AdminLayout({ children, title, currentStore }) {
                     flexGrow: 1,
                     p: { xs: 1.5, sm: 2.5, md: 3 },
                     pb: { xs: 12, sm: 12, md: 4 },
-                    width: { xs: '100%', md: `calc(100% - ${DRAWER_WIDTH}px)` },
+                    width: { xs: '100%', md: `calc(100% - ${currentDrawerWidth}px)` },
+                    transition: 'width 200ms cubic-bezier(0.4, 0, 0.2, 1)',
                     maxWidth: '100%',
                     overflowX: 'hidden',
                     mt: { xs: '54px', sm: '58px' },
