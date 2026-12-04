@@ -1,29 +1,14 @@
 import React, { useState } from 'react';
 import { Head, useForm, Link } from '@inertiajs/react';
 import { useColorMode } from '../../theme/ColorModeContext';
-import {
-    Box,
-    Card,
-    CardContent,
-    Typography,
-    TextField,
-    Button,
-    Checkbox,
-    FormControlLabel,
-    Alert,
-    CircularProgress,
-    InputAdornment,
-    IconButton,
-    Tooltip,
-} from '@mui/material';
-import Visibility from '@mui/icons-material/Visibility';
-import VisibilityOff from '@mui/icons-material/VisibilityOff';
+import EmailOutlinedIcon from '@mui/icons-material/EmailOutlined';
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
-import PersonIcon from '@mui/icons-material/Person';
+import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
+import VisibilityOffOutlinedIcon from '@mui/icons-material/VisibilityOffOutlined';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import DarkModeIcon from '@mui/icons-material/DarkMode';
 import LightModeIcon from '@mui/icons-material/LightMode';
-import ShieldIcon from '@mui/icons-material/Shield';
+import ShieldOutlinedIcon from '@mui/icons-material/ShieldOutlined';
 import LockPersonIcon from '@mui/icons-material/LockPerson';
 
 export default function AdminLogin({ status = null }) {
@@ -43,377 +28,234 @@ export default function AdminLogin({ status = null }) {
     };
 
     return (
-        <Box
-            sx={{
-                minHeight: '100vh',
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                justifyContent: 'center',
-                py: { xs: 4, sm: 6 },
-                px: { xs: 2.5, sm: 3 },
-                bgcolor: isDark ? '#070D19' : '#F8FAFC',
-                backgroundImage: isDark
-                    ? 'radial-gradient(circle at 50% 10%, rgba(245, 158, 11, 0.12) 0%, rgba(11, 19, 43, 0.95) 55%, #070D19 100%)'
-                    : 'radial-gradient(circle at 50% 10%, rgba(245, 158, 11, 0.08) 0%, #FFFFFF 65%, #F1F5F9 100%)',
-                color: isDark ? '#F8FAFC' : '#0F172A',
-                position: 'relative',
-            }}
-        >
-            <Head title="Staff & Admin Portal Login - GkWhizWheel Console" />
+        <div className="min-h-screen flex flex-col items-center justify-center py-8 px-4 sm:px-6 bg-slate-50 text-slate-900 dark:bg-[#070D19] dark:text-slate-100 relative overflow-x-hidden">
+            <Head title="Staff & Admin Portal Login - G.K. WhizWheel Console" />
 
-            {/* Top Bar Navigation */}
-            <Box
-                sx={{
-                    width: '100%',
-                    maxWidth: 440,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    mb: 2.5,
+            {/* Subtle Radial Backdrop */}
+            <div
+                aria-hidden="true"
+                className="pointer-events-none fixed inset-0 -z-10"
+                style={{
+                    background: isDark
+                        ? 'radial-gradient(circle at 50% 10%, rgba(245, 158, 11, 0.12) 0%, rgba(11, 19, 43, 0.95) 55%, #070D19 100%)'
+                        : 'radial-gradient(circle at 50% 10%, rgba(245, 158, 11, 0.08) 0%, #FFFFFF 65%, #F1F5F9 100%)',
                 }}
-            >
-                <Button
-                    component={Link}
-                    href="/"
-                    startIcon={<ArrowBackIcon sx={{ fontSize: 18 }} />}
-                    size="small"
-                    sx={{
-                        color: isDark ? '#94A3B8' : '#475569',
-                        textTransform: 'none',
-                        fontWeight: 600,
-                        fontSize: '0.85rem',
-                        borderRadius: 2,
-                        px: 1.75,
-                        py: 0.6,
-                        bgcolor: isDark ? 'rgba(30, 41, 59, 0.6)' : 'rgba(255, 255, 255, 0.9)',
-                        border: isDark ? '1px solid rgba(255, 255, 255, 0.08)' : '1px solid #E2E8F0',
-                        boxShadow: isDark ? '0 4px 12px rgba(0,0,0,0.3)' : '0 2px 6px rgba(0,0,0,0.04)',
-                        '&:hover': {
-                            color: '#F59E0B',
-                            borderColor: '#F59E0B',
-                            bgcolor: isDark ? 'rgba(245, 158, 11, 0.12)' : 'rgba(245, 158, 11, 0.08)',
-                        },
-                    }}
-                >
-                    Back to Homepage
-                </Button>
+            />
 
-                <Tooltip title={isDark ? 'Switch to Light mode' : 'Switch to Dark mode'}>
-                    <IconButton
-                        onClick={toggleColorMode}
-                        size="small"
-                        sx={{
-                            color: isDark ? '#F59E0B' : '#0F172A',
-                            bgcolor: isDark ? 'rgba(30, 41, 59, 0.6)' : 'rgba(255, 255, 255, 0.9)',
-                            border: isDark ? '1px solid rgba(255, 255, 255, 0.08)' : '1px solid #E2E8F0',
-                            boxShadow: isDark ? '0 4px 12px rgba(0,0,0,0.3)' : '0 2px 6px rgba(0,0,0,0.04)',
-                            p: 0.8,
-                            '&:hover': {
-                                bgcolor: isDark ? 'rgba(245, 158, 11, 0.15)' : 'rgba(245, 158, 11, 0.12)',
-                            },
-                        }}
-                    >
-                        {isDark ? <LightModeIcon sx={{ fontSize: 18 }} /> : <DarkModeIcon sx={{ fontSize: 18 }} />}
-                    </IconButton>
-                </Tooltip>
-            </Box>
+            {/* Top Navigation Bar */}
+            <div className="w-full max-w-[440px] flex items-center justify-between mb-5">
+                <Link
+                    href="/"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 bg-white/90 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/80 shadow-xs hover:border-amber-500 hover:text-amber-600 dark:hover:text-amber-400 transition"
+                >
+                    <ArrowBackIcon sx={{ fontSize: 16 }} />
+                    <span>Back to Homepage</span>
+                </Link>
+
+                <button
+                    type="button"
+                    onClick={toggleColorMode}
+                    aria-label={isDark ? 'Switch to Light mode' : 'Switch to Dark mode'}
+                    title={isDark ? 'Switch to Light mode' : 'Switch to Dark mode'}
+                    className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-white/90 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/80 text-slate-800 dark:text-amber-400 shadow-xs hover:border-amber-500 transition"
+                >
+                    {isDark ? <LightModeIcon sx={{ fontSize: 18 }} /> : <DarkModeIcon sx={{ fontSize: 18 }} />}
+                </button>
+            </div>
 
             {/* Admin Login Card */}
-            <Card
-                elevation={0}
-                sx={{
-                    width: '100%',
-                    maxWidth: 440,
-                    borderRadius: 3,
-                    bgcolor: isDark ? 'rgba(15, 23, 42, 0.92)' : '#FFFFFF',
-                    backdropFilter: 'blur(20px)',
-                    border: isDark ? '1px solid rgba(255, 255, 255, 0.1)' : '1px solid #E2E8F0',
-                    boxShadow: isDark
-                        ? '0 25px 50px -12px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(245, 158, 11, 0.15)'
-                        : '0 20px 45px -10px rgba(15, 23, 42, 0.08), 0 0 0 1px #E2E8F0',
-                    overflow: 'hidden',
-                }}
-            >
-                <CardContent sx={{ p: { xs: 3, sm: 4 } }}>
-                    {/* Header */}
-                    <Box sx={{ textAlign: 'center', mb: 3.5 }}>
-                        <Box
-                            sx={{
-                                width: 48,
-                                height: 48,
-                                borderRadius: '50%',
-                                bgcolor: isDark ? 'rgba(245, 158, 11, 0.15)' : '#FEF3C7',
-                                border: isDark ? '1px solid rgba(245, 158, 11, 0.3)' : '1px solid #FDE68A',
-                                display: 'inline-flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                mb: 1.5,
-                                color: '#F59E0B',
-                            }}
-                        >
-                            <LockPersonIcon sx={{ fontSize: 26 }} />
-                        </Box>
-                        <Box
-                            component={Link}
+            <div className="max-w-[440px] w-full rounded-2xl shadow-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/95 backdrop-blur-xl p-6 sm:p-8">
+                {/* Brand Header */}
+                <div className="text-center mb-6">
+                    <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-amber-100 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/30 text-amber-600 dark:text-amber-400 mb-3">
+                        <LockPersonIcon sx={{ fontSize: 24 }} />
+                    </div>
+
+                    <div className="flex items-center justify-center gap-2 mb-1.5">
+                        <Link
                             href="/"
-                            sx={{
-                                display: 'block',
-                                mb: 0.5,
-                                textDecoration: 'none',
-                                transition: 'opacity 0.2s',
-                                '&:hover': { opacity: 0.9 },
-                            }}
+                            className="text-2xl sm:text-[1.75rem] font-black tracking-tight text-slate-900 dark:text-white hover:opacity-90 transition"
                         >
-                            <Typography
-                                component="div"
-                                sx={{
-                                    fontWeight: 900,
-                                    fontSize: { xs: '1.75rem', sm: '2rem' },
-                                    letterSpacing: '-0.03em',
-                                    lineHeight: 1.1,
-                                    color: isDark ? '#FFFFFF' : '#0F172A',
-                                }}
-                            >
-                                GK <Box component="span" sx={{ color: '#F59E0B' }}>WhizWheel</Box>
-                            </Typography>
-                        </Box>
-                        <Typography
-                            variant="h6"
-                            sx={{
-                                fontWeight: 800,
-                                color: isDark ? '#F8FAFC' : '#0F172A',
-                                letterSpacing: '-0.02em',
-                                fontSize: '1.05rem',
-                                mt: 0.5,
-                            }}
-                        >
-                            Operations & Management Console
-                        </Typography>
-                        <Typography
-                            variant="body2"
-                            sx={{
-                                color: isDark ? '#94A3B8' : '#64748B',
-                                fontSize: '0.82rem',
-                                mt: 0.5,
-                            }}
-                        >
-                            Authorized Staff, Store Managers & HQ Administrators
-                        </Typography>
-                    </Box>
+                            G.K. <span className="text-amber-500">WhizWheel</span>
+                        </Link>
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold tracking-wider uppercase bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300 border border-amber-200 dark:border-amber-500/30">
+                            OPS CONSOLE
+                        </span>
+                    </div>
 
-                    {/* Status or Error Notifications */}
-                    {status && (
-                        <Alert severity="success" sx={{ mb: 2.5, borderRadius: 2 }}>
-                            {status}
-                        </Alert>
-                    )}
+                    <h1 className="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 dark:text-slate-100">
+                        Operations &amp; Management Console
+                    </h1>
+                    <p className="text-xs sm:text-[13px] text-slate-600 dark:text-slate-400 mt-1">
+                        Authorized Staff, Store Managers &amp; HQ Administrators
+                    </p>
+                </div>
 
-                    {errors.login && (
-                        <Alert severity="error" sx={{ mb: 2.5, borderRadius: 2 }}>
-                            {errors.login}
-                        </Alert>
-                    )}
-
-                    {/* Login Form */}
-                    <Box component="form" onSubmit={handleSubmit} noValidate>
-                        <TextField
-                            margin="normal"
-                            required
-                            fullWidth
-                            id="login"
-                            label="Email or Mobile Number"
-                            placeholder="Enter your registered email or phone"
-                            name="login"
-                            autoComplete="username"
-                            autoFocus
-                            value={data.login}
-                            onChange={(e) => setData('login', e.target.value)}
-                            error={Boolean(errors.login)}
-                            slotProps={{
-                                inputLabel: { sx: { color: isDark ? '#94A3B8' : '#64748B' } },
-                                input: {
-                                    startAdornment: (
-                                        <InputAdornment position="start">
-                                            <PersonIcon sx={{ color: isDark ? '#64748B' : '#94A3B8', fontSize: 20 }} />
-                                        </InputAdornment>
-                                    ),
-                                    sx: {
-                                        borderRadius: 2,
-                                        bgcolor: isDark ? 'rgba(30, 41, 59, 0.6)' : '#F8FAFC',
-                                        color: isDark ? '#F8FAFC' : '#0F172A',
-                                        '& .MuiOutlinedInput-notchedOutline': {
-                                            borderColor: isDark ? 'rgba(255, 255, 255, 0.12)' : '#CBD5E1',
-                                        },
-                                        '&:hover .MuiOutlinedInput-notchedOutline': {
-                                            borderColor: '#F59E0B',
-                                        },
-                                        '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
-                                            borderColor: '#F59E0B',
-                                        },
-                                    },
-                                },
-                            }}
-                        />
-
-                        <TextField
-                            margin="normal"
-                            required
-                            fullWidth
-                            name="password"
-                            label="Password"
-                            type={showPassword ? 'text' : 'password'}
-                            id="password"
-                            autoComplete="current-password"
-                            placeholder="••••••••••••"
-                            value={data.password}
-                            onChange={(e) => setData('password', e.target.value)}
-                            error={Boolean(errors.password)}
-                            helperText={errors.password}
-                            slotProps={{
-                                inputLabel: { sx: { color: isDark ? '#94A3B8' : '#64748B' } },
-                                input: {
-                                    startAdornment: (
-                                        <InputAdornment position="start">
-                                            <LockOutlinedIcon sx={{ color: isDark ? '#64748B' : '#94A3B8', fontSize: 20 }} />
-                                        </InputAdornment>
-                                    ),
-                                    endAdornment: (
-                                        <InputAdornment position="end">
-                                            <IconButton
-                                                aria-label="toggle password visibility"
-                                                onClick={() => setShowPassword(!showPassword)}
-                                                edge="end"
-                                                size="small"
-                                                sx={{ color: isDark ? '#94A3B8' : '#64748B' }}
-                                            >
-                                                {showPassword ? <VisibilityOff sx={{ fontSize: 18 }} /> : <Visibility sx={{ fontSize: 18 }} />}
-                                            </IconButton>
-                                        </InputAdornment>
-                                    ),
-                                    sx: {
-                                        borderRadius: 2,
-                                        bgcolor: isDark ? 'rgba(30, 41, 59, 0.6)' : '#F8FAFC',
-                                        color: isDark ? '#F8FAFC' : '#0F172A',
-                                        '& .MuiOutlinedInput-notchedOutline': {
-                                            borderColor: isDark ? 'rgba(255, 255, 255, 0.12)' : '#CBD5E1',
-                                        },
-                                        '&:hover .MuiOutlinedInput-notchedOutline': {
-                                            borderColor: '#F59E0B',
-                                        },
-                                        '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
-                                            borderColor: '#F59E0B',
-                                        },
-                                    },
-                                },
-                            }}
-                        />
-
-                        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mt: 1, mb: 2.5 }}>
-                            <FormControlLabel
-                                control={
-                                    <Checkbox
-                                        checked={data.remember}
-                                        onChange={(e) => setData('remember', e.target.checked)}
-                                        size="small"
-                                        sx={{
-                                            color: isDark ? '#475569' : '#CBD5E1',
-                                            '&.Mui-checked': { color: '#F59E0B' },
-                                        }}
-                                    />
-                                }
-                                label={
-                                    <Typography variant="body2" sx={{ color: isDark ? '#94A3B8' : '#64748B', fontSize: '0.85rem' }}>
-                                        Remember workstation
-                                    </Typography>
-                                }
-                            />
-                        </Box>
-
-                        <Button
-                            type="submit"
-                            fullWidth
-                            variant="contained"
-                            disabled={processing}
-                            startIcon={processing ? <CircularProgress size={18} color="inherit" /> : <ShieldIcon sx={{ fontSize: 18 }} />}
-                            sx={{
-                                py: 1.4,
-                                borderRadius: 2,
-                                fontWeight: 800,
-                                fontSize: '0.95rem',
-                                textTransform: 'none',
-                                bgcolor: '#F59E0B',
-                                color: '#0F172A',
-                                boxShadow: '0 4px 14px rgba(245, 158, 11, 0.3)',
-                                '&:hover': {
-                                    bgcolor: '#D97706',
-                                    boxShadow: '0 6px 18px rgba(245, 158, 11, 0.4)',
-                                },
-                            }}
-                        >
-                            {processing ? 'Authenticating...' : 'Sign In to Console'}
-                        </Button>
-                    </Box>
-
-                    {/* Security Notice */}
-                    <Box
-                        sx={{
-                            mt: 3.5,
-                            p: 2,
-                            borderRadius: 2,
-                            bgcolor: isDark ? 'rgba(30, 41, 59, 0.4)' : '#F1F5F9',
-                            border: isDark ? '1px solid rgba(255, 255, 255, 0.06)' : '1px solid #E2E8F0',
-                            textAlign: 'center',
-                        }}
+                {/* Status / Lockout / Validation Alerts */}
+                {status && (
+                    <div
+                        role="status"
+                        className="mb-4 rounded-xl border border-emerald-200 dark:border-emerald-800/60 bg-emerald-50 dark:bg-emerald-950/50 px-3.5 py-2.5 text-xs font-medium text-emerald-800 dark:text-emerald-200"
                     >
-                        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 0.75, mb: 0.5 }}>
-                            <ShieldIcon sx={{ fontSize: 15, color: isDark ? '#94A3B8' : '#64748B' }} />
-                            <Typography
-                                variant="caption"
-                                sx={{
-                                    fontWeight: 700,
-                                    fontSize: '0.72rem',
-                                    color: isDark ? '#94A3B8' : '#475569',
-                                    letterSpacing: '0.04em',
-                                    textTransform: 'uppercase',
-                                }}
-                            >
-                                Secure Operational Environment
-                            </Typography>
-                        </Box>
-                        <Typography
-                            variant="caption"
-                            sx={{
-                                display: 'block',
-                                color: isDark ? '#64748B' : '#64748B',
-                                fontSize: '0.72rem',
-                                lineHeight: 1.4,
-                            }}
-                        >
-                            Access is restricted to authorized personnel. All sign-in attempts, administrative actions, and IP addresses are audited for security.
-                        </Typography>
-                    </Box>
+                        {status}
+                    </div>
+                )}
 
-                    {/* Link to Customer Sign In */}
-                    <Box sx={{ textAlign: 'center', mt: 3 }}>
-                        <Typography variant="body2" sx={{ color: isDark ? '#94A3B8' : '#64748B', fontSize: '0.85rem' }}>
-                            Looking for customer rentals?{' '}
-                            <Box
-                                component={Link}
-                                href="/login"
-                                sx={{
-                                    color: '#F59E0B',
-                                    fontWeight: 700,
-                                    textDecoration: 'none',
-                                    '&:hover': { textDecoration: 'underline' },
-                                }}
+                {errors.login && (
+                    <div
+                        role="alert"
+                        className="mb-4 rounded-xl border border-red-200 dark:border-red-800/60 bg-red-50 dark:bg-red-950/50 px-3.5 py-2.5 text-xs font-medium text-red-800 dark:text-red-200"
+                    >
+                        {errors.login}
+                    </div>
+                )}
+
+                {/* Login Form */}
+                <form onSubmit={handleSubmit} noValidate className="space-y-4">
+                    <div>
+                        <label
+                            htmlFor="login"
+                            className="block text-xs font-semibold tracking-wide text-slate-700 dark:text-slate-300 mb-1.5"
+                        >
+                            Email or Mobile Number
+                        </label>
+                        <div
+                            className={`flex items-center gap-2.5 px-3.5 h-11 rounded-xl border bg-white dark:bg-slate-900/90 focus-within:border-amber-500 focus-within:ring-2 focus-within:ring-amber-500/20 transition ${
+                                errors.login
+                                    ? 'border-red-500 dark:border-red-500'
+                                    : 'border-slate-300 dark:border-slate-700'
+                            }`}
+                        >
+                            <EmailOutlinedIcon
+                                sx={{ fontSize: 18 }}
+                                className="text-slate-400 dark:text-slate-500 shrink-0"
+                            />
+                            <input
+                                id="login"
+                                name="login"
+                                type="text"
+                                required
+                                autoFocus
+                                autoComplete="username"
+                                placeholder="Enter your registered email or phone"
+                                value={data.login}
+                                onChange={(e) => setData('login', e.target.value)}
+                                className="flex-1 min-w-0 h-full bg-transparent border-0 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-0"
+                            />
+                        </div>
+                    </div>
+
+                    <div>
+                        <label
+                            htmlFor="password"
+                            className="block text-xs font-semibold tracking-wide text-slate-700 dark:text-slate-300 mb-1.5"
+                        >
+                            Password
+                        </label>
+                        <div
+                            className={`flex items-center gap-2.5 px-3.5 h-11 rounded-xl border bg-white dark:bg-slate-900/90 focus-within:border-amber-500 focus-within:ring-2 focus-within:ring-amber-500/20 transition ${
+                                errors.password
+                                    ? 'border-red-500 dark:border-red-500'
+                                    : 'border-slate-300 dark:border-slate-700'
+                            }`}
+                        >
+                            <LockOutlinedIcon
+                                sx={{ fontSize: 18 }}
+                                className="text-slate-400 dark:text-slate-500 shrink-0"
+                            />
+                            <input
+                                id="password"
+                                name="password"
+                                type={showPassword ? 'text' : 'password'}
+                                required
+                                autoComplete="current-password"
+                                placeholder="••••••••••••"
+                                value={data.password}
+                                onChange={(e) => setData('password', e.target.value)}
+                                className="flex-1 min-w-0 h-full bg-transparent border-0 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-0"
+                            />
+                            <button
+                                type="button"
+                                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                                onClick={() => setShowPassword((prev) => !prev)}
+                                className="inline-flex items-center justify-center p-1 rounded-lg text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 transition shrink-0"
                             >
-                                Customer Sign In →
-                            </Box>
-                        </Typography>
-                    </Box>
-                </CardContent>
-            </Card>
-        </Box>
+                                {showPassword ? (
+                                    <VisibilityOffOutlinedIcon sx={{ fontSize: 18 }} />
+                                ) : (
+                                    <VisibilityOutlinedIcon sx={{ fontSize: 18 }} />
+                                )}
+                            </button>
+                        </div>
+                        {errors.password && (
+                            <p className="mt-1.5 text-xs font-medium text-red-600 dark:text-red-400">
+                                {errors.password}
+                            </p>
+                        )}
+                    </div>
+
+                    <div className="flex items-center justify-between pt-0.5">
+                        <label className="inline-flex items-center gap-2 cursor-pointer select-none">
+                            <input
+                                type="checkbox"
+                                checked={data.remember}
+                                onChange={(e) => setData('remember', e.target.checked)}
+                                className="w-4 h-4 rounded border-slate-300 dark:border-slate-600 text-amber-500 focus:ring-amber-500/30 accent-amber-500"
+                            />
+                            <span className="text-xs sm:text-[13px] font-medium text-slate-700 dark:text-slate-300">
+                                Remember workstation
+                            </span>
+                        </label>
+                    </div>
+
+                    <button
+                        type="submit"
+                        disabled={processing}
+                        className="w-full h-11 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-60 disabled:cursor-not-allowed text-slate-950 font-bold text-sm flex items-center justify-center gap-2 shadow-md shadow-amber-500/20 transition"
+                    >
+                        {processing ? (
+                            <>
+                                <span
+                                    aria-hidden="true"
+                                    className="w-4 h-4 rounded-full border-2 border-slate-950/30 border-t-slate-950 animate-spin"
+                                />
+                                <span>Signing in...</span>
+                            </>
+                        ) : (
+                            <>
+                                <ShieldOutlinedIcon sx={{ fontSize: 18 }} />
+                                <span>Sign In to Console</span>
+                            </>
+                        )}
+                    </button>
+                </form>
+
+                {/* Security Audit Notice */}
+                <div className="mt-6 p-3.5 rounded-xl bg-slate-100 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/60 text-center">
+                    <div className="flex items-center justify-center gap-1.5 mb-1">
+                        <ShieldOutlinedIcon sx={{ fontSize: 14 }} className="text-slate-600 dark:text-slate-300" />
+                        <span className="text-[11px] font-bold tracking-wider uppercase text-slate-700 dark:text-slate-300">
+                            Secure Operational Environment
+                        </span>
+                    </div>
+                    <p className="text-[11px] leading-relaxed text-slate-600 dark:text-slate-400">
+                        Access is restricted to authorized personnel. All sign-in attempts, administrative actions, and IP addresses are audited for security.
+                    </p>
+                </div>
+
+                {/* Customer Sign In Link */}
+                <div className="text-center mt-5">
+                    <p className="text-xs sm:text-[13px] text-slate-600 dark:text-slate-400">
+                        Looking for customer rentals?{' '}
+                        <Link
+                            href="/login"
+                            className="font-bold text-amber-600 dark:text-amber-400 hover:underline"
+                        >
+                            Customer Sign In →
+                        </Link>
+                    </p>
+                </div>
+            </div>
+        </div>
     );
 }

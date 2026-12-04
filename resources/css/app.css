@@ -45,6 +45,28 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator:hover {
    WCAG 2.2 LEVEL AA & LEVEL AAA ACCESSIBILITY ENHANCEMENTS
    ========================================================================== */
 
+/* Clean Browser Autofill Overrides (Light & Dark Mode) */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+    -webkit-box-shadow: 0 0 0 1000px #ffffff inset !important;
+    box-shadow: 0 0 0 1000px #ffffff inset !important;
+    -webkit-text-fill-color: #0f172a !important;
+    caret-color: #0f172a;
+    transition: background-color 9999s ease-in-out 0s;
+}
+
+.dark input:-webkit-autofill,
+.dark input:-webkit-autofill:hover,
+.dark input:-webkit-autofill:focus,
+.dark input:-webkit-autofill:active {
+    -webkit-box-shadow: 0 0 0 1000px #0f172a inset !important;
+    box-shadow: 0 0 0 1000px #0f172a inset !important;
+    -webkit-text-fill-color: #f8fafc !important;
+    caret-color: #f8fafc;
+}
+
 /* Ensure form fields use standard styling without custom outline overlays */
 input:focus,
 input:focus-visible,
