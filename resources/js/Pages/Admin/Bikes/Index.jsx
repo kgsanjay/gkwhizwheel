@@ -39,7 +39,12 @@ import {
     Tabs,
     Tab,
     Drawer,
+    Menu,
+    ListItemIcon,
+    ListItemText,
 } from '@mui/material';
+import MoreVertIcon from '@mui/icons-material/MoreVert';
+import SwapHorizontalCircleIcon from '@mui/icons-material/SwapHorizontalCircle';
 import ViewListIcon from '@mui/icons-material/ViewList';
 import ViewModuleIcon from '@mui/icons-material/ViewModule';
 import AddIcon from '@mui/icons-material/Add';
@@ -107,6 +112,8 @@ export default function BikesIndex({
     };
 
     const [viewMode, setViewMode] = useState('list');
+    const [brokenImages, setBrokenImages] = useState({});
+    const [rowActionMenu, setRowActionMenu] = useState({ anchorEl: null, bike: null });
     const [search, setSearch] = useState(filters.search || '');
     const [categoryId, setCategoryId] = useState(filters.category_id || '');
     const [storeId, setStoreId] = useState(filters.store_id || '');
@@ -309,19 +316,43 @@ export default function BikesIndex({
     const getStatusChip = (bikeStatus) => {
         switch (bikeStatus) {
             case 'available':
-                return <Chip label="Available" color="success" size="small" sx={{ fontWeight: 700 }} />;
+                return (
+                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800">
+                        Available
+                    </span>
+                );
             case 'on_rent':
             case 'rented':
-                return <Chip label="Booked / On Rent" color="primary" size="small" sx={{ fontWeight: 700 }} />;
+                return (
+                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-50 text-sky-800 border border-sky-200 dark:bg-sky-950/60 dark:text-sky-300 dark:border-sky-800">
+                        Booked / On Rent
+                    </span>
+                );
             case 'maintenance':
             case 'in_service':
-                return <Chip label="In Service" color="warning" size="small" sx={{ fontWeight: 700 }} />;
+                return (
+                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800">
+                        Maintenance
+                    </span>
+                );
             case 'reserved':
-                return <Chip label="Reserved" color="info" size="small" sx={{ fontWeight: 700 }} />;
+                return (
+                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-800 border border-indigo-200 dark:bg-indigo-950/60 dark:text-indigo-300 dark:border-indigo-800">
+                        Reserved
+                    </span>
+                );
             case 'retired':
-                return <Chip label="Retired" size="small" sx={{ fontWeight: 700, bgcolor: 'grey.300' }} />;
+                return (
+                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-300 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700">
+                        Retired
+                    </span>
+                );
             default:
-                return <Chip label={bikeStatus} size="small" sx={{ fontWeight: 700 }} />;
+                return (
+                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700">
+                        {bikeStatus}
+                    </span>
+                );
         }
     };
 
@@ -336,50 +367,37 @@ export default function BikesIndex({
         const thirtyDaysLater = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
 
         return (
-            <Box sx={{ display: 'flex', gap: 0.5 }}>
+            <div className="flex items-center gap-1">
                 {items.map((item) => {
                     const isPresent = Boolean(item.doc);
-                    let color = 'default';
-                    let variant = 'outlined';
+                    let pillClasses = 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/50 dark:text-rose-300 dark:border-rose-800';
                     let statusText = 'Missing';
 
                     if (isPresent) {
-                        variant = 'filled';
                         const exp = item.doc.expiry_date;
                         if (exp && exp < todayStr) {
-                            color = 'error';
-                            statusText = `EXPIRED (${exp})`;
+                            pillClasses = 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/50 dark:text-rose-300 dark:border-rose-800';
+                            statusText = `Expired (${exp})`;
                         } else if (exp && exp <= thirtyDaysLater) {
-                            color = 'warning';
+                            pillClasses = 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800';
                             statusText = `Expiring Soon (${exp})`;
                         } else {
-                            color = 'success';
-                            statusText = `Verified (Exp: ${exp || 'Active'})`;
+                            pillClasses = 'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800';
+                            statusText = exp ? `Valid until ${exp}` : 'Valid / Active';
                         }
                     }
 
                     return (
-                        <Tooltip
+                        <span
                             key={item.label}
                             title={`${item.label}: ${statusText}`}
+                            className={`inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-bold border ${pillClasses}`}
                         >
-                            <Chip
-                                label={item.label}
-                                size="small"
-                                color={color}
-                                variant={variant}
-                                sx={{
-                                    height: 20,
-                                    fontSize: '0.65rem',
-                                    fontWeight: 800,
-                                    px: 0.2,
-                                    opacity: isPresent ? 1 : 0.5,
-                                }}
-                            />
-                        </Tooltip>
+                            {item.label}
+                        </span>
                     );
                 })}
-            </Box>
+            </div>
         );
     };
 
@@ -566,7 +584,7 @@ export default function BikesIndex({
                         }}
                     >
                         <Typography variant="caption" sx={{ color: 'warning.dark', fontWeight: 700, textTransform: 'uppercase' }}>
-                            Drifted Hubs {driftOnly && '●'}
+                            Off-Home Hub {driftOnly && '●'}
                         </Typography>
                         <Typography variant="h5" sx={{ fontWeight: 800, color: 'warning.dark', mt: 0.5 }}>
                             {stats.drifted ?? 0}
@@ -677,7 +695,7 @@ export default function BikesIndex({
                             onClick={handleDriftToggle}
                             sx={{ textTransform: 'none', fontWeight: 600, borderRadius: 2 }}
                         >
-                            {driftOnly ? 'Showing Drifted' : 'Filter Drifted'}
+                            {driftOnly ? 'Showing Off-Home' : 'Filter Off-Home'}
                         </Button>
 
                         <ToggleButtonGroup
@@ -741,18 +759,24 @@ export default function BikesIndex({
                                             </TableCell>
                                             <TableCell>
                                                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                                                    {bike.primary_image_url ? (
-                                                        <Box
-                                                            component="img"
-                                                            src={bike.primary_image_url}
-                                                            alt={bike.model_name}
-                                                            sx={{ width: 48, height: 48, borderRadius: 2, objectFit: 'cover', border: '1px solid', borderColor: 'divider' }}
-                                                        />
-                                                    ) : (
-                                                        <Box sx={{ width: 48, height: 48, borderRadius: 2, bgcolor: 'background.default', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid', borderColor: 'divider' }}>
-                                                            <TwoWheelerIcon sx={{ color: 'text.disabled' }} />
-                                                        </Box>
-                                                    )}
+                                                    {(() => {
+                                                        const resolvedImg = bike.image_url || bike.primary_image_url || bike.bike_model?.image_url;
+                                                        if (resolvedImg && !brokenImages[bike.id]) {
+                                                            return (
+                                                                <img
+                                                                    src={resolvedImg}
+                                                                    alt=""
+                                                                    onError={() => setBrokenImages((prev) => ({ ...prev, [bike.id]: true }))}
+                                                                    className="w-10 h-10 rounded-lg object-cover border border-slate-200 dark:border-slate-700 shrink-0"
+                                                                />
+                                                            );
+                                                        }
+                                                        return (
+                                                            <div className="w-10 h-10 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center shrink-0 border border-slate-200 dark:border-slate-700">
+                                                                <TwoWheelerIcon sx={{ fontSize: 20 }} className="text-slate-400 dark:text-slate-500" />
+                                                            </div>
+                                                        );
+                                                    })()}
                                                     <Box>
                                                         <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
                                                             {bike.brand} {bike.model_name}
@@ -819,26 +843,18 @@ export default function BikesIndex({
                                                         </IconButton>
                                                     </Box>
                                                 ) : (
-                                                    <Box
-                                                        sx={{
-                                                            display: 'flex',
-                                                            alignItems: 'center',
-                                                            gap: 0.75,
-                                                            ...(!isManager ? { cursor: 'pointer', '&:hover .edit-rate-icon': { opacity: 1 } } : {}),
-                                                        }}
+                                                    <div
+                                                        className={`flex items-center gap-1.5 whitespace-nowrap ${!isManager ? 'cursor-pointer group' : ''}`}
                                                         onClick={() => !isManager && setInlineEditing({ bikeId: bike.id, field: 'weekday', value: bike.base_daily_rate })}
                                                     >
-                                                        <Typography variant="body2" sx={{ fontWeight: 700 }}>
-                                                            ₹{bike.base_daily_rate}
-                                                        </Typography>
+                                                        <span className="text-sm font-semibold text-slate-900 dark:text-white tabular-nums">
+                                                            ₹{bike.base_daily_rate} / day
+                                                        </span>
                                                         {!isManager && (
-                                                            <EditIcon className="edit-rate-icon" sx={{ fontSize: '0.85rem', color: 'text.secondary', opacity: 0.25, transition: 'opacity 0.2s' }} />
+                                                            <EditIcon className="edit-rate-icon opacity-25 group-hover:opacity-100 transition-opacity" sx={{ fontSize: '0.85rem', color: 'text.secondary' }} />
                                                         )}
-                                                    </Box>
+                                                    </div>
                                                 )}
-                                                <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.68rem' }}>
-                                                    / day
-                                                </Typography>
                                             </TableCell>
                                             {/* WEEKEND RATE CELL (QUICK INLINE EDIT FOR ADMINS) */}
                                             <TableCell>
@@ -875,26 +891,18 @@ export default function BikesIndex({
                                                         </IconButton>
                                                     </Box>
                                                 ) : (
-                                                    <Box
-                                                        sx={{
-                                                            display: 'flex',
-                                                            alignItems: 'center',
-                                                            gap: 0.75,
-                                                            ...(!isManager ? { cursor: 'pointer', '&:hover .edit-rate-icon': { opacity: 1 } } : {}),
-                                                        }}
+                                                    <div
+                                                        className={`flex items-center gap-1.5 whitespace-nowrap ${!isManager ? 'cursor-pointer group' : ''}`}
                                                         onClick={() => !isManager && setInlineEditing({ bikeId: bike.id, field: 'weekend', value: bike.weekend_rate || bike.base_daily_rate })}
                                                     >
-                                                        <Typography variant="body2" sx={{ fontWeight: 700, color: 'secondary.main' }}>
-                                                            ₹{bike.weekend_rate || bike.base_daily_rate}
-                                                        </Typography>
+                                                        <span className="text-sm font-semibold text-amber-700 dark:text-amber-400 tabular-nums">
+                                                            ₹{bike.weekend_rate || bike.base_daily_rate} / day
+                                                        </span>
                                                         {!isManager && (
-                                                            <EditIcon className="edit-rate-icon" sx={{ fontSize: '0.85rem', color: 'text.secondary', opacity: 0.25, transition: 'opacity 0.2s' }} />
+                                                            <EditIcon className="edit-rate-icon opacity-25 group-hover:opacity-100 transition-opacity" sx={{ fontSize: '0.85rem', color: 'text.secondary' }} />
                                                         )}
-                                                    </Box>
+                                                    </div>
                                                 )}
-                                                <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.68rem' }}>
-                                                    / day (Sat-Sun)
-                                                </Typography>
                                             </TableCell>
                                             <TableCell>
                                                 <Typography variant="body2" sx={{ fontWeight: 600 }}>
@@ -911,33 +919,23 @@ export default function BikesIndex({
                                                 {getStatusChip(bike.status)}
                                             </TableCell>
                                             <TableCell align="right">
-                                                <Stack direction="row" spacing={0.5} justifyContent="flex-end">
-                                                    {bike.status === 'on_rent' && !isManager && (
-                                                        <Tooltip title="Mark Available for Rent">
-                                                            <IconButton
-                                                                size="small"
-                                                                color="success"
-                                                                onClick={() => router.put(`/admin/bikes/${bike.id}`, { status: 'available' }, { preserveScroll: true })}
-                                                            >
-                                                                <CheckIcon fontSize="small" />
-                                                            </IconButton>
-                                                        </Tooltip>
-                                                    )}
-                                                    {bike.status !== 'on_rent' && bike.status !== 'rented' && (
-                                                        <Tooltip title={bike.status === 'in_service' || bike.status === 'maintenance' ? 'Set as Available' : 'Set as In Service'}>
-                                                            <IconButton
-                                                                size="small"
-                                                                color={bike.status === 'in_service' || bike.status === 'maintenance' ? 'success' : 'warning'}
-                                                                onClick={() => router.post(`/admin/bikes/${bike.id}/toggle-maintenance`, {}, { preserveScroll: true })}
-                                                            >
-                                                                <BuildCircleIcon fontSize="small" />
-                                                            </IconButton>
-                                                        </Tooltip>
-                                                    )}
-                                                    <Tooltip title="Upload Compliance Document">
-                                                        <IconButton
+                                                <Stack direction="row" spacing={0.5} justifyContent="flex-end" alignItems="center">
+                                                    {!isManager ? (
+                                                        <Button
+                                                            component={Link}
+                                                            href={`/admin/bikes/${bike.id}/edit`}
                                                             size="small"
-                                                            color="info"
+                                                            variant="outlined"
+                                                            startIcon={<EditIcon sx={{ fontSize: 14 }} />}
+                                                            sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 1.5, py: 0.3, px: 1.2, fontSize: '0.75rem' }}
+                                                        >
+                                                            Edit
+                                                        </Button>
+                                                    ) : (
+                                                        <Button
+                                                            size="small"
+                                                            variant="outlined"
+                                                            startIcon={<CloudUploadIcon sx={{ fontSize: 14 }} />}
                                                             onClick={() => {
                                                                 setSelectedBikeForDoc(bike);
                                                                 setDocType('rc');
@@ -945,32 +943,18 @@ export default function BikesIndex({
                                                                 setDocExpiryDate('');
                                                                 setUploadDocModalOpen(true);
                                                             }}
+                                                            sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 1.5, py: 0.3, px: 1.2, fontSize: '0.75rem' }}
                                                         >
-                                                            <CloudUploadIcon fontSize="small" />
-                                                        </IconButton>
-                                                    </Tooltip>
-                                                    {!isManager && (
-                                                        <>
-                                                            <IconButton
-                                                                component={Link}
-                                                                href={`/admin/bikes/${bike.id}/edit`}
-                                                                size="small"
-                                                                color="primary"
-                                                            >
-                                                                <EditIcon fontSize="small" />
-                                                            </IconButton>
-                                                            <IconButton
-                                                                size="small"
-                                                                color="error"
-                                                                onClick={() => {
-                                                                    setBikeToDelete(bike);
-                                                                    setDeleteModalOpen(true);
-                                                                }}
-                                                            >
-                                                                <DeleteIcon fontSize="small" />
-                                                            </IconButton>
-                                                        </>
+                                                            Docs
+                                                        </Button>
                                                     )}
+                                                    <IconButton
+                                                        size="small"
+                                                        aria-label="More bike actions"
+                                                        onClick={(e) => setRowActionMenu({ anchorEl: e.currentTarget, bike })}
+                                                    >
+                                                        <MoreVertIcon fontSize="small" />
+                                                    </IconButton>
                                                 </Stack>
                                             </TableCell>
                                         </TableRow>
@@ -1490,6 +1474,87 @@ export default function BikesIndex({
                     </DialogActions>
                 </form>
             </Dialog>
+
+            {/* Row Actions Dropdown Menu */}
+            <Menu
+                anchorEl={rowActionMenu.anchorEl}
+                open={Boolean(rowActionMenu.anchorEl)}
+                onClose={() => setRowActionMenu({ anchorEl: null, bike: null })}
+                PaperProps={{ sx: { borderRadius: 2, minWidth: 210, boxShadow: '0 8px 24px rgba(0,0,0,0.16)' } }}
+            >
+                {rowActionMenu.bike && [
+                    <MenuItem
+                        key="upload-doc"
+                        onClick={() => {
+                            const targetBike = rowActionMenu.bike;
+                            setRowActionMenu({ anchorEl: null, bike: null });
+                            setSelectedBikeForDoc(targetBike);
+                            setDocType('rc');
+                            setDocFile(null);
+                            setDocExpiryDate('');
+                            setUploadDocModalOpen(true);
+                        }}
+                    >
+                        <ListItemIcon><CloudUploadIcon fontSize="small" color="info" /></ListItemIcon>
+                        <ListItemText>Upload Compliance Doc</ListItemText>
+                    </MenuItem>,
+                    rowActionMenu.bike.status === 'on_rent' && !isManager && (
+                        <MenuItem
+                            key="mark-available"
+                            onClick={() => {
+                                const id = rowActionMenu.bike.id;
+                                setRowActionMenu({ anchorEl: null, bike: null });
+                                router.put(`/admin/bikes/${id}`, { status: 'available' }, { preserveScroll: true });
+                            }}
+                        >
+                            <ListItemIcon><CheckIcon fontSize="small" color="success" /></ListItemIcon>
+                            <ListItemText>Mark Available</ListItemText>
+                        </MenuItem>
+                    ),
+                    rowActionMenu.bike.status !== 'on_rent' && rowActionMenu.bike.status !== 'rented' && (
+                        <MenuItem
+                            key="toggle-maintenance"
+                            onClick={() => {
+                                const id = rowActionMenu.bike.id;
+                                setRowActionMenu({ anchorEl: null, bike: null });
+                                router.post(`/admin/bikes/${id}/toggle-maintenance`, {}, { preserveScroll: true });
+                            }}
+                        >
+                            <ListItemIcon><BuildCircleIcon fontSize="small" color="warning" /></ListItemIcon>
+                            <ListItemText>
+                                {rowActionMenu.bike.status === 'in_service' || rowActionMenu.bike.status === 'maintenance'
+                                    ? 'Set as Available'
+                                    : 'Toggle Maintenance'}
+                            </ListItemText>
+                        </MenuItem>
+                    ),
+                    <MenuItem
+                        key="relocate"
+                        onClick={() => {
+                            setRowActionMenu({ anchorEl: null, bike: null });
+                            setWorkspaceTab('relocations');
+                        }}
+                    >
+                        <ListItemIcon><SwapHorizontalCircleIcon fontSize="small" color="primary" /></ListItemIcon>
+                        <ListItemText>Transfer / Relocate Hub</ListItemText>
+                    </MenuItem>,
+                    !isManager && (
+                        <MenuItem
+                            key="delete"
+                            onClick={() => {
+                                const targetBike = rowActionMenu.bike;
+                                setRowActionMenu({ anchorEl: null, bike: null });
+                                setBikeToDelete(targetBike);
+                                setDeleteModalOpen(true);
+                            }}
+                            sx={{ color: 'error.main' }}
+                        >
+                            <ListItemIcon><DeleteIcon fontSize="small" color="error" /></ListItemIcon>
+                            <ListItemText>Delete Bike</ListItemText>
+                        </MenuItem>
+                    ),
+                ].filter(Boolean)}
+            </Menu>
                 </>
             )}
 

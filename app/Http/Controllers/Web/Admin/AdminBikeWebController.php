@@ -47,7 +47,7 @@ class AdminBikeWebController extends Controller
         $isSuperAdmin = $user?->role === UserRole::SUPER_ADMIN;
 
         $query = Bike::query()
-            ->with(['category', 'currentStore', 'homeStore', 'images', 'documents']);
+            ->with(['category', 'currentStore', 'homeStore', 'images', 'documents', 'bikeModel']);
 
         // Scope to user's assigned stores if not super admin
         if (! $isSuperAdmin && $user !== null) {
@@ -135,9 +135,13 @@ class AdminBikeWebController extends Controller
                 'deposit_amount' => $bike->deposit_amount_override !== null
                     ? (float) $bike->deposit_amount_override
                     : (float) ($bike->category?->default_deposit_amount ?? 0.0),
-                'primary_image_url' => $bike->primary_image_path
-                    ? Storage::disk('public')->url($bike->primary_image_path)
-                    : null,
+                'primary_image_url' => $this->resolveBikeImageUrl($bike->primary_image_path ?: $bike->bikeModel?->primary_image_path),
+                'image_url' => $this->resolveBikeImageUrl($bike->primary_image_path ?: $bike->bikeModel?->primary_image_path),
+                'bike_model' => $bike->bikeModel ? [
+                    'id' => $bike->bikeModel->id,
+                    'name' => $bike->bikeModel->name,
+                    'image_url' => $this->resolveBikeImageUrl($bike->bikeModel->primary_image_path),
+                ] : null,
                 'is_drifted' => $bike->current_store_id !== $bike->home_store_id,
                 'category' => $bike->category ? [
                     'id' => $bike->category->id,
@@ -318,9 +322,13 @@ class AdminBikeWebController extends Controller
                 'odometer_reading' => $bike->odometer_reading,
                 'status' => $bike->status?->value ?? (string) $bike->status,
                 'next_service_due_date' => $bike->next_service_due_date?->toDateString(),
-                'primary_image_url' => $bike->primary_image_path
-                    ? Storage::disk('public')->url($bike->primary_image_path)
-                    : null,
+                'primary_image_url' => $this->resolveBikeImageUrl($bike->primary_image_path ?: $bike->bikeModel?->primary_image_path),
+                'image_url' => $this->resolveBikeImageUrl($bike->primary_image_path ?: $bike->bikeModel?->primary_image_path),
+                'bike_model' => $bike->bikeModel ? [
+                    'id' => $bike->bikeModel->id,
+                    'name' => $bike->bikeModel->name,
+                    'image_url' => $this->resolveBikeImageUrl($bike->bikeModel->primary_image_path),
+                ] : null,
                 'documents' => [
                     'rc' => $rcDoc ? [
                         'id' => $rcDoc->id,
@@ -839,5 +847,18 @@ class AdminBikeWebController extends Controller
         ]);
 
         return back()->with('success', "Compliance document for {$bike->registration_number} uploaded successfully.");
+    }
+
+    private function resolveBikeImageUrl(?string $path): ?string
+    {
+        if (! $path) {
+            return null;
+        }
+
+        if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://') || str_starts_with($path, '/storage/') || str_starts_with($path, '/images/')) {
+            return $path;
+        }
+
+        return Storage::disk('public')->url($path);
     }
 }
