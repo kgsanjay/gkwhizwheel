@@ -341,7 +341,31 @@ export default function CouponsIndex({
                     </Button>
                 </Paper>
             ) : viewMode === 'list' ? (
-                <TableContainer component={Paper} sx={{ borderRadius: 3, border: '1px solid', borderColor: 'divider', bgcolor: 'background.paper', overflowX: 'auto' }}>
+                <>
+                    {/* Mobile Coupon Cards (< md) */}
+                    <div className="md:hidden space-y-2.5">
+                        {coupons.map((coupon) => (
+                            <div key={`m-${coupon.id}`} className={`rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-900 p-3.5 ${coupon.is_active && !coupon.is_expired ? '' : 'opacity-65'}`}>
+                                <div className="flex items-center justify-between gap-2 mb-2">
+                                    <div className="flex items-center gap-1.5">
+                                        <Chip label={coupon.code} size="small" color="primary" variant="outlined" sx={{ fontFamily: 'monospace', fontWeight: 800 }} />
+                                        <Chip label={formatDiscountBadge(coupon)} size="small" color={coupon.discount_type === 'percentage' ? 'success' : 'info'} variant="outlined" sx={{ fontWeight: 800 }} />
+                                    </div>
+                                    <Switch size="small" checked={coupon.is_active} onChange={() => handleToggleActive(coupon)} color="success" />
+                                </div>
+                                <p className="text-xs font-semibold text-slate-600 dark:text-slate-300">{coupon.valid_from} → {coupon.valid_until}</p>
+                                <div className="flex items-center justify-between gap-2 mt-2 pt-2 border-t border-slate-200/80 dark:border-white/10">
+                                    <span className="text-xs text-slate-500">{coupon.usages_count} redeemed{coupon.max_uses_total ? ` / ${coupon.max_uses_total}` : ''}</span>
+                                    <div className="flex items-center gap-1">
+                                        <IconButton size="small" onClick={() => copyToClipboard(coupon.code)}><ContentCopyIcon fontSize="small" /></IconButton>
+                                        <IconButton size="small" color="error" onClick={() => { setDeletingCoupon(coupon); setDeleteDialogOpen(true); }}><DeleteIcon fontSize="small" /></IconButton>
+                                    </div>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+
+                    <TableContainer component={Paper} sx={{ display: { xs: 'none', md: 'block' }, borderRadius: 3, border: '1px solid', borderColor: 'divider', bgcolor: 'background.paper', overflowX: 'auto' }}>
                     <Table sx={{ minWidth: 840 }}>
                         <TableHead sx={{ bgcolor: 'background.default' }}>
                             <TableRow>
@@ -433,6 +457,7 @@ export default function CouponsIndex({
                         </TableBody>
                     </Table>
                 </TableContainer>
+                </>
             ) : (
                 <Grid container spacing={2.5}>
                     {coupons.map((coupon) => (

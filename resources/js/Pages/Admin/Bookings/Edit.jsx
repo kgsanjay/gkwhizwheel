@@ -321,7 +321,36 @@ export default function BookingsEdit({
                                     <ReceiptLongIcon color="primary" /> Financial Summary
                                 </Typography>
 
-                                <Table size="small">
+                                <div className="md:hidden divide-y divide-slate-200 dark:divide-white/10 text-sm">
+                                    <div className="flex justify-between py-2">
+                                        <span className="text-slate-500 dark:text-slate-400">Base Rental</span>
+                                        <span className="font-semibold tabular-nums">₹{booking.base_amount?.toLocaleString('en-IN')}</span>
+                                    </div>
+                                    {booking.one_way_fee_amount > 0 && (
+                                        <div className="flex justify-between py-2">
+                                            <span className="text-slate-500 dark:text-slate-400">One-way Inter-hub Fee</span>
+                                            <span className="font-semibold tabular-nums">₹{booking.one_way_fee_amount?.toLocaleString('en-IN')}</span>
+                                        </div>
+                                    )}
+                                    {booking.addon_amount > 0 && (
+                                        <div className="flex justify-between py-2">
+                                            <span className="text-slate-500 dark:text-slate-400">Addons / Gear</span>
+                                            <span className="font-semibold tabular-nums">₹{booking.addon_amount?.toLocaleString('en-IN')}</span>
+                                        </div>
+                                    )}
+                                    {booking.discount_amount > 0 && (
+                                        <div className="flex justify-between py-2 text-emerald-600 dark:text-emerald-400">
+                                            <span>Coupon Discount</span>
+                                            <span className="font-semibold tabular-nums">-₹{booking.discount_amount?.toLocaleString('en-IN')}</span>
+                                        </div>
+                                    )}
+                                    <div className="flex justify-between py-2 font-bold">
+                                        <span>Total</span>
+                                        <span className="tabular-nums">₹{booking.total_amount?.toLocaleString('en-IN')}</span>
+                                    </div>
+                                </div>
+
+                                <Table size="small" sx={{ display: { xs: 'none', md: 'table' } }}>
                                     <TableBody>
                                         <TableRow>
                                             <TableCell sx={{ pl: 0, color: 'text.secondary' }}>Base Rental</TableCell>

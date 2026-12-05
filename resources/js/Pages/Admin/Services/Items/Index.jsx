@@ -223,8 +223,40 @@ export default function ServiceItemsIndex({
                     </Box>
                 </Card>
 
+                {/* Mobile Service Item Cards (< md) */}
+                <div className="md:hidden space-y-2.5 mb-3">
+                    {items.data && items.data.length > 0 ? (
+                        items.data.map((item) => (
+                            <div key={`m-${item.id}`} className="rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-900 p-3.5">
+                                <div className="flex items-start gap-3 mb-2">
+                                    {item.image_url ? (
+                                        <img src={item.image_url} alt="" className="w-12 h-12 rounded-lg object-cover shrink-0" />
+                                    ) : (
+                                        <div className="w-12 h-12 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-[10px] text-slate-400 shrink-0">No Img</div>
+                                    )}
+                                    <div className="min-w-0 flex-1">
+                                        <p className="text-sm font-extrabold text-slate-900 dark:text-white truncate">{item.name}</p>
+                                        <p className="text-xs text-slate-500 truncate">{item.category || 'General'} · Cap {item.capacity || '—'}</p>
+                                    </div>
+                                    <Chip size="small" label={item.status} color={item.status === 'available' ? 'success' : 'default'} />
+                                </div>
+                                <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-200/80 dark:border-white/10">
+                                    <span className="text-sm font-extrabold tabular-nums text-emerald-600 dark:text-emerald-400">
+                                        ₹{parseFloat(item.price_base).toLocaleString('en-IN')} {formatPriceUnit(item.price_unit)}
+                                    </span>
+                                    <Button component={Link} href={`/admin/services/${serviceType}/items/${item.id}/edit`} size="small" variant="outlined" sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2 }}>
+                                        Edit
+                                    </Button>
+                                </div>
+                            </div>
+                        ))
+                    ) : (
+                        <p className="text-center text-sm text-slate-500 py-6">No items found.</p>
+                    )}
+                </div>
+
                 {/* Inventory Data Table */}
-                <TableContainer component={Paper} sx={{ borderRadius: 2.5, boxShadow: '0 4px 20px rgba(0,0,0,0.05)', overflow: 'hidden' }}>
+                <TableContainer component={Paper} sx={{ display: { xs: 'none', md: 'block' }, borderRadius: 2.5, boxShadow: '0 4px 20px rgba(0,0,0,0.05)', overflow: 'hidden' }}>
                     <Table>
                         <TableHead sx={{ bgcolor: (theme) => theme.palette.mode === 'dark' ? '#1E293B' : '#F8FAFC' }}>
                             <TableRow>

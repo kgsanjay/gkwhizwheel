@@ -386,7 +386,38 @@ export default function StoresIndex({
                     />
                 </Box>
 
-                <TableContainer sx={{ borderRadius: 2, border: '1px solid', borderColor: 'divider' }}>
+                {/* Mobile Service Matrix Cards (< md) */}
+                <div className="md:hidden space-y-2.5">
+                    {stores.map((store) => {
+                        const storeServices = store.services || [];
+                        return (
+                            <div key={`matrix-m-${store.id}`} className="p-3 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50/60 dark:bg-slate-900/50">
+                                <div className="flex items-center justify-between gap-2 mb-2">
+                                    <span className="text-sm font-extrabold text-slate-900 dark:text-white truncate">{store.name}</span>
+                                    <Chip label={store.city} size="small" sx={{ height: 20, fontSize: '0.68rem', fontWeight: 700 }} />
+                                </div>
+                                <div className="grid grid-cols-2 gap-1.5">
+                                    {ALL_SERVICES.map((srv) => {
+                                        const isEnabled = storeServices.includes(srv.slug);
+                                        return (
+                                            <div key={`${store.id}-${srv.slug}-m`} className="flex items-center justify-between gap-1 px-2 py-1 rounded-lg bg-white dark:bg-slate-950/60 border border-slate-200/80 dark:border-white/10">
+                                                <span className="text-[11px] font-semibold truncate">{srv.icon} {srv.label}</span>
+                                                <Switch
+                                                    size="small"
+                                                    checked={isEnabled}
+                                                    onChange={() => handleToggleService(store, srv.slug)}
+                                                    color="warning"
+                                                />
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                            </div>
+                        );
+                    })}
+                </div>
+
+                <TableContainer sx={{ display: { xs: 'none', md: 'block' }, borderRadius: 2, border: '1px solid', borderColor: 'divider' }}>
                     <Table size="small">
                         <TableHead sx={{ bgcolor: isDark ? 'rgba(255,255,255,0.05)' : 'action.hover' }}>
                             <TableRow>
@@ -585,16 +616,68 @@ export default function StoresIndex({
                     </Button>
                 </Paper>
             ) : viewMode === 'list' ? (
-                <TableContainer
-                    component={Paper}
-                    sx={{
-                        borderRadius: 3,
-                        border: '1px solid',
-                        borderColor: 'divider',
-                        bgcolor: 'background.paper',
-                        overflowX: 'auto',
-                    }}
-                >
+                <>
+                    {/* Mobile Store Hub Cards (< md) */}
+                    <div className="md:hidden space-y-3">
+                        {stores.map((store) => {
+                            const waUrl = getWhatsAppUrl(store.phone, store.name);
+                            const gmapsUrl = getGoogleMapsUrl(store);
+
+                            return (
+                                <div key={`m-${store.id}`} className={`rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-900 p-3.5 ${store.status === 'active' ? '' : 'opacity-65'}`}>
+                                    <div className="flex items-start justify-between gap-2 mb-1.5">
+                                        <div className="min-w-0">
+                                            <h3 className="text-sm font-extrabold text-slate-900 dark:text-white truncate">{store.name}</h3>
+                                            <p className="text-xs text-slate-500 dark:text-slate-400">{store.city} {store.operating_hours_label ? `· ${store.operating_hours_label}` : ''}</p>
+                                        </div>
+                                        <Switch
+                                            size="small"
+                                            checked={store.status === 'active'}
+                                            onChange={() => handleToggleStatus(store)}
+                                            color="success"
+                                        />
+                                    </div>
+                                    <p className="text-xs text-slate-600 dark:text-slate-300 mb-2">
+                                        {store.address_line}, {store.city}, {store.state} - {store.pincode}
+                                    </p>
+                                    <div className="flex flex-wrap gap-1.5 mb-2.5">
+                                        <Chip component={Link} href={`/admin/bikes?store_id=${store.id}`} clickable label={`${store.current_bikes_count ?? store.home_bikes_count ?? 0} Bikes`} size="small" />
+                                        <Chip component={Link} href={`/admin/staff?store_id=${store.id}`} clickable label={`${store.staff_count ?? 0} Staff`} size="small" />
+                                        <Button component="a" href={gmapsUrl} target="_blank" rel="noopener noreferrer" size="small" startIcon={<DirectionsIcon sx={{ fontSize: 13 }} />} sx={{ textTransform: 'none', fontSize: '0.72rem', py: 0 }}>
+                                            Maps
+                                        </Button>
+                                        {waUrl && (
+                                            <Button component="a" href={waUrl} target="_blank" rel="noopener noreferrer" size="small" sx={{ textTransform: 'none', fontSize: '0.72rem', py: 0, color: '#16A34A' }}>
+                                                WhatsApp
+                                            </Button>
+                                        )}
+                                    </div>
+                                    <div className="flex items-center gap-2 pt-2 border-t border-slate-200/80 dark:border-white/10">
+                                        <Button component={Link} href={`/admin/stores/${store.id}/edit`} size="small" variant="outlined" fullWidth startIcon={<EditIcon sx={{ fontSize: 14 }} />} sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2, minHeight: 38 }}>
+                                            Edit Hub
+                                        </Button>
+                                        {stores.length > 1 && store.id !== 1 && !store.name?.toLowerCase().includes('honnavar hub') && (
+                                            <Button onClick={() => setDeletingStore(store)} size="small" variant="outlined" color="error" startIcon={<DeleteOutlineIcon sx={{ fontSize: 14 }} />} sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2, minHeight: 38 }}>
+                                                Delete
+                                            </Button>
+                                        )}
+                                    </div>
+                                </div>
+                            );
+                        })}
+                    </div>
+
+                    <TableContainer
+                        component={Paper}
+                        sx={{
+                            display: { xs: 'none', md: 'block' },
+                            borderRadius: 3,
+                            border: '1px solid',
+                            borderColor: 'divider',
+                            bgcolor: 'background.paper',
+                            overflowX: 'auto',
+                        }}
+                    >
                     <Table sx={{ minWidth: 920 }}>
                         <TableHead sx={{ bgcolor: isDark ? 'rgba(255,255,255,0.03)' : 'background.default' }}>
                             <TableRow>
@@ -823,6 +906,7 @@ export default function StoresIndex({
                         </TableBody>
                     </Table>
                 </TableContainer>
+                </>
             ) : (
                 <Grid container spacing={2.5}>
                     {stores.map((store) => {

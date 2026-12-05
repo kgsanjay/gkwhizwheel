@@ -343,10 +343,43 @@ export default function PickupPointsIndex({ stores = [], points = [], embedded =
                     </Grid>
                 </Paper>
 
-                {/* Pickup Points Table */}
+                {/* Pickup Points */}
                 <Card sx={{ borderRadius: 3, border: '1px solid', borderColor: 'divider', boxShadow: 'none' }}>
                     <CardContent sx={{ p: 0 }}>
-                        <TableContainer>
+                        {/* Mobile Pickup Point Cards (< md) */}
+                        <div className="md:hidden p-3 space-y-2.5">
+                            {filteredPoints.length === 0 ? (
+                                <p className="text-center text-sm text-slate-500 py-6">No pickup points found.</p>
+                            ) : (
+                                filteredPoints.map((point) => (
+                                    <div key={`m-${point.id}`} className="rounded-xl border border-slate-200 dark:border-white/10 p-3 bg-slate-50/70 dark:bg-slate-900/50">
+                                        <div className="flex items-start justify-between gap-2 mb-1.5">
+                                            <div className="min-w-0">
+                                                <p className="text-sm font-extrabold text-slate-900 dark:text-white truncate">{point.name}</p>
+                                                <p className="text-xs text-amber-700 dark:text-amber-400 font-semibold">{point.store?.city || point.store?.name || 'Branch'}</p>
+                                            </div>
+                                            <Chip size="small" label={point.is_active ? 'Published' : 'Draft'} color={point.is_active ? 'success' : 'default'} sx={{ fontWeight: 700 }} />
+                                        </div>
+                                        {point.landmark && <p className="text-xs text-sky-600 dark:text-sky-400 mb-1">📍 {point.landmark}</p>}
+                                        <div className="flex items-center justify-between gap-2 mt-2 pt-2 border-t border-slate-200/80 dark:border-white/10">
+                                            <span className="text-xs font-bold tabular-nums text-slate-600 dark:text-slate-300">
+                                                Pickup ₹{point.pickup_fee ?? 0} · Return ₹{point.return_fee ?? 0}
+                                            </span>
+                                            <div className="flex items-center gap-1">
+                                                <Button size="small" variant="outlined" onClick={() => handleOpenEdit(point)} sx={{ textTransform: 'none', borderRadius: 2 }}>
+                                                    Edit
+                                                </Button>
+                                                <Button size="small" variant="outlined" color={point.is_active ? 'warning' : 'success'} onClick={() => handleToggle(point.id)} sx={{ textTransform: 'none', borderRadius: 2 }}>
+                                                    {point.is_active ? 'Hide' : 'Publish'}
+                                                </Button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                ))
+                            )}
+                        </div>
+
+                        <TableContainer sx={{ display: { xs: 'none', md: 'block' } }}>
                             <Table sx={{ minWidth: 700 }}>
                                 <TableHead sx={{ bgcolor: (t) => t.palette.mode === 'dark' ? 'rgba(255,255,255,0.03)' : '#F8FAFC' }}>
                                     <TableRow>

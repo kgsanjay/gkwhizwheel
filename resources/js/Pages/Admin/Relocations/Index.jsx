@@ -99,7 +99,55 @@ export default function RelocationsIndex({
                         </TextField>
                     </Stack>
                 </CardContent>
-                <TableContainer sx={{ overflowX: 'auto' }}>
+                {/* Mobile Relocation Cards (< md) */}
+                <div className="md:hidden px-4 pb-4 space-y-2.5">
+                    {(tasks.data || []).map((task) => (
+                        <div key={`m-${task.id}`} className="rounded-xl border border-slate-200 dark:border-white/10 p-3 bg-slate-50/70 dark:bg-slate-900/50">
+                            <div className="flex items-start justify-between gap-2 mb-1.5">
+                                <div className="min-w-0">
+                                    <p className="text-sm font-extrabold text-slate-900 dark:text-white truncate">{task.bike_registration || `Bike #${task.bike_id}`}</p>
+                                    <p className="text-xs text-slate-500">Task #{task.id} · {task.affected_booking_reference || `#${task.affected_booking_id}`}</p>
+                                </div>
+                                <Chip
+                                    size="small"
+                                    color={task.status === 'in_transit' ? 'primary' : 'default'}
+                                    variant={task.status === 'in_transit' ? 'filled' : 'outlined'}
+                                    label={task.status === 'in_transit' ? 'In Transit' : 'Pending'}
+                                    sx={{ height: 20, fontSize: '0.68rem', fontWeight: 700 }}
+                                />
+                            </div>
+                            <p className="text-xs text-slate-600 dark:text-slate-300 mb-2">
+                                {storeName(task.from_store_id)} → <strong>{storeName(task.required_store_id)}</strong> · {task.pickup_date || '—'}
+                            </p>
+                            <div className="flex flex-wrap gap-1.5 pt-2 border-t border-slate-200/80 dark:border-white/10">
+                                {task.status === 'open' && (
+                                    <Button variant="outlined" size="small" color="info" onClick={() => router.post(`/admin/relocations/${task.id}/status`, { status: 'in_transit' }, { preserveScroll: true })} sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2 }}>
+                                        Start Transit
+                                    </Button>
+                                )}
+                                {task.status === 'in_transit' && (
+                                    <Button variant="contained" size="small" color="success" onClick={() => router.post(`/admin/relocations/${task.id}/status`, { status: 'completed' }, { preserveScroll: true })} sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2 }}>
+                                        Complete Receipt
+                                    </Button>
+                                )}
+                                {can_confirm && (
+                                    <>
+                                        <Button variant="outlined" size="small" onClick={() => { setSelected(task); setConfirmed(false); setError(''); }} sx={{ textTransform: 'none', borderRadius: 2 }}>Confirm receipt</Button>
+                                        <Button size="small" color="inherit" onClick={() => { setDismissTask(task); setDismissReason(''); setError(''); }} sx={{ textTransform: 'none', borderRadius: 2 }}>Dismiss</Button>
+                                    </>
+                                )}
+                            </div>
+                        </div>
+                    ))}
+                    {(!tasks.data || tasks.data.length === 0) && (
+                        <Box py={4} textAlign="center">
+                            <CheckCircleIcon color="success" sx={{ fontSize: 30, mb: 0.5 }} />
+                            <Typography fontWeight={700} variant="body2">No pending relocations</Typography>
+                        </Box>
+                    )}
+                </div>
+
+                <TableContainer sx={{ display: { xs: 'none', md: 'block' }, overflowX: 'auto' }}>
                     <Table size="small" aria-label="Pending bike relocation tasks">
                         <TableHead>
                             <TableRow>

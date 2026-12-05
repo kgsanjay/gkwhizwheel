@@ -182,7 +182,49 @@ export default function LogsIndex({ activeTab = 'notifications', notifications =
 
                 {currentTab === 'notifications' && notifications && (
                     <Box>
-                        <TableContainer>
+                        {/* Mobile Notification Cards (< md) */}
+                        <div className="md:hidden p-3 space-y-2.5">
+                            {notifications.data.length === 0 ? (
+                                <p className="text-center text-sm text-slate-500 py-6">No notification logs found.</p>
+                            ) : (
+                                notifications.data.map((log) => {
+                                    const bookingRef = log.booking?.booking_reference || log.service_booking?.booking_number || '—';
+                                    const recipient = log.user?.phone || log.user?.email || 'Customer';
+                                    return (
+                                        <div key={log.id} className="rounded-xl border border-slate-200 dark:border-white/10 p-3 bg-slate-50/70 dark:bg-slate-900/50">
+                                            <div className="flex items-center justify-between gap-2 mb-1.5">
+                                                <div className="flex items-center gap-1.5">
+                                                    {renderChannelChip(log.channel)}
+                                                    <span className="font-mono text-xs font-bold text-slate-700 dark:text-slate-200">{bookingRef}</span>
+                                                </div>
+                                                {renderStatusChip(log.status)}
+                                            </div>
+                                            <p className="text-sm font-bold text-slate-900 dark:text-white">{log.template || 'Alert'}</p>
+                                            <p className="text-xs text-slate-600 dark:text-slate-300">{recipient}{log.user?.name ? ` · ${log.user.name}` : ''}</p>
+                                            {log.error_message && (
+                                                <p className="text-xs text-rose-600 dark:text-rose-400 mt-1">Error: {log.error_message}</p>
+                                            )}
+                                            <div className="flex items-center justify-between gap-2 mt-2 pt-2 border-t border-slate-200/80 dark:border-white/10">
+                                                <span className="text-[11px] text-slate-500">{log.sent_at ? new Date(log.sent_at).toLocaleString() : '—'}</span>
+                                                <Button
+                                                    size="small"
+                                                    variant="outlined"
+                                                    color="primary"
+                                                    startIcon={resendingId === log.id ? <CircularProgress size={14} /> : <ReplayIcon sx={{ fontSize: 15 }} />}
+                                                    disabled={resendingId !== null}
+                                                    onClick={() => handleResend(log.id)}
+                                                    sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2 }}
+                                                >
+                                                    Resend
+                                                </Button>
+                                            </div>
+                                        </div>
+                                    );
+                                })
+                            )}
+                        </div>
+
+                        <TableContainer sx={{ display: { xs: 'none', md: 'block' } }}>
                             <Table sx={{ minWidth: 800 }}>
                                 <TableHead sx={{ bgcolor: (theme) => theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.04)' : 'grey.50' }}>
                                     <TableRow>
@@ -275,7 +317,32 @@ export default function LogsIndex({ activeTab = 'notifications', notifications =
 
                 {currentTab === 'activity' && activities && (
                     <Box>
-                        <TableContainer>
+                        {/* Mobile Activity Cards (< md) */}
+                        <div className="md:hidden p-3 space-y-2.5">
+                            {activities.data.length === 0 ? (
+                                <p className="text-center text-sm text-slate-500 py-6">No activity audit logs recorded yet.</p>
+                            ) : (
+                                activities.data.map((act) => (
+                                    <div key={act.id} className="rounded-xl border border-slate-200 dark:border-white/10 p-3 bg-slate-50/70 dark:bg-slate-900/50">
+                                        <div className="flex items-start justify-between gap-2 mb-1">
+                                            <div className="min-w-0">
+                                                <p className="text-xs font-extrabold text-slate-900 dark:text-white truncate">{act.user?.name || 'System / Guest'}</p>
+                                                <p className="text-[11px] text-slate-500 dark:text-slate-400">{act.store?.name || 'All Branches'}</p>
+                                            </div>
+                                            <Chip label={act.action} size="small" sx={{ fontWeight: 600, fontSize: '0.68rem', maxWidth: 160 }} />
+                                        </div>
+                                        <p className="text-[11px] text-slate-500 mb-1.5">{new Date(act.created_at).toLocaleString()}</p>
+                                        {act.new_values && (
+                                            <pre className="text-[11px] font-mono bg-white dark:bg-slate-950/60 p-2 rounded-lg border border-slate-200/80 dark:border-white/10 overflow-x-auto max-h-28">
+                                                {JSON.stringify(act.new_values, null, 2)}
+                                            </pre>
+                                        )}
+                                    </div>
+                                ))
+                            )}
+                        </div>
+
+                        <TableContainer sx={{ display: { xs: 'none', md: 'block' } }}>
                             <Table sx={{ minWidth: 800 }}>
                                 <TableHead sx={{ bgcolor: (theme) => theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.04)' : 'grey.50' }}>
                                     <TableRow>

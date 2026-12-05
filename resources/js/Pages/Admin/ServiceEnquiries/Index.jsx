@@ -57,7 +57,46 @@ export default function ServiceEnquiriesIndex({ enquiries = { data: [], links: [
                 </Typography>
             </Box>
             <Card variant="outlined"><CardContent>
-                <TableContainer><Table size="small">
+                {/* Mobile Enquiry Cards (< md) */}
+                <div className="md:hidden space-y-3">
+                    {(enquiries.data || []).map((e) => (
+                        <div key={`m-${e.id}`} className="rounded-xl border border-slate-200 dark:border-white/10 p-3 bg-slate-50/70 dark:bg-slate-900/50 space-y-2">
+                            <div className="flex items-start justify-between gap-2">
+                                <div className="min-w-0">
+                                    <p className="text-sm font-extrabold text-slate-900 dark:text-white">{e.reference}</p>
+                                    <p className="text-xs font-semibold text-slate-500 uppercase">{e.service_type}</p>
+                                </div>
+                                <Chip size="small" label={e.status === 'reviewing' ? 'Under review' : e.status === 'closed' ? 'Closed' : e.status === 'cancelled' ? 'Cancelled' : 'Requested'} />
+                            </div>
+                            <div>
+                                <p className="text-xs font-bold text-slate-800 dark:text-slate-100">{e.customer_name} {e.customer_phone ? `· ${e.customer_phone}` : ''}</p>
+                                <p className="text-[11px] text-slate-500">{e.start_datetime} {e.pickup_location ? `· ${e.pickup_location}` : ''}</p>
+                                {e.customer_notes && <p className="text-xs text-slate-600 dark:text-slate-300 mt-1">{e.customer_notes}</p>}
+                            </div>
+                            <TextField size="small" select fullWidth value={e.status}
+                                onChange={(event) => router.post(`/admin/service-enquiries/${e.id}/status`,
+                                    { status: event.target.value }, { preserveScroll: true,
+                                        onError: errors => setStatusErrors(previous => ({ ...previous, [e.id]: Object.values(errors).join(' ') || 'Status update rejected.' })),
+                                        onSuccess: () => setStatusErrors(previous => ({ ...previous, [e.id]: '' })) })}>
+                                {['requested', 'reviewing', 'closed', 'cancelled'].map((status) =>
+                                    <MenuItem key={status} value={status}
+                                        disabled={(['closed', 'cancelled'].includes(e.status) && e.status !== status) ||
+                                            (['closed', 'cancelled'].includes(status) && e.proposal &&
+                                                (['pending_payment', 'confirmed', 'in_progress'].includes(e.proposal.status) ||
+                                                    (e.proposal.status === 'held' && !e.proposal.hold_expired)))}>
+                                        {status.replace('_', ' ')}
+                                    </MenuItem>)}
+                            </TextField>
+                            {statusErrors[e.id] && <Typography variant="caption" color="error">{statusErrors[e.id]}</Typography>}
+                            <ProposalAction enquiry={e} proposalItems={proposalItems} />
+                        </div>
+                    ))}
+                    {!(enquiries.data || []).length && (
+                        <p className="text-center text-sm text-slate-500 py-4">No enquiries received yet.</p>
+                    )}
+                </div>
+
+                <TableContainer sx={{ display: { xs: 'none', md: 'block' } }}><Table size="small">
                     <TableHead><TableRow>
                         <TableCell>Reference / Service</TableCell><TableCell>Customer</TableCell>
                         <TableCell>Date and location</TableCell><TableCell>Request</TableCell>

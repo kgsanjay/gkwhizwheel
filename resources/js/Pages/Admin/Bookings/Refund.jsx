@@ -236,7 +236,16 @@ export default function BookingsRefund({
                                     <ReceiptIcon color="primary" /> Payment Ledger
                                 </Typography>
 
-                                <Table size="small">
+                                <div className="md:hidden divide-y divide-slate-200 dark:divide-white/10 text-sm">
+                                    <div className="flex justify-between py-2"><span className="text-slate-500">Customer</span><span className="font-semibold">{booking.user?.name}</span></div>
+                                    <div className="flex justify-between py-2"><span className="text-slate-500">Bike Model</span><span className="font-semibold">{booking.bike?.model}</span></div>
+                                    <div className="flex justify-between py-2"><span className="text-slate-500">Total Cost</span><span className="font-semibold tabular-nums">₹{booking.total_amount?.toLocaleString('en-IN')}</span></div>
+                                    <div className="flex justify-between py-2 text-emerald-600"><span className="font-semibold">Paid</span><span className="font-bold tabular-nums">₹{total_paid.toLocaleString('en-IN')}</span></div>
+                                    <div className="flex justify-between py-2 text-rose-600"><span className="font-semibold">Refunded</span><span className="font-bold tabular-nums">-₹{total_refunded.toLocaleString('en-IN')}</span></div>
+                                    <div className="flex justify-between py-2 font-bold"><span>Max Refundable</span><span className="tabular-nums">₹{max_refundable.toLocaleString('en-IN')}</span></div>
+                                </div>
+
+                                <Table size="small" sx={{ display: { xs: 'none', md: 'table' } }}>
                                     <TableBody>
                                         <TableRow>
                                             <TableCell sx={{ pl: 0, color: 'text.secondary' }}>Customer</TableCell>
@@ -288,7 +297,26 @@ export default function BookingsRefund({
                                     <Typography variant="subtitle1" fontWeight={700} sx={{ mb: 1.5, display: 'flex', alignItems: 'center', gap: 1 }}>
                                         <HistoryIcon color="info" /> Refund History
                                     </Typography>
-                                    <Table size="small">
+                                    <div className="md:hidden space-y-2">
+                                        {booking.refunds.map((r) => (
+                                            <div key={`m-${r.id}`} className="p-2.5 rounded-xl border border-slate-200 dark:border-white/10">
+                                                <div className="flex items-center justify-between gap-2 mb-1">
+                                                    <span className="text-xs font-mono text-slate-500">{r.created_at?.slice(0, 10)}</span>
+                                                    <Chip
+                                                        size="small"
+                                                        label={r.status === 'completed' ? 'Completed' : (r.status === 'failed' ? 'Failed' : 'Pending')}
+                                                        color={r.status === 'completed' ? 'success' : (r.status === 'failed' ? 'error' : 'warning')}
+                                                    />
+                                                </div>
+                                                <p className="text-xs font-semibold text-slate-800 dark:text-slate-100">{r.reason}</p>
+                                                <div className="flex items-center justify-between text-xs mt-1">
+                                                    <span className="text-slate-500 font-mono">{r.gateway_refund_id || '—'}</span>
+                                                    <span className="font-extrabold tabular-nums">₹{Number(r.amount || 0).toLocaleString('en-IN')}</span>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                    <Table size="small" sx={{ display: { xs: 'none', md: 'table' } }}>
                                         <TableHead>
                                             <TableRow>
                                                 <TableCell sx={{ pl: 0, fontWeight: 600 }}>Date</TableCell>

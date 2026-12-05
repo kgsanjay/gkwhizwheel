@@ -473,7 +473,30 @@ export default function ReportsIndex({
                             </Typography>
                         </Box>
 
-                        <TableContainer component={Paper} elevation={0} sx={{ overflowX: 'auto' }}>
+                        {/* Mobile Top Bikes Cards (< md) */}
+                        <div className="md:hidden p-3 space-y-2.5">
+                            {(!utilization_stats.top_bikes || utilization_stats.top_bikes.length === 0) ? (
+                                <p className="text-center text-sm text-slate-500 py-4">No bike rental activity logged during this timeframe.</p>
+                            ) : (
+                                utilization_stats.top_bikes.map((bike, idx) => (
+                                    <div key={`m-${bike.id}`} className="p-3 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-slate-900/50">
+                                        <div className="flex items-start justify-between gap-2 mb-1.5">
+                                            <div className="min-w-0">
+                                                <p className="text-sm font-extrabold text-slate-900 dark:text-white truncate">#{idx + 1} · {bike.model}</p>
+                                                <p className="text-xs text-slate-500">{bike.registration_number} · {bike.store || 'Main Hub'}</p>
+                                            </div>
+                                            <Chip size="small" label={`${bike.utilization_rate}%`} color={bike.utilization_rate > 50 ? 'success' : bike.utilization_rate > 20 ? 'primary' : 'default'} />
+                                        </div>
+                                        <div className="flex items-center justify-between text-xs pt-2 border-t border-slate-200/80 dark:border-white/10">
+                                            <span className="text-slate-600 dark:text-slate-300 font-semibold">{bike.rental_days} Days Rented</span>
+                                            <span className="text-sm font-extrabold tabular-nums text-sky-600 dark:text-sky-400">{formatCurrency(bike.revenue)}</span>
+                                        </div>
+                                    </div>
+                                ))
+                            )}
+                        </div>
+
+                        <TableContainer component={Paper} elevation={0} sx={{ display: { xs: 'none', md: 'block' }, overflowX: 'auto' }}>
                             <Table sx={{ minWidth: 780 }}>
                                 <TableHead sx={{ bgcolor: 'background.default' }}>
                                     <TableRow>

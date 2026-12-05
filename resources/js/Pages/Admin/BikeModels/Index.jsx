@@ -720,7 +720,48 @@ export default function BikeModelsIndex({
                             overflow: 'hidden',
                         }}
                     >
-                        <TableContainer>
+                        {/* Mobile Model Cards (< md) */}
+                        <div className="md:hidden p-3 space-y-2.5">
+                            {filteredModels.map((model) => (
+                                <div key={`m-${model.id}`} className="rounded-xl border border-slate-200 dark:border-white/10 p-3 bg-slate-50/70 dark:bg-slate-900/50">
+                                    <div className="flex items-start justify-between gap-2 mb-2">
+                                        <div className="flex items-center gap-2.5 min-w-0">
+                                            <div className="w-11 h-11 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-white/10 flex items-center justify-center shrink-0 overflow-hidden">
+                                                {model.primary_image_path ? (
+                                                    <img src={model.primary_image_path} alt="" className="w-full h-full object-contain p-0.5" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
+                                                ) : (
+                                                    <TwoWheelerIcon sx={{ fontSize: 20, color: 'warning.main' }} />
+                                                )}
+                                            </div>
+                                            <div className="min-w-0">
+                                                <p className="text-sm font-extrabold text-slate-900 dark:text-white truncate">{model.brand} {model.name}</p>
+                                                <p className="text-xs text-slate-500 truncate">{model.category?.name || 'Scooter / Bike'} · {model.fuel_type || 'petrol'}</p>
+                                            </div>
+                                        </div>
+                                        <Chip
+                                            size="small"
+                                            label={`${model.total_fleet_count ?? model.bikes_count ?? 0} Bikes`}
+                                            color="primary"
+                                            variant="outlined"
+                                            sx={{ fontWeight: 700, flexShrink: 0 }}
+                                        />
+                                    </div>
+                                    <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-200/80 dark:border-white/10">
+                                        <Chip size="small" label={model.is_active ? 'Active' : 'Inactive'} color={model.is_active ? 'success' : 'default'} />
+                                        <div className="flex items-center gap-1.5">
+                                            <Button size="small" variant="outlined" onClick={() => openEdit(model)} sx={{ textTransform: 'none', borderRadius: 2, fontWeight: 700 }}>
+                                                Edit
+                                            </Button>
+                                            <Button size="small" variant="contained" onClick={() => openBulkAdd(model)} sx={{ textTransform: 'none', borderRadius: 2, fontWeight: 700 }}>
+                                                + Fleet
+                                            </Button>
+                                        </div>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+
+                        <TableContainer sx={{ display: { xs: 'none', md: 'block' } }}>
                             <Table size="medium">
                                 <TableHead>
                                     <TableRow sx={{ bgcolor: isDark ? 'rgba(255, 255, 255, 0.03)' : '#F8FAFC' }}>
@@ -1932,10 +1973,44 @@ export default function BikeModelsIndex({
                                 Vehicle Number Plates & Initial Odometers ({bulkRows.length}/50)
                             </Typography>
 
+                            {/* Mobile Bulk Rows (< md) */}
+                            <div className="md:hidden space-y-2 max-h-72 overflow-y-auto">
+                                {bulkRows.map((row, index) => (
+                                    <div key={`m-row-${index}`} className="p-2.5 rounded-xl border border-slate-200 dark:border-white/10 space-y-2">
+                                        <div className="flex items-center justify-between">
+                                            <span className="text-xs font-extrabold text-slate-500">Unit #{index + 1}</span>
+                                            <IconButton size="small" color="error" disabled={bulkRows.length === 1 || bulkProcessing} onClick={() => removeRow(index)}>
+                                                <DeleteIcon fontSize="small" />
+                                            </IconButton>
+                                        </div>
+                                        <TextField
+                                            required
+                                            fullWidth
+                                            size="small"
+                                            label="Registration *"
+                                            placeholder="KA-47-EA-1001"
+                                            value={row.registration_number}
+                                            onChange={(e) => changeRow(index, 'registration_number', e.target.value.toUpperCase())}
+                                            error={Boolean(bulkErrors[`bikes.${index}.registration_number`])}
+                                            helperText={bulkErrors[`bikes.${index}.registration_number`]}
+                                        />
+                                        <TextField
+                                            fullWidth
+                                            size="small"
+                                            type="number"
+                                            label="Odometer (km)"
+                                            placeholder="0"
+                                            value={row.odometer_reading}
+                                            onChange={(e) => changeRow(index, 'odometer_reading', e.target.value)}
+                                        />
+                                    </div>
+                                ))}
+                            </div>
+
                             <TableContainer
                                 component={Paper}
                                 variant="outlined"
-                                sx={{ borderRadius: 2, maxHeight: 300, overflowY: 'auto' }}
+                                sx={{ display: { xs: 'none', md: 'block' }, borderRadius: 2, maxHeight: 300, overflowY: 'auto' }}
                             >
                                 <Table size="small">
                                     <TableHead>

@@ -244,10 +244,27 @@ export default function ServiceCategoriesIndex({
                     </Tabs>
                 </Paper>
 
-                {/* Categories Table Card */}
+                {/* Categories Card */}
                 <Card sx={{ borderRadius: 2.5, boxShadow: '0 4px 20px rgba(0,0,0,0.06)' }}>
                     <CardContent sx={{ p: 0 }}>
-                        <TableContainer component={Paper} elevation={0}>
+                        {/* Mobile Category Cards (< md) */}
+                        <div className="md:hidden p-3 space-y-2.5">
+                            {categories.length === 0 ? (
+                                <p className="text-center text-sm text-slate-500 py-4">No categories configured.</p>
+                            ) : (
+                                categories.map((cat) => (
+                                    <div key={`m-${cat.id}`} className="flex items-center justify-between gap-2 p-3 rounded-xl border border-slate-200 dark:border-white/10">
+                                        <div className="min-w-0">
+                                            <p className="text-sm font-bold text-slate-900 dark:text-white truncate">#{cat.sort_order} · {cat.name}</p>
+                                            <p className="text-xs text-slate-500">{cat.items_count || 0} items</p>
+                                        </div>
+                                        <IconButton size="small" color="primary" onClick={() => openEditModal(cat)}><EditIcon fontSize="small" /></IconButton>
+                                    </div>
+                                ))
+                            )}
+                        </div>
+
+                        <TableContainer component={Paper} elevation={0} sx={{ display: { xs: 'none', md: 'block' } }}>
                             <Table sx={{ minWidth: 650 }}>
                                 <TableHead sx={{ bgcolor: 'action.hover' }}>
                                     <TableRow>

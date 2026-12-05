@@ -493,8 +493,38 @@ export default function ServiceBookingsIndex({
                     </Box>
                 </Box>
 
+                {/* Mobile Bookings Cards (< md) */}
+                <div className="md:hidden p-3 space-y-2.5">
+                    {bookings.data && bookings.data.length > 0 ? (
+                        bookings.data.map((b) => (
+                            <div key={`m-${b.id}`} className="rounded-xl border border-slate-200 dark:border-white/10 p-3.5 bg-white dark:bg-slate-900">
+                                <div className="flex items-center justify-between gap-2 mb-1.5">
+                                    <span className="font-mono text-xs font-extrabold px-2 py-0.5 rounded bg-slate-100 dark:bg-white/10 text-slate-900 dark:text-white">
+                                        {b.booking_number}
+                                    </span>
+                                    {getStatusBadge(b.status)}
+                                </div>
+                                <p className="text-sm font-bold text-slate-900 dark:text-white truncate">{b.item_name || b.service_item?.name || 'Service Package'}</p>
+                                <p className="text-xs font-semibold text-slate-600 dark:text-slate-300 mt-0.5">
+                                    {b.customer_name} {b.customer_phone ? `· ${b.customer_phone}` : ''}
+                                </p>
+                                <div className="flex items-center justify-between gap-2 mt-2.5 pt-2 border-t border-slate-200/80 dark:border-white/10">
+                                    <span className="text-sm font-extrabold tabular-nums text-slate-900 dark:text-white">
+                                        ₹{Number(b.total_amount || 0).toLocaleString('en-IN')}
+                                    </span>
+                                    <Button component={Link} href={`/admin/services/${serviceType}/bookings/${b.id}`} size="small" variant="outlined" sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2 }}>
+                                        Details
+                                    </Button>
+                                </div>
+                            </div>
+                        ))
+                    ) : (
+                        <p className="text-center text-sm text-slate-500 py-6">No bookings found.</p>
+                    )}
+                </div>
+
                 {/* Table */}
-                <TableContainer sx={{ overflowX: 'auto' }}>
+                <TableContainer sx={{ display: { xs: 'none', md: 'block' }, overflowX: 'auto' }}>
                     <Table size="small" sx={{ minWidth: 920 }}>
                         <TableHead sx={{ bgcolor: isDark ? 'rgba(255,255,255,0.04)' : '#F8FAFC' }}>
                             <TableRow>

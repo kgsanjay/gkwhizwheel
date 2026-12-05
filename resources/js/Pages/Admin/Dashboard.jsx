@@ -311,7 +311,70 @@ export default function AdminDashboard({
                             </Button>
                         </Box>
 
-                        <Grid container spacing={2} disableEqualOverflow>
+                        {/* Mobile Multi-Service Capacity Horizontal Snap Carousel (< md) */}
+                    <div className="md:hidden -mx-4 px-4 flex gap-3 overflow-x-auto snap-x no-scrollbar pb-1">
+                        {service_metrics.map((sm) => {
+                            const meta = getServiceMeta(sm.type);
+                            const isTwoWheeler = sm.type === 'two_wheelers';
+                            const availPct = sm.items_count > 0
+                                ? Math.round(((sm.available_items ?? 0) / sm.items_count) * 100)
+                                : 0;
+                            const bookingsUrl = isTwoWheeler ? '/admin/bookings' : `/admin/services/${sm.type}/bookings`;
+                            const itemsUrl = isTwoWheeler ? '/admin/bikes' : `/admin/services/${sm.type}/items`;
+
+                            return (
+                                <div
+                                    key={sm.type}
+                                    className="w-[78vw] max-w-[300px] shrink-0 snap-start rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-900 overflow-hidden flex flex-col"
+                                >
+                                    <div className="h-1" style={{ backgroundColor: meta.color }} />
+                                    <div className="p-3.5 flex-1 flex flex-col">
+                                        <div className="flex items-center justify-between gap-2 mb-2.5">
+                                            <div className="flex items-center gap-2 min-w-0">
+                                                <Box sx={{ p: 0.6, bgcolor: meta.bg, color: meta.color, borderRadius: 1.5, display: 'flex', flexShrink: 0 }}>
+                                                    {getServiceIcon(sm.type)}
+                                                </Box>
+                                                <span className="text-sm font-extrabold text-slate-900 dark:text-white truncate">{sm.label}</span>
+                                            </div>
+                                            <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 shrink-0 tabular-nums">
+                                                {sm.available_items ?? 0}/{sm.items_count ?? 0}
+                                            </span>
+                                        </div>
+                                        <div className="grid grid-cols-3 gap-1.5 text-center p-2 rounded-lg bg-slate-50 dark:bg-white/5 mb-2.5">
+                                            <div>
+                                                <div className="text-[10px] text-slate-500 dark:text-slate-400">Avail</div>
+                                                <div className="text-sm font-black tabular-nums text-slate-900 dark:text-white">{sm.available_items ?? 0}</div>
+                                            </div>
+                                            <div>
+                                                <div className="text-[10px] text-slate-500 dark:text-slate-400">Active</div>
+                                                <div className="text-sm font-black tabular-nums text-blue-600 dark:text-blue-400">{sm.active_bookings ?? 0}</div>
+                                            </div>
+                                            <div>
+                                                <div className="text-[10px] text-slate-500 dark:text-slate-400">Ready</div>
+                                                <div className="text-sm font-black tabular-nums text-emerald-600 dark:text-emerald-400">{availPct}%</div>
+                                            </div>
+                                        </div>
+                                        <div className="flex items-center justify-between text-xs mb-2.5">
+                                            <span className="text-slate-500 dark:text-slate-400">{sm.booked_items || 0} Booked · {sm.maintenance_items || 0} Maint</span>
+                                            <span className="font-extrabold tabular-nums text-emerald-600 dark:text-emerald-400">
+                                                ₹{Number(sm.month_revenue || 0).toLocaleString('en-IN', { maximumFractionDigits: 0 })}
+                                            </span>
+                                        </div>
+                                        <div className="grid grid-cols-2 gap-2 mt-auto">
+                                            <Button component={Link} href={bookingsUrl} variant="outlined" size="small" sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2, minHeight: 36 }}>
+                                                Bookings
+                                            </Button>
+                                            <Button component={Link} href={itemsUrl} variant="outlined" size="small" sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2, minHeight: 36 }}>
+                                                Items
+                                            </Button>
+                                        </div>
+                                    </div>
+                                </div>
+                            );
+                        })}
+                    </div>
+
+                    <Grid container spacing={2} disableEqualOverflow sx={{ display: { xs: 'none', md: 'flex' } }}>
                             <Grid size={{ xs: 12, sm: 4 }}>
                                 <Box
                                     component={Link}
@@ -409,8 +472,71 @@ export default function AdminDashboard({
                 </Card>
             )}
 
-            {/* High-Density KPI Metrics Deck */}
-            <Grid container spacing={2} disableEqualOverflow sx={{ mb: 3.5 }}>
+            {/* Mobile 2x2 Compact KPI Grid (< md) */}
+            <div className="md:hidden mb-5 space-y-2.5">
+                <div className="grid grid-cols-2 gap-2.5">
+                    <div className="rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-900 p-3">
+                        <div className="flex items-center justify-between mb-1">
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Active On-Road</span>
+                            <TwoWheelerIcon sx={{ fontSize: 15, color: isDark ? '#60A5FA' : '#2563EB' }} />
+                        </div>
+                        <div className="text-2xl font-black tabular-nums text-slate-900 dark:text-white leading-tight">{totalTripsActive}</div>
+                        <div className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 mt-0.5 truncate">
+                            {metrics.active_rentals ?? 0} Bikes · {totalServiceActive} Svc
+                        </div>
+                    </div>
+                    <div className="rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-900 p-3">
+                        <div className="flex items-center justify-between mb-1">
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Pickups Today</span>
+                            <SwapHorizontalCircleIcon sx={{ fontSize: 15, color: isDark ? '#FBBF24' : '#D97706' }} />
+                        </div>
+                        <div className="text-2xl font-black tabular-nums text-slate-900 dark:text-white leading-tight">{metrics.pending_handovers ?? 0}</div>
+                        <div className="text-[11px] font-semibold text-amber-600 dark:text-amber-400 mt-0.5 truncate">Awaiting handover</div>
+                    </div>
+                    <div className="rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-900 p-3">
+                        <div className="flex items-center justify-between mb-1">
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Returns Today</span>
+                            <AssignmentTurnedInIcon sx={{ fontSize: 15, color: isDark ? '#34D399' : '#16A34A' }} />
+                        </div>
+                        <div className="text-2xl font-black tabular-nums text-slate-900 dark:text-white leading-tight">{metrics.expected_returns ?? 0}</div>
+                        <div className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 mt-0.5 truncate">Scheduled check-in</div>
+                    </div>
+                    <div className="rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-900 p-3">
+                        <div className="flex items-center justify-between mb-1">
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Available Fleet</span>
+                            <ElectricBoltIcon sx={{ fontSize: 15, color: isDark ? '#34D399' : '#059669' }} />
+                        </div>
+                        <div className="flex items-baseline gap-1">
+                            <span className="text-2xl font-black tabular-nums text-slate-900 dark:text-white leading-tight">{metrics.fleet_available ?? 0}</span>
+                            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">/ {metrics.fleet_total ?? 0}</span>
+                        </div>
+                        <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+                            {fleetPercent}% ready · {metrics.fleet_maintenance ?? 0} maint
+                        </div>
+                    </div>
+                </div>
+                {(isSuperAdmin || isStoreManager) && (
+                    <div className="rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-900 px-3.5 py-2.5 flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2 min-w-0">
+                            <div className="p-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex">
+                                <TrendingUpIcon sx={{ fontSize: 16 }} />
+                            </div>
+                            <div className="min-w-0">
+                                <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Month Revenue</div>
+                                <div className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 truncate">
+                                    Bikes: ₹{Number(metrics.month_revenue || 0).toLocaleString('en-IN')}
+                                </div>
+                            </div>
+                        </div>
+                        <div className="text-lg font-black tabular-nums text-slate-900 dark:text-white shrink-0">
+                            ₹{Number(combinedMonthRevenue).toLocaleString('en-IN', { maximumFractionDigits: 0 })}
+                        </div>
+                    </div>
+                )}
+            </div>
+
+            {/* High-Density KPI Metrics Deck (Desktop >= md) */}
+            <Grid container spacing={2} disableEqualOverflow sx={{ display: { xs: 'none', md: 'flex' }, mb: 3.5 }}>
                 {/* 1. Active Rentals / Trips */}
                 <Grid size={{ xs: 12, sm: 6, md: isSuperAdmin || isStoreManager ? 2.4 : 3 }}>
                     <Card
@@ -635,7 +761,69 @@ export default function AdminDashboard({
                             </Typography>
                         </Box>
                     </Box>
-                    <TableContainer>
+                    {/* Mobile Coastal Hubs Comparison Cards (< md) */}
+                    <div className="md:hidden p-3 space-y-2.5">
+                        {branch_comparison.map((bc) => (
+                            <div key={bc.store_id} className="rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-slate-900/60 p-3.5">
+                                <div className="flex items-start justify-between gap-2 mb-2.5">
+                                    <div className="min-w-0">
+                                        <div className="flex items-center gap-1.5">
+                                            <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
+                                            <h4 className="text-sm font-extrabold text-slate-900 dark:text-white truncate">{bc.store_name}</h4>
+                                        </div>
+                                        {bc.city && (
+                                            <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate pl-3.5">{bc.city}</p>
+                                        )}
+                                    </div>
+                                    <Chip
+                                        label={bc.expiring_documents > 0 ? `${bc.expiring_documents} expiring` : 'All valid'}
+                                        size="small"
+                                        sx={{
+                                            height: 22,
+                                            fontWeight: 700,
+                                            fontSize: '0.68rem',
+                                            flexShrink: 0,
+                                            bgcolor: bc.expiring_documents > 0 ? (isDark ? 'rgba(239,68,68,0.18)' : '#FEF2F2') : (isDark ? 'rgba(16,185,129,0.18)' : '#ECFDF5'),
+                                            color: bc.expiring_documents > 0 ? (isDark ? '#F87171' : '#DC2626') : (isDark ? '#34D399' : '#059669'),
+                                        }}
+                                    />
+                                </div>
+                                <div className="grid grid-cols-3 gap-2 p-2.5 rounded-lg bg-white dark:bg-slate-950/60 border border-slate-200/80 dark:border-white/10 mb-2.5">
+                                    <div>
+                                        <div className="text-[10px] font-semibold uppercase text-slate-500 dark:text-slate-400">Fleet</div>
+                                        <div className="text-sm font-extrabold tabular-nums text-slate-900 dark:text-white">{bc.total_fleet}</div>
+                                    </div>
+                                    <div>
+                                        <div className="text-[10px] font-semibold uppercase text-slate-500 dark:text-slate-400">Available</div>
+                                        <div className={`text-sm font-extrabold tabular-nums ${bc.available_bikes > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
+                                            {bc.available_bikes}
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <div className="text-[10px] font-semibold uppercase text-slate-500 dark:text-slate-400">Revenue</div>
+                                        <div className="text-sm font-extrabold tabular-nums text-emerald-600 dark:text-emerald-400">
+                                            ₹{Number(bc.month_revenue || 0).toLocaleString('en-IN', { maximumFractionDigits: 0 })}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div className="flex items-center justify-between gap-2">
+                                    <span className="text-xs text-slate-600 dark:text-slate-300 font-semibold">
+                                        {bc.active_bookings_today} active · {bc.pending_enquiries} enquiries
+                                    </span>
+                                    <Button
+                                        size="small"
+                                        variant="outlined"
+                                        onClick={() => router.get('/admin/dashboard', { store_id: bc.store_id })}
+                                        sx={{ textTransform: 'none', fontWeight: 700, fontSize: '0.75rem', borderRadius: 2, minHeight: 36 }}
+                                    >
+                                        Open Hub →
+                                    </Button>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+
+                    <TableContainer sx={{ display: { xs: 'none', md: 'block' } }}>
                         <Table size="small">
                             <TableHead sx={{ bgcolor: isDark ? 'rgba(255,255,255,0.02)' : '#F8FAFC' }}>
                                 <TableRow>
@@ -760,7 +948,70 @@ export default function AdminDashboard({
                         </Button>
                     </Box>
 
-                    <Grid container spacing={2} disableEqualOverflow>
+                    {/* Mobile Multi-Service Capacity Horizontal Snap Carousel (< md) */}
+                    <div className="md:hidden -mx-4 px-4 flex gap-3 overflow-x-auto snap-x no-scrollbar pb-1">
+                        {service_metrics.map((sm) => {
+                            const meta = getServiceMeta(sm.type);
+                            const isTwoWheeler = sm.type === 'two_wheelers';
+                            const availPct = sm.items_count > 0
+                                ? Math.round(((sm.available_items ?? 0) / sm.items_count) * 100)
+                                : 0;
+                            const bookingsUrl = isTwoWheeler ? '/admin/bookings' : `/admin/services/${sm.type}/bookings`;
+                            const itemsUrl = isTwoWheeler ? '/admin/bikes' : `/admin/services/${sm.type}/items`;
+
+                            return (
+                                <div
+                                    key={sm.type}
+                                    className="w-[78vw] max-w-[300px] shrink-0 snap-start rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-900 overflow-hidden flex flex-col"
+                                >
+                                    <div className="h-1" style={{ backgroundColor: meta.color }} />
+                                    <div className="p-3.5 flex-1 flex flex-col">
+                                        <div className="flex items-center justify-between gap-2 mb-2.5">
+                                            <div className="flex items-center gap-2 min-w-0">
+                                                <Box sx={{ p: 0.6, bgcolor: meta.bg, color: meta.color, borderRadius: 1.5, display: 'flex', flexShrink: 0 }}>
+                                                    {getServiceIcon(sm.type)}
+                                                </Box>
+                                                <span className="text-sm font-extrabold text-slate-900 dark:text-white truncate">{sm.label}</span>
+                                            </div>
+                                            <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 shrink-0 tabular-nums">
+                                                {sm.available_items ?? 0}/{sm.items_count ?? 0}
+                                            </span>
+                                        </div>
+                                        <div className="grid grid-cols-3 gap-1.5 text-center p-2 rounded-lg bg-slate-50 dark:bg-white/5 mb-2.5">
+                                            <div>
+                                                <div className="text-[10px] text-slate-500 dark:text-slate-400">Avail</div>
+                                                <div className="text-sm font-black tabular-nums text-slate-900 dark:text-white">{sm.available_items ?? 0}</div>
+                                            </div>
+                                            <div>
+                                                <div className="text-[10px] text-slate-500 dark:text-slate-400">Active</div>
+                                                <div className="text-sm font-black tabular-nums text-blue-600 dark:text-blue-400">{sm.active_bookings ?? 0}</div>
+                                            </div>
+                                            <div>
+                                                <div className="text-[10px] text-slate-500 dark:text-slate-400">Ready</div>
+                                                <div className="text-sm font-black tabular-nums text-emerald-600 dark:text-emerald-400">{availPct}%</div>
+                                            </div>
+                                        </div>
+                                        <div className="flex items-center justify-between text-xs mb-2.5">
+                                            <span className="text-slate-500 dark:text-slate-400">{sm.booked_items || 0} Booked · {sm.maintenance_items || 0} Maint</span>
+                                            <span className="font-extrabold tabular-nums text-emerald-600 dark:text-emerald-400">
+                                                ₹{Number(sm.month_revenue || 0).toLocaleString('en-IN', { maximumFractionDigits: 0 })}
+                                            </span>
+                                        </div>
+                                        <div className="grid grid-cols-2 gap-2 mt-auto">
+                                            <Button component={Link} href={bookingsUrl} variant="outlined" size="small" sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2, minHeight: 36 }}>
+                                                Bookings
+                                            </Button>
+                                            <Button component={Link} href={itemsUrl} variant="outlined" size="small" sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2, minHeight: 36 }}>
+                                                Items
+                                            </Button>
+                                        </div>
+                                    </div>
+                                </div>
+                            );
+                        })}
+                    </div>
+
+                    <Grid container spacing={2} disableEqualOverflow sx={{ display: { xs: 'none', md: 'flex' } }}>
                         {service_metrics.map((sm) => {
                             const meta = getServiceMeta(sm.type);
                             const isTwoWheeler = sm.type === 'two_wheelers';
@@ -1092,9 +1343,63 @@ export default function AdminDashboard({
                     </Stack>
                 </Box>
 
-                {/* TAB 0: Multi-Service Bookings Table */}
+                {/* TAB 0: Multi-Service Bookings */}
                 {activeTab === 0 && (
-                    <TableContainer sx={{ overflowX: 'auto' }}>
+                    <>
+                        {/* Mobile Cards (< md) */}
+                        <div className="md:hidden p-3 space-y-2.5">
+                            {filteredServiceBookings.length > 0 ? (
+                                filteredServiceBookings.map((b) => {
+                                    const meta = getServiceMeta(b.service_type);
+                                    return (
+                                        <div key={b.id} className="rounded-xl border border-slate-200 dark:border-white/10 p-3.5 bg-white dark:bg-slate-900">
+                                            <div className="flex items-center justify-between gap-2 mb-2">
+                                                <span className="font-mono text-xs font-extrabold px-2 py-0.5 rounded bg-slate-100 dark:bg-white/10 text-slate-900 dark:text-white">
+                                                    {b.booking_number}
+                                                </span>
+                                                <div className="shrink-0">{getStatusBadge(b.status)}</div>
+                                            </div>
+                                            <div className="mb-2">
+                                                <div className="flex items-center gap-1.5">
+                                                    <span className="text-[11px] font-bold uppercase tracking-wide" style={{ color: meta.color }}>{meta.label}</span>
+                                                    <span className="text-slate-300 dark:text-slate-600">·</span>
+                                                    <span className="text-sm font-bold text-slate-900 dark:text-white truncate">{b.service_name}</span>
+                                                </div>
+                                                <div className="text-xs font-semibold text-slate-700 dark:text-slate-200 mt-0.5">
+                                                    {b.customer_name} {b.customer_phone ? `· ${b.customer_phone}` : ''}
+                                                </div>
+                                            </div>
+                                            <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-200/80 dark:border-white/10">
+                                                <div className="min-w-0">
+                                                    <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">{b.start_date || '—'}</div>
+                                                    <div className="text-sm font-extrabold tabular-nums text-slate-900 dark:text-white">
+                                                        ₹{Number(b.total_amount || 0).toLocaleString('en-IN')}
+                                                        {b.balance_due > 0 && (
+                                                            <span className="ml-1.5 text-[11px] font-bold text-amber-600 dark:text-amber-400">
+                                                                (Due ₹{b.balance_due})
+                                                            </span>
+                                                        )}
+                                                    </div>
+                                                </div>
+                                                <Button
+                                                    component={Link}
+                                                    href={`/admin/services/${b.service_type}/bookings/${b.id}`}
+                                                    size="small"
+                                                    variant="outlined"
+                                                    sx={{ textTransform: 'none', borderRadius: 2, fontWeight: 700, minHeight: 38, flexShrink: 0 }}
+                                                >
+                                                    Details
+                                                </Button>
+                                            </div>
+                                        </div>
+                                    );
+                                })
+                            ) : (
+                                <p className="text-center text-sm text-slate-500 py-6">No service bookings found matching &quot;{statusFilter}&quot;.</p>
+                            )}
+                        </div>
+
+                        <TableContainer sx={{ display: { xs: 'none', md: 'block' }, overflowX: 'auto' }}>
                         <Table sx={{ minWidth: 920 }} size="small">
                             <TableHead sx={{ bgcolor: isDark ? 'rgba(255,255,255,0.04)' : '#F8FAFC' }}>
                                 <TableRow>
@@ -1283,11 +1588,59 @@ export default function AdminDashboard({
                             </TableBody>
                         </Table>
                     </TableContainer>
+                    </>
                 )}
 
-                {/* TAB 1: Bike Fleet Bookings Table */}
+                {/* TAB 1: Bike Fleet Bookings */}
                 {activeTab === 1 && (
-                    <TableContainer sx={{ overflowX: 'auto' }}>
+                    <>
+                        {/* Mobile Cards (< md) */}
+                        <div className="md:hidden p-3 space-y-2.5">
+                            {filteredBikeBookings.length > 0 ? (
+                                filteredBikeBookings.map((b) => (
+                                    <div key={b.id} className="rounded-xl border border-slate-200 dark:border-white/10 p-3.5 bg-white dark:bg-slate-900">
+                                        <div className="flex items-center justify-between gap-2 mb-2">
+                                            <span className="font-mono text-xs font-extrabold px-2 py-0.5 rounded bg-slate-100 dark:bg-white/10 text-slate-900 dark:text-white">
+                                                {b.booking_reference}
+                                            </span>
+                                            <div className="shrink-0">{getStatusBadge(b.status)}</div>
+                                        </div>
+                                        <div className="mb-2">
+                                            <div className="text-sm font-bold text-slate-900 dark:text-white truncate">
+                                                {b.bike?.brand} {b.bike?.model_name}
+                                                {b.bike?.registration_number ? ` · ${b.bike.registration_number}` : ''}
+                                            </div>
+                                            <div className="text-xs font-semibold text-slate-700 dark:text-slate-200 mt-0.5">
+                                                {b.user?.name || 'Walk-in Customer'} {b.user?.phone ? `· ${b.user.phone}` : ''}
+                                            </div>
+                                        </div>
+                                        <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-200/80 dark:border-white/10">
+                                            <div className="min-w-0">
+                                                <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                                                    {b.start_date} → {b.end_date}
+                                                </div>
+                                                <div className="text-sm font-extrabold tabular-nums text-slate-900 dark:text-white">
+                                                    ₹{Number(b.total_amount || 0).toLocaleString('en-IN')}
+                                                </div>
+                                            </div>
+                                            <Button
+                                                component={Link}
+                                                href={`/admin/bookings/${b.id}/edit`}
+                                                size="small"
+                                                variant="outlined"
+                                                sx={{ textTransform: 'none', borderRadius: 2, fontWeight: 700, minHeight: 38, flexShrink: 0 }}
+                                            >
+                                                Manage
+                                            </Button>
+                                        </div>
+                                    </div>
+                                ))
+                            ) : (
+                                <p className="text-center text-sm text-slate-500 py-6">No bike bookings found matching &quot;{statusFilter}&quot;.</p>
+                            )}
+                        </div>
+
+                        <TableContainer sx={{ display: { xs: 'none', md: 'block' }, overflowX: 'auto' }}>
                         <Table sx={{ minWidth: 920 }} size="small">
                             <TableHead sx={{ bgcolor: 'action.hover' }}>
                                 <TableRow>
@@ -1434,6 +1787,7 @@ export default function AdminDashboard({
                             </TableBody>
                         </Table>
                     </TableContainer>
+                    </>
                 )}
             </Paper>
         </AdminLayout>

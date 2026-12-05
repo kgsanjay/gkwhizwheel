@@ -792,7 +792,36 @@ export default function PricingIndex({
                     </Button>
                 </Paper>
             ) : viewMode === 'list' ? (
-                <TableContainer component={Paper} sx={{ borderRadius: 3, border: '1px solid', borderColor: 'divider', bgcolor: 'background.paper', overflowX: 'auto' }}>
+                <>
+                    {/* Mobile Pricing Rule Cards (< md) */}
+                    <div className="md:hidden space-y-2.5">
+                        {rules.map((rule) => (
+                            <div key={`m-${rule.id}`} className={`rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-900 p-3.5 ${rule.is_active ? '' : 'opacity-65'}`}>
+                                <div className="flex items-start justify-between gap-2 mb-1.5">
+                                    <div className="min-w-0">
+                                        <p className="text-sm font-extrabold text-slate-900 dark:text-white truncate">
+                                            {rule.name || rule.rule_type.replace('_', ' ').toUpperCase()}
+                                        </p>
+                                        <div className="flex flex-wrap items-center gap-1 mt-1">
+                                            {getDomainChip(rule)}
+                                            <Chip label={formatAdjustment(rule)} size="small" color={rule.rate_type === 'percentage' ? 'success' : 'info'} variant="outlined" sx={{ fontWeight: 800 }} />
+                                        </div>
+                                    </div>
+                                    <Switch size="small" checked={rule.is_active} onChange={() => handleToggleActive(rule)} color="success" />
+                                </div>
+                                <p className="text-xs text-slate-600 dark:text-slate-300 mt-1">{formatTargetDetails(rule)}</p>
+                                <div className="flex items-center justify-between gap-2 mt-2 pt-2 border-t border-slate-200/80 dark:border-white/10">
+                                    <Chip label={`P${rule.priority}`} size="small" sx={{ fontWeight: 700 }} />
+                                    <div className="flex items-center gap-1">
+                                        <IconButton size="small" color="primary" onClick={() => handleOpenEdit(rule)}><EditIcon fontSize="small" /></IconButton>
+                                        <IconButton size="small" color="error" onClick={() => { setDeletingRule(rule); setDeleteDialogOpen(true); }}><DeleteIcon fontSize="small" /></IconButton>
+                                    </div>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+
+                    <TableContainer component={Paper} sx={{ display: { xs: 'none', md: 'block' }, borderRadius: 3, border: '1px solid', borderColor: 'divider', bgcolor: 'background.paper', overflowX: 'auto' }}>
                     <Table sx={{ minWidth: 920 }}>
                         <TableHead sx={{ bgcolor: 'background.default' }}>
                             <TableRow>
@@ -880,6 +909,7 @@ export default function PricingIndex({
                         </TableBody>
                     </Table>
                 </TableContainer>
+                </>
             ) : (
                 <Grid container spacing={2}>
                     {rules.map((rule) => (
