@@ -1089,7 +1089,7 @@ export default function BookingsIndex({
                 <>
                     {/* Mobile App Cards (< md) */}
                     <Box sx={{ display: { xs: 'block', md: 'none' } }}>
-                        {bookings.data.length === 0 ? (
+                        {(bookings?.data || []).length === 0 ? (
                             <Paper sx={{ p: 4, textAlign: 'center', borderRadius: 3, border: '1px solid', borderColor: 'divider' }}>
                                 <Typography color="text.secondary" variant="body2">
                                     No bookings match the selected criteria.
@@ -1097,9 +1097,11 @@ export default function BookingsIndex({
                             </Paper>
                         ) : (
                             <Stack spacing={1.5}>
-                                {bookings.data.map((b) => {
+                                {(bookings?.data || []).map((b) => {
                                     const waUrl = getWhatsAppUrl(b.user?.phone, b.user?.name, b.booking_reference);
-                                    const balance = Math.max(0, (b.total_amount || 0) - (b.paid_amount || 0));
+                                    const totalAmt = Number(b.total_amount || 0);
+                                    const paidAmt = Number(b.paid_amount || 0);
+                                    const balance = Math.max(0, totalAmt - paidAmt);
 
                                     return (
                                         <Card
@@ -1199,15 +1201,15 @@ export default function BookingsIndex({
                                                         </Typography>
                                                         <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
                                                             {b.bike?.registration_number ? `${b.bike.registration_number} · ` : ''}
-                                                            {b.store?.city || b.store?.name || 'Hub'}
+                                                            {b.pickup_store?.name || b.store?.city || b.store?.name || 'Hub'}
                                                         </Typography>
                                                         <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.25 }}>
-                                                            {formatDateTime(b.pickup_datetime)} → {formatDateTime(b.return_datetime)}
+                                                            {b.start_date || '—'} → {b.end_date || '—'}
                                                         </Typography>
                                                     </Box>
                                                     <Box sx={{ textAlign: 'right', flexShrink: 0 }}>
                                                         <Typography variant="subtitle2" fontWeight={800} className="tabular-nums">
-                                                            ₹{(b.total_amount || 0).toLocaleString('en-IN')}
+                                                            ₹{totalAmt.toLocaleString('en-IN')}
                                                         </Typography>
                                                         <Typography
                                                             variant="caption"
@@ -1289,11 +1291,11 @@ export default function BookingsIndex({
                             </Stack>
                         )}
 
-                        {bookings.last_page > 1 && (
+                        {(bookings?.last_page || 1) > 1 && (
                             <Box sx={{ py: 2, display: 'flex', justifyContent: 'center' }}>
                                 <Pagination
                                     count={bookings.last_page}
-                                    page={bookings.current_page}
+                                    page={bookings.current_page || 1}
                                     onChange={(_, page) => {
                                         router.get('/admin/bookings', { ...filters, page, view_mode: 'list' }, { preserveState: true });
                                     }}

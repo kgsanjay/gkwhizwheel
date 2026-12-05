@@ -1,5 +1,51 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Component } from 'react';
 import { usePage, Link, router } from '@inertiajs/react';
+
+class AdminErrorBoundary extends Component {
+    constructor(props) {
+        super(props);
+        this.state = { hasError: false, error: null };
+    }
+
+    static getDerivedStateFromError(error) {
+        return { hasError: true, error };
+    }
+
+    componentDidCatch(error, info) {
+        console.error('Admin OPS Console render error:', error, info);
+    }
+
+    render() {
+        if (this.state.hasError) {
+            return (
+                <div className="rounded-2xl border border-rose-200 dark:border-rose-500/30 bg-rose-50/70 dark:bg-rose-950/30 p-6 my-4">
+                    <h2 className="text-base font-extrabold text-rose-900 dark:text-rose-200 mb-1">
+                        Something went wrong while rendering this screen
+                    </h2>
+                    <p className="text-xs font-mono text-rose-700 dark:text-rose-300 break-words mb-4">
+                        {this.state.error?.message || 'Unexpected UI error'}
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                        <button
+                            type="button"
+                            onClick={() => window.location.reload()}
+                            className="px-3.5 py-2 rounded-lg text-xs font-bold bg-rose-600 text-white hover:bg-rose-700 cursor-pointer"
+                        >
+                            Reload Page
+                        </button>
+                        <a
+                            href="/admin/dashboard"
+                            className="px-3.5 py-2 rounded-lg text-xs font-bold border border-rose-300 dark:border-rose-500/40 text-rose-800 dark:text-rose-200"
+                        >
+                            Back to Dashboard
+                        </a>
+                    </div>
+                </div>
+            );
+        }
+        return this.props.children;
+    }
+}
 import {
     AppBar,
     Box,
@@ -1508,7 +1554,9 @@ export default function AdminLayout({ children, title, currentStore }) {
                     </Alert>
                 )}
 
-                {children}
+                <AdminErrorBoundary>
+                    {children}
+                </AdminErrorBoundary>
             </Box>
 
             {/* Mobile Staff Quick Dock (Floating Bottom Navigation on Phones) */}
