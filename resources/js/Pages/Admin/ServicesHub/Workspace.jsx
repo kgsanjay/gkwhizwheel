@@ -178,7 +178,33 @@ export default function ServicesHubWorkspace({
                 ))}
             </Box>
 
-            <Paper elevation={0} sx={{ mb: 3, borderBottom: '1px solid', borderColor: 'divider', bgcolor: 'transparent' }}>
+            {/* Mobile Segmented Tab Switcher (< md) */}
+            <div className="md:hidden grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-slate-800/80 mb-4">
+                <button
+                    type="button"
+                    onClick={() => setTab('bookings')}
+                    className={`min-h-[42px] px-2.5 py-2 rounded-lg text-xs font-bold transition cursor-pointer ${
+                        tab === 'bookings'
+                            ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
+                            : 'text-slate-600 dark:text-slate-300'
+                    }`}
+                >
+                    Bookings ({filteredBookings.length})
+                </button>
+                <button
+                    type="button"
+                    onClick={() => setTab('packages')}
+                    className={`min-h-[42px] px-2.5 py-2 rounded-lg text-xs font-bold transition cursor-pointer ${
+                        tab === 'packages'
+                            ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
+                            : 'text-slate-600 dark:text-slate-300'
+                    }`}
+                >
+                    Packages ({filteredItems.length})
+                </button>
+            </div>
+
+            <Paper elevation={0} sx={{ display: { xs: 'none', md: 'block' }, mb: 3, borderBottom: '1px solid', borderColor: 'divider', bgcolor: 'transparent' }}>
                 <Tabs
                     value={tab}
                     onChange={(_, val) => setTab(val)}
@@ -196,7 +222,41 @@ export default function ServicesHubWorkspace({
                             <Typography variant="h6" fontWeight={800} sx={{ mb: 2 }}>
                                 Service Bookings
                             </Typography>
-                            <TableContainer>
+                            <div className="md:hidden space-y-2.5">
+                                {filteredBookings.map((b) => (
+                                    <div key={b.id} className="p-3 rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50/70 dark:bg-slate-900/40">
+                                        <div className="flex items-start justify-between gap-2 mb-1.5">
+                                            <div className="min-w-0">
+                                                <div className="flex items-center gap-1.5 flex-wrap">
+                                                    <p className="text-sm font-extrabold text-slate-900 dark:text-white">{b.booking_number}</p>
+                                                    <Chip label={SERVICE_LABELS[b.service_type] || b.service_type} size="small" variant="outlined" sx={{ height: 20, fontSize: '0.68rem' }} />
+                                                </div>
+                                                <p className="text-xs font-semibold text-slate-700 dark:text-slate-200 mt-0.5 truncate">{b.customer_name}</p>
+                                                {b.customer_phone && <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400">{b.customer_phone}</p>}
+                                            </div>
+                                            <Chip label={String(b.status).replaceAll('_', ' ')} size="small" sx={{ textTransform: 'capitalize', fontWeight: 700, flexShrink: 0 }} />
+                                        </div>
+                                        <p className="text-xs text-slate-600 dark:text-slate-300 truncate">
+                                            {b.service_item_name || 'Custom'} · {b.store_name || '—'}
+                                        </p>
+                                        {b.start_datetime && (
+                                            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">{b.start_datetime}</p>
+                                        )}
+                                        <div className="flex items-center justify-between gap-2 mt-2.5 pt-2 border-t border-slate-200/80 dark:border-slate-700/60">
+                                            <span className="text-sm font-extrabold tabular-nums text-slate-900 dark:text-white">
+                                                ₹{Number(b.total_amount || 0).toLocaleString('en-IN')}
+                                            </span>
+                                            <Button component={Link} href={`/admin/services/${b.service_type}/bookings/${b.id}`} size="small" variant="outlined" sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2 }}>
+                                                View
+                                            </Button>
+                                        </div>
+                                    </div>
+                                ))}
+                                {filteredBookings.length === 0 && (
+                                    <p className="text-center text-sm text-slate-500 py-4">No bookings found for the selected filter.</p>
+                                )}
+                            </div>
+                            <TableContainer sx={{ display: { xs: 'none', md: 'block' } }}>
                                 <Table size="small">
                                     <TableHead>
                                         <TableRow>
@@ -269,7 +329,34 @@ export default function ServicesHubWorkspace({
                                 Manage Categories
                             </Button>
                         </Box>
-                        <TableContainer>
+                        <div className="md:hidden space-y-2.5">
+                            {filteredItems.map((item) => (
+                                <div key={item.id} className="p-3 rounded-xl border border-slate-200 dark:border-slate-700/80">
+                                    <div className="flex items-start justify-between gap-2">
+                                        <div className="min-w-0">
+                                            <p className="text-sm font-bold text-slate-900 dark:text-white truncate">{item.name}</p>
+                                            <div className="flex items-center gap-1.5 flex-wrap mt-0.5">
+                                                <Chip label={SERVICE_LABELS[item.service_type] || item.service_type} size="small" variant="outlined" sx={{ height: 20, fontSize: '0.68rem' }} />
+                                                <span className="text-xs text-slate-500 dark:text-slate-400">{item.store_name || '—'}</span>
+                                            </div>
+                                        </div>
+                                        <Chip label={item.status} size="small" color={item.status === 'available' ? 'success' : 'default'} />
+                                    </div>
+                                    <div className="flex items-center justify-between gap-2 mt-2 pt-2 border-t border-slate-200/80 dark:border-slate-700/60">
+                                        <span className="text-xs font-bold tabular-nums text-slate-700 dark:text-slate-200">
+                                            ₹{Number(item.price_base).toLocaleString('en-IN')} {item.rate_unit ? `/ ${item.rate_unit}` : ''}
+                                        </span>
+                                        <Button component={Link} href={`/admin/services/${item.service_type}/items/${item.id}/edit`} size="small" variant="outlined" sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2 }}>
+                                            Edit
+                                        </Button>
+                                    </div>
+                                </div>
+                            ))}
+                            {filteredItems.length === 0 && (
+                                <p className="text-center text-sm text-slate-500 py-4">No packages configured for this vertical yet.</p>
+                            )}
+                        </div>
+                        <TableContainer sx={{ display: { xs: 'none', md: 'block' } }}>
                             <Table size="small">
                                 <TableHead>
                                     <TableRow>

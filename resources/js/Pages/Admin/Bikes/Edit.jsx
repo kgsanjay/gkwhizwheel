@@ -17,6 +17,7 @@ import {
     CircularProgress,
     Chip,
     IconButton,
+    Menu,
     Dialog,
     DialogTitle,
     DialogContent,
@@ -31,6 +32,7 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import TwoWheelerIcon from '@mui/icons-material/TwoWheeler';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import EditIcon from '@mui/icons-material/Edit';
+import MoreVertIcon from '@mui/icons-material/MoreVert';
 
 export default function BikesEdit({
     bike = {},
@@ -80,6 +82,7 @@ export default function BikesEdit({
     const [imagePreview, setImagePreview] = useState(bike.primary_image_url || null);
     const [isDragging, setIsDragging] = useState(false);
     const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+    const [mobileActionsEl, setMobileActionsEl] = useState(null);
 
     const selectedModel = bike_models.find((model) => String(model.id) === String(data.bike_model_id));
     const handleModelSelection = (id) => {
@@ -162,23 +165,23 @@ export default function BikesEdit({
             <Head title={`Edit Bike: ${bike.registration_number} - GkWhizWheel Admin`} />
 
             {/* Header */}
-            <Box sx={{ mb: 3, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+            <Box sx={{ mb: 3, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1 }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1, md: 1.5 }, minWidth: 0, flexWrap: { xs: 'wrap', md: 'nowrap' } }}>
                     <Button
                         component={Link}
                         href="/admin/bikes"
                         startIcon={<ArrowBackIcon />}
-                        sx={{ textTransform: 'none', color: 'text.secondary' }}
+                        sx={{ textTransform: 'none', color: 'text.secondary', minWidth: 'auto', px: { xs: 0.75, md: 1 } }}
                     >
-                        Fleet Inventory
+                        <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>Fleet Inventory</Box>
                     </Button>
-                    <Typography variant="h5" sx={{ fontWeight: 800 }}>
+                    <Typography variant="h5" noWrap sx={{ fontWeight: 800, fontSize: { xs: '1.125rem', md: '1.5rem' }, minWidth: 0 }}>
                         Edit {bike.brand} {bike.model_name}
                     </Typography>
                     <Chip
                         label={bike.registration_number}
                         size="small"
-                        sx={{ fontWeight: 700, bgcolor: 'primary.50', color: 'primary.dark' }}
+                        sx={{ fontWeight: 700, bgcolor: 'primary.50', color: 'primary.dark', flexShrink: 0 }}
                     />
                 </Box>
 
@@ -187,14 +190,47 @@ export default function BikesEdit({
                     color="error"
                     startIcon={<DeleteIcon />}
                     onClick={() => setDeleteDialogOpen(true)}
-                    sx={{ textTransform: 'none', borderRadius: 2 }}
+                    sx={{ textTransform: 'none', borderRadius: 2, display: { xs: 'none', md: 'inline-flex' }, flexShrink: 0 }}
                 >
                     Decommission Bike
                 </Button>
+
+                <IconButton
+                    aria-label="Bike actions"
+                    onClick={(e) => setMobileActionsEl(e.currentTarget)}
+                    sx={{ display: { xs: 'inline-flex', md: 'none' }, flexShrink: 0 }}
+                >
+                    <MoreVertIcon />
+                </IconButton>
+                <Menu
+                    anchorEl={mobileActionsEl}
+                    open={Boolean(mobileActionsEl)}
+                    onClose={() => setMobileActionsEl(null)}
+                >
+                    <MenuItem
+                        onClick={() => {
+                            setMobileActionsEl(null);
+                            setDeleteDialogOpen(true);
+                        }}
+                        sx={{ color: 'error.main', fontWeight: 600, gap: 1 }}
+                    >
+                        <DeleteIcon fontSize="small" />
+                        Decommission Bike
+                    </MenuItem>
+                </Menu>
             </Box>
 
             {/* Form */}
-            <Box component="form" onSubmit={handleSubmit} noValidate>
+            <Box
+                component="form"
+                onSubmit={handleSubmit}
+                noValidate
+                sx={{
+                    pb: { xs: 14, md: 0 },
+                    '& .MuiInputBase-input': { fontSize: { xs: '1rem', md: 'inherit' } },
+                    '& .MuiInputBase-root': { minHeight: { xs: 44, md: 'auto' } },
+                }}
+            >
                 <Grid container spacing={3}>
                     {/* Left Column: Vehicle Specs & Hub Assignment */}
                     <Grid size={{ xs: 12, md: 7 }}>
@@ -449,10 +485,10 @@ export default function BikesEdit({
 
                                     {/* Action Bar */}
                                     <Stack
-                                        direction="row"
+                                        direction={{ xs: 'column', sm: 'row' }}
                                         spacing={1.5}
                                         justifyContent="space-between"
-                                        alignItems="center"
+                                        alignItems={{ xs: 'stretch', sm: 'center' }}
                                         sx={{ p: 1.8, bgcolor: 'background.default', borderTop: '1px solid', borderColor: 'divider' }}
                                     >
                                         <Box sx={{ minWidth: 0 }}>
@@ -464,15 +500,22 @@ export default function BikesEdit({
                                             </Typography>
                                         </Box>
 
-                                        <Stack direction="row" spacing={1}>
+                                        <Box
+                                            sx={{
+                                                display: { xs: 'grid', sm: 'flex' },
+                                                gridTemplateColumns: { xs: '1fr 1fr', sm: 'none' },
+                                                gap: { xs: 1.25, sm: 1 },
+                                                width: { xs: '100%', sm: 'auto' },
+                                            }}
+                                        >
                                             <Button
                                                 component="label"
                                                 size="small"
                                                 variant="outlined"
                                                 startIcon={<EditIcon />}
-                                                sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 700 }}
+                                                sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 700, minHeight: { xs: 40, sm: 'auto' } }}
                                             >
-                                                Replace
+                                                Replace Photo
                                                 <input
                                                     type="file"
                                                     hidden
@@ -483,14 +526,14 @@ export default function BikesEdit({
                                             <Button
                                                 size="small"
                                                 color="error"
-                                                variant="text"
+                                                variant="outlined"
                                                 startIcon={<DeleteIcon />}
                                                 onClick={handleRemovePrimaryImage}
-                                                sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 600 }}
+                                                sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 600, minHeight: { xs: 40, sm: 'auto' }, borderColor: { xs: 'error.light', sm: 'transparent' } }}
                                             >
                                                 Remove
                                             </Button>
-                                        </Stack>
+                                        </Box>
                                     </Stack>
                                 </Box>
                             ) : (
@@ -694,27 +737,41 @@ export default function BikesEdit({
                         </Paper>
 
                         {/* Submit Actions */}
-                        <Stack direction={{ xs: 'column-reverse', sm: 'row' }} spacing={1.5} justifyContent="flex-end">
-                            <Button
-                                component={Link}
-                                href="/admin/bikes"
-                                variant="outlined"
-                                disabled={processing}
-                                sx={{ textTransform: 'none', px: 3, borderRadius: 2, width: { xs: '100%', sm: 'auto' } }}
-                            >
-                                Cancel
-                            </Button>
-                            <Button
-                                type="submit"
-                                variant="contained"
-                                color="secondary"
-                                disabled={processing}
-                                startIcon={processing ? <CircularProgress size={18} color="inherit" /> : null}
-                                sx={{ textTransform: 'none', fontWeight: 700, px: 3, borderRadius: 2, width: { xs: '100%', sm: 'auto' } }}
-                            >
-                                {processing ? 'Saving Changes...' : 'Update Bike Details'}
-                            </Button>
-                        </Stack>
+                        <Box
+                            sx={{
+                                position: { xs: 'sticky', md: 'static' },
+                                bottom: { xs: 'calc(4.25rem + env(safe-area-inset-bottom, 0px))', md: 'auto' },
+                                zIndex: { xs: 20, md: 'auto' },
+                                bgcolor: { xs: 'background.paper', md: 'transparent' },
+                                mx: { xs: -2, md: 0 },
+                                px: { xs: 2, md: 0 },
+                                py: { xs: 1.5, md: 0 },
+                                borderTop: { xs: '1px solid', md: 'none' },
+                                borderColor: 'divider',
+                            }}
+                        >
+                            <Stack direction={{ xs: 'column-reverse', sm: 'row' }} spacing={1.5} justifyContent="flex-end">
+                                <Button
+                                    component={Link}
+                                    href="/admin/bikes"
+                                    variant="outlined"
+                                    disabled={processing}
+                                    sx={{ textTransform: 'none', px: 3, borderRadius: 2, width: { xs: '100%', sm: 'auto' }, minHeight: { xs: 44, md: 'auto' } }}
+                                >
+                                    Cancel
+                                </Button>
+                                <Button
+                                    type="submit"
+                                    variant="contained"
+                                    color="secondary"
+                                    disabled={processing}
+                                    startIcon={processing ? <CircularProgress size={18} color="inherit" /> : null}
+                                    sx={{ textTransform: 'none', fontWeight: 700, px: 3, borderRadius: 2, width: { xs: '100%', sm: 'auto' }, minHeight: { xs: 44, md: 'auto' } }}
+                                >
+                                    {processing ? 'Saving Changes...' : 'Update Bike Details'}
+                                </Button>
+                            </Stack>
+                        </Box>
                     </Grid>
                 </Grid>
             </Box>

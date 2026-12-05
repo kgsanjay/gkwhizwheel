@@ -717,8 +717,159 @@ export default function BikesIndex({
 
             {/* Main Content: List View or Grid View */}
             {viewMode === 'list' ? (
-                /* Table View */
-                <Paper sx={{ borderRadius: 3, border: '1px solid', borderColor: 'divider', overflow: 'hidden', bgcolor: 'background.paper', boxShadow: '0 2px 12px rgba(0,0,0,0.04)' }}>
+                <>
+                    {/* Mobile App Cards (< md) */}
+                    <Box sx={{ display: { xs: 'block', md: 'none' } }}>
+                        {bikes.length > 0 ? (
+                            <Stack spacing={1.5}>
+                                {bikes.map((bike) => {
+                                    const resolvedImg = bike.image_url || bike.primary_image_url || bike.bike_model?.image_url;
+                                    const hubLabel = bike.current_store?.city || bike.current_store?.name || 'Unassigned';
+
+                                    return (
+                                        <Card
+                                            key={bike.id}
+                                            sx={{
+                                                borderRadius: 3,
+                                                border: '1px solid',
+                                                borderColor: 'divider',
+                                                bgcolor: 'background.paper',
+                                                boxShadow: '0 2px 10px rgba(0,0,0,0.03)',
+                                            }}
+                                        >
+                                            <CardContent sx={{ p: 2, '&:last-child': { pb: 2 } }}>
+                                                <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5, mb: 1.25 }}>
+                                                    {resolvedImg && !brokenImages[bike.id] ? (
+                                                        <img
+                                                            src={resolvedImg}
+                                                            alt=""
+                                                            onError={() => setBrokenImages((prev) => ({ ...prev, [bike.id]: true }))}
+                                                            className="w-12 h-12 rounded-xl object-cover border border-slate-200 dark:border-slate-700 shrink-0"
+                                                        />
+                                                    ) : (
+                                                        <div className="w-12 h-12 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center shrink-0 border border-slate-200 dark:border-slate-700">
+                                                            <TwoWheelerIcon sx={{ fontSize: 22 }} className="text-slate-400 dark:text-slate-500" />
+                                                        </div>
+                                                    )}
+                                                    <Box sx={{ flex: 1, minWidth: 0 }}>
+                                                        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 1 }}>
+                                                            <Typography variant="subtitle2" fontWeight={800} noWrap>
+                                                                {bike.brand} {bike.model_name}
+                                                            </Typography>
+                                                            <Box sx={{ flexShrink: 0 }}>{getStatusChip(bike.status)}</Box>
+                                                        </Box>
+                                                        <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 0.75, mt: 0.5 }}>
+                                                            <Chip
+                                                                label={bike.registration_number}
+                                                                size="small"
+                                                                sx={{ height: 20, fontSize: '0.68rem', fontWeight: 700, fontFamily: 'monospace' }}
+                                                            />
+                                                            <Chip
+                                                                label={hubLabel}
+                                                                size="small"
+                                                                variant="outlined"
+                                                                sx={{ height: 20, fontSize: '0.68rem', fontWeight: 600 }}
+                                                            />
+                                                        </Box>
+                                                    </Box>
+                                                </Box>
+
+                                                <Box
+                                                    sx={{
+                                                        display: 'grid',
+                                                        gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+                                                        gap: 1,
+                                                        p: 1.25,
+                                                        mb: 1.25,
+                                                        borderRadius: 2,
+                                                        bgcolor: 'background.default',
+                                                        border: '1px solid',
+                                                        borderColor: 'divider',
+                                                    }}
+                                                >
+                                                    <Box>
+                                                        <Typography variant="caption" color="text.secondary" sx={{ display: 'block', fontSize: '0.65rem' }}>
+                                                            Weekday
+                                                        </Typography>
+                                                        <Typography variant="body2" fontWeight={800} className="tabular-nums">
+                                                            ₹{bike.base_daily_rate}/d
+                                                        </Typography>
+                                                    </Box>
+                                                    <Box>
+                                                        <Typography variant="caption" color="text.secondary" sx={{ display: 'block', fontSize: '0.65rem' }}>
+                                                            Weekend
+                                                        </Typography>
+                                                        <Typography variant="body2" fontWeight={800} className="tabular-nums text-amber-700 dark:text-amber-400">
+                                                            ₹{bike.weekend_rate || bike.base_daily_rate}/d
+                                                        </Typography>
+                                                    </Box>
+                                                    <Box>
+                                                        <Typography variant="caption" color="text.secondary" sx={{ display: 'block', fontSize: '0.65rem' }}>
+                                                            Deposit
+                                                        </Typography>
+                                                        <Typography variant="body2" fontWeight={700} className="tabular-nums">
+                                                            ₹{bike.deposit_amount}
+                                                        </Typography>
+                                                    </Box>
+                                                </Box>
+
+                                                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1 }}>
+                                                    <Box sx={{ minWidth: 0 }}>{renderDocumentStatus(bike.documents)}</Box>
+                                                    <Stack direction="row" spacing={0.75} sx={{ flexShrink: 0 }}>
+                                                        {!isManager ? (
+                                                            <Button
+                                                                component={Link}
+                                                                href={`/admin/bikes/${bike.id}/edit`}
+                                                                size="small"
+                                                                variant="outlined"
+                                                                startIcon={<EditIcon sx={{ fontSize: 14 }} />}
+                                                                sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2, minHeight: 36 }}
+                                                            >
+                                                                Edit
+                                                            </Button>
+                                                        ) : (
+                                                            <Button
+                                                                size="small"
+                                                                variant="outlined"
+                                                                startIcon={<CloudUploadIcon sx={{ fontSize: 14 }} />}
+                                                                onClick={() => {
+                                                                    setSelectedBikeForDoc(bike);
+                                                                    setDocType('rc');
+                                                                    setDocFile(null);
+                                                                    setDocExpiryDate('');
+                                                                    setUploadDocModalOpen(true);
+                                                                }}
+                                                                sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2, minHeight: 36 }}
+                                                            >
+                                                                Docs
+                                                            </Button>
+                                                        )}
+                                                        <IconButton
+                                                            size="small"
+                                                            aria-label="More bike actions"
+                                                            onClick={(e) => setRowActionMenu({ anchorEl: e.currentTarget, bike })}
+                                                            sx={{ minWidth: 36, minHeight: 36, border: '1px solid', borderColor: 'divider', borderRadius: 2 }}
+                                                        >
+                                                            <MoreVertIcon fontSize="small" />
+                                                        </IconButton>
+                                                    </Stack>
+                                                </Box>
+                                            </CardContent>
+                                        </Card>
+                                    );
+                                })}
+                            </Stack>
+                        ) : (
+                            <Paper sx={{ p: 4, textAlign: 'center', borderRadius: 3, border: '1px solid', borderColor: 'divider' }}>
+                                <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+                                    No bikes found matching your criteria.
+                                </Typography>
+                            </Paper>
+                        )}
+                    </Box>
+
+                    {/* Desktop Table View (>= md) */}
+                    <Paper sx={{ display: { xs: 'none', md: 'block' }, borderRadius: 3, border: '1px solid', borderColor: 'divider', overflow: 'hidden', bgcolor: 'background.paper', boxShadow: '0 2px 12px rgba(0,0,0,0.04)' }}>
                     <TableContainer sx={{ overflowX: 'auto' }}>
                         <Table sx={{ minWidth: 980 }} size="medium">
                             <TableHead sx={{ bgcolor: 'background.default' }}>
@@ -972,6 +1123,7 @@ export default function BikesIndex({
                         </Table>
                     </TableContainer>
                 </Paper>
+                </>
             ) : (
                 /* Card Grid View */
                 <Grid container spacing={3}>

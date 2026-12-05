@@ -534,7 +534,7 @@ export default function BookingsIndex({
             >
                 {/* Row 1: 1-Click Status Quick-Pills + Export CSV */}
                 <div className="flex flex-wrap items-center justify-between gap-2.5 pb-3 mb-3 border-b border-slate-200/80 dark:border-white/10">
-                    <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                    <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar max-w-full -mx-1 px-1 md:mx-0 md:px-0">
                         {[
                             { value: '', label: 'All', count: stats.total ?? 0 },
                             { value: 'confirmed', label: 'Confirmed', count: stats.confirmed ?? 0 },
@@ -1086,7 +1086,226 @@ export default function BookingsIndex({
             {/* VIEW MODE: LIST */}
             {/* ========================================================================= */}
             {viewMode === 'list' && (
-                <Card sx={{ borderRadius: 3, overflow: 'hidden', border: '1px solid', borderColor: 'divider', bgcolor: 'background.paper', boxShadow: '0 2px 12px rgba(0,0,0,0.04)' }}>
+                <>
+                    {/* Mobile App Cards (< md) */}
+                    <Box sx={{ display: { xs: 'block', md: 'none' } }}>
+                        {bookings.data.length === 0 ? (
+                            <Paper sx={{ p: 4, textAlign: 'center', borderRadius: 3, border: '1px solid', borderColor: 'divider' }}>
+                                <Typography color="text.secondary" variant="body2">
+                                    No bookings match the selected criteria.
+                                </Typography>
+                            </Paper>
+                        ) : (
+                            <Stack spacing={1.5}>
+                                {bookings.data.map((b) => {
+                                    const waUrl = getWhatsAppUrl(b.user?.phone, b.user?.name, b.booking_reference);
+                                    const balance = Math.max(0, (b.total_amount || 0) - (b.paid_amount || 0));
+
+                                    return (
+                                        <Card
+                                            key={b.id}
+                                            sx={{
+                                                borderRadius: 3,
+                                                border: '1px solid',
+                                                borderColor: 'divider',
+                                                bgcolor: 'background.paper',
+                                                boxShadow: '0 2px 10px rgba(0,0,0,0.03)',
+                                            }}
+                                        >
+                                            <CardContent sx={{ p: 2, '&:last-child': { pb: 2 } }}>
+                                                {/* Top row: Ref, Group, Channel, Status */}
+                                                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 1, mb: 1.25 }}>
+                                                    <Box sx={{ minWidth: 0 }}>
+                                                        <div className="flex items-center gap-1.5 flex-wrap">
+                                                            <Typography variant="subtitle1" fontWeight={800} color="primary.main" sx={{ lineHeight: 1.2 }}>
+                                                                #{b.booking_reference}
+                                                            </Typography>
+                                                            {b.is_group && (
+                                                                <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30">
+                                                                    Group ×{b.items_count}
+                                                                </span>
+                                                            )}
+                                                            <Chip
+                                                                size="small"
+                                                                variant="outlined"
+                                                                icon={b.channel === 'online' ? <LanguageIcon sx={{ fontSize: 12 }} /> : <StorefrontIcon sx={{ fontSize: 12 }} />}
+                                                                label={b.channel === 'online' ? 'Online' : 'Walk-in'}
+                                                                sx={{ height: 20, fontSize: '0.68rem', fontWeight: 600 }}
+                                                            />
+                                                        </div>
+                                                    </Box>
+                                                    <Box sx={{ flexShrink: 0 }}>
+                                                        {renderStatusBadge(b.status)}
+                                                    </Box>
+                                                </Box>
+
+                                                {/* Customer + 1-tap Call/WhatsApp */}
+                                                <Box
+                                                    sx={{
+                                                        p: 1.25,
+                                                        mb: 1.25,
+                                                        borderRadius: 2,
+                                                        bgcolor: isDark ? 'rgba(255,255,255,0.03)' : '#F8FAFC',
+                                                        border: '1px solid',
+                                                        borderColor: 'divider',
+                                                        display: 'flex',
+                                                        justifyContent: 'space-between',
+                                                        alignItems: 'center',
+                                                        gap: 1,
+                                                    }}
+                                                >
+                                                    <Box sx={{ minWidth: 0 }}>
+                                                        <Typography variant="body2" fontWeight={800} noWrap>
+                                                            {b.user?.name || 'Walk-in Guest'}
+                                                        </Typography>
+                                                        <Typography variant="caption" sx={{ fontFamily: 'monospace', color: 'text.secondary', display: 'block' }}>
+                                                            {b.user?.phone || 'No phone'}
+                                                        </Typography>
+                                                    </Box>
+                                                    {b.user?.phone && (
+                                                        <Stack direction="row" spacing={0.5} sx={{ flexShrink: 0 }}>
+                                                            <IconButton
+                                                                component="a"
+                                                                href={`tel:${b.user.phone}`}
+                                                                aria-label={`Call ${b.user?.name || 'customer'}`}
+                                                                size="small"
+                                                                color="primary"
+                                                                sx={{ minWidth: 38, minHeight: 38, border: '1px solid', borderColor: 'divider' }}
+                                                            >
+                                                                <PhoneIcon sx={{ fontSize: 17 }} />
+                                                            </IconButton>
+                                                            {waUrl && (
+                                                                <IconButton
+                                                                    component="a"
+                                                                    href={waUrl}
+                                                                    target="_blank"
+                                                                    rel="noopener noreferrer"
+                                                                    aria-label={`WhatsApp ${b.user?.name || 'customer'}`}
+                                                                    size="small"
+                                                                    sx={{ minWidth: 38, minHeight: 38, color: '#25D366', border: '1px solid', borderColor: 'divider' }}
+                                                                >
+                                                                    <WhatsAppIcon sx={{ fontSize: 17 }} />
+                                                                </IconButton>
+                                                            )}
+                                                        </Stack>
+                                                    )}
+                                                </Box>
+
+                                                {/* Bike, Dates & Hub */}
+                                                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 1, mb: 1.25 }}>
+                                                    <Box sx={{ minWidth: 0 }}>
+                                                        <Typography variant="body2" fontWeight={700} noWrap>
+                                                            {b.bike?.model || 'Two-Wheeler'}
+                                                        </Typography>
+                                                        <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
+                                                            {b.bike?.registration_number ? `${b.bike.registration_number} · ` : ''}
+                                                            {b.store?.city || b.store?.name || 'Hub'}
+                                                        </Typography>
+                                                        <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.25 }}>
+                                                            {formatDateTime(b.pickup_datetime)} → {formatDateTime(b.return_datetime)}
+                                                        </Typography>
+                                                    </Box>
+                                                    <Box sx={{ textAlign: 'right', flexShrink: 0 }}>
+                                                        <Typography variant="subtitle2" fontWeight={800} className="tabular-nums">
+                                                            ₹{(b.total_amount || 0).toLocaleString('en-IN')}
+                                                        </Typography>
+                                                        <Typography
+                                                            variant="caption"
+                                                            fontWeight={700}
+                                                            color={balance > 0 ? 'warning.main' : 'success.main'}
+                                                            className="tabular-nums"
+                                                        >
+                                                            {balance > 0 ? `Due ₹${balance.toLocaleString('en-IN')}` : 'Paid'}
+                                                        </Typography>
+                                                    </Box>
+                                                </Box>
+
+                                                {/* Actions */}
+                                                <Stack direction="row" spacing={1}>
+                                                    {b.status === 'confirmed' && (
+                                                        <Button
+                                                            variant="contained"
+                                                            size="small"
+                                                            color="primary"
+                                                            fullWidth
+                                                            startIcon={<TwoWheelerIcon sx={{ fontSize: 16 }} />}
+                                                            onClick={() => setHandoverBooking(b)}
+                                                            sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2, minHeight: 40 }}
+                                                        >
+                                                            Handover
+                                                        </Button>
+                                                    )}
+                                                    {b.status === 'handed_over' && (
+                                                        <Button
+                                                            variant="contained"
+                                                            size="small"
+                                                            color="warning"
+                                                            fullWidth
+                                                            startIcon={<AssignmentReturnIcon sx={{ fontSize: 16 }} />}
+                                                            onClick={() => setReturnBooking(b)}
+                                                            sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2, minHeight: 40 }}
+                                                        >
+                                                            Return
+                                                        </Button>
+                                                    )}
+                                                    {(b.status === 'held' || b.status === 'pending_payment') && (
+                                                        <Button
+                                                            variant="outlined"
+                                                            size="small"
+                                                            color="success"
+                                                            fullWidth
+                                                            startIcon={<CheckCircleIcon sx={{ fontSize: 16 }} />}
+                                                            onClick={() => handleQuickStatusUpdate(b, 'confirmed')}
+                                                            sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2, minHeight: 40 }}
+                                                        >
+                                                            Confirm
+                                                        </Button>
+                                                    )}
+                                                    {!['confirmed', 'handed_over', 'held', 'pending_payment'].includes(b.status) && (
+                                                        <Button
+                                                            component={Link}
+                                                            href={`/admin/bookings/${b.id}/edit`}
+                                                            variant="outlined"
+                                                            size="small"
+                                                            fullWidth
+                                                            startIcon={<EditIcon sx={{ fontSize: 16 }} />}
+                                                            sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2, minHeight: 40 }}
+                                                        >
+                                                            View Details
+                                                        </Button>
+                                                    )}
+                                                    <IconButton
+                                                        aria-label={`More actions for ${b.booking_reference}`}
+                                                        onClick={(e) => setActionMenuState({ anchorEl: e.currentTarget, booking: b })}
+                                                        sx={{ minWidth: 40, minHeight: 40, border: '1px solid', borderColor: 'divider', borderRadius: 2 }}
+                                                    >
+                                                        <MoreVertIcon fontSize="small" />
+                                                    </IconButton>
+                                                </Stack>
+                                            </CardContent>
+                                        </Card>
+                                    );
+                                })}
+                            </Stack>
+                        )}
+
+                        {bookings.last_page > 1 && (
+                            <Box sx={{ py: 2, display: 'flex', justifyContent: 'center' }}>
+                                <Pagination
+                                    count={bookings.last_page}
+                                    page={bookings.current_page}
+                                    onChange={(_, page) => {
+                                        router.get('/admin/bookings', { ...filters, page, view_mode: 'list' }, { preserveState: true });
+                                    }}
+                                    color="primary"
+                                    size="small"
+                                />
+                            </Box>
+                        )}
+                    </Box>
+
+                    {/* Desktop Table (>= md) */}
+                    <Card sx={{ display: { xs: 'none', md: 'block' }, borderRadius: 3, overflow: 'hidden', border: '1px solid', borderColor: 'divider', bgcolor: 'background.paper', boxShadow: '0 2px 12px rgba(0,0,0,0.04)' }}>
                     <TableContainer component={Paper} elevation={0} sx={{ overflowX: 'auto' }}>
                         <Table sx={{ minWidth: 920 }}>
                             <TableHead sx={{ bgcolor: isDark ? 'rgba(255,255,255,0.03)' : 'background.default' }}>
@@ -1305,6 +1524,7 @@ export default function BookingsIndex({
                         </Box>
                     )}
                 </Card>
+                </>
             )}
 
             {/* Quick Event Popover / Dialog for Calendar */}

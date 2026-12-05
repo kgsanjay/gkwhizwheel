@@ -223,6 +223,7 @@ export default function AdminLayout({ children, title, currentStore }) {
     };
 
     const [mobileOpen, setMobileOpen] = useState(false);
+    const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const [anchorEl, setAnchorEl] = useState(null);
     const [newBookingAnchor, setNewBookingAnchor] = useState(null);
     const [searchOpen, setSearchOpen] = useState(false);
@@ -926,7 +927,7 @@ export default function AdminLayout({ children, title, currentStore }) {
     );
 
     return (
-        <Box sx={{ display: 'flex', minHeight: '100vh', bgcolor: 'background.default' }}>
+        <Box sx={{ display: 'flex', minHeight: '100vh', bgcolor: 'background.default', overflowX: 'hidden', maxWidth: '100%' }}>
             <CssBaseline />
 
             {/* Top Professional Tool AppBar */}
@@ -1147,6 +1148,34 @@ export default function AdminLayout({ children, title, currentStore }) {
 
                     {/* Right Controls & Quick Actions */}
                     <Stack direction="row" spacing={{ xs: 0.5, sm: 1 }} alignItems="center">
+                        {/* Compact Mobile Branch Pill */}
+                        {canAccessAllStores && (
+                            <Button
+                                size="small"
+                                variant="outlined"
+                                onClick={(e) => setBranchAnchorEl(e.currentTarget)}
+                                endIcon={<ArrowDropDownIcon sx={{ fontSize: 14, ml: -0.5 }} />}
+                                sx={{
+                                    display: { xs: 'inline-flex', md: 'none' },
+                                    borderRadius: 99,
+                                    textTransform: 'none',
+                                    fontWeight: 700,
+                                    fontSize: '0.7rem',
+                                    py: 0.35,
+                                    px: 1,
+                                    minWidth: 0,
+                                    borderColor: isDark ? 'rgba(245, 158, 11, 0.4)' : '#CBD5E1',
+                                    bgcolor: isDark ? 'rgba(245, 158, 11, 0.08)' : '#FFFBEB',
+                                    color: isDark ? '#FBBF24' : '#B45309',
+                                }}
+                            >
+                                {selectedBranchId === 'all'
+                                    ? 'All'
+                                    : ((publicBranches.find((b) => String(b.id) === String(selectedBranchId))?.city ||
+                                        publicBranches.find((b) => String(b.id) === String(selectedBranchId))?.name ||
+                                        'Hub').replace(/\s+Hub$/i, ''))}
+                            </Button>
+                        )}
                         {/* Quick Ground Scanner Button (Hidden on Mobile because Scan Pass is in bottom navigation) */}
                         <Button
                             component={Link}
@@ -1503,15 +1532,16 @@ export default function AdminLayout({ children, title, currentStore }) {
                     showLabels
                     value={
                         url.startsWith('/admin/dashboard') ? 0 :
-                        url.startsWith('/admin/check-in') ? 1 :
+                        (url.startsWith('/staff/scan') || url.startsWith('/admin/check-in')) ? 1 :
                         url.startsWith('/admin/bookings') ? 2 :
-                        url.startsWith('/admin/dispatch') ? 3 : -1
+                        url.startsWith('/admin/bikes') ? 3 : -1
                     }
                     sx={{
                         bgcolor: 'transparent',
                         height: 60,
                         '& .MuiBottomNavigationAction-root': {
                             minWidth: 'auto',
+                            minHeight: 48,
                             py: 0.5,
                             color: isDark ? '#94A3B8' : '#64748B',
                             '&.Mui-selected': {
@@ -1539,13 +1569,13 @@ export default function AdminLayout({ children, title, currentStore }) {
                         label="Scan Pass"
                         icon={<QrCodeScannerIcon sx={{ fontSize: 20 }} />}
                         component={Link}
-                        href="/admin/check-in"
+                        href="/staff/scan"
                     />
                     <BottomNavigationAction
                         label="Bookings"
                         icon={
                             <MuiBadge
-                                badgeContent={sidebar_counts?.bikes?.total || 0}
+                                badgeContent={sidebar_counts?.bikes?.today_attention ?? sidebar_counts?.bikes?.total ?? 0}
                                 color="warning"
                                 max={99}
                                 sx={{ '& .MuiBadge-badge': { fontSize: '0.62rem', height: 16, minWidth: 16 } }}
@@ -1557,18 +1587,121 @@ export default function AdminLayout({ children, title, currentStore }) {
                         href="/admin/bookings"
                     />
                     <BottomNavigationAction
-                        label="Dispatch"
-                        icon={<CalendarMonthIcon sx={{ fontSize: 20 }} />}
+                        label="Fleet"
+                        icon={<TwoWheelerIcon sx={{ fontSize: 20 }} />}
                         component={Link}
-                        href="/admin/dispatch"
+                        href="/admin/bikes"
                     />
                     <BottomNavigationAction
                         label="Menu"
                         icon={<MenuIcon sx={{ fontSize: 20 }} />}
-                        onClick={handleDrawerToggle}
+                        onClick={() => setMobileMenuOpen(true)}
                     />
                 </BottomNavigation>
             </Paper>
+
+            {/* Mobile Native Bottom-Sheet Menu Drawer */}
+            <Drawer
+                anchor="bottom"
+                open={mobileMenuOpen}
+                onClose={() => setMobileMenuOpen(false)}
+                sx={{ display: { xs: 'block', md: 'none' } }}
+                PaperProps={{
+                    sx: {
+                        borderTopLeftRadius: 24,
+                        borderTopRightRadius: 24,
+                        p: 2.5,
+                        pb: 'calc(1.5rem + env(safe-area-inset-bottom, 0px))',
+                        maxHeight: '85vh',
+                        overflowY: 'auto',
+                        overscrollBehavior: 'contain',
+                        bgcolor: isDark ? '#0F172A' : '#FFFFFF',
+                    },
+                }}
+            >
+                <Box sx={{ width: 40, height: 4, borderRadius: 99, bgcolor: isDark ? 'rgba(255,255,255,0.18)' : '#CBD5E1', mx: 'auto', mb: 2 }} />
+
+                {canAccessAllStores && (
+                    <Box sx={{ mb: 2.5 }}>
+                        <Typography variant="caption" sx={{ fontWeight: 800, color: 'text.secondary', textTransform: 'uppercase', letterSpacing: '0.06em', display: 'block', mb: 1 }}>
+                            Active Branch
+                        </Typography>
+                        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+                            <Chip
+                                label="All Branches"
+                                clickable
+                                onClick={() => { setMobileMenuOpen(false); handleSelectBranch('all'); }}
+                                color={selectedBranchId === 'all' ? 'warning' : 'default'}
+                                variant={selectedBranchId === 'all' ? 'filled' : 'outlined'}
+                                sx={{ fontWeight: 700 }}
+                            />
+                            {publicBranches.map((b) => (
+                                <Chip
+                                    key={b.id}
+                                    label={b.name}
+                                    clickable
+                                    onClick={() => { setMobileMenuOpen(false); handleSelectBranch(String(b.id)); }}
+                                    color={String(selectedBranchId) === String(b.id) ? 'warning' : 'default'}
+                                    variant={String(selectedBranchId) === String(b.id) ? 'filled' : 'outlined'}
+                                    sx={{ fontWeight: 700 }}
+                                />
+                            ))}
+                        </Box>
+                    </Box>
+                )}
+
+                <Typography variant="caption" sx={{ fontWeight: 800, color: 'text.secondary', textTransform: 'uppercase', letterSpacing: '0.06em', display: 'block', mb: 1 }}>
+                    OPS Workspaces
+                </Typography>
+                <div className="grid grid-cols-2 gap-2.5 mb-4">
+                    {[
+                        { label: 'Dashboard', path: '/admin/dashboard', icon: <DashboardIcon sx={{ fontSize: 18 }} />, roles: ['super_admin', 'store_manager', 'staff'] },
+                        { label: 'Scan Pass', path: '/staff/scan', icon: <QrCodeScannerIcon sx={{ fontSize: 18 }} />, roles: ['super_admin', 'store_manager', 'staff'] },
+                        { label: 'Bike Bookings', path: '/admin/bookings', serviceSlug: 'two_wheelers', icon: <ReceiptLongIcon sx={{ fontSize: 18 }} />, roles: ['super_admin', 'store_manager', 'staff'] },
+                        { label: 'Bike Fleet', path: '/admin/bikes', serviceSlug: 'two_wheelers', icon: <TwoWheelerIcon sx={{ fontSize: 18 }} />, roles: ['super_admin', 'store_manager', 'staff'] },
+                        { label: 'Cabs & Drivers', path: '/admin/cabs', serviceSlug: 'taxi', icon: <LocalTaxiIcon sx={{ fontSize: 18 }} />, roles: ['super_admin', 'store_manager', 'staff'] },
+                        { label: 'Stays & Exp.', path: '/admin/services-hub', anyServiceSlugs: ['homestay', 'boating', 'scuba', 'guide', 'tours'], icon: <ExploreIcon sx={{ fontSize: 18 }} />, roles: ['super_admin', 'store_manager', 'staff'] },
+                        { label: 'Customers & Promos', path: '/admin/growth', icon: <CategoryIcon sx={{ fontSize: 18 }} />, roles: ['super_admin', 'store_manager'] },
+                        { label: 'Branches & Settings', path: '/admin/settings', icon: <TuneIcon sx={{ fontSize: 18 }} />, roles: ['super_admin', 'store_manager'] },
+                    ]
+                        .filter((tile) => {
+                            if (!tile.roles.includes(userRole)) return false;
+                            if (isSuperAdmin) return true;
+                            if (tile.serviceSlug && !assignedServices.includes(tile.serviceSlug)) return false;
+                            if (tile.anyServiceSlugs && !tile.anyServiceSlugs.some((s) => assignedServices.includes(s))) return false;
+                            return true;
+                        })
+                        .map((tile) => {
+                            const active = url === tile.path || (tile.path !== '/admin/dashboard' && url.startsWith(tile.path));
+                            return (
+                                <Link
+                                    key={tile.label}
+                                    href={tile.path}
+                                    onClick={() => setMobileMenuOpen(false)}
+                                    className={`flex items-center gap-2.5 p-3 rounded-xl border min-h-[48px] transition active:scale-[0.98] ${
+                                        active
+                                            ? 'border-amber-500 bg-amber-500/10 text-amber-700 dark:text-amber-300 font-bold'
+                                            : 'border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 text-slate-800 dark:text-slate-200 font-semibold'
+                                    }`}
+                                >
+                                    <span className={active ? 'text-amber-500' : 'text-slate-500 dark:text-slate-400'}>{tile.icon}</span>
+                                    <span className="text-xs leading-tight truncate">{tile.label}</span>
+                                </Link>
+                            );
+                        })}
+                </div>
+
+                <Button
+                    fullWidth
+                    variant="outlined"
+                    color="error"
+                    startIcon={<LogoutIcon />}
+                    onClick={() => { setMobileMenuOpen(false); handleLogout(); }}
+                    sx={{ borderRadius: 2.5, textTransform: 'none', fontWeight: 700, minHeight: 46 }}
+                >
+                    Sign Out ({user?.name || 'Staff'})
+                </Button>
+            </Drawer>
 
             {/* Quick Command Palette Dialog (⌘K) */}
             <Dialog
