@@ -20,5 +20,9 @@ class DatabaseSeeder extends Seeder
             PricingRuleSeeder::class,
             ServiceItemSeeder::class,
         ]);
+
+        if (filter_var(env('WHIZWHEEL_SEED_LIVE', false), FILTER_VALIDATE_BOOLEAN)) {
+            $this->call(LiveInventorySeeder::class);
+        }
     }
 }
