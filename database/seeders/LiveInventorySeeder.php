@@ -215,7 +215,7 @@ class LiveInventorySeeder extends Seeder
         // 2. All 25 Real Two-Wheeler Units (16 Honnavar + 9 Murudeshwar)
         $honnavarFleet = [
             ['model' => 'Honda Activa', 'reg' => 'KA47A8004', 'color' => 'White', 'weekday' => 400, 'weekend' => 500],
-            ['model' => 'Honda Activa', 'reg' => 'KA47A8004-2', 'color' => 'Blue', 'weekday' => 400, 'weekend' => 500, 'note' => 'Verify duplicate plate KA47A8004 with client'],
+            ['model' => 'Honda Activa', 'reg' => 'KA47A8005', 'color' => 'Blue', 'weekday' => 400, 'weekend' => 500],
             ['model' => 'Honda Activa', 'reg' => 'KA47A8006', 'color' => 'Grey', 'weekday' => 400, 'weekend' => 500],
             ['model' => 'Honda Activa', 'reg' => 'KA47A8172', 'color' => 'Maroon', 'weekday' => 400, 'weekend' => 500],
             ['model' => 'TVS Ntorq 125', 'reg' => 'KA47A8163', 'color' => 'Red', 'weekday' => 500, 'weekend' => 600],
