@@ -166,7 +166,7 @@ export default function BranchDynamicSections({
         },
         {
             q: 'What is the fuel, helmet, and cancellation policy?',
-            a: 'Two-wheelers are handed over with 2 complimentary sanitized ISI helmets on a level-to-level fuel policy. Cancel up to 12 hours before pickup for a full refund, or reschedule dates for free subject to availability.',
+            a: 'Two-wheelers are handed over with 1 complimentary sanitized ISI helmet on a level-to-level fuel policy (extra pillion helmet available at pickup). Cancel up to 12 hours before pickup for a full refund, or reschedule dates for free subject to availability.',
         },
     ], [branchDisplayHub, branchAddress, branchLabel, activeBranch?.operating_hours_label]);
 

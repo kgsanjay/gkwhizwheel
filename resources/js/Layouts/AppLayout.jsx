@@ -1607,7 +1607,7 @@ export default function AppLayout({ children, fullWidth = false, noFooterMargin 
                                                         Ride Coastal Karnataka
                                                     </h4>
                                                     <p className="m-0 mt-1.5 text-xs leading-relaxed text-slate-300">
-                                                        ₹0 Security Deposit · 2 Free Helmets · Instant QR Pass
+                                                        ₹0 Security Deposit · 1 Complimentary ISI Helmet Included · Instant QR Pass
                                                     </p>
                                                 </>
                                             )}

@@ -386,7 +386,7 @@ export default function ExplorePlaceDetail({ town, slug }) {
                                     Visit {place.title} with GK WhizWheels
                                 </Typography>
                                 <Typography variant="body2" sx={{ color: isDark ? '#CBD5E1' : '#475569', mb: 2.5, lineHeight: 1.6 }}>
-                                    Rent a well-maintained scooter/bike with ₹0 deposit & 2 free helmets, or book a coastal cab with an experienced local driver.
+                                    Rent a well-maintained scooter/bike with ₹0 deposit & 1 complimentary ISI helmet, or book a coastal cab with an experienced local driver.
                                 </Typography>
                                 <Stack spacing={1.2}>
                                     <Button

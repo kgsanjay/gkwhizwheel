@@ -36,7 +36,7 @@ class HomeController extends Controller
             'service_type' => 'two_wheelers',
             'image' => '/images/services/two_wheelers.webp',
             'default_unit' => 'per day',
-            'desc' => 'Self-drive scooters & motorcycles with 2 free ISI helmets and ₹0 deposit.',
+            'desc' => 'Self-drive scooters & motorcycles with 1 complimentary ISI helmet and ₹0 deposit.',
         ],
         'cabs' => [
             'service_type' => 'taxi',

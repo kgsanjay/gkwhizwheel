@@ -15,7 +15,7 @@ class BikeModel extends Model
     protected $fillable = [
         'category_id', 'brand', 'name', 'fuel_type', 'transmission',
         'engine_cc', 'gst_rate', 'sac_code',
-        'description', 'primary_image_path', 'is_active',
+        'description', 'primary_image_path', 'is_active', 'free_helmets',
     ];
 
     protected function casts(): array
@@ -26,6 +26,7 @@ class BikeModel extends Model
             'engine_cc' => 'integer',
             'gst_rate' => 'decimal:2',
             'is_active' => 'boolean',
+            'free_helmets' => 'integer',
         ];
     }
 

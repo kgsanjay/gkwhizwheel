@@ -73,7 +73,7 @@ export default function HowItWorks() {
             icon: <NavigationIcon sx={{ fontSize: 30, color: '#A855F7' }} />,
             tag: 'Step 4 • On The Road',
             time: '24/7 Roadside Support',
-            tip: 'Tip: Helmets are provided for both rider and pillion in compliance with Karnataka traffic laws.',
+            tip: 'Tip: 1 complimentary ISI helmet is included; extra pillion helmets are available at the hub counter.',
         },
         {
             num: '05',
@@ -112,7 +112,7 @@ export default function HowItWorks() {
         },
         {
             q: 'Are helmets provided free of cost?',
-            a: 'Yes! Sanitized, ISI-certified safety helmets are provided complimentary with every rental booking. Pillion helmets and mobile mounts are also available at the hub counter.',
+            a: 'Yes! 1 sanitized, ISI-certified safety helmet is provided complimentary with every rental booking. Extra pillion helmets and mobile mounts are available at the hub counter.',
         },
         {
             q: 'What happens if I experience a flat tire or mechanical breakdown?',

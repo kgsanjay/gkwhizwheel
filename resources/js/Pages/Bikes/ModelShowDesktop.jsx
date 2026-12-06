@@ -364,7 +364,7 @@ export default function ModelShow({ model, stores = [], initialFilters = {}, ini
     const title = `${model.brand} ${model.name} Bike Rental | GK WhizWheel`;
     const description =
         model.description ||
-        `Rent a ${model.brand} ${model.name} in ${branchCity} with zero security deposit and 2 complimentary helmets.`;
+        `Rent a ${model.brand} ${model.name} in ${branchCity} with zero security deposit and ${model.free_helmets ?? 1} complimentary ISI helmet${(model.free_helmets ?? 1) === 1 ? '' : 's'}.`;
 
     const [quantity, setQuantity] = useState(1);
 
@@ -509,7 +509,7 @@ export default function ModelShow({ model, stores = [], initialFilters = {}, ini
                             </div>
                         )}
                         <div className="mt-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 truncate">
-                            ₹0 Deposit · 2 Helmets
+                            ₹0 Deposit · {model.free_helmets ?? 1} Free Helmet{(model.free_helmets ?? 1) === 1 ? '' : 's'}
                         </div>
                     </div>
                 </div>
@@ -947,7 +947,7 @@ export default function ModelShow({ model, stores = [], initialFilters = {}, ini
                                     </Box>
                                     <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75 }}>
                                         <SportsMotorsportsIcon sx={{ fontSize: 17, color: '#059669' }} />
-                                        <Typography variant="caption" fontWeight={800}>2 Free Helmets</Typography>
+                                        <Typography variant="caption" fontWeight={800}>{model.free_helmets ?? 1} Free Helmet{(model.free_helmets ?? 1) === 1 ? '' : 's'}</Typography>
                                     </Box>
                                     <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75 }}>
                                         <VerifiedUserIcon sx={{ fontSize: 17, color: '#059669' }} />

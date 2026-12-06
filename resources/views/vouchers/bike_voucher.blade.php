@@ -576,7 +576,7 @@
                         </div>
                         <div class="meta-line">
                             <div class="meta-lbl">Complimentary Gear</div>
-                            <div class="meta-val" style="color: #15803D; font-size: 9.5px;">2 ISI Clean Helmets Included</div>
+                            <div class="meta-val" style="color: #15803D; font-size: 9.5px;">1 Complimentary ISI Helmet Included</div>
                         </div>
                     </div>
                 </td>
@@ -732,7 +732,7 @@
                 <td class="sign-col">
                     <div class="sign-box">
                         <div class="sign-lbl">GK WhizWheels Hub Officer</div>
-                        <div class="sign-disclaimer">Verified original Driving License, received advance, and handed over key with 2 helmets.</div>
+                        <div class="sign-disclaimer">Verified original Driving License, received advance, and handed over key with {{ (int) ($booking->helmets_issued ?? 1) }} {{ (int) ($booking->helmets_issued ?? 1) === 1 ? 'helmet' : 'helmets' }}.</div>
                         <div class="sign-line">Authorized Signature & Store Seal</div>
                     </div>
                 </td>

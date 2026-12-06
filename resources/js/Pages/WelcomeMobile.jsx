@@ -299,7 +299,7 @@ export default function WelcomeMobile({
         },
         {
             q: 'What is the fuel, helmet & cancellation policy?',
-            a: 'Includes 2 ISI helmets and level-to-level fuel. Full refund on cancellations up to 12 hours before pickup.',
+            a: 'Includes 1 complimentary ISI helmet (extra pillion helmet available at pickup) and level-to-level fuel. Full refund on cancellations up to 12 hours before pickup.',
         },
     ], [branchDisplayHub, branchAddress, branchLabel, activeBranch?.operating_hours_label]);
 

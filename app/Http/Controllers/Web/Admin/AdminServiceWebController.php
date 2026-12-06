@@ -80,7 +80,7 @@ class AdminServiceWebController extends Controller
             'prefix' => 'BW',
             'units' => ['per_day' => 'Per Day', 'per_hour' => 'Per Hour', 'per_week' => 'Per Week'],
             'categories' => ['Scooter (110cc-125cc)', 'Commuter Bike (150cc)', 'Cruiser (350cc)', 'Adventure Touring', 'Electric Scooter'],
-            'suggested_features' => ['2 ISI Helmets Included', 'Phone Mount & USB Charger', 'Tubeless Tyres', 'Well Serviced & Polished', 'Complimentary City Map', 'Unlimited KM Option'],
+            'suggested_features' => ['1 Complimentary ISI Helmet Included', 'Phone Mount & USB Charger', 'Tubeless Tyres', 'Well Serviced & Polished', 'Complimentary City Map', 'Unlimited KM Option'],
         ],
         'taxi' => [
             'slug' => 'taxi',

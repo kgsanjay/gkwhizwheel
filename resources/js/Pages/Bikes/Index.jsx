@@ -1435,7 +1435,7 @@ export default function BikesIndex({ categories: initialCategories = [], stores:
                                             </Box>
                                             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                                                 <CheckCircleIcon aria-hidden="true" sx={{ color: '#059669', fontSize: 16 }} />
-                                                <Typography variant="body2" sx={{ color: secondaryTextColor, fontWeight: 600 }}>Dual Helmets Included</Typography>
+                                                <Typography variant="body2" sx={{ color: secondaryTextColor, fontWeight: 600 }}>1 Complimentary ISI Helmet Included</Typography>
                                             </Box>
                                             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                                                 <CheckCircleIcon aria-hidden="true" sx={{ color: '#059669', fontSize: 16 }} />

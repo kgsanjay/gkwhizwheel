@@ -82,7 +82,7 @@ class ReturnReminderNotification extends Notification
 
         return [
             'title' => 'Return Reminder 🏁',
-            'body' => "Reminder to return your bike to {$storeName} by {$endDate}. Please return with 2 helmets.",
+            'body' => "Reminder to return your bike to {$storeName} by {$endDate}. Please return with all issued helmets.",
             'data' => [
                 'type' => 'return_reminder',
                 'booking_id' => (int) $this->booking->id,

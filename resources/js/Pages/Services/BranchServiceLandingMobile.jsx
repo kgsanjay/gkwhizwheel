@@ -782,7 +782,7 @@ export default function BranchServiceLanding({
             },
             {
                 q: 'What is included in the rental price?',
-                a: 'Every rental includes: 2 Clean Sanitized ISI-marked Helmets, 24/7 Roadside Assistance, Comprehensive Insurance, Phone Mount, and 24-hour customer support.',
+                a: 'Every rental includes: 1 Complimentary Sanitized ISI-marked Helmet (extra pillion helmet available at pickup), 24/7 Roadside Assistance, Comprehensive Insurance, Phone Mount, and 24-hour customer support.',
             },
             {
                 q: 'What happens in case of a flat tire or mechanical breakdown?',
@@ -850,7 +850,7 @@ export default function BranchServiceLanding({
                         <>
                             <span>✓ ₹0 Deposit</span>
                             <span>·</span>
-                            <span>✓ 2 Free Helmets</span>
+                            <span>✓ 1 Free ISI Helmet</span>
                             <span>·</span>
                             <span>✓ Instant Booking</span>
                         </>
@@ -1086,7 +1086,7 @@ export default function BranchServiceLanding({
                                 <>
                                     <span>✓ ₹0 Deposit</span>
                                     <span>·</span>
-                                    <span>✓ 2 Free ISI Helmets</span>
+                                    <span>✓ 1 Free ISI Helmet</span>
                                     <span>·</span>
                                     <span>✓ Commercial RTO Fleet</span>
                                     <span>·</span>
@@ -1301,7 +1301,7 @@ export default function BranchServiceLanding({
                             </Typography>
                             <Typography variant="body2" sx={{ color: isDark ? '#94A3B8' : '#64748B', mt: 0.5 }}>
                                 {isBikes ? (
-                                    <>Live dynamic tariffs calculated for: <strong>{rentalDuration.label}</strong> (incl. 2 Helmets & Insurance)</>
+                                    <>Live dynamic tariffs calculated for: <strong>{rentalDuration.label}</strong> (incl. 1 ISI Helmet &amp; Insurance)</>
                                 ) : isCabs ? (
                                     'Transparent chauffeur-driven tariffs · Fuel, AC & driver allowance included (Incl. all taxes)'
                                 ) : (
@@ -1898,7 +1898,7 @@ export default function BranchServiceLanding({
                                                                 >
                                                                     <CheckCircleIcon sx={{ fontSize: '0.92rem', color: '#10B981' }} />
                                                                     <Typography variant="caption" sx={{ fontWeight: 750, fontSize: '0.72rem', color: isDark ? '#34D399' : '#065F46' }}>
-                                                                        2 Free Helmets
+                                                                        1 Free ISI Helmet
                                                                     </Typography>
                                                                 </Paper>
                                                             </>
@@ -2629,7 +2629,7 @@ export default function BranchServiceLanding({
                             {/* Mobile 2x2 Compact Inclusions Pill Grid (< 768px) */}
                             <Box className="grid grid-cols-2 gap-2.5 md:hidden">
                                 {(service.inclusions || [
-                                    { title: '2 Clean ISI Helmets', desc: 'Sanitized helmets for rider and pillion included with every rental.' },
+                                    { title: '1 Complimentary ISI Helmet', desc: '1 sanitized ISI helmet included with every rental; extra pillion helmet available at pickup.' },
                                     { title: 'Comprehensive Insurance', desc: 'Covered under commercial fleet insurance policies.' },
                                     { title: '24/7 Roadside Assistance', desc: 'Instant dispatch across Uttara Kannada coastal highways.' },
                                     { title: 'Zero Hidden Charges', desc: 'Tariffs shown include all local maintenance and service taxes.' },
@@ -2660,7 +2660,7 @@ export default function BranchServiceLanding({
                             <Box className="hidden md:block">
                                 <Grid container spacing={2}>
                                 {(service.inclusions || [
-                                    { title: '2 Clean ISI Helmets', desc: 'Sanitized helmets for rider and pillion included with every rental.' },
+                                    { title: '1 Complimentary ISI Helmet', desc: '1 sanitized ISI helmet included with every rental; extra pillion helmet available at pickup.' },
                                     { title: 'Comprehensive Insurance', desc: 'Covered under commercial fleet insurance policies.' },
                                     { title: '24/7 Roadside Assistance', desc: 'Instant dispatch across Uttara Kannada coastal highways.' },
                                     { title: 'Zero Hidden Charges', desc: 'Tariffs shown include all local maintenance and service taxes.' },

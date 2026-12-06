@@ -189,7 +189,7 @@ export default function BikeFleetCardDesktop({
 
                     {/* Title Case Spec Pills */}
                     <div className="flex flex-wrap gap-1.5 mt-2.5">
-                        {[fuelSpec, transmissionSpec, '2 Free Helmets', '₹0 Deposit'].map((spec) => (
+                        {[fuelSpec, transmissionSpec, '1 Free ISI Helmet', '₹0 Deposit'].map((spec) => (
                             <span
                                 key={spec}
                                 className={`text-[11px] font-medium px-2 py-0.5 rounded-md ${

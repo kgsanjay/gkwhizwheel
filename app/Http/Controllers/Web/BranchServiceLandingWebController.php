@@ -41,10 +41,10 @@ class BranchServiceLandingWebController extends Controller
             'short_title' => 'Bike Rentals',
             'badge' => 'Self-Drive Fleet',
             'headline' => 'Explore the Coastline on Your Own Terms',
-            'subheadline' => 'Premium, road-legal two-wheelers maintained with rigorous 25-point pre-flight inspections, complimentary sanitized helmets, and zero security deposit options for verified riders.',
+            'subheadline' => 'Premium, road-legal two-wheelers maintained with rigorous 25-point pre-flight inspections, 1 complimentary sanitized ISI helmet included, and zero security deposit options for verified riders.',
             'seo_description' => 'Rent self-drive bikes & Honda Activas in :city with GK WhizWheel. Certified road-legal fleet, commercial insurance, zero security deposit option & 24/7 road rescue.',
             'inclusions' => [
-                ['title' => 'ISI Certified Helmets', 'desc' => 'Complimentary sanitized ISI helmets for both rider and pillion.'],
+                ['title' => '1 Complimentary ISI Helmet', 'desc' => '1 sanitized ISI helmet included with every rental; extra pillion helmet available at pickup.'],
                 ['title' => '100% Road-Legal Fleet', 'desc' => 'Commercial yellow-board registration, valid RC, comprehensive insurance & PUC.'],
                 ['title' => 'Zero Security Deposit', 'desc' => 'Instant 5-minute digital KYC verification option for Indian travelers.'],
                 ['title' => '24/7 Roadside Rescue', 'desc' => 'Instant mechanical backup and replacement fleet anywhere along the coastal corridor.'],
@@ -552,7 +552,7 @@ class BranchServiceLandingWebController extends Controller
             ->pluck('min_rate', 'store_id');
 
         $serviceDefaults = [
-            'bikes' => ['service_type' => 'two_wheelers', 'image' => '/images/services/two_wheelers.webp', 'unit' => 'per day', 'desc' => 'Self-drive scooters & motorcycles with 2 free ISI helmets and ₹0 deposit.'],
+            'bikes' => ['service_type' => 'two_wheelers', 'image' => '/images/services/two_wheelers.webp', 'unit' => 'per day', 'desc' => 'Self-drive scooters & motorcycles with 1 complimentary ISI helmet and ₹0 deposit.'],
             'cabs' => ['service_type' => 'taxi', 'image' => '/images/services/taxi.webp', 'unit' => 'per km', 'desc' => 'Clean AC sedans, SUVs & Tempo Travellers with verified local chauffeurs.'],
             'homestays' => ['service_type' => 'homestay', 'image' => '/images/services/homestay.webp', 'unit' => 'per night', 'desc' => 'Verified coastal cottages, riverfront rooms & heritage villas.'],
             'rooms' => ['service_type' => 'homestay', 'image' => '/images/services/homestay.webp', 'unit' => 'per night', 'desc' => 'Clean AC temple-view rooms and beachfront coastal stays.'],

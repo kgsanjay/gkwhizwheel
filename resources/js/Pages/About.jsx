@@ -62,7 +62,7 @@ export default function About() {
         },
         {
             title: '25-Point Mechanical Pre-Flight Check',
-            desc: 'Brakes, tires, chain lubrication, battery, and engine oil are inspected before every single trip. Complimentary sanitized helmets provided for rider and pillion.',
+            desc: 'Brakes, tires, chain lubrication, battery, and engine oil are inspected before every single trip. 1 complimentary sanitized ISI helmet is included (extra pillion helmet available at pickup).',
             icon: <CleanHandsIcon sx={{ fontSize: 34, color: '#A855F7' }} />,
             highlight: 'Maximum Safety',
         },

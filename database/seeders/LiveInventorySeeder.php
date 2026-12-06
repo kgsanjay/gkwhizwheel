@@ -181,6 +181,7 @@ class LiveInventorySeeder extends Seeder
                 'description' => $spec['description'],
                 'primary_image_path' => $spec['primary_image_path'],
                 'is_active' => true,
+                'free_helmets' => 1,
             ]);
             $models[$key] = $model;
 

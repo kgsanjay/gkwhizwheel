@@ -21,7 +21,7 @@ const SERVICE_ICONS = {
 };
 
 const SERVICE_HOOKS = {
-    bikes: '₹0 Deposit · 2 Helmets',
+    bikes: '₹0 Deposit · 1 Free Helmet',
     cabs: 'Local & Outstation',
     homestays: 'Riverfront Stays',
     rooms: 'Temple Proximity',

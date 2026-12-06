@@ -143,7 +143,7 @@ export default function BikeFleetCardMobile({
                         isDark ? 'text-slate-400' : 'text-slate-500'
                     }`}
                 >
-                    {fuelSpec} · {transmissionSpec} · 2 Helmets
+                    {fuelSpec} · {transmissionSpec} · 1 Free Helmet
                 </p>
 
                 <div className="mt-2.5 flex items-center justify-between gap-2">

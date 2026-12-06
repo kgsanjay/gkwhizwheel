@@ -1758,7 +1758,7 @@ export default function CustomerLogin({ status = null, initialTab = 0 }) {
                             <span className={isDark ? 'text-emerald-400 font-bold' : 'text-emerald-600 font-bold'}>✓</span> ₹0 Security Deposit
                         </span>
                         <span className="inline-flex items-center gap-1 whitespace-nowrap">
-                            <span className={isDark ? 'text-emerald-400 font-bold' : 'text-emerald-600 font-bold'}>✓</span> 2 Free Helmets
+                            <span className={isDark ? 'text-emerald-400 font-bold' : 'text-emerald-600 font-bold'}>✓</span> 1 Free ISI Helmet
                         </span>
                         <span className="inline-flex items-center gap-1 whitespace-nowrap">
                             <span className={isDark ? 'text-emerald-400 font-bold' : 'text-emerald-600 font-bold'}>✓</span> Instant Hub Pickup

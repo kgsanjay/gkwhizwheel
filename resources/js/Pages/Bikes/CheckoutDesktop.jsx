@@ -578,7 +578,7 @@ export default function BikeCheckout({
 
                                     <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                                         <Typography variant="caption" sx={{ fontWeight: 700, color: isDark ? '#94A3B8' : '#64748B' }}>
-                                            ₹0 Deposit · 2 Free Helmets
+                                            ₹0 Deposit · 1 Free ISI Helmet
                                         </Typography>
                                         <Button
                                             component="a"

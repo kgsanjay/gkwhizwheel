@@ -67,7 +67,7 @@ const DEDICATED_SERVICES = {
         trustBadges: [
             { title: 'Zero Security Deposit', desc: 'Available on Aadhaar & round-trip verification', icon: <ShieldIcon sx={{ color: '#F59E0B', fontSize: 18 }} /> },
             { title: 'Station Platform 1 Delivery', desc: 'Bike waiting as soon as your train arrives', icon: <LocationOnIcon sx={{ color: '#0284C7', fontSize: 18 }} /> },
-            { title: '2 Free Sanitized Helmets', desc: 'ISI helmets + phone mount & charger included', icon: <SportsMotorsportsIcon sx={{ color: '#10B981', fontSize: 18 }} /> },
+            { title: '1 Complimentary ISI Helmet', desc: '1 sanitized ISI helmet included; extra pillion helmet available at pickup', icon: <SportsMotorsportsIcon sx={{ color: '#10B981', fontSize: 18 }} /> },
             { title: '24/7 Roadside Rescue', desc: 'On-call breakdown helpline across Uttara Kannada', icon: <PhoneIcon sx={{ color: '#7C3AED', fontSize: 18 }} /> },
         ],
         metricPillars: [
@@ -104,7 +104,7 @@ const DEDICATED_SERVICES = {
             },
         ],
         inclusions: [
-            '2 Sanitized ISI certified helmets',
+            '1 Complimentary ISI certified helmet (extra pillion helmet available at pickup)',
             'Valid Commercial RC copy, Insurance & PUC',
             '24/7 Roadside breakdown support in Honnavar',
             'Mobile holder & charger adapter (available on request)',

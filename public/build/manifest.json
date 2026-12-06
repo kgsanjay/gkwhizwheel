@@ -1,6 +1,6 @@
 {
-  "_AdminLayout-DbRjfGQd.js": {
-    "file": "assets/AdminLayout-DbRjfGQd.js",
+  "_AdminLayout-1U-q828O.js": {
+    "file": "assets/AdminLayout-1U-q828O.js",
     "name": "AdminLayout",
     "imports": [
       "_vendor-react-DhOFyskA.js",
@@ -8,8 +8,8 @@
       "_vendor-mui-C_EAzn3Y.js"
     ]
   },
-  "_AppLayout-DPy3OhSI.js": {
-    "file": "assets/AppLayout-DPy3OhSI.js",
+  "_AppLayout-AkfU5c3F.js": {
+    "file": "assets/AppLayout-AkfU5c3F.js",
     "name": "AppLayout",
     "imports": [
       "_vendor-react-DhOFyskA.js",
@@ -17,50 +17,50 @@
       "_vendor-mui-C_EAzn3Y.js"
     ]
   },
-  "_AuthModal-DtoFLc8i.js": {
-    "file": "assets/AuthModal-DtoFLc8i.js",
+  "_AuthModal-CrPYfWP2.js": {
+    "file": "assets/AuthModal-CrPYfWP2.js",
     "name": "AuthModal",
     "imports": [
       "_vendor-react-DhOFyskA.js",
       "_vendor-mui-C_EAzn3Y.js",
-      "_client-C23yjduq.js",
+      "_client-BmPtOVl7.js",
       "_GoogleButton-BYsODZdD.js"
     ]
   },
-  "_BoatingBookingModal-BLmQ0_c3.js": {
-    "file": "assets/BoatingBookingModal-BLmQ0_c3.js",
+  "_BoatingBookingModal-TcyZvX3c.js": {
+    "file": "assets/BoatingBookingModal-TcyZvX3c.js",
     "name": "BoatingBookingModal",
     "imports": [
       "_vendor-react-DhOFyskA.js",
       "resources/js/app.jsx",
-      "_AuthModal-DtoFLc8i.js",
+      "_AuthModal-CrPYfWP2.js",
       "_vendor-mui-C_EAzn3Y.js",
       "_GoogleButton-BYsODZdD.js",
-      "_bookingUtils-B7hK2QBz.js",
+      "_bookingUtils-BUIVvgrK.js",
       "_istDate-BTHd5xl2.js"
     ]
   },
-  "_CabsBookingModal-CRYMOVOB.js": {
-    "file": "assets/CabsBookingModal-CRYMOVOB.js",
+  "_CabsBookingModal-BFFyix34.js": {
+    "file": "assets/CabsBookingModal-BFFyix34.js",
     "name": "CabsBookingModal",
     "imports": [
       "_vendor-react-DhOFyskA.js",
       "resources/js/app.jsx",
-      "_AuthModal-DtoFLc8i.js",
+      "_AuthModal-CrPYfWP2.js",
       "_GoogleButton-BYsODZdD.js",
-      "_bookingUtils-B7hK2QBz.js",
+      "_bookingUtils-BUIVvgrK.js",
       "_vendor-mui-C_EAzn3Y.js"
     ]
   },
-  "_CheckoutModal-BGceYwtr.js": {
-    "file": "assets/CheckoutModal-BGceYwtr.js",
+  "_CheckoutModal-BGJDW5of.js": {
+    "file": "assets/CheckoutModal-BGJDW5of.js",
     "name": "CheckoutModal",
     "imports": [
       "_vendor-react-DhOFyskA.js",
       "resources/js/app.jsx",
-      "_useQuery-D1b2RGog.js",
+      "_useQuery-B6gGxgst.js",
       "_vendor-mui-C_EAzn3Y.js",
-      "_client-C23yjduq.js",
+      "_client-BmPtOVl7.js",
       "_GoogleButton-BYsODZdD.js"
     ]
   },
@@ -72,29 +72,29 @@
       "_vendor-mui-C_EAzn3Y.js"
     ]
   },
-  "_GuideBookingModal-FFJ5UYNp.js": {
-    "file": "assets/GuideBookingModal-FFJ5UYNp.js",
+  "_GuideBookingModal-D5o2x7gM.js": {
+    "file": "assets/GuideBookingModal-D5o2x7gM.js",
     "name": "GuideBookingModal",
     "imports": [
       "_vendor-react-DhOFyskA.js",
       "resources/js/app.jsx",
-      "_AuthModal-DtoFLc8i.js",
+      "_AuthModal-CrPYfWP2.js",
       "_vendor-mui-C_EAzn3Y.js",
       "_GoogleButton-BYsODZdD.js",
-      "_bookingUtils-B7hK2QBz.js",
+      "_bookingUtils-BUIVvgrK.js",
       "_istDate-BTHd5xl2.js"
     ]
   },
-  "_HomestayBookingModal-9FoXPT3p.js": {
-    "file": "assets/HomestayBookingModal-9FoXPT3p.js",
+  "_HomestayBookingModal-BRx7aP2g.js": {
+    "file": "assets/HomestayBookingModal-BRx7aP2g.js",
     "name": "HomestayBookingModal",
     "imports": [
       "_vendor-react-DhOFyskA.js",
       "resources/js/app.jsx",
-      "_AuthModal-DtoFLc8i.js",
+      "_AuthModal-CrPYfWP2.js",
       "_vendor-mui-C_EAzn3Y.js",
       "_GoogleButton-BYsODZdD.js",
-      "_bookingUtils-B7hK2QBz.js",
+      "_bookingUtils-BUIVvgrK.js",
       "_istDate-BTHd5xl2.js"
     ]
   },
@@ -118,12 +118,12 @@
       "assets/marker-icon-hN30_KVU.png"
     ]
   },
-  "_MobileAppLayout-Dj2qSrx5.js": {
-    "file": "assets/MobileAppLayout-Dj2qSrx5.js",
+  "_MobileAppLayout-D1S9KX9R.js": {
+    "file": "assets/MobileAppLayout-D1S9KX9R.js",
     "name": "MobileAppLayout",
     "imports": [
       "_vendor-react-DhOFyskA.js",
-      "_AppLayout-DPy3OhSI.js"
+      "_AppLayout-AkfU5c3F.js"
     ]
   },
   "_MultiImageUploader-C0YNGBxO.js": {
@@ -134,16 +134,16 @@
       "_vendor-mui-C_EAzn3Y.js"
     ]
   },
-  "_PageHead-Q3xQvCl_.js": {
-    "file": "assets/PageHead-Q3xQvCl_.js",
+  "_PageHead-DAdaRv6K.js": {
+    "file": "assets/PageHead-DAdaRv6K.js",
     "name": "PageHead",
     "imports": [
       "_vendor-react-DhOFyskA.js",
       "resources/js/app.jsx"
     ]
   },
-  "_RelatedGuidesStrip-bYH72xl4.js": {
-    "file": "assets/RelatedGuidesStrip-bYH72xl4.js",
+  "_RelatedGuidesStrip-C42zuSqN.js": {
+    "file": "assets/RelatedGuidesStrip-C42zuSqN.js",
     "name": "RelatedGuidesStrip",
     "imports": [
       "_vendor-react-DhOFyskA.js",
@@ -151,27 +151,27 @@
       "_vendor-mui-C_EAzn3Y.js"
     ]
   },
-  "_ScubaBookingModal-ZzuVI15E.js": {
-    "file": "assets/ScubaBookingModal-ZzuVI15E.js",
+  "_ScubaBookingModal-BNkEueAJ.js": {
+    "file": "assets/ScubaBookingModal-BNkEueAJ.js",
     "name": "ScubaBookingModal",
     "imports": [
       "_vendor-react-DhOFyskA.js",
       "resources/js/app.jsx",
-      "_AuthModal-DtoFLc8i.js",
+      "_AuthModal-CrPYfWP2.js",
       "_vendor-mui-C_EAzn3Y.js",
       "_GoogleButton-BYsODZdD.js",
-      "_bookingUtils-B7hK2QBz.js",
+      "_bookingUtils-BUIVvgrK.js",
       "_istDate-BTHd5xl2.js"
     ]
   },
-  "_ServiceBookingModal-BJIUWQct.js": {
-    "file": "assets/ServiceBookingModal-BJIUWQct.js",
+  "_ServiceBookingModal-B3aA0Rt6.js": {
+    "file": "assets/ServiceBookingModal-B3aA0Rt6.js",
     "name": "ServiceBookingModal",
     "imports": [
       "_vendor-react-DhOFyskA.js",
       "resources/js/app.jsx",
-      "_AuthModal-DtoFLc8i.js",
-      "_client-C23yjduq.js",
+      "_AuthModal-CrPYfWP2.js",
+      "_client-BmPtOVl7.js",
       "_istDate-BTHd5xl2.js",
       "_vendor-mui-C_EAzn3Y.js",
       "_GoogleButton-BYsODZdD.js"
@@ -185,21 +185,21 @@
       "_vendor-mui-C_EAzn3Y.js"
     ]
   },
-  "_TourBookingModal-BVMRcREV.js": {
-    "file": "assets/TourBookingModal-BVMRcREV.js",
+  "_TourBookingModal-CsErYVrv.js": {
+    "file": "assets/TourBookingModal-CsErYVrv.js",
     "name": "TourBookingModal",
     "imports": [
       "_vendor-react-DhOFyskA.js",
       "resources/js/app.jsx",
-      "_AuthModal-DtoFLc8i.js",
+      "_AuthModal-CrPYfWP2.js",
       "_vendor-mui-C_EAzn3Y.js",
       "_GoogleButton-BYsODZdD.js",
-      "_bookingUtils-B7hK2QBz.js",
+      "_bookingUtils-BUIVvgrK.js",
       "_istDate-BTHd5xl2.js"
     ]
   },
-  "_UnifiedServiceSearchDesktop-vlC9Y-cf.js": {
-    "file": "assets/UnifiedServiceSearchDesktop-vlC9Y-cf.js",
+  "_UnifiedServiceSearchDesktop-BSPR8gEd.js": {
+    "file": "assets/UnifiedServiceSearchDesktop-BSPR8gEd.js",
     "name": "UnifiedServiceSearchDesktop",
     "imports": [
       "_vendor-react-DhOFyskA.js",
@@ -208,8 +208,8 @@
       "_istDate-BTHd5xl2.js"
     ]
   },
-  "_UnifiedServiceSearchMobile-7oirBNyP.js": {
-    "file": "assets/UnifiedServiceSearchMobile-7oirBNyP.js",
+  "_UnifiedServiceSearchMobile-18ydUhh8.js": {
+    "file": "assets/UnifiedServiceSearchMobile-18ydUhh8.js",
     "name": "UnifiedServiceSearchMobile",
     "imports": [
       "_vendor-react-DhOFyskA.js",
@@ -218,15 +218,15 @@
       "_istDate-BTHd5xl2.js"
     ]
   },
-  "_bookingUtils-B7hK2QBz.js": {
-    "file": "assets/bookingUtils-B7hK2QBz.js",
+  "_bookingUtils-BUIVvgrK.js": {
+    "file": "assets/bookingUtils-BUIVvgrK.js",
     "name": "bookingUtils",
     "imports": [
-      "_client-C23yjduq.js"
+      "_client-BmPtOVl7.js"
     ]
   },
-  "_client-C23yjduq.js": {
-    "file": "assets/client-C23yjduq.js",
+  "_client-BmPtOVl7.js": {
+    "file": "assets/client-BmPtOVl7.js",
     "name": "client",
     "imports": [
       "resources/js/app.jsx"
@@ -248,8 +248,8 @@
     "file": "assets/rentalSlot-CWs8a3Sf.js",
     "name": "rentalSlot"
   },
-  "_useBikeGroupSelection-efGvRNI8.js": {
-    "file": "assets/useBikeGroupSelection-efGvRNI8.js",
+  "_useBikeGroupSelection-C0J0dyXQ.js": {
+    "file": "assets/useBikeGroupSelection-C0J0dyXQ.js",
     "name": "useBikeGroupSelection",
     "imports": [
       "_vendor-react-DhOFyskA.js",
@@ -264,8 +264,8 @@
       "_vendor-react-DhOFyskA.js"
     ]
   },
-  "_useQuery-D1b2RGog.js": {
-    "file": "assets/useQuery-D1b2RGog.js",
+  "_useQuery-B6gGxgst.js": {
+    "file": "assets/useQuery-B6gGxgst.js",
     "name": "useQuery",
     "imports": [
       "resources/js/app.jsx",
@@ -309,15 +309,15 @@
     "isEntry": true
   },
   "resources/js/Pages/About.jsx": {
-    "file": "assets/About-BWowgYNY.js",
+    "file": "assets/About-CgLbvC5U.js",
     "name": "About",
     "src": "resources/js/Pages/About.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-react-DhOFyskA.js",
       "resources/js/app.jsx",
-      "_AppLayout-DPy3OhSI.js",
-      "_PageHead-Q3xQvCl_.js",
+      "_AppLayout-AkfU5c3F.js",
+      "_PageHead-DAdaRv6K.js",
       "_vendor-mui-C_EAzn3Y.js"
     ],
     "css": [
@@ -325,7 +325,7 @@
     ]
   },
   "resources/js/Pages/Account/BookingDetail.jsx": {
-    "file": "assets/BookingDetail-BG0B-Gyv.js",
+    "file": "assets/BookingDetail-Bwf69jPW.js",
     "name": "BookingDetail",
     "src": "resources/js/Pages/Account/BookingDetail.jsx",
     "isDynamicEntry": true,
@@ -336,25 +336,25 @@
       "resources/js/Pages/Account/BookingDetailMobile.jsx",
       "resources/js/app.jsx",
       "_vendor-mui-C_EAzn3Y.js",
-      "_AppLayout-DPy3OhSI.js",
-      "_client-C23yjduq.js",
+      "_AppLayout-AkfU5c3F.js",
+      "_client-BmPtOVl7.js",
       "_rentalSlot-CWs8a3Sf.js",
-      "_MobileAppLayout-Dj2qSrx5.js"
+      "_MobileAppLayout-D1S9KX9R.js"
     ],
     "css": [
       "assets/app-BlGiVKZa.css"
     ]
   },
   "resources/js/Pages/Account/BookingDetailDesktop.jsx": {
-    "file": "assets/BookingDetailDesktop-DNGmXGvr.js",
+    "file": "assets/BookingDetailDesktop-tprJlO8q.js",
     "name": "BookingDetailDesktop",
     "src": "resources/js/Pages/Account/BookingDetailDesktop.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-react-DhOFyskA.js",
       "resources/js/app.jsx",
-      "_AppLayout-DPy3OhSI.js",
-      "_client-C23yjduq.js",
+      "_AppLayout-AkfU5c3F.js",
+      "_client-BmPtOVl7.js",
       "_vendor-mui-C_EAzn3Y.js",
       "_rentalSlot-CWs8a3Sf.js"
     ],
@@ -363,25 +363,25 @@
     ]
   },
   "resources/js/Pages/Account/BookingDetailMobile.jsx": {
-    "file": "assets/BookingDetailMobile-cLzrxg47.js",
+    "file": "assets/BookingDetailMobile-DG_bmqtn.js",
     "name": "BookingDetailMobile",
     "src": "resources/js/Pages/Account/BookingDetailMobile.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-react-DhOFyskA.js",
       "resources/js/app.jsx",
-      "_MobileAppLayout-Dj2qSrx5.js",
-      "_client-C23yjduq.js",
+      "_MobileAppLayout-D1S9KX9R.js",
+      "_client-BmPtOVl7.js",
       "_vendor-mui-C_EAzn3Y.js",
       "_rentalSlot-CWs8a3Sf.js",
-      "_AppLayout-DPy3OhSI.js"
+      "_AppLayout-AkfU5c3F.js"
     ],
     "css": [
       "assets/app-BlGiVKZa.css"
     ]
   },
   "resources/js/Pages/Account/Bookings.jsx": {
-    "file": "assets/Bookings-C1F3K3C9.js",
+    "file": "assets/Bookings-DcYB8U-M.js",
     "name": "Bookings",
     "src": "resources/js/Pages/Account/Bookings.jsx",
     "isDynamicEntry": true,
@@ -392,24 +392,24 @@
       "resources/js/Pages/Account/BookingsMobile.jsx",
       "resources/js/app.jsx",
       "_vendor-mui-C_EAzn3Y.js",
-      "_AppLayout-DPy3OhSI.js",
+      "_AppLayout-AkfU5c3F.js",
       "_placeholder-CGQ6JT4y.js",
       "_rentalSlot-CWs8a3Sf.js",
-      "_MobileAppLayout-Dj2qSrx5.js"
+      "_MobileAppLayout-D1S9KX9R.js"
     ],
     "css": [
       "assets/app-BlGiVKZa.css"
     ]
   },
   "resources/js/Pages/Account/BookingsDesktop.jsx": {
-    "file": "assets/BookingsDesktop-CA6ecT42.js",
+    "file": "assets/BookingsDesktop-BGqK9XMt.js",
     "name": "BookingsDesktop",
     "src": "resources/js/Pages/Account/BookingsDesktop.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-react-DhOFyskA.js",
       "resources/js/app.jsx",
-      "_AppLayout-DPy3OhSI.js",
+      "_AppLayout-AkfU5c3F.js",
       "_placeholder-CGQ6JT4y.js",
       "_rentalSlot-CWs8a3Sf.js",
       "_vendor-mui-C_EAzn3Y.js"
@@ -419,32 +419,32 @@
     ]
   },
   "resources/js/Pages/Account/BookingsMobile.jsx": {
-    "file": "assets/BookingsMobile-BrxQwaoM.js",
+    "file": "assets/BookingsMobile-VIJ5v0r3.js",
     "name": "BookingsMobile",
     "src": "resources/js/Pages/Account/BookingsMobile.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-react-DhOFyskA.js",
       "resources/js/app.jsx",
-      "_MobileAppLayout-Dj2qSrx5.js",
+      "_MobileAppLayout-D1S9KX9R.js",
       "_placeholder-CGQ6JT4y.js",
       "_rentalSlot-CWs8a3Sf.js",
       "_vendor-mui-C_EAzn3Y.js",
-      "_AppLayout-DPy3OhSI.js"
+      "_AppLayout-AkfU5c3F.js"
     ],
     "css": [
       "assets/app-BlGiVKZa.css"
     ]
   },
   "resources/js/Pages/Admin/BikeModels/Index.jsx": {
-    "file": "assets/Index-r7btYlKW.js",
+    "file": "assets/Index-BTjOvcvz.js",
     "name": "Index",
     "src": "resources/js/Pages/Admin/BikeModels/Index.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-react-DhOFyskA.js",
       "resources/js/app.jsx",
-      "_AdminLayout-DbRjfGQd.js",
+      "_AdminLayout-1U-q828O.js",
       "_vendor-mui-C_EAzn3Y.js"
     ],
     "css": [
@@ -452,14 +452,14 @@
     ]
   },
   "resources/js/Pages/Admin/Bikes/Create.jsx": {
-    "file": "assets/Create-BZrjRDIY.js",
+    "file": "assets/Create-CNuQnRYb.js",
     "name": "Create",
     "src": "resources/js/Pages/Admin/Bikes/Create.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-react-DhOFyskA.js",
       "resources/js/app.jsx",
-      "_AdminLayout-DbRjfGQd.js",
+      "_AdminLayout-1U-q828O.js",
       "_vendor-mui-C_EAzn3Y.js"
     ],
     "css": [
@@ -467,14 +467,14 @@
     ]
   },
   "resources/js/Pages/Admin/Bikes/Edit.jsx": {
-    "file": "assets/Edit-CVzz9QI2.js",
+    "file": "assets/Edit-CRN8ZAtB.js",
     "name": "Edit",
     "src": "resources/js/Pages/Admin/Bikes/Edit.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-react-DhOFyskA.js",
       "resources/js/app.jsx",
-      "_AdminLayout-DbRjfGQd.js",
+      "_AdminLayout-1U-q828O.js",
       "_vendor-mui-C_EAzn3Y.js"
     ],
     "css": [
@@ -482,14 +482,14 @@
     ]
   },
   "resources/js/Pages/Admin/Bikes/Index.jsx": {
-    "file": "assets/Index-M_hjgFtj.js",
+    "file": "assets/Index-CxtlFZCa.js",
     "name": "Index",
     "src": "resources/js/Pages/Admin/Bikes/Index.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-react-DhOFyskA.js",
       "resources/js/app.jsx",
-      "_AdminLayout-DbRjfGQd.js",
+      "_AdminLayout-1U-q828O.js",
       "resources/js/Pages/Admin/BikeModels/Index.jsx",
       "resources/js/Pages/Admin/Pricing/Index.jsx",
       "resources/js/Pages/Admin/Relocations/Index.jsx",
@@ -500,14 +500,14 @@
     ]
   },
   "resources/js/Pages/Admin/Bookings/Edit.jsx": {
-    "file": "assets/Edit-e55hxt2v.js",
+    "file": "assets/Edit-DvxNjS4J.js",
     "name": "Edit",
     "src": "resources/js/Pages/Admin/Bookings/Edit.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-react-DhOFyskA.js",
       "resources/js/app.jsx",
-      "_AdminLayout-DbRjfGQd.js",
+      "_AdminLayout-1U-q828O.js",
       "_vendor-mui-C_EAzn3Y.js"
     ],
     "css": [
@@ -515,14 +515,14 @@
     ]
   },
   "resources/js/Pages/Admin/Bookings/Index.jsx": {
-    "file": "assets/Index-BQJ51zKo.js",
+    "file": "assets/Index-D4YeiXK9.js",
     "name": "Index",
     "src": "resources/js/Pages/Admin/Bookings/Index.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-react-DhOFyskA.js",
       "resources/js/app.jsx",
-      "_AdminLayout-DbRjfGQd.js",
+      "_AdminLayout-1U-q828O.js",
       "resources/js/Pages/Admin/Dispatch/Index.jsx",
       "_vendor-mui-C_EAzn3Y.js"
     ],
@@ -531,14 +531,14 @@
     ]
   },
   "resources/js/Pages/Admin/Bookings/Refund.jsx": {
-    "file": "assets/Refund-DRFUh0jn.js",
+    "file": "assets/Refund-7oUsX90f.js",
     "name": "Refund",
     "src": "resources/js/Pages/Admin/Bookings/Refund.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-react-DhOFyskA.js",
       "resources/js/app.jsx",
-      "_AdminLayout-DbRjfGQd.js",
+      "_AdminLayout-1U-q828O.js",
       "_vendor-mui-C_EAzn3Y.js"
     ],
     "css": [
@@ -546,14 +546,14 @@
     ]
   },
   "resources/js/Pages/Admin/Cabs/Operations.jsx": {
-    "file": "assets/Operations-f_-Gr73D.js",
+    "file": "assets/Operations-TKJiLDz-.js",
     "name": "Operations",
     "src": "resources/js/Pages/Admin/Cabs/Operations.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-react-DhOFyskA.js",
       "resources/js/app.jsx",
-      "_AdminLayout-DbRjfGQd.js",
+      "_AdminLayout-1U-q828O.js",
       "_vendor-mui-C_EAzn3Y.js"
     ],
     "css": [
@@ -561,14 +561,14 @@
     ]
   },
   "resources/js/Pages/Admin/Cabs/Workspace.jsx": {
-    "file": "assets/Workspace-3nx6yci6.js",
+    "file": "assets/Workspace-DE5CSAQX.js",
     "name": "Workspace",
     "src": "resources/js/Pages/Admin/Cabs/Workspace.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-react-DhOFyskA.js",
       "resources/js/app.jsx",
-      "_AdminLayout-DbRjfGQd.js",
+      "_AdminLayout-1U-q828O.js",
       "resources/js/Pages/Admin/Cabs/Operations.jsx",
       "_vendor-mui-C_EAzn3Y.js"
     ],
@@ -577,14 +577,14 @@
     ]
   },
   "resources/js/Pages/Admin/CheckIn/Index.jsx": {
-    "file": "assets/Index-BxDSST68.js",
+    "file": "assets/Index-DsT8Aaa4.js",
     "name": "Index",
     "src": "resources/js/Pages/Admin/CheckIn/Index.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-react-DhOFyskA.js",
       "resources/js/app.jsx",
-      "_AdminLayout-DbRjfGQd.js",
+      "_AdminLayout-1U-q828O.js",
       "_vendor-mui-C_EAzn3Y.js"
     ],
     "css": [
@@ -592,14 +592,14 @@
     ]
   },
   "resources/js/Pages/Admin/Coupons/Index.jsx": {
-    "file": "assets/Index-DT5BzSOQ.js",
+    "file": "assets/Index-iL4MvDnU.js",
     "name": "Index",
     "src": "resources/js/Pages/Admin/Coupons/Index.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-react-DhOFyskA.js",
       "resources/js/app.jsx",
-      "_AdminLayout-DbRjfGQd.js",
+      "_AdminLayout-1U-q828O.js",
       "_vendor-mui-C_EAzn3Y.js"
     ],
     "css": [
@@ -607,14 +607,14 @@
     ]
   },
   "resources/js/Pages/Admin/Dashboard.jsx": {
-    "file": "assets/Dashboard-CT14rJcl.js",
+    "file": "assets/Dashboard-CqKIKL-b.js",
     "name": "Dashboard",
     "src": "resources/js/Pages/Admin/Dashboard.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-react-DhOFyskA.js",
       "resources/js/app.jsx",
-      "_AdminLayout-DbRjfGQd.js",
+      "_AdminLayout-1U-q828O.js",
       "_vendor-mui-C_EAzn3Y.js"
     ],
     "css": [
@@ -622,14 +622,14 @@
     ]
   },
   "resources/js/Pages/Admin/Dispatch/Index.jsx": {
-    "file": "assets/Index-De_LTroM.js",
+    "file": "assets/Index-BnRK36Hn.js",
     "name": "Index",
     "src": "resources/js/Pages/Admin/Dispatch/Index.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-react-DhOFyskA.js",
       "resources/js/app.jsx",
-      "_AdminLayout-DbRjfGQd.js",
+      "_AdminLayout-1U-q828O.js",
       "_vendor-mui-C_EAzn3Y.js"
     ],
     "css": [
@@ -637,14 +637,14 @@
     ]
   },
   "resources/js/Pages/Admin/Growth/Workspace.jsx": {
-    "file": "assets/Workspace-DU9ul5pR.js",
+    "file": "assets/Workspace-aqxjBJjb.js",
     "name": "Workspace",
     "src": "resources/js/Pages/Admin/Growth/Workspace.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-react-DhOFyskA.js",
       "resources/js/app.jsx",
-      "_AdminLayout-DbRjfGQd.js",
+      "_AdminLayout-1U-q828O.js",
       "resources/js/Pages/Admin/Coupons/Index.jsx",
       "_vendor-mui-C_EAzn3Y.js"
     ],
@@ -653,7 +653,7 @@
     ]
   },
   "resources/js/Pages/Admin/Login.jsx": {
-    "file": "assets/Login-DC2i0Dg3.js",
+    "file": "assets/Login-k2jot1zi.js",
     "name": "Login",
     "src": "resources/js/Pages/Admin/Login.jsx",
     "isDynamicEntry": true,
@@ -667,14 +667,14 @@
     ]
   },
   "resources/js/Pages/Admin/Logs/Index.jsx": {
-    "file": "assets/Index-C0FSriyU.js",
+    "file": "assets/Index-Dawc1Ljq.js",
     "name": "Index",
     "src": "resources/js/Pages/Admin/Logs/Index.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-react-DhOFyskA.js",
       "resources/js/app.jsx",
-      "_AdminLayout-DbRjfGQd.js",
+      "_AdminLayout-1U-q828O.js",
       "_vendor-mui-C_EAzn3Y.js"
     ],
     "css": [
@@ -682,14 +682,14 @@
     ]
   },
   "resources/js/Pages/Admin/PickupPoints/Index.jsx": {
-    "file": "assets/Index-D3I4VrmY.js",
+    "file": "assets/Index-DZN7zj0g.js",
     "name": "Index",
     "src": "resources/js/Pages/Admin/PickupPoints/Index.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-react-DhOFyskA.js",
       "resources/js/app.jsx",
-      "_AdminLayout-DbRjfGQd.js",
+      "_AdminLayout-1U-q828O.js",
       "_MapPicker-CjMX9hme.js",
       "_vendor-mui-C_EAzn3Y.js"
     ],
@@ -698,14 +698,14 @@
     ]
   },
   "resources/js/Pages/Admin/Pricing/Index.jsx": {
-    "file": "assets/Index-d-XtPqR2.js",
+    "file": "assets/Index-C_uqQLSg.js",
     "name": "Index",
     "src": "resources/js/Pages/Admin/Pricing/Index.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-react-DhOFyskA.js",
       "resources/js/app.jsx",
-      "_AdminLayout-DbRjfGQd.js",
+      "_AdminLayout-1U-q828O.js",
       "_vendor-mui-C_EAzn3Y.js"
     ],
     "css": [
@@ -713,7 +713,7 @@
     ]
   },
   "resources/js/Pages/Admin/Relocations/Index.jsx": {
-    "file": "assets/Index-DZkHthe_.js",
+    "file": "assets/Index-DMcJfNwz.js",
     "name": "Index",
     "src": "resources/js/Pages/Admin/Relocations/Index.jsx",
     "isDynamicEntry": true,
@@ -721,21 +721,21 @@
       "_vendor-react-DhOFyskA.js",
       "resources/js/app.jsx",
       "_vendor-mui-C_EAzn3Y.js",
-      "_AdminLayout-DbRjfGQd.js"
+      "_AdminLayout-1U-q828O.js"
     ],
     "css": [
       "assets/app-BlGiVKZa.css"
     ]
   },
   "resources/js/Pages/Admin/Reports/Index.jsx": {
-    "file": "assets/Index-DbIvIwFb.js",
+    "file": "assets/Index-CQv5qnbm.js",
     "name": "Index",
     "src": "resources/js/Pages/Admin/Reports/Index.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-react-DhOFyskA.js",
       "resources/js/app.jsx",
-      "_AdminLayout-DbRjfGQd.js",
+      "_AdminLayout-1U-q828O.js",
       "_vendor-mui-C_EAzn3Y.js",
       "_vendor-charts-lZi9NWxb.js"
     ],
@@ -744,14 +744,14 @@
     ]
   },
   "resources/js/Pages/Admin/ServiceEnquiries/Index.jsx": {
-    "file": "assets/Index-CeKFBEpz.js",
+    "file": "assets/Index-aa7FJHeN.js",
     "name": "Index",
     "src": "resources/js/Pages/Admin/ServiceEnquiries/Index.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-react-DhOFyskA.js",
       "resources/js/app.jsx",
-      "_AdminLayout-DbRjfGQd.js",
+      "_AdminLayout-1U-q828O.js",
       "_vendor-mui-C_EAzn3Y.js"
     ],
     "css": [
@@ -759,7 +759,7 @@
     ]
   },
   "resources/js/Pages/Admin/Services/Bookings/ApprovalReview.jsx": {
-    "file": "assets/ApprovalReview-DwiLfmyo.js",
+    "file": "assets/ApprovalReview-D5hDJWFe.js",
     "name": "ApprovalReview",
     "src": "resources/js/Pages/Admin/Services/Bookings/ApprovalReview.jsx",
     "isDynamicEntry": true,
@@ -773,14 +773,14 @@
     ]
   },
   "resources/js/Pages/Admin/Services/Bookings/Create.jsx": {
-    "file": "assets/Create-C7HZbuKP.js",
+    "file": "assets/Create-Bv8bTu5U.js",
     "name": "Create",
     "src": "resources/js/Pages/Admin/Services/Bookings/Create.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-react-DhOFyskA.js",
       "resources/js/app.jsx",
-      "_AdminLayout-DbRjfGQd.js",
+      "_AdminLayout-1U-q828O.js",
       "_vendor-mui-C_EAzn3Y.js"
     ],
     "css": [
@@ -788,14 +788,14 @@
     ]
   },
   "resources/js/Pages/Admin/Services/Bookings/Index.jsx": {
-    "file": "assets/Index-LpQtU544.js",
+    "file": "assets/Index-BClfz2UO.js",
     "name": "Index",
     "src": "resources/js/Pages/Admin/Services/Bookings/Index.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-react-DhOFyskA.js",
       "resources/js/app.jsx",
-      "_AdminLayout-DbRjfGQd.js",
+      "_AdminLayout-1U-q828O.js",
       "_vendor-mui-C_EAzn3Y.js"
     ],
     "css": [
@@ -803,7 +803,7 @@
     ]
   },
   "resources/js/Pages/Admin/Services/Bookings/Show.jsx": {
-    "file": "assets/Show-BUb_F4Zf.js",
+    "file": "assets/Show-mrKP1949.js",
     "name": "Show",
     "src": "resources/js/Pages/Admin/Services/Bookings/Show.jsx",
     "isDynamicEntry": true,
@@ -811,7 +811,7 @@
       "_vendor-react-DhOFyskA.js",
       "resources/js/Pages/Admin/Services/Bookings/ApprovalReview.jsx",
       "resources/js/app.jsx",
-      "_AdminLayout-DbRjfGQd.js",
+      "_AdminLayout-1U-q828O.js",
       "_vendor-mui-C_EAzn3Y.js"
     ],
     "css": [
@@ -819,14 +819,14 @@
     ]
   },
   "resources/js/Pages/Admin/Services/Categories/Index.jsx": {
-    "file": "assets/Index-nUwU9Znu.js",
+    "file": "assets/Index-BqnNhJpJ.js",
     "name": "Index",
     "src": "resources/js/Pages/Admin/Services/Categories/Index.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-react-DhOFyskA.js",
       "resources/js/app.jsx",
-      "_AdminLayout-DbRjfGQd.js",
+      "_AdminLayout-1U-q828O.js",
       "_vendor-mui-C_EAzn3Y.js"
     ],
     "css": [
@@ -834,14 +834,14 @@
     ]
   },
   "resources/js/Pages/Admin/Services/Items/Create.jsx": {
-    "file": "assets/Create-pwgubTIX.js",
+    "file": "assets/Create-3lszAxcm.js",
     "name": "Create",
     "src": "resources/js/Pages/Admin/Services/Items/Create.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-react-DhOFyskA.js",
       "resources/js/app.jsx",
-      "_AdminLayout-DbRjfGQd.js",
+      "_AdminLayout-1U-q828O.js",
       "_MultiImageUploader-C0YNGBxO.js",
       "_vendor-mui-C_EAzn3Y.js"
     ],
@@ -850,14 +850,14 @@
     ]
   },
   "resources/js/Pages/Admin/Services/Items/Edit.jsx": {
-    "file": "assets/Edit-BOiTc4qn.js",
+    "file": "assets/Edit-Cocn10bU.js",
     "name": "Edit",
     "src": "resources/js/Pages/Admin/Services/Items/Edit.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-react-DhOFyskA.js",
       "resources/js/app.jsx",
-      "_AdminLayout-DbRjfGQd.js",
+      "_AdminLayout-1U-q828O.js",
       "_MultiImageUploader-C0YNGBxO.js",
       "_vendor-mui-C_EAzn3Y.js"
     ],
@@ -866,14 +866,14 @@
     ]
   },
   "resources/js/Pages/Admin/Services/Items/Index.jsx": {
-    "file": "assets/Index-CeeAsF3P.js",
+    "file": "assets/Index-TPSFFOz-.js",
     "name": "Index",
     "src": "resources/js/Pages/Admin/Services/Items/Index.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-react-DhOFyskA.js",
       "resources/js/app.jsx",
-      "_AdminLayout-DbRjfGQd.js",
+      "_AdminLayout-1U-q828O.js",
       "_vendor-mui-C_EAzn3Y.js"
     ],
     "css": [
@@ -881,14 +881,14 @@
     ]
   },
   "resources/js/Pages/Admin/ServicesHub/Workspace.jsx": {
-    "file": "assets/Workspace-ix4rCNFC.js",
+    "file": "assets/Workspace-B3Ya2nNT.js",
     "name": "Workspace",
     "src": "resources/js/Pages/Admin/ServicesHub/Workspace.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-react-DhOFyskA.js",
       "resources/js/app.jsx",
-      "_AdminLayout-DbRjfGQd.js",
+      "_AdminLayout-1U-q828O.js",
       "resources/js/Pages/Admin/ServiceEnquiries/Index.jsx",
       "_vendor-mui-C_EAzn3Y.js"
     ],
@@ -897,14 +897,14 @@
     ]
   },
   "resources/js/Pages/Admin/Settings/Index.jsx": {
-    "file": "assets/Index-BxSkYfpm.js",
+    "file": "assets/Index-GeJ5CJKA.js",
     "name": "Index",
     "src": "resources/js/Pages/Admin/Settings/Index.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-react-DhOFyskA.js",
       "resources/js/app.jsx",
-      "_AdminLayout-DbRjfGQd.js",
+      "_AdminLayout-1U-q828O.js",
       "resources/js/Pages/Admin/Stores/Index.jsx",
       "resources/js/Pages/Admin/PickupPoints/Index.jsx",
       "resources/js/Pages/Admin/Staff/Index.jsx",
@@ -916,14 +916,14 @@
     ]
   },
   "resources/js/Pages/Admin/Staff/Index.jsx": {
-    "file": "assets/Index-B7txPqRr.js",
+    "file": "assets/Index-DSXmHnPX.js",
     "name": "Index",
     "src": "resources/js/Pages/Admin/Staff/Index.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-react-DhOFyskA.js",
       "resources/js/app.jsx",
-      "_AdminLayout-DbRjfGQd.js",
+      "_AdminLayout-1U-q828O.js",
       "_vendor-mui-C_EAzn3Y.js"
     ],
     "css": [
@@ -931,14 +931,14 @@
     ]
   },
   "resources/js/Pages/Admin/Stores/Create.jsx": {
-    "file": "assets/Create-DOgip6hj.js",
+    "file": "assets/Create-CfGga4yh.js",
     "name": "Create",
     "src": "resources/js/Pages/Admin/Stores/Create.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-react-DhOFyskA.js",
       "resources/js/app.jsx",
-      "_AdminLayout-DbRjfGQd.js",
+      "_AdminLayout-1U-q828O.js",
       "_MapPicker-CjMX9hme.js",
       "_vendor-mui-C_EAzn3Y.js"
     ],
@@ -947,14 +947,14 @@
     ]
   },
   "resources/js/Pages/Admin/Stores/Edit.jsx": {
-    "file": "assets/Edit-BNiuI8lJ.js",
+    "file": "assets/Edit-BOA0mGSH.js",
     "name": "Edit",
     "src": "resources/js/Pages/Admin/Stores/Edit.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-react-DhOFyskA.js",
       "resources/js/app.jsx",
-      "_AdminLayout-DbRjfGQd.js",
+      "_AdminLayout-1U-q828O.js",
       "_MapPicker-CjMX9hme.js",
       "_vendor-mui-C_EAzn3Y.js"
     ],
@@ -963,14 +963,14 @@
     ]
   },
   "resources/js/Pages/Admin/Stores/Index.jsx": {
-    "file": "assets/Index-COokii8C.js",
+    "file": "assets/Index-C4N7hnyG.js",
     "name": "Index",
     "src": "resources/js/Pages/Admin/Stores/Index.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-react-DhOFyskA.js",
       "resources/js/app.jsx",
-      "_AdminLayout-DbRjfGQd.js",
+      "_AdminLayout-1U-q828O.js",
       "_vendor-mui-C_EAzn3Y.js"
     ],
     "css": [
@@ -978,7 +978,7 @@
     ]
   },
   "resources/js/Pages/Admin/TwoFactorChallenge.jsx": {
-    "file": "assets/TwoFactorChallenge-pCBcw6AJ.js",
+    "file": "assets/TwoFactorChallenge-D0wIaGk1.js",
     "name": "TwoFactorChallenge",
     "src": "resources/js/Pages/Admin/TwoFactorChallenge.jsx",
     "isDynamicEntry": true,
@@ -992,7 +992,7 @@
     ]
   },
   "resources/js/Pages/Admin/TwoFactorRecoveryCodes.jsx": {
-    "file": "assets/TwoFactorRecoveryCodes-CuZZtevB.js",
+    "file": "assets/TwoFactorRecoveryCodes-BB5MINxy.js",
     "name": "TwoFactorRecoveryCodes",
     "src": "resources/js/Pages/Admin/TwoFactorRecoveryCodes.jsx",
     "isDynamicEntry": true,
@@ -1006,7 +1006,7 @@
     ]
   },
   "resources/js/Pages/Admin/TwoFactorSetup.jsx": {
-    "file": "assets/TwoFactorSetup-DBV95fvh.js",
+    "file": "assets/TwoFactorSetup-DN97DBqS.js",
     "name": "TwoFactorSetup",
     "src": "resources/js/Pages/Admin/TwoFactorSetup.jsx",
     "isDynamicEntry": true,
@@ -1020,7 +1020,7 @@
     ]
   },
   "resources/js/Pages/Auth/Login.jsx": {
-    "file": "assets/Login-MMggp2w6.js",
+    "file": "assets/Login-D_fqfKNm.js",
     "name": "Login",
     "src": "resources/js/Pages/Auth/Login.jsx",
     "isDynamicEntry": true,
@@ -1037,7 +1037,7 @@
     ]
   },
   "resources/js/Pages/Auth/LoginDesktop.jsx": {
-    "file": "assets/LoginDesktop-U8etVGRP.js",
+    "file": "assets/LoginDesktop-DzA_q61a.js",
     "name": "LoginDesktop",
     "src": "resources/js/Pages/Auth/LoginDesktop.jsx",
     "isDynamicEntry": true,
@@ -1051,7 +1051,7 @@
     ]
   },
   "resources/js/Pages/Auth/LoginMobile.jsx": {
-    "file": "assets/LoginMobile-U8etVGRP.js",
+    "file": "assets/LoginMobile-DzA_q61a.js",
     "name": "LoginMobile",
     "src": "resources/js/Pages/Auth/LoginMobile.jsx",
     "isDynamicEntry": true,
@@ -1065,7 +1065,7 @@
     ]
   },
   "resources/js/Pages/Bikes/BranchLanding.jsx": {
-    "file": "assets/BranchLanding-DThIGNya.js",
+    "file": "assets/BranchLanding-Inr5E8N8.js",
     "name": "BranchLanding",
     "src": "resources/js/Pages/Bikes/BranchLanding.jsx",
     "isDynamicEntry": true,
@@ -1073,15 +1073,15 @@
       "_vendor-react-DhOFyskA.js",
       "resources/js/app.jsx",
       "_vendor-mui-C_EAzn3Y.js",
-      "_AppLayout-DPy3OhSI.js",
-      "_PageHead-Q3xQvCl_.js"
+      "_AppLayout-AkfU5c3F.js",
+      "_PageHead-DAdaRv6K.js"
     ],
     "css": [
       "assets/app-BlGiVKZa.css"
     ]
   },
   "resources/js/Pages/Bikes/Checkout.jsx": {
-    "file": "assets/Checkout-DtgJO6Xb.js",
+    "file": "assets/Checkout-BhdRTi3k.js",
     "name": "Checkout",
     "src": "resources/js/Pages/Bikes/Checkout.jsx",
     "isDynamicEntry": true,
@@ -1092,32 +1092,32 @@
       "resources/js/Pages/Bikes/CheckoutMobile.jsx",
       "resources/js/app.jsx",
       "_vendor-mui-C_EAzn3Y.js",
-      "_useQuery-D1b2RGog.js",
-      "_AppLayout-DPy3OhSI.js",
-      "_CheckoutModal-BGceYwtr.js",
-      "_client-C23yjduq.js",
+      "_useQuery-B6gGxgst.js",
+      "_AppLayout-AkfU5c3F.js",
+      "_CheckoutModal-BGJDW5of.js",
+      "_client-BmPtOVl7.js",
       "_GoogleButton-BYsODZdD.js",
       "_placeholder-CGQ6JT4y.js",
       "_rentalSlot-CWs8a3Sf.js",
-      "_MobileAppLayout-Dj2qSrx5.js"
+      "_MobileAppLayout-D1S9KX9R.js"
     ],
     "css": [
       "assets/app-BlGiVKZa.css"
     ]
   },
   "resources/js/Pages/Bikes/CheckoutDesktop.jsx": {
-    "file": "assets/CheckoutDesktop-BDotHUJs.js",
+    "file": "assets/CheckoutDesktop-g2Rtw4GR.js",
     "name": "CheckoutDesktop",
     "src": "resources/js/Pages/Bikes/CheckoutDesktop.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-react-DhOFyskA.js",
       "resources/js/app.jsx",
-      "_useQuery-D1b2RGog.js",
+      "_useQuery-B6gGxgst.js",
       "_vendor-mui-C_EAzn3Y.js",
-      "_AppLayout-DPy3OhSI.js",
-      "_CheckoutModal-BGceYwtr.js",
-      "_client-C23yjduq.js",
+      "_AppLayout-AkfU5c3F.js",
+      "_CheckoutModal-BGJDW5of.js",
+      "_client-BmPtOVl7.js",
       "_placeholder-CGQ6JT4y.js",
       "_rentalSlot-CWs8a3Sf.js",
       "_GoogleButton-BYsODZdD.js"
@@ -1127,21 +1127,21 @@
     ]
   },
   "resources/js/Pages/Bikes/CheckoutMobile.jsx": {
-    "file": "assets/CheckoutMobile-DuhIHkfb.js",
+    "file": "assets/CheckoutMobile-L3_-W5Fg.js",
     "name": "CheckoutMobile",
     "src": "resources/js/Pages/Bikes/CheckoutMobile.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-react-DhOFyskA.js",
       "resources/js/app.jsx",
-      "_useQuery-D1b2RGog.js",
+      "_useQuery-B6gGxgst.js",
       "_vendor-mui-C_EAzn3Y.js",
-      "_MobileAppLayout-Dj2qSrx5.js",
-      "_CheckoutModal-BGceYwtr.js",
-      "_client-C23yjduq.js",
+      "_MobileAppLayout-D1S9KX9R.js",
+      "_CheckoutModal-BGJDW5of.js",
+      "_client-BmPtOVl7.js",
       "_placeholder-CGQ6JT4y.js",
       "_rentalSlot-CWs8a3Sf.js",
-      "_AppLayout-DPy3OhSI.js",
+      "_AppLayout-AkfU5c3F.js",
       "_GoogleButton-BYsODZdD.js"
     ],
     "css": [
@@ -1149,21 +1149,21 @@
     ]
   },
   "resources/js/Pages/Bikes/Index.jsx": {
-    "file": "assets/Index-DqZesDE9.js",
+    "file": "assets/Index-CnzhPxvh.js",
     "name": "Index",
     "src": "resources/js/Pages/Bikes/Index.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-react-DhOFyskA.js",
       "resources/js/app.jsx",
-      "_PageHead-Q3xQvCl_.js",
-      "_AppLayout-DPy3OhSI.js",
-      "_client-C23yjduq.js",
-      "_RelatedGuidesStrip-bYH72xl4.js",
-      "_useQuery-D1b2RGog.js",
+      "_PageHead-DAdaRv6K.js",
+      "_AppLayout-AkfU5c3F.js",
+      "_client-BmPtOVl7.js",
+      "_RelatedGuidesStrip-C42zuSqN.js",
+      "_useQuery-B6gGxgst.js",
       "_vendor-mui-C_EAzn3Y.js",
-      "_AuthModal-DtoFLc8i.js",
-      "_CheckoutModal-BGceYwtr.js",
+      "_AuthModal-CrPYfWP2.js",
+      "_CheckoutModal-BGJDW5of.js",
       "_GoogleButton-BYsODZdD.js"
     ],
     "css": [
@@ -1171,7 +1171,7 @@
     ]
   },
   "resources/js/Pages/Bikes/ModelShow.jsx": {
-    "file": "assets/ModelShow-Cze-HFvy.js",
+    "file": "assets/ModelShow-Dmiea7p_.js",
     "name": "ModelShow",
     "src": "resources/js/Pages/Bikes/ModelShow.jsx",
     "isDynamicEntry": true,
@@ -1182,30 +1182,30 @@
       "resources/js/Pages/Bikes/ModelShowMobile.jsx",
       "resources/js/app.jsx",
       "_vendor-mui-C_EAzn3Y.js",
-      "_useQuery-D1b2RGog.js",
-      "_PageHead-Q3xQvCl_.js",
-      "_AppLayout-DPy3OhSI.js",
-      "_client-C23yjduq.js",
+      "_useQuery-B6gGxgst.js",
+      "_PageHead-DAdaRv6K.js",
+      "_AppLayout-AkfU5c3F.js",
+      "_client-BmPtOVl7.js",
       "_rentalSlot-CWs8a3Sf.js",
-      "_MobileAppLayout-Dj2qSrx5.js"
+      "_MobileAppLayout-D1S9KX9R.js"
     ],
     "css": [
       "assets/app-BlGiVKZa.css"
     ]
   },
   "resources/js/Pages/Bikes/ModelShowDesktop.jsx": {
-    "file": "assets/ModelShowDesktop-DJHWUPxc.js",
+    "file": "assets/ModelShowDesktop-CqOcS2XI.js",
     "name": "ModelShowDesktop",
     "src": "resources/js/Pages/Bikes/ModelShowDesktop.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-react-DhOFyskA.js",
       "resources/js/app.jsx",
-      "_useQuery-D1b2RGog.js",
+      "_useQuery-B6gGxgst.js",
       "_vendor-mui-C_EAzn3Y.js",
-      "_PageHead-Q3xQvCl_.js",
-      "_AppLayout-DPy3OhSI.js",
-      "_client-C23yjduq.js",
+      "_PageHead-DAdaRv6K.js",
+      "_AppLayout-AkfU5c3F.js",
+      "_client-BmPtOVl7.js",
       "_rentalSlot-CWs8a3Sf.js"
     ],
     "css": [
@@ -1213,37 +1213,37 @@
     ]
   },
   "resources/js/Pages/Bikes/ModelShowMobile.jsx": {
-    "file": "assets/ModelShowMobile-BHwiuQ3K.js",
+    "file": "assets/ModelShowMobile-C7svGggo.js",
     "name": "ModelShowMobile",
     "src": "resources/js/Pages/Bikes/ModelShowMobile.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-react-DhOFyskA.js",
       "resources/js/app.jsx",
-      "_useQuery-D1b2RGog.js",
+      "_useQuery-B6gGxgst.js",
       "_vendor-mui-C_EAzn3Y.js",
-      "_PageHead-Q3xQvCl_.js",
-      "_MobileAppLayout-Dj2qSrx5.js",
-      "_client-C23yjduq.js",
+      "_PageHead-DAdaRv6K.js",
+      "_MobileAppLayout-D1S9KX9R.js",
+      "_client-BmPtOVl7.js",
       "_rentalSlot-CWs8a3Sf.js",
-      "_AppLayout-DPy3OhSI.js"
+      "_AppLayout-AkfU5c3F.js"
     ],
     "css": [
       "assets/app-BlGiVKZa.css"
     ]
   },
   "resources/js/Pages/Bikes/Show.jsx": {
-    "file": "assets/Show-BgM-Sdue.js",
+    "file": "assets/Show-bkChB8s4.js",
     "name": "Show",
     "src": "resources/js/Pages/Bikes/Show.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-react-DhOFyskA.js",
       "resources/js/app.jsx",
-      "_PageHead-Q3xQvCl_.js",
-      "_AppLayout-DPy3OhSI.js",
-      "_client-C23yjduq.js",
-      "_useQuery-D1b2RGog.js",
+      "_PageHead-DAdaRv6K.js",
+      "_AppLayout-AkfU5c3F.js",
+      "_client-BmPtOVl7.js",
+      "_useQuery-B6gGxgst.js",
       "_vendor-mui-C_EAzn3Y.js"
     ],
     "css": [
@@ -1251,7 +1251,7 @@
     ]
   },
   "resources/js/Pages/Blog/Index.jsx": {
-    "file": "assets/Index-WIXYTxNi.js",
+    "file": "assets/Index-C7aBRkna.js",
     "name": "Index",
     "src": "resources/js/Pages/Blog/Index.jsx",
     "isDynamicEntry": true,
@@ -1259,15 +1259,15 @@
       "_vendor-react-DhOFyskA.js",
       "resources/js/app.jsx",
       "_vendor-mui-C_EAzn3Y.js",
-      "_AppLayout-DPy3OhSI.js",
-      "_PageHead-Q3xQvCl_.js"
+      "_AppLayout-AkfU5c3F.js",
+      "_PageHead-DAdaRv6K.js"
     ],
     "css": [
       "assets/app-BlGiVKZa.css"
     ]
   },
   "resources/js/Pages/Blog/Show.jsx": {
-    "file": "assets/Show-CH_8TS9C.js",
+    "file": "assets/Show-DSWpRb_d.js",
     "name": "Show",
     "src": "resources/js/Pages/Blog/Show.jsx",
     "isDynamicEntry": true,
@@ -1275,16 +1275,16 @@
       "_vendor-react-DhOFyskA.js",
       "resources/js/app.jsx",
       "_vendor-mui-C_EAzn3Y.js",
-      "_AppLayout-DPy3OhSI.js",
-      "_PageHead-Q3xQvCl_.js",
-      "_RelatedGuidesStrip-bYH72xl4.js"
+      "_AppLayout-AkfU5c3F.js",
+      "_PageHead-DAdaRv6K.js",
+      "_RelatedGuidesStrip-C42zuSqN.js"
     ],
     "css": [
       "assets/app-BlGiVKZa.css"
     ]
   },
   "resources/js/Pages/BoatingPage.jsx": {
-    "file": "assets/BoatingPage-B6QEz1o9.js",
+    "file": "assets/BoatingPage-DxKYlU56.js",
     "name": "BoatingPage",
     "src": "resources/js/Pages/BoatingPage.jsx",
     "isDynamicEntry": true,
@@ -1295,38 +1295,38 @@
       "resources/js/Pages/BoatingPageMobile.jsx",
       "resources/js/app.jsx",
       "_vendor-mui-C_EAzn3Y.js",
-      "_PageHead-Q3xQvCl_.js",
-      "_AppLayout-DPy3OhSI.js",
-      "_BoatingBookingModal-BLmQ0_c3.js",
-      "_AuthModal-DtoFLc8i.js",
-      "_client-C23yjduq.js",
+      "_PageHead-DAdaRv6K.js",
+      "_AppLayout-AkfU5c3F.js",
+      "_BoatingBookingModal-TcyZvX3c.js",
+      "_AuthModal-CrPYfWP2.js",
+      "_client-BmPtOVl7.js",
       "_GoogleButton-BYsODZdD.js",
-      "_bookingUtils-B7hK2QBz.js",
+      "_bookingUtils-BUIVvgrK.js",
       "_istDate-BTHd5xl2.js",
-      "_RelatedGuidesStrip-bYH72xl4.js",
-      "_MobileAppLayout-Dj2qSrx5.js"
+      "_RelatedGuidesStrip-C42zuSqN.js",
+      "_MobileAppLayout-D1S9KX9R.js"
     ],
     "css": [
       "assets/app-BlGiVKZa.css"
     ]
   },
   "resources/js/Pages/BoatingPageDesktop.jsx": {
-    "file": "assets/BoatingPageDesktop-bzb3R1HM.js",
+    "file": "assets/BoatingPageDesktop-CK4SmC73.js",
     "name": "BoatingPageDesktop",
     "src": "resources/js/Pages/BoatingPageDesktop.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-react-DhOFyskA.js",
       "resources/js/app.jsx",
-      "_PageHead-Q3xQvCl_.js",
-      "_AppLayout-DPy3OhSI.js",
-      "_BoatingBookingModal-BLmQ0_c3.js",
-      "_RelatedGuidesStrip-bYH72xl4.js",
+      "_PageHead-DAdaRv6K.js",
+      "_AppLayout-AkfU5c3F.js",
+      "_BoatingBookingModal-TcyZvX3c.js",
+      "_RelatedGuidesStrip-C42zuSqN.js",
       "_vendor-mui-C_EAzn3Y.js",
-      "_AuthModal-DtoFLc8i.js",
-      "_client-C23yjduq.js",
+      "_AuthModal-CrPYfWP2.js",
+      "_client-BmPtOVl7.js",
       "_GoogleButton-BYsODZdD.js",
-      "_bookingUtils-B7hK2QBz.js",
+      "_bookingUtils-BUIVvgrK.js",
       "_istDate-BTHd5xl2.js"
     ],
     "css": [
@@ -1334,23 +1334,23 @@
     ]
   },
   "resources/js/Pages/BoatingPageMobile.jsx": {
-    "file": "assets/BoatingPageMobile-DPmniIkK.js",
+    "file": "assets/BoatingPageMobile-BB_-vd8Z.js",
     "name": "BoatingPageMobile",
     "src": "resources/js/Pages/BoatingPageMobile.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-react-DhOFyskA.js",
       "resources/js/app.jsx",
-      "_PageHead-Q3xQvCl_.js",
-      "_MobileAppLayout-Dj2qSrx5.js",
-      "_BoatingBookingModal-BLmQ0_c3.js",
-      "_RelatedGuidesStrip-bYH72xl4.js",
+      "_PageHead-DAdaRv6K.js",
+      "_MobileAppLayout-D1S9KX9R.js",
+      "_BoatingBookingModal-TcyZvX3c.js",
+      "_RelatedGuidesStrip-C42zuSqN.js",
       "_vendor-mui-C_EAzn3Y.js",
-      "_AppLayout-DPy3OhSI.js",
-      "_AuthModal-DtoFLc8i.js",
-      "_client-C23yjduq.js",
+      "_AppLayout-AkfU5c3F.js",
+      "_AuthModal-CrPYfWP2.js",
+      "_client-BmPtOVl7.js",
       "_GoogleButton-BYsODZdD.js",
-      "_bookingUtils-B7hK2QBz.js",
+      "_bookingUtils-BUIVvgrK.js",
       "_istDate-BTHd5xl2.js"
     ],
     "css": [
@@ -1358,7 +1358,7 @@
     ]
   },
   "resources/js/Pages/Bookings/Confirmation.jsx": {
-    "file": "assets/Confirmation-DMwk6uyn.js",
+    "file": "assets/Confirmation-CLU-83x9.js",
     "name": "Confirmation",
     "src": "resources/js/Pages/Bookings/Confirmation.jsx",
     "isDynamicEntry": true,
@@ -1369,16 +1369,16 @@
       "resources/js/Pages/Bookings/ConfirmationMobile.jsx",
       "resources/js/app.jsx",
       "_vendor-mui-C_EAzn3Y.js",
-      "_AppLayout-DPy3OhSI.js",
+      "_AppLayout-AkfU5c3F.js",
       "_rentalSlot-CWs8a3Sf.js",
-      "_MobileAppLayout-Dj2qSrx5.js"
+      "_MobileAppLayout-D1S9KX9R.js"
     ],
     "css": [
       "assets/app-BlGiVKZa.css"
     ]
   },
   "resources/js/Pages/Bookings/ConfirmationDesktop.jsx": {
-    "file": "assets/ConfirmationDesktop-CILw3PJb.js",
+    "file": "assets/ConfirmationDesktop-DFlejpsz.js",
     "name": "ConfirmationDesktop",
     "src": "resources/js/Pages/Bookings/ConfirmationDesktop.jsx",
     "isDynamicEntry": true,
@@ -1386,7 +1386,7 @@
       "_vendor-react-DhOFyskA.js",
       "resources/js/app.jsx",
       "_vendor-mui-C_EAzn3Y.js",
-      "_AppLayout-DPy3OhSI.js",
+      "_AppLayout-AkfU5c3F.js",
       "_rentalSlot-CWs8a3Sf.js"
     ],
     "css": [
@@ -1394,7 +1394,7 @@
     ]
   },
   "resources/js/Pages/Bookings/ConfirmationMobile.jsx": {
-    "file": "assets/ConfirmationMobile-CwJ-AmNk.js",
+    "file": "assets/ConfirmationMobile-Bq1GJjlC.js",
     "name": "ConfirmationMobile",
     "src": "resources/js/Pages/Bookings/ConfirmationMobile.jsx",
     "isDynamicEntry": true,
@@ -1402,16 +1402,16 @@
       "_vendor-react-DhOFyskA.js",
       "resources/js/app.jsx",
       "_vendor-mui-C_EAzn3Y.js",
-      "_MobileAppLayout-Dj2qSrx5.js",
+      "_MobileAppLayout-D1S9KX9R.js",
       "_rentalSlot-CWs8a3Sf.js",
-      "_AppLayout-DPy3OhSI.js"
+      "_AppLayout-AkfU5c3F.js"
     ],
     "css": [
       "assets/app-BlGiVKZa.css"
     ]
   },
   "resources/js/Pages/CabsPage.jsx": {
-    "file": "assets/CabsPage-Hij2JuIJ.js",
+    "file": "assets/CabsPage-BRTeWjfJ.js",
     "name": "CabsPage",
     "src": "resources/js/Pages/CabsPage.jsx",
     "isDynamicEntry": true,
@@ -1422,78 +1422,78 @@
       "resources/js/Pages/CabsPageMobile.jsx",
       "resources/js/app.jsx",
       "_vendor-mui-C_EAzn3Y.js",
-      "_PageHead-Q3xQvCl_.js",
-      "_AppLayout-DPy3OhSI.js",
-      "_CabsBookingModal-CRYMOVOB.js",
-      "_AuthModal-DtoFLc8i.js",
-      "_client-C23yjduq.js",
+      "_PageHead-DAdaRv6K.js",
+      "_AppLayout-AkfU5c3F.js",
+      "_CabsBookingModal-BFFyix34.js",
+      "_AuthModal-CrPYfWP2.js",
+      "_client-BmPtOVl7.js",
       "_GoogleButton-BYsODZdD.js",
-      "_bookingUtils-B7hK2QBz.js",
-      "_RelatedGuidesStrip-bYH72xl4.js",
+      "_bookingUtils-BUIVvgrK.js",
+      "_RelatedGuidesStrip-C42zuSqN.js",
       "_ServiceGalleryModal-GfL8oh45.js",
-      "_MobileAppLayout-Dj2qSrx5.js"
+      "_MobileAppLayout-D1S9KX9R.js"
     ],
     "css": [
       "assets/app-BlGiVKZa.css"
     ]
   },
   "resources/js/Pages/CabsPageDesktop.jsx": {
-    "file": "assets/CabsPageDesktop-DwQV_RFr.js",
+    "file": "assets/CabsPageDesktop-DYVIHwjF.js",
     "name": "CabsPageDesktop",
     "src": "resources/js/Pages/CabsPageDesktop.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-react-DhOFyskA.js",
       "resources/js/app.jsx",
-      "_PageHead-Q3xQvCl_.js",
-      "_AppLayout-DPy3OhSI.js",
-      "_CabsBookingModal-CRYMOVOB.js",
-      "_RelatedGuidesStrip-bYH72xl4.js",
+      "_PageHead-DAdaRv6K.js",
+      "_AppLayout-AkfU5c3F.js",
+      "_CabsBookingModal-BFFyix34.js",
+      "_RelatedGuidesStrip-C42zuSqN.js",
       "_ServiceGalleryModal-GfL8oh45.js",
       "_vendor-mui-C_EAzn3Y.js",
-      "_AuthModal-DtoFLc8i.js",
-      "_client-C23yjduq.js",
+      "_AuthModal-CrPYfWP2.js",
+      "_client-BmPtOVl7.js",
       "_GoogleButton-BYsODZdD.js",
-      "_bookingUtils-B7hK2QBz.js"
+      "_bookingUtils-BUIVvgrK.js"
     ],
     "css": [
       "assets/app-BlGiVKZa.css"
     ]
   },
   "resources/js/Pages/CabsPageMobile.jsx": {
-    "file": "assets/CabsPageMobile-CO_uZkMz.js",
+    "file": "assets/CabsPageMobile-BQ6GroY8.js",
     "name": "CabsPageMobile",
     "src": "resources/js/Pages/CabsPageMobile.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-react-DhOFyskA.js",
       "resources/js/app.jsx",
-      "_PageHead-Q3xQvCl_.js",
-      "_MobileAppLayout-Dj2qSrx5.js",
-      "_CabsBookingModal-CRYMOVOB.js",
-      "_RelatedGuidesStrip-bYH72xl4.js",
+      "_PageHead-DAdaRv6K.js",
+      "_MobileAppLayout-D1S9KX9R.js",
+      "_CabsBookingModal-BFFyix34.js",
+      "_RelatedGuidesStrip-C42zuSqN.js",
       "_ServiceGalleryModal-GfL8oh45.js",
       "_vendor-mui-C_EAzn3Y.js",
-      "_AppLayout-DPy3OhSI.js",
-      "_AuthModal-DtoFLc8i.js",
-      "_client-C23yjduq.js",
+      "_AppLayout-AkfU5c3F.js",
+      "_AuthModal-CrPYfWP2.js",
+      "_client-BmPtOVl7.js",
       "_GoogleButton-BYsODZdD.js",
-      "_bookingUtils-B7hK2QBz.js"
+      "_bookingUtils-BUIVvgrK.js"
     ],
     "css": [
       "assets/app-BlGiVKZa.css"
     ]
   },
   "resources/js/Pages/Contact.jsx": {
-    "file": "assets/Contact-BL6sjMpa.js",
+    "file": "assets/Contact-C-aibsux.js",
     "name": "Contact",
     "src": "resources/js/Pages/Contact.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-react-DhOFyskA.js",
       "resources/js/app.jsx",
-      "_AppLayout-DPy3OhSI.js",
-      "_PageHead-Q3xQvCl_.js",
+      "_AppLayout-AkfU5c3F.js",
+      "_PageHead-DAdaRv6K.js",
       "_vendor-mui-C_EAzn3Y.js"
     ],
     "css": [
@@ -1501,7 +1501,7 @@
     ]
   },
   "resources/js/Pages/ExplorePage.jsx": {
-    "file": "assets/ExplorePage-BQG2qNKm.js",
+    "file": "assets/ExplorePage-BP5oNmEG.js",
     "name": "ExplorePage",
     "src": "resources/js/Pages/ExplorePage.jsx",
     "isDynamicEntry": true,
@@ -1509,7 +1509,7 @@
       "_vendor-react-DhOFyskA.js",
       "resources/js/app.jsx",
       "_vendor-mui-C_EAzn3Y.js",
-      "_AppLayout-DPy3OhSI.js",
+      "_AppLayout-AkfU5c3F.js",
       "_explorePlaces-BnZeqehS.js"
     ],
     "css": [
@@ -1517,7 +1517,7 @@
     ]
   },
   "resources/js/Pages/ExplorePlaceDetail.jsx": {
-    "file": "assets/ExplorePlaceDetail-D5NtAvf7.js",
+    "file": "assets/ExplorePlaceDetail-C3mIxaPN.js",
     "name": "ExplorePlaceDetail",
     "src": "resources/js/Pages/ExplorePlaceDetail.jsx",
     "isDynamicEntry": true,
@@ -1525,7 +1525,7 @@
       "_vendor-react-DhOFyskA.js",
       "resources/js/app.jsx",
       "_vendor-mui-C_EAzn3Y.js",
-      "_AppLayout-DPy3OhSI.js",
+      "_AppLayout-AkfU5c3F.js",
       "_explorePlaces-BnZeqehS.js"
     ],
     "css": [
@@ -1533,7 +1533,7 @@
     ]
   },
   "resources/js/Pages/GuidePage.jsx": {
-    "file": "assets/GuidePage-ClG4MYJh.js",
+    "file": "assets/GuidePage-feWjRZZn.js",
     "name": "GuidePage",
     "src": "resources/js/Pages/GuidePage.jsx",
     "isDynamicEntry": true,
@@ -1544,40 +1544,40 @@
       "resources/js/Pages/GuidePageMobile.jsx",
       "resources/js/app.jsx",
       "_vendor-mui-C_EAzn3Y.js",
-      "_PageHead-Q3xQvCl_.js",
-      "_AppLayout-DPy3OhSI.js",
-      "_GuideBookingModal-FFJ5UYNp.js",
-      "_AuthModal-DtoFLc8i.js",
-      "_client-C23yjduq.js",
+      "_PageHead-DAdaRv6K.js",
+      "_AppLayout-AkfU5c3F.js",
+      "_GuideBookingModal-D5o2x7gM.js",
+      "_AuthModal-CrPYfWP2.js",
+      "_client-BmPtOVl7.js",
       "_GoogleButton-BYsODZdD.js",
-      "_bookingUtils-B7hK2QBz.js",
+      "_bookingUtils-BUIVvgrK.js",
       "_istDate-BTHd5xl2.js",
-      "_RelatedGuidesStrip-bYH72xl4.js",
+      "_RelatedGuidesStrip-C42zuSqN.js",
       "_ServiceGalleryModal-GfL8oh45.js",
-      "_MobileAppLayout-Dj2qSrx5.js"
+      "_MobileAppLayout-D1S9KX9R.js"
     ],
     "css": [
       "assets/app-BlGiVKZa.css"
     ]
   },
   "resources/js/Pages/GuidePageDesktop.jsx": {
-    "file": "assets/GuidePageDesktop-CyyKm4Fj.js",
+    "file": "assets/GuidePageDesktop-tW5cxPTw.js",
     "name": "GuidePageDesktop",
     "src": "resources/js/Pages/GuidePageDesktop.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-react-DhOFyskA.js",
       "resources/js/app.jsx",
-      "_PageHead-Q3xQvCl_.js",
-      "_AppLayout-DPy3OhSI.js",
-      "_GuideBookingModal-FFJ5UYNp.js",
-      "_RelatedGuidesStrip-bYH72xl4.js",
+      "_PageHead-DAdaRv6K.js",
+      "_AppLayout-AkfU5c3F.js",
+      "_GuideBookingModal-D5o2x7gM.js",
+      "_RelatedGuidesStrip-C42zuSqN.js",
       "_ServiceGalleryModal-GfL8oh45.js",
       "_vendor-mui-C_EAzn3Y.js",
-      "_AuthModal-DtoFLc8i.js",
-      "_client-C23yjduq.js",
+      "_AuthModal-CrPYfWP2.js",
+      "_client-BmPtOVl7.js",
       "_GoogleButton-BYsODZdD.js",
-      "_bookingUtils-B7hK2QBz.js",
+      "_bookingUtils-BUIVvgrK.js",
       "_istDate-BTHd5xl2.js"
     ],
     "css": [
@@ -1585,24 +1585,24 @@
     ]
   },
   "resources/js/Pages/GuidePageMobile.jsx": {
-    "file": "assets/GuidePageMobile-DEE8VtRr.js",
+    "file": "assets/GuidePageMobile-BOd4sGwV.js",
     "name": "GuidePageMobile",
     "src": "resources/js/Pages/GuidePageMobile.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-react-DhOFyskA.js",
       "resources/js/app.jsx",
-      "_PageHead-Q3xQvCl_.js",
-      "_MobileAppLayout-Dj2qSrx5.js",
-      "_GuideBookingModal-FFJ5UYNp.js",
-      "_RelatedGuidesStrip-bYH72xl4.js",
+      "_PageHead-DAdaRv6K.js",
+      "_MobileAppLayout-D1S9KX9R.js",
+      "_GuideBookingModal-D5o2x7gM.js",
+      "_RelatedGuidesStrip-C42zuSqN.js",
       "_ServiceGalleryModal-GfL8oh45.js",
       "_vendor-mui-C_EAzn3Y.js",
-      "_AppLayout-DPy3OhSI.js",
-      "_AuthModal-DtoFLc8i.js",
-      "_client-C23yjduq.js",
+      "_AppLayout-AkfU5c3F.js",
+      "_AuthModal-CrPYfWP2.js",
+      "_client-BmPtOVl7.js",
       "_GoogleButton-BYsODZdD.js",
-      "_bookingUtils-B7hK2QBz.js",
+      "_bookingUtils-BUIVvgrK.js",
       "_istDate-BTHd5xl2.js"
     ],
     "css": [
@@ -1610,7 +1610,7 @@
     ]
   },
   "resources/js/Pages/HomestaysPage.jsx": {
-    "file": "assets/HomestaysPage-Bsbp79ie.js",
+    "file": "assets/HomestaysPage-B3WsKivP.js",
     "name": "HomestaysPage",
     "src": "resources/js/Pages/HomestaysPage.jsx",
     "isDynamicEntry": true,
@@ -1621,40 +1621,40 @@
       "resources/js/Pages/HomestaysPageMobile.jsx",
       "resources/js/app.jsx",
       "_vendor-mui-C_EAzn3Y.js",
-      "_PageHead-Q3xQvCl_.js",
-      "_AppLayout-DPy3OhSI.js",
-      "_HomestayBookingModal-9FoXPT3p.js",
-      "_AuthModal-DtoFLc8i.js",
-      "_client-C23yjduq.js",
+      "_PageHead-DAdaRv6K.js",
+      "_AppLayout-AkfU5c3F.js",
+      "_HomestayBookingModal-BRx7aP2g.js",
+      "_AuthModal-CrPYfWP2.js",
+      "_client-BmPtOVl7.js",
       "_GoogleButton-BYsODZdD.js",
-      "_bookingUtils-B7hK2QBz.js",
+      "_bookingUtils-BUIVvgrK.js",
       "_istDate-BTHd5xl2.js",
-      "_RelatedGuidesStrip-bYH72xl4.js",
+      "_RelatedGuidesStrip-C42zuSqN.js",
       "_ServiceGalleryModal-GfL8oh45.js",
-      "_MobileAppLayout-Dj2qSrx5.js"
+      "_MobileAppLayout-D1S9KX9R.js"
     ],
     "css": [
       "assets/app-BlGiVKZa.css"
     ]
   },
   "resources/js/Pages/HomestaysPageDesktop.jsx": {
-    "file": "assets/HomestaysPageDesktop-D518ikl_.js",
+    "file": "assets/HomestaysPageDesktop-QPxy310X.js",
     "name": "HomestaysPageDesktop",
     "src": "resources/js/Pages/HomestaysPageDesktop.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-react-DhOFyskA.js",
       "resources/js/app.jsx",
-      "_PageHead-Q3xQvCl_.js",
-      "_AppLayout-DPy3OhSI.js",
-      "_HomestayBookingModal-9FoXPT3p.js",
-      "_RelatedGuidesStrip-bYH72xl4.js",
+      "_PageHead-DAdaRv6K.js",
+      "_AppLayout-AkfU5c3F.js",
+      "_HomestayBookingModal-BRx7aP2g.js",
+      "_RelatedGuidesStrip-C42zuSqN.js",
       "_vendor-mui-C_EAzn3Y.js",
       "_ServiceGalleryModal-GfL8oh45.js",
-      "_AuthModal-DtoFLc8i.js",
-      "_client-C23yjduq.js",
+      "_AuthModal-CrPYfWP2.js",
+      "_client-BmPtOVl7.js",
       "_GoogleButton-BYsODZdD.js",
-      "_bookingUtils-B7hK2QBz.js",
+      "_bookingUtils-BUIVvgrK.js",
       "_istDate-BTHd5xl2.js"
     ],
     "css": [
@@ -1662,24 +1662,24 @@
     ]
   },
   "resources/js/Pages/HomestaysPageMobile.jsx": {
-    "file": "assets/HomestaysPageMobile-mjyLOSyc.js",
+    "file": "assets/HomestaysPageMobile-9HLVMzdv.js",
     "name": "HomestaysPageMobile",
     "src": "resources/js/Pages/HomestaysPageMobile.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-react-DhOFyskA.js",
       "resources/js/app.jsx",
-      "_PageHead-Q3xQvCl_.js",
-      "_MobileAppLayout-Dj2qSrx5.js",
-      "_HomestayBookingModal-9FoXPT3p.js",
-      "_RelatedGuidesStrip-bYH72xl4.js",
+      "_PageHead-DAdaRv6K.js",
+      "_MobileAppLayout-D1S9KX9R.js",
+      "_HomestayBookingModal-BRx7aP2g.js",
+      "_RelatedGuidesStrip-C42zuSqN.js",
       "_vendor-mui-C_EAzn3Y.js",
       "_ServiceGalleryModal-GfL8oh45.js",
-      "_AppLayout-DPy3OhSI.js",
-      "_AuthModal-DtoFLc8i.js",
-      "_client-C23yjduq.js",
+      "_AppLayout-AkfU5c3F.js",
+      "_AuthModal-CrPYfWP2.js",
+      "_client-BmPtOVl7.js",
       "_GoogleButton-BYsODZdD.js",
-      "_bookingUtils-B7hK2QBz.js",
+      "_bookingUtils-BUIVvgrK.js",
       "_istDate-BTHd5xl2.js"
     ],
     "css": [
@@ -1687,15 +1687,15 @@
     ]
   },
   "resources/js/Pages/HowItWorks.jsx": {
-    "file": "assets/HowItWorks-WbeCSvOG.js",
+    "file": "assets/HowItWorks-BfwJBXNF.js",
     "name": "HowItWorks",
     "src": "resources/js/Pages/HowItWorks.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-react-DhOFyskA.js",
       "resources/js/app.jsx",
-      "_AppLayout-DPy3OhSI.js",
-      "_PageHead-Q3xQvCl_.js",
+      "_AppLayout-AkfU5c3F.js",
+      "_PageHead-DAdaRv6K.js",
       "_vendor-mui-C_EAzn3Y.js"
     ],
     "css": [
@@ -1703,14 +1703,14 @@
     ]
   },
   "resources/js/Pages/Privacy.jsx": {
-    "file": "assets/Privacy-DSnaxbF1.js",
+    "file": "assets/Privacy-W60C3s6Z.js",
     "name": "Privacy",
     "src": "resources/js/Pages/Privacy.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-react-DhOFyskA.js",
       "resources/js/app.jsx",
-      "_AppLayout-DPy3OhSI.js",
+      "_AppLayout-AkfU5c3F.js",
       "_vendor-mui-C_EAzn3Y.js"
     ],
     "css": [
@@ -1718,7 +1718,7 @@
     ]
   },
   "resources/js/Pages/ScubaPage.jsx": {
-    "file": "assets/ScubaPage-CDvOugV0.js",
+    "file": "assets/ScubaPage-CmPjjvnb.js",
     "name": "ScubaPage",
     "src": "resources/js/Pages/ScubaPage.jsx",
     "isDynamicEntry": true,
@@ -1729,40 +1729,40 @@
       "resources/js/Pages/ScubaPageMobile.jsx",
       "resources/js/app.jsx",
       "_vendor-mui-C_EAzn3Y.js",
-      "_PageHead-Q3xQvCl_.js",
-      "_AppLayout-DPy3OhSI.js",
-      "_ScubaBookingModal-ZzuVI15E.js",
-      "_AuthModal-DtoFLc8i.js",
-      "_client-C23yjduq.js",
+      "_PageHead-DAdaRv6K.js",
+      "_AppLayout-AkfU5c3F.js",
+      "_ScubaBookingModal-BNkEueAJ.js",
+      "_AuthModal-CrPYfWP2.js",
+      "_client-BmPtOVl7.js",
       "_GoogleButton-BYsODZdD.js",
-      "_bookingUtils-B7hK2QBz.js",
+      "_bookingUtils-BUIVvgrK.js",
       "_istDate-BTHd5xl2.js",
-      "_RelatedGuidesStrip-bYH72xl4.js",
+      "_RelatedGuidesStrip-C42zuSqN.js",
       "_ServiceGalleryModal-GfL8oh45.js",
-      "_MobileAppLayout-Dj2qSrx5.js"
+      "_MobileAppLayout-D1S9KX9R.js"
     ],
     "css": [
       "assets/app-BlGiVKZa.css"
     ]
   },
   "resources/js/Pages/ScubaPageDesktop.jsx": {
-    "file": "assets/ScubaPageDesktop-CI2hNcLB.js",
+    "file": "assets/ScubaPageDesktop-DaXrgqRY.js",
     "name": "ScubaPageDesktop",
     "src": "resources/js/Pages/ScubaPageDesktop.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-react-DhOFyskA.js",
       "resources/js/app.jsx",
-      "_PageHead-Q3xQvCl_.js",
-      "_AppLayout-DPy3OhSI.js",
-      "_ScubaBookingModal-ZzuVI15E.js",
-      "_RelatedGuidesStrip-bYH72xl4.js",
+      "_PageHead-DAdaRv6K.js",
+      "_AppLayout-AkfU5c3F.js",
+      "_ScubaBookingModal-BNkEueAJ.js",
+      "_RelatedGuidesStrip-C42zuSqN.js",
       "_ServiceGalleryModal-GfL8oh45.js",
       "_vendor-mui-C_EAzn3Y.js",
-      "_AuthModal-DtoFLc8i.js",
-      "_client-C23yjduq.js",
+      "_AuthModal-CrPYfWP2.js",
+      "_client-BmPtOVl7.js",
       "_GoogleButton-BYsODZdD.js",
-      "_bookingUtils-B7hK2QBz.js",
+      "_bookingUtils-BUIVvgrK.js",
       "_istDate-BTHd5xl2.js"
     ],
     "css": [
@@ -1770,24 +1770,24 @@
     ]
   },
   "resources/js/Pages/ScubaPageMobile.jsx": {
-    "file": "assets/ScubaPageMobile-Dy5PC9Al.js",
+    "file": "assets/ScubaPageMobile-DV6jUVAE.js",
     "name": "ScubaPageMobile",
     "src": "resources/js/Pages/ScubaPageMobile.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-react-DhOFyskA.js",
       "resources/js/app.jsx",
-      "_PageHead-Q3xQvCl_.js",
-      "_MobileAppLayout-Dj2qSrx5.js",
-      "_ScubaBookingModal-ZzuVI15E.js",
-      "_RelatedGuidesStrip-bYH72xl4.js",
+      "_PageHead-DAdaRv6K.js",
+      "_MobileAppLayout-D1S9KX9R.js",
+      "_ScubaBookingModal-BNkEueAJ.js",
+      "_RelatedGuidesStrip-C42zuSqN.js",
       "_ServiceGalleryModal-GfL8oh45.js",
       "_vendor-mui-C_EAzn3Y.js",
-      "_AppLayout-DPy3OhSI.js",
-      "_AuthModal-DtoFLc8i.js",
-      "_client-C23yjduq.js",
+      "_AppLayout-AkfU5c3F.js",
+      "_AuthModal-CrPYfWP2.js",
+      "_client-BmPtOVl7.js",
       "_GoogleButton-BYsODZdD.js",
-      "_bookingUtils-B7hK2QBz.js",
+      "_bookingUtils-BUIVvgrK.js",
       "_istDate-BTHd5xl2.js"
     ],
     "css": [
@@ -1795,7 +1795,7 @@
     ]
   },
   "resources/js/Pages/ServiceBookingConfirmation.jsx": {
-    "file": "assets/ServiceBookingConfirmation-COOTanl_.js",
+    "file": "assets/ServiceBookingConfirmation-eJRbrB-j.js",
     "name": "ServiceBookingConfirmation",
     "src": "resources/js/Pages/ServiceBookingConfirmation.jsx",
     "isDynamicEntry": true,
@@ -1806,22 +1806,22 @@
       "resources/js/Pages/ServiceBookingConfirmationMobile.jsx",
       "resources/js/app.jsx",
       "_vendor-mui-C_EAzn3Y.js",
-      "_AppLayout-DPy3OhSI.js",
-      "_MobileAppLayout-Dj2qSrx5.js"
+      "_AppLayout-AkfU5c3F.js",
+      "_MobileAppLayout-D1S9KX9R.js"
     ],
     "css": [
       "assets/app-BlGiVKZa.css"
     ]
   },
   "resources/js/Pages/ServiceBookingConfirmationDesktop.jsx": {
-    "file": "assets/ServiceBookingConfirmationDesktop-Bw7adM5r.js",
+    "file": "assets/ServiceBookingConfirmationDesktop-Rtw7q9gj.js",
     "name": "ServiceBookingConfirmationDesktop",
     "src": "resources/js/Pages/ServiceBookingConfirmationDesktop.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-react-DhOFyskA.js",
       "resources/js/app.jsx",
-      "_AppLayout-DPy3OhSI.js",
+      "_AppLayout-AkfU5c3F.js",
       "_vendor-mui-C_EAzn3Y.js"
     ],
     "css": [
@@ -1829,23 +1829,23 @@
     ]
   },
   "resources/js/Pages/ServiceBookingConfirmationMobile.jsx": {
-    "file": "assets/ServiceBookingConfirmationMobile-D_IfVtR7.js",
+    "file": "assets/ServiceBookingConfirmationMobile-Htdp74Tf.js",
     "name": "ServiceBookingConfirmationMobile",
     "src": "resources/js/Pages/ServiceBookingConfirmationMobile.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-react-DhOFyskA.js",
       "resources/js/app.jsx",
-      "_MobileAppLayout-Dj2qSrx5.js",
+      "_MobileAppLayout-D1S9KX9R.js",
       "_vendor-mui-C_EAzn3Y.js",
-      "_AppLayout-DPy3OhSI.js"
+      "_AppLayout-AkfU5c3F.js"
     ],
     "css": [
       "assets/app-BlGiVKZa.css"
     ]
   },
   "resources/js/Pages/ServiceDetail.jsx": {
-    "file": "assets/ServiceDetail-Bx4zUxli.js",
+    "file": "assets/ServiceDetail-Cevot3_P.js",
     "name": "ServiceDetail",
     "src": "resources/js/Pages/ServiceDetail.jsx",
     "isDynamicEntry": true,
@@ -1856,35 +1856,35 @@
       "resources/js/Pages/ServiceDetailMobile.jsx",
       "resources/js/app.jsx",
       "_vendor-mui-C_EAzn3Y.js",
-      "_AppLayout-DPy3OhSI.js",
-      "_PageHead-Q3xQvCl_.js",
-      "_ServiceBookingModal-BJIUWQct.js",
-      "_AuthModal-DtoFLc8i.js",
-      "_client-C23yjduq.js",
+      "_AppLayout-AkfU5c3F.js",
+      "_PageHead-DAdaRv6K.js",
+      "_ServiceBookingModal-B3aA0Rt6.js",
+      "_AuthModal-CrPYfWP2.js",
+      "_client-BmPtOVl7.js",
       "_GoogleButton-BYsODZdD.js",
       "_istDate-BTHd5xl2.js",
       "_ServiceGalleryModal-GfL8oh45.js",
-      "_MobileAppLayout-Dj2qSrx5.js"
+      "_MobileAppLayout-D1S9KX9R.js"
     ],
     "css": [
       "assets/app-BlGiVKZa.css"
     ]
   },
   "resources/js/Pages/ServiceDetailDesktop.jsx": {
-    "file": "assets/ServiceDetailDesktop-DV7d2OUq.js",
+    "file": "assets/ServiceDetailDesktop-BESNILdc.js",
     "name": "ServiceDetailDesktop",
     "src": "resources/js/Pages/ServiceDetailDesktop.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-react-DhOFyskA.js",
       "resources/js/app.jsx",
-      "_AppLayout-DPy3OhSI.js",
-      "_PageHead-Q3xQvCl_.js",
-      "_ServiceBookingModal-BJIUWQct.js",
+      "_AppLayout-AkfU5c3F.js",
+      "_PageHead-DAdaRv6K.js",
+      "_ServiceBookingModal-B3aA0Rt6.js",
       "_vendor-mui-C_EAzn3Y.js",
       "_ServiceGalleryModal-GfL8oh45.js",
-      "_AuthModal-DtoFLc8i.js",
-      "_client-C23yjduq.js",
+      "_AuthModal-CrPYfWP2.js",
+      "_client-BmPtOVl7.js",
       "_GoogleButton-BYsODZdD.js",
       "_istDate-BTHd5xl2.js"
     ],
@@ -1893,21 +1893,21 @@
     ]
   },
   "resources/js/Pages/ServiceDetailMobile.jsx": {
-    "file": "assets/ServiceDetailMobile-FZf8KNFp.js",
+    "file": "assets/ServiceDetailMobile-TAOwW2JT.js",
     "name": "ServiceDetailMobile",
     "src": "resources/js/Pages/ServiceDetailMobile.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-react-DhOFyskA.js",
       "resources/js/app.jsx",
-      "_MobileAppLayout-Dj2qSrx5.js",
-      "_PageHead-Q3xQvCl_.js",
-      "_ServiceBookingModal-BJIUWQct.js",
+      "_MobileAppLayout-D1S9KX9R.js",
+      "_PageHead-DAdaRv6K.js",
+      "_ServiceBookingModal-B3aA0Rt6.js",
       "_vendor-mui-C_EAzn3Y.js",
       "_ServiceGalleryModal-GfL8oh45.js",
-      "_AppLayout-DPy3OhSI.js",
-      "_AuthModal-DtoFLc8i.js",
-      "_client-C23yjduq.js",
+      "_AppLayout-AkfU5c3F.js",
+      "_AuthModal-CrPYfWP2.js",
+      "_client-BmPtOVl7.js",
       "_GoogleButton-BYsODZdD.js",
       "_istDate-BTHd5xl2.js"
     ],
@@ -1916,7 +1916,7 @@
     ]
   },
   "resources/js/Pages/Services.jsx": {
-    "file": "assets/Services-BpiFm3N0.js",
+    "file": "assets/Services-C_RGEVnN.js",
     "name": "Services",
     "src": "resources/js/Pages/Services.jsx",
     "isDynamicEntry": true,
@@ -1927,17 +1927,17 @@
       "resources/js/Pages/Services/IndexMobile.jsx",
       "resources/js/app.jsx",
       "_vendor-mui-C_EAzn3Y.js",
-      "_AppLayout-DPy3OhSI.js",
-      "_PageHead-Q3xQvCl_.js",
+      "_AppLayout-AkfU5c3F.js",
+      "_PageHead-DAdaRv6K.js",
       "_placeholder-CGQ6JT4y.js",
-      "_MobileAppLayout-Dj2qSrx5.js"
+      "_MobileAppLayout-D1S9KX9R.js"
     ],
     "css": [
       "assets/app-BlGiVKZa.css"
     ]
   },
   "resources/js/Pages/Services/BranchServiceLanding.jsx": {
-    "file": "assets/BranchServiceLanding-BxQP5soM.js",
+    "file": "assets/BranchServiceLanding-B3PfOsV6.js",
     "name": "BranchServiceLanding",
     "src": "resources/js/Pages/Services/BranchServiceLanding.jsx",
     "isDynamicEntry": true,
@@ -1948,21 +1948,21 @@
       "resources/js/Pages/Services/BranchServiceLandingMobile.jsx",
       "resources/js/app.jsx",
       "_vendor-mui-C_EAzn3Y.js",
-      "_AppLayout-DPy3OhSI.js",
-      "_PageHead-Q3xQvCl_.js",
-      "_UnifiedServiceSearchDesktop-vlC9Y-cf.js",
+      "_AppLayout-AkfU5c3F.js",
+      "_PageHead-DAdaRv6K.js",
+      "_UnifiedServiceSearchDesktop-BSPR8gEd.js",
       "_istDate-BTHd5xl2.js",
-      "_UnifiedServiceSearchMobile-7oirBNyP.js",
-      "_useBikeGroupSelection-efGvRNI8.js",
+      "_UnifiedServiceSearchMobile-18ydUhh8.js",
+      "_useBikeGroupSelection-C0J0dyXQ.js",
       "_placeholder-CGQ6JT4y.js",
-      "_MobileAppLayout-Dj2qSrx5.js"
+      "_MobileAppLayout-D1S9KX9R.js"
     ],
     "css": [
       "assets/app-BlGiVKZa.css"
     ]
   },
   "resources/js/Pages/Services/BranchServiceLandingDesktop.jsx": {
-    "file": "assets/BranchServiceLandingDesktop-D_MUhxpN.js",
+    "file": "assets/BranchServiceLandingDesktop-BdPVyLZ7.js",
     "name": "BranchServiceLandingDesktop",
     "src": "resources/js/Pages/Services/BranchServiceLandingDesktop.jsx",
     "isDynamicEntry": true,
@@ -1970,11 +1970,11 @@
       "_vendor-react-DhOFyskA.js",
       "resources/js/app.jsx",
       "_vendor-mui-C_EAzn3Y.js",
-      "_AppLayout-DPy3OhSI.js",
-      "_PageHead-Q3xQvCl_.js",
-      "_UnifiedServiceSearchDesktop-vlC9Y-cf.js",
-      "_UnifiedServiceSearchMobile-7oirBNyP.js",
-      "_useBikeGroupSelection-efGvRNI8.js",
+      "_AppLayout-AkfU5c3F.js",
+      "_PageHead-DAdaRv6K.js",
+      "_UnifiedServiceSearchDesktop-BSPR8gEd.js",
+      "_UnifiedServiceSearchMobile-18ydUhh8.js",
+      "_useBikeGroupSelection-C0J0dyXQ.js",
       "_placeholder-CGQ6JT4y.js",
       "_istDate-BTHd5xl2.js"
     ],
@@ -1983,7 +1983,7 @@
     ]
   },
   "resources/js/Pages/Services/BranchServiceLandingMobile.jsx": {
-    "file": "assets/BranchServiceLandingMobile-BzDK5LeR.js",
+    "file": "assets/BranchServiceLandingMobile-jIEaVgyF.js",
     "name": "BranchServiceLandingMobile",
     "src": "resources/js/Pages/Services/BranchServiceLandingMobile.jsx",
     "isDynamicEntry": true,
@@ -1991,21 +1991,21 @@
       "_vendor-react-DhOFyskA.js",
       "resources/js/app.jsx",
       "_vendor-mui-C_EAzn3Y.js",
-      "_MobileAppLayout-Dj2qSrx5.js",
-      "_PageHead-Q3xQvCl_.js",
-      "_UnifiedServiceSearchDesktop-vlC9Y-cf.js",
-      "_UnifiedServiceSearchMobile-7oirBNyP.js",
-      "_useBikeGroupSelection-efGvRNI8.js",
+      "_MobileAppLayout-D1S9KX9R.js",
+      "_PageHead-DAdaRv6K.js",
+      "_UnifiedServiceSearchDesktop-BSPR8gEd.js",
+      "_UnifiedServiceSearchMobile-18ydUhh8.js",
+      "_useBikeGroupSelection-C0J0dyXQ.js",
       "_placeholder-CGQ6JT4y.js",
       "_istDate-BTHd5xl2.js",
-      "_AppLayout-DPy3OhSI.js"
+      "_AppLayout-AkfU5c3F.js"
     ],
     "css": [
       "assets/app-BlGiVKZa.css"
     ]
   },
   "resources/js/Pages/Services/IndexDesktop.jsx": {
-    "file": "assets/IndexDesktop-CgcZw_m7.js",
+    "file": "assets/IndexDesktop-BnVVIzuV.js",
     "name": "IndexDesktop",
     "src": "resources/js/Pages/Services/IndexDesktop.jsx",
     "isDynamicEntry": true,
@@ -2013,8 +2013,8 @@
       "_vendor-react-DhOFyskA.js",
       "resources/js/app.jsx",
       "_vendor-mui-C_EAzn3Y.js",
-      "_AppLayout-DPy3OhSI.js",
-      "_PageHead-Q3xQvCl_.js",
+      "_AppLayout-AkfU5c3F.js",
+      "_PageHead-DAdaRv6K.js",
       "_placeholder-CGQ6JT4y.js"
     ],
     "css": [
@@ -2022,7 +2022,7 @@
     ]
   },
   "resources/js/Pages/Services/IndexMobile.jsx": {
-    "file": "assets/IndexMobile-CHMbQce9.js",
+    "file": "assets/IndexMobile-BmwT1Uo2.js",
     "name": "IndexMobile",
     "src": "resources/js/Pages/Services/IndexMobile.jsx",
     "isDynamicEntry": true,
@@ -2030,17 +2030,17 @@
       "_vendor-react-DhOFyskA.js",
       "resources/js/app.jsx",
       "_vendor-mui-C_EAzn3Y.js",
-      "_MobileAppLayout-Dj2qSrx5.js",
-      "_PageHead-Q3xQvCl_.js",
+      "_MobileAppLayout-D1S9KX9R.js",
+      "_PageHead-DAdaRv6K.js",
       "_placeholder-CGQ6JT4y.js",
-      "_AppLayout-DPy3OhSI.js"
+      "_AppLayout-AkfU5c3F.js"
     ],
     "css": [
       "assets/app-BlGiVKZa.css"
     ]
   },
   "resources/js/Pages/Staff/ScanBooking.jsx": {
-    "file": "assets/ScanBooking-DtBlH-IY.js",
+    "file": "assets/ScanBooking-DJSJuKNU.js",
     "name": "ScanBooking",
     "src": "resources/js/Pages/Staff/ScanBooking.jsx",
     "isDynamicEntry": true,
@@ -2051,21 +2051,21 @@
       "resources/js/Pages/Staff/ScanBookingMobile.jsx",
       "resources/js/app.jsx",
       "_vendor-mui-C_EAzn3Y.js",
-      "_AdminLayout-DbRjfGQd.js"
+      "_AdminLayout-1U-q828O.js"
     ],
     "css": [
       "assets/app-BlGiVKZa.css"
     ]
   },
   "resources/js/Pages/Staff/ScanBookingDesktop.jsx": {
-    "file": "assets/ScanBookingDesktop-Qn9bdkoK.js",
+    "file": "assets/ScanBookingDesktop-DSALoKrL.js",
     "name": "ScanBookingDesktop",
     "src": "resources/js/Pages/Staff/ScanBookingDesktop.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-react-DhOFyskA.js",
       "resources/js/app.jsx",
-      "_AdminLayout-DbRjfGQd.js",
+      "_AdminLayout-1U-q828O.js",
       "_vendor-mui-C_EAzn3Y.js"
     ],
     "css": [
@@ -2073,14 +2073,14 @@
     ]
   },
   "resources/js/Pages/Staff/ScanBookingMobile.jsx": {
-    "file": "assets/ScanBookingMobile-Qn9bdkoK.js",
+    "file": "assets/ScanBookingMobile-DSALoKrL.js",
     "name": "ScanBookingMobile",
     "src": "resources/js/Pages/Staff/ScanBookingMobile.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-react-DhOFyskA.js",
       "resources/js/app.jsx",
-      "_AdminLayout-DbRjfGQd.js",
+      "_AdminLayout-1U-q828O.js",
       "_vendor-mui-C_EAzn3Y.js"
     ],
     "css": [
@@ -2088,14 +2088,14 @@
     ]
   },
   "resources/js/Pages/Terms.jsx": {
-    "file": "assets/Terms-b5jK4CFb.js",
+    "file": "assets/Terms-CVfES22S.js",
     "name": "Terms",
     "src": "resources/js/Pages/Terms.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-react-DhOFyskA.js",
       "resources/js/app.jsx",
-      "_AppLayout-DPy3OhSI.js",
+      "_AppLayout-AkfU5c3F.js",
       "_vendor-mui-C_EAzn3Y.js"
     ],
     "css": [
@@ -2103,7 +2103,7 @@
     ]
   },
   "resources/js/Pages/ToursPage.jsx": {
-    "file": "assets/ToursPage-BsWmkfnO.js",
+    "file": "assets/ToursPage-DDceusD-.js",
     "name": "ToursPage",
     "src": "resources/js/Pages/ToursPage.jsx",
     "isDynamicEntry": true,
@@ -2114,40 +2114,40 @@
       "resources/js/Pages/ToursPageMobile.jsx",
       "resources/js/app.jsx",
       "_vendor-mui-C_EAzn3Y.js",
-      "_PageHead-Q3xQvCl_.js",
-      "_AppLayout-DPy3OhSI.js",
-      "_TourBookingModal-BVMRcREV.js",
-      "_AuthModal-DtoFLc8i.js",
-      "_client-C23yjduq.js",
+      "_PageHead-DAdaRv6K.js",
+      "_AppLayout-AkfU5c3F.js",
+      "_TourBookingModal-CsErYVrv.js",
+      "_AuthModal-CrPYfWP2.js",
+      "_client-BmPtOVl7.js",
       "_GoogleButton-BYsODZdD.js",
-      "_bookingUtils-B7hK2QBz.js",
+      "_bookingUtils-BUIVvgrK.js",
       "_istDate-BTHd5xl2.js",
-      "_RelatedGuidesStrip-bYH72xl4.js",
+      "_RelatedGuidesStrip-C42zuSqN.js",
       "_ServiceGalleryModal-GfL8oh45.js",
-      "_MobileAppLayout-Dj2qSrx5.js"
+      "_MobileAppLayout-D1S9KX9R.js"
     ],
     "css": [
       "assets/app-BlGiVKZa.css"
     ]
   },
   "resources/js/Pages/ToursPageDesktop.jsx": {
-    "file": "assets/ToursPageDesktop-CQBabroP.js",
+    "file": "assets/ToursPageDesktop-DhBAiSM8.js",
     "name": "ToursPageDesktop",
     "src": "resources/js/Pages/ToursPageDesktop.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-react-DhOFyskA.js",
       "resources/js/app.jsx",
-      "_PageHead-Q3xQvCl_.js",
-      "_AppLayout-DPy3OhSI.js",
-      "_TourBookingModal-BVMRcREV.js",
-      "_RelatedGuidesStrip-bYH72xl4.js",
+      "_PageHead-DAdaRv6K.js",
+      "_AppLayout-AkfU5c3F.js",
+      "_TourBookingModal-CsErYVrv.js",
+      "_RelatedGuidesStrip-C42zuSqN.js",
       "_ServiceGalleryModal-GfL8oh45.js",
       "_vendor-mui-C_EAzn3Y.js",
-      "_AuthModal-DtoFLc8i.js",
-      "_client-C23yjduq.js",
+      "_AuthModal-CrPYfWP2.js",
+      "_client-BmPtOVl7.js",
       "_GoogleButton-BYsODZdD.js",
-      "_bookingUtils-B7hK2QBz.js",
+      "_bookingUtils-BUIVvgrK.js",
       "_istDate-BTHd5xl2.js"
     ],
     "css": [
@@ -2155,24 +2155,24 @@
     ]
   },
   "resources/js/Pages/ToursPageMobile.jsx": {
-    "file": "assets/ToursPageMobile-Dde7gB3w.js",
+    "file": "assets/ToursPageMobile-BF8ssgSV.js",
     "name": "ToursPageMobile",
     "src": "resources/js/Pages/ToursPageMobile.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-react-DhOFyskA.js",
       "resources/js/app.jsx",
-      "_PageHead-Q3xQvCl_.js",
-      "_MobileAppLayout-Dj2qSrx5.js",
-      "_TourBookingModal-BVMRcREV.js",
-      "_RelatedGuidesStrip-bYH72xl4.js",
+      "_PageHead-DAdaRv6K.js",
+      "_MobileAppLayout-D1S9KX9R.js",
+      "_TourBookingModal-CsErYVrv.js",
+      "_RelatedGuidesStrip-C42zuSqN.js",
       "_ServiceGalleryModal-GfL8oh45.js",
       "_vendor-mui-C_EAzn3Y.js",
-      "_AppLayout-DPy3OhSI.js",
-      "_AuthModal-DtoFLc8i.js",
-      "_client-C23yjduq.js",
+      "_AppLayout-AkfU5c3F.js",
+      "_AuthModal-CrPYfWP2.js",
+      "_client-BmPtOVl7.js",
       "_GoogleButton-BYsODZdD.js",
-      "_bookingUtils-B7hK2QBz.js",
+      "_bookingUtils-BUIVvgrK.js",
       "_istDate-BTHd5xl2.js"
     ],
     "css": [
@@ -2180,7 +2180,7 @@
     ]
   },
   "resources/js/Pages/Welcome.jsx": {
-    "file": "assets/Welcome-NohMrw72.js",
+    "file": "assets/Welcome-B-sDRHD3.js",
     "name": "Welcome",
     "src": "resources/js/Pages/Welcome.jsx",
     "isDynamicEntry": true,
@@ -2189,43 +2189,43 @@
       "_useIsMobile-FPDjtrd7.js",
       "resources/js/Pages/WelcomeDesktop.jsx",
       "resources/js/Pages/WelcomeMobile.jsx",
-      "_useQuery-D1b2RGog.js",
+      "_useQuery-B6gGxgst.js",
       "resources/js/app.jsx",
       "_vendor-mui-C_EAzn3Y.js",
-      "_client-C23yjduq.js",
-      "_AppLayout-DPy3OhSI.js",
-      "_PageHead-Q3xQvCl_.js",
+      "_client-BmPtOVl7.js",
+      "_AppLayout-AkfU5c3F.js",
+      "_PageHead-DAdaRv6K.js",
       "_placeholder-CGQ6JT4y.js",
-      "_UnifiedServiceSearchDesktop-vlC9Y-cf.js",
+      "_UnifiedServiceSearchDesktop-BSPR8gEd.js",
       "_istDate-BTHd5xl2.js",
-      "_ServiceBookingModal-BJIUWQct.js",
-      "_AuthModal-DtoFLc8i.js",
+      "_ServiceBookingModal-B3aA0Rt6.js",
+      "_AuthModal-CrPYfWP2.js",
       "_GoogleButton-BYsODZdD.js",
-      "_MobileAppLayout-Dj2qSrx5.js",
-      "_UnifiedServiceSearchMobile-7oirBNyP.js"
+      "_MobileAppLayout-D1S9KX9R.js",
+      "_UnifiedServiceSearchMobile-18ydUhh8.js"
     ],
     "css": [
       "assets/app-BlGiVKZa.css"
     ]
   },
   "resources/js/Pages/WelcomeDesktop.jsx": {
-    "file": "assets/WelcomeDesktop-DOrOabHu.js",
+    "file": "assets/WelcomeDesktop-BGh-Lgc3.js",
     "name": "WelcomeDesktop",
     "src": "resources/js/Pages/WelcomeDesktop.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-react-DhOFyskA.js",
-      "_useQuery-D1b2RGog.js",
-      "_client-C23yjduq.js",
+      "_useQuery-B6gGxgst.js",
+      "_client-BmPtOVl7.js",
       "resources/js/app.jsx",
-      "_AppLayout-DPy3OhSI.js",
-      "_PageHead-Q3xQvCl_.js",
+      "_AppLayout-AkfU5c3F.js",
+      "_PageHead-DAdaRv6K.js",
       "_vendor-mui-C_EAzn3Y.js",
       "_placeholder-CGQ6JT4y.js",
-      "_UnifiedServiceSearchDesktop-vlC9Y-cf.js",
-      "_ServiceBookingModal-BJIUWQct.js",
+      "_UnifiedServiceSearchDesktop-BSPR8gEd.js",
+      "_ServiceBookingModal-B3aA0Rt6.js",
       "_istDate-BTHd5xl2.js",
-      "_AuthModal-DtoFLc8i.js",
+      "_AuthModal-CrPYfWP2.js",
       "_GoogleButton-BYsODZdD.js"
     ],
     "css": [
@@ -2233,7 +2233,7 @@
     ]
   },
   "resources/js/Pages/WelcomeMobile.jsx": {
-    "file": "assets/WelcomeMobile-usxVq6F7.js",
+    "file": "assets/WelcomeMobile-HGcgeG1T.js",
     "name": "WelcomeMobile",
     "src": "resources/js/Pages/WelcomeMobile.jsx",
     "isDynamicEntry": true,
@@ -2241,19 +2241,19 @@
       "_vendor-react-DhOFyskA.js",
       "resources/js/app.jsx",
       "_vendor-mui-C_EAzn3Y.js",
-      "_MobileAppLayout-Dj2qSrx5.js",
-      "_PageHead-Q3xQvCl_.js",
-      "_UnifiedServiceSearchMobile-7oirBNyP.js",
+      "_MobileAppLayout-D1S9KX9R.js",
+      "_PageHead-DAdaRv6K.js",
+      "_UnifiedServiceSearchMobile-18ydUhh8.js",
       "_placeholder-CGQ6JT4y.js",
       "_istDate-BTHd5xl2.js",
-      "_AppLayout-DPy3OhSI.js"
+      "_AppLayout-AkfU5c3F.js"
     ],
     "css": [
       "assets/app-BlGiVKZa.css"
     ]
   },
   "resources/js/app.jsx": {
-    "file": "assets/app-B_-j5bm8.js",
+    "file": "assets/app-DyLgB3xs.js",
     "name": "app",
     "src": "resources/js/app.jsx",
     "isEntry": true,

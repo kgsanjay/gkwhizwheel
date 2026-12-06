@@ -957,7 +957,7 @@ export default function ToursPage({ availableItems = [] }) {
                                             {[
                                                 { id: 'cab_sedan', title: 'Private AC Cab (Sedan / Dzire)', rate: '₹2,600 / day', desc: 'Chauffeur driven, fuel, parking & tolls 100% included. Ideal for 1-4 pax.' },
                                                 { id: 'cab_innova', title: 'Premium AC Innova Crysta / Ertiga', rate: '₹3,800 / day', desc: 'Spacious 6-7 seater with luggage carrier, perfect for families & groups.' },
-                                                { id: 'bikes', title: 'Self-Drive Scooters (Activa 6G)', rate: '₹500 / day / bike', desc: '2 Helmets included per bike. Freedom to cruise NH66 and cliff beaches.' },
+                                                { id: 'bikes', title: 'Self-Drive Scooters (Activa 6G)', rate: '₹500 / day / bike', desc: '1 Complimentary ISI helmet included per bike (extra pillion helmet available at pickup). Freedom to cruise NH66 and cliff beaches.' },
                                                 { id: 'none', title: 'No Vehicle (Own Transport)', rate: '₹0', desc: 'Bring your own car or bike. We coordinate hotel and activities.' },
                                             ].map((veh) => (
                                                 <Grid size={{ xs: 12, sm: 6 }} key={veh.id}>

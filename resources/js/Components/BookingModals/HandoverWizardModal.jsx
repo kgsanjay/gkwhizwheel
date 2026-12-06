@@ -34,7 +34,7 @@ export default function HandoverWizardModal({ open, onClose, booking }) {
     const [dlVerified, setDlVerified] = useState(false);
     const [collectBalance, setCollectBalance] = useState(true);
     const [paymentMethod, setPaymentMethod] = useState('upi');
-    const [helmetsIssued, setHelmetsIssued] = useState(2);
+    const [helmetsIssued, setHelmetsIssued] = useState(1);
     const [odometerReading, setOdometerReading] = useState(
         booking.bike?.odometer_reading != null ? String(booking.bike.odometer_reading) : '0'
     );
@@ -52,7 +52,7 @@ export default function HandoverWizardModal({ open, onClose, booking }) {
             setDlVerified(false);
             setCollectBalance(true);
             setPaymentMethod('upi');
-            setHelmetsIssued(2);
+            setHelmetsIssued(1);
             setOdometerReading(booking.bike?.odometer_reading != null ? String(booking.bike.odometer_reading) : '0');
             setFuelLevel('Full (100%)');
             setNotes('');
@@ -293,8 +293,8 @@ export default function HandoverWizardModal({ open, onClose, booking }) {
                             value={helmetsIssued}
                             onChange={(e) => setHelmetsIssued(Number(e.target.value))}
                         >
-                            <MenuItem value={1}>1 Helmet</MenuItem>
-                            <MenuItem value={2}>2 Helmets (Standard)</MenuItem>
+                            <MenuItem value={1}>1 Complimentary ISI Helmet (Included)</MenuItem>
+                            <MenuItem value={2}>2 Helmets (1 Included + 1 Extra Pillion)</MenuItem>
                         </TextField>
                     </Grid>
                     <Grid size={{ xs: 12, sm: 6 }}>

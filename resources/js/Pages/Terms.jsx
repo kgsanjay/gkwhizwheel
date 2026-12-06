@@ -91,7 +91,7 @@ export default function Terms() {
             category: 'safety',
             icon: <SportsMotorsportsIcon sx={{ color: '#F59E0B', fontSize: 26 }} />,
             title: '4. Helmets & Road Safety Compliance',
-            summary: 'Complimentary ISI-certified helmets provided for primary rider and pillion.',
+            summary: '1 complimentary ISI-certified helmet included per rental; extra pillion helmet available at pickup.',
             badge: 'Safety First',
             badgeColor: 'primary',
             details: [
@@ -376,7 +376,7 @@ export default function Terms() {
                                         {
                                             icon: <SportsMotorsportsIcon sx={{ color: '#38BDF8', fontSize: 20 }} />,
                                             title: 'Sanitized ISI Helmets Included',
-                                            desc: 'Every ride includes clean, certified helmets for rider and pillion.',
+                                            desc: 'Every ride includes 1 clean, ISI-certified helmet (extra pillion helmet available at pickup).',
                                         },
                                     ].map((item, idx) => (
                                         <Box key={idx} sx={{ display: 'flex', alignItems: 'flex-start', gap: 2 }}>
