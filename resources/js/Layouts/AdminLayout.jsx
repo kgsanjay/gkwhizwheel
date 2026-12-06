@@ -1279,10 +1279,11 @@ export default function AdminLayout({ children, title, currentStore }) {
                                 onClick={(e) => setNewBookingAnchor(e.currentTarget)}
                                 sx={{
                                     display: { xs: 'inline-flex', md: 'none' },
+                                    width: 36,
+                                    height: 36,
                                     bgcolor: isDark ? '#F59E0B' : '#0F172A',
                                     color: isDark ? '#0F172A' : '#FFFFFF',
-                                    p: 0.75,
-                                    borderRadius: 1.8,
+                                    borderRadius: 2,
                                     '&:hover': { bgcolor: isDark ? '#D97706' : '#1E293B' },
                                 }}
                             >
@@ -1319,13 +1320,14 @@ export default function AdminLayout({ children, title, currentStore }) {
                             ))}
                         </Menu>
 
-                        {/* Notifications Bell with Total Unread Count */}
+                        {/* Notifications Bell with Total Unread Count (Desktop >= md) */}
                         <Tooltip title={`${totalActiveBookings} Active Reservations`}>
                             <IconButton
                                 component={Link}
                                 href="/admin/bookings"
                                 size="small"
                                 sx={{
+                                    display: { xs: 'none', md: 'inline-flex' },
                                     color: 'text.secondary',
                                     bgcolor: isDark ? 'rgba(255, 255, 255, 0.05)' : 'action.hover',
                                     '&:hover': {
@@ -1351,14 +1353,14 @@ export default function AdminLayout({ children, title, currentStore }) {
                             </IconButton>
                         </Tooltip>
 
-                        {/* Customer Live Portal Link */}
+                        {/* Customer Live Portal Link (Desktop >= md) */}
                         <Tooltip title="Preview Live Guest Website">
                             <IconButton
                                 component={Link}
                                 href="/"
                                 size="small"
                                 sx={{
-                                    display: { xs: 'none', sm: 'inline-flex' },
+                                    display: { xs: 'none', md: 'inline-flex' },
                                     color: 'text.secondary',
                                     bgcolor: isDark ? 'rgba(255, 255, 255, 0.05)' : 'action.hover',
                                     '&:hover': {
@@ -1371,12 +1373,13 @@ export default function AdminLayout({ children, title, currentStore }) {
                             </IconButton>
                         </Tooltip>
 
-                        {/* Dark / Light Mode Toggle */}
+                        {/* Dark / Light Mode Toggle (Desktop >= md) */}
                         <Tooltip title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}>
                             <IconButton
                                 onClick={toggleColorMode}
                                 size="small"
                                 sx={{
+                                    display: { xs: 'none', md: 'inline-flex' },
                                     color: isDark ? '#F59E0B' : 'text.secondary',
                                     bgcolor: isDark ? 'rgba(245, 158, 11, 0.12)' : 'action.hover',
                                     '&:hover': {
@@ -1388,8 +1391,8 @@ export default function AdminLayout({ children, title, currentStore }) {
                             </IconButton>
                         </Tooltip>
 
-                        {/* User Profile Avatar with Menu */}
-                        <IconButton onClick={handleProfileMenuOpen} size="small" sx={{ p: 0.3 }}>
+                        {/* User Profile Avatar with Menu (Desktop >= md) */}
+                        <IconButton onClick={handleProfileMenuOpen} size="small" sx={{ p: 0.3, display: { xs: 'none', md: 'inline-flex' } }}>
                             <MuiBadge
                                 overlap="circular"
                                 anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
@@ -1668,6 +1671,56 @@ export default function AdminLayout({ children, title, currentStore }) {
                 }}
             >
                 <Box sx={{ width: 40, height: 4, borderRadius: 99, bgcolor: isDark ? 'rgba(255,255,255,0.18)' : '#CBD5E1', mx: 'auto', mb: 2 }} />
+
+                {/* Menu Sheet Top Header: Profile + Notifications + Theme Toggle */}
+                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1.5, pb: 2, mb: 2, borderBottom: '1px solid', borderColor: 'divider' }}>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, minWidth: 0 }}>
+                        <Avatar
+                            sx={{
+                                width: 36,
+                                height: 36,
+                                bgcolor: isDark ? 'background.default' : 'grey.900',
+                                color: 'warning.main',
+                                fontWeight: 800,
+                                fontSize: '0.85rem',
+                                border: '1px solid rgba(245, 158, 11, 0.4)',
+                            }}
+                        >
+                            {user?.name ? user.name.charAt(0).toUpperCase() : 'A'}
+                        </Avatar>
+                        <Box sx={{ minWidth: 0 }}>
+                            <Typography variant="subtitle2" fontWeight={800} noWrap>{user?.name || 'Admin'}</Typography>
+                            <Chip size="small" label={roleBadge.label} color={roleBadge.color} sx={{ height: 18, fontSize: '0.64rem', fontWeight: 800 }} />
+                        </Box>
+                    </Box>
+                    <Stack direction="row" spacing={1} sx={{ flexShrink: 0 }}>
+                        <IconButton
+                            component={Link}
+                            href="/admin/bookings"
+                            onClick={() => setMobileMenuOpen(false)}
+                            size="small"
+                            aria-label="Active reservations"
+                            sx={{ minWidth: 38, minHeight: 38, bgcolor: isDark ? 'rgba(255,255,255,0.06)' : 'action.hover' }}
+                        >
+                            <MuiBadge badgeContent={totalActiveBookings} color="secondary" max={99}>
+                                <NotificationsNoneIcon sx={{ fontSize: 18 }} />
+                            </MuiBadge>
+                        </IconButton>
+                        <IconButton
+                            onClick={toggleColorMode}
+                            size="small"
+                            aria-label="Toggle dark mode"
+                            sx={{
+                                minWidth: 38,
+                                minHeight: 38,
+                                color: isDark ? '#F59E0B' : 'text.secondary',
+                                bgcolor: isDark ? 'rgba(245, 158, 11, 0.14)' : 'action.hover',
+                            }}
+                        >
+                            {isDark ? <LightModeIcon sx={{ fontSize: 18 }} /> : <DarkModeIcon sx={{ fontSize: 18 }} />}
+                        </IconButton>
+                    </Stack>
+                </Box>
 
                 {canAccessAllStores && (
                     <Box sx={{ mb: 2.5 }}>

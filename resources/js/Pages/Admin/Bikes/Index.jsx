@@ -738,38 +738,51 @@ export default function BikesIndex({
                                             }}
                                         >
                                             <CardContent sx={{ p: 2, '&:last-child': { pb: 2 } }}>
-                                                <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5, mb: 1.25 }}>
+                                                <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5, mb: 1.5 }}>
                                                     {resolvedImg && !brokenImages[bike.id] ? (
                                                         <img
                                                             src={resolvedImg}
                                                             alt=""
                                                             onError={() => setBrokenImages((prev) => ({ ...prev, [bike.id]: true }))}
-                                                            className="w-12 h-12 rounded-xl object-cover border border-slate-200 dark:border-slate-700 shrink-0"
+                                                            className="w-16 h-16 rounded-xl object-cover border border-slate-200 dark:border-slate-700 shrink-0"
                                                         />
                                                     ) : (
-                                                        <div className="w-12 h-12 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center shrink-0 border border-slate-200 dark:border-slate-700">
-                                                            <TwoWheelerIcon sx={{ fontSize: 22 }} className="text-slate-400 dark:text-slate-500" />
+                                                        <div className="w-16 h-16 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center shrink-0 border border-slate-200 dark:border-slate-700">
+                                                            <TwoWheelerIcon sx={{ fontSize: 26 }} className="text-slate-400 dark:text-slate-500" />
                                                         </div>
                                                     )}
                                                     <Box sx={{ flex: 1, minWidth: 0 }}>
-                                                        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 1 }}>
-                                                            <Typography variant="subtitle2" fontWeight={800} noWrap>
-                                                                {bike.brand} {bike.model_name}
-                                                            </Typography>
-                                                            <Box sx={{ flexShrink: 0 }}>{getStatusChip(bike.status)}</Box>
+                                                        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 0.75 }}>
+                                                            <Box sx={{ minWidth: 0 }}>
+                                                                <Typography variant="subtitle2" fontWeight={800} noWrap>
+                                                                    {bike.brand} {bike.model_name}
+                                                                </Typography>
+                                                                <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 0.75, mt: 0.4 }}>
+                                                                    <Chip
+                                                                        label={bike.registration_number}
+                                                                        size="small"
+                                                                        sx={{ height: 20, fontSize: '0.68rem', fontWeight: 700, fontFamily: 'monospace' }}
+                                                                    />
+                                                                    <Chip
+                                                                        label={hubLabel}
+                                                                        size="small"
+                                                                        variant="outlined"
+                                                                        sx={{ height: 20, fontSize: '0.68rem', fontWeight: 600 }}
+                                                                    />
+                                                                </Box>
+                                                            </Box>
+                                                            <IconButton
+                                                                size="small"
+                                                                aria-label="More bike actions"
+                                                                onClick={(e) => setRowActionMenu({ anchorEl: e.currentTarget, bike })}
+                                                                sx={{ minWidth: 40, minHeight: 40, flexShrink: 0, mt: -0.5, mr: -0.75 }}
+                                                            >
+                                                                <MoreVertIcon fontSize="small" />
+                                                            </IconButton>
                                                         </Box>
-                                                        <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 0.75, mt: 0.5 }}>
-                                                            <Chip
-                                                                label={bike.registration_number}
-                                                                size="small"
-                                                                sx={{ height: 20, fontSize: '0.68rem', fontWeight: 700, fontFamily: 'monospace' }}
-                                                            />
-                                                            <Chip
-                                                                label={hubLabel}
-                                                                size="small"
-                                                                variant="outlined"
-                                                                sx={{ height: 20, fontSize: '0.68rem', fontWeight: 600 }}
-                                                            />
+                                                        <Box sx={{ mt: 0.75, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1 }}>
+                                                            {getStatusChip(bike.status)}
+                                                            <Box sx={{ minWidth: 0 }}>{renderDocumentStatus(bike.documents)}</Box>
                                                         </Box>
                                                     </Box>
                                                 </Box>
@@ -780,7 +793,7 @@ export default function BikesIndex({
                                                         gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
                                                         gap: 1,
                                                         p: 1.25,
-                                                        mb: 1.25,
+                                                        mb: 1.5,
                                                         borderRadius: 2,
                                                         bgcolor: 'background.default',
                                                         border: '1px solid',
@@ -813,47 +826,59 @@ export default function BikesIndex({
                                                     </Box>
                                                 </Box>
 
-                                                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1 }}>
-                                                    <Box sx={{ minWidth: 0 }}>{renderDocumentStatus(bike.documents)}</Box>
-                                                    <Stack direction="row" spacing={0.75} sx={{ flexShrink: 0 }}>
-                                                        {!isManager ? (
-                                                            <Button
-                                                                component={Link}
-                                                                href={`/admin/bikes/${bike.id}/edit`}
-                                                                size="small"
-                                                                variant="outlined"
-                                                                startIcon={<EditIcon sx={{ fontSize: 14 }} />}
-                                                                sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2, minHeight: 36 }}
-                                                            >
-                                                                Edit
-                                                            </Button>
-                                                        ) : (
-                                                            <Button
-                                                                size="small"
-                                                                variant="outlined"
-                                                                startIcon={<CloudUploadIcon sx={{ fontSize: 14 }} />}
-                                                                onClick={() => {
-                                                                    setSelectedBikeForDoc(bike);
-                                                                    setDocType('rc');
-                                                                    setDocFile(null);
-                                                                    setDocExpiryDate('');
-                                                                    setUploadDocModalOpen(true);
-                                                                }}
-                                                                sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2, minHeight: 36 }}
-                                                            >
-                                                                Docs
-                                                            </Button>
-                                                        )}
-                                                        <IconButton
+                                                <div className="grid grid-cols-2 gap-2.5 pt-3 border-t border-slate-200 dark:border-white/10">
+                                                    {bike.status === 'on_rent' && !isManager ? (
+                                                        <Button
+                                                            variant="outlined"
                                                             size="small"
-                                                            aria-label="More bike actions"
-                                                            onClick={(e) => setRowActionMenu({ anchorEl: e.currentTarget, bike })}
-                                                            sx={{ minWidth: 36, minHeight: 36, border: '1px solid', borderColor: 'divider', borderRadius: 2 }}
+                                                            color="success"
+                                                            startIcon={<CheckIcon sx={{ fontSize: 15 }} />}
+                                                            onClick={() => router.put(`/admin/bikes/${bike.id}`, { status: 'available' }, { preserveScroll: true })}
+                                                            sx={{ textTransform: 'none', fontWeight: 600, fontSize: '0.75rem', borderRadius: 2, height: 40, whiteSpace: 'nowrap' }}
                                                         >
-                                                            <MoreVertIcon fontSize="small" />
-                                                        </IconButton>
-                                                    </Stack>
-                                                </Box>
+                                                            Set Available
+                                                        </Button>
+                                                    ) : (
+                                                        <Button
+                                                            variant="outlined"
+                                                            size="small"
+                                                            color={bike.status === 'in_service' || bike.status === 'maintenance' ? 'success' : 'warning'}
+                                                            startIcon={<BuildCircleIcon sx={{ fontSize: 15 }} />}
+                                                            onClick={() => router.post(`/admin/bikes/${bike.id}/toggle-maintenance`, {}, { preserveScroll: true })}
+                                                            sx={{ textTransform: 'none', fontWeight: 600, fontSize: '0.75rem', borderRadius: 2, height: 40, whiteSpace: 'nowrap' }}
+                                                        >
+                                                            {bike.status === 'in_service' || bike.status === 'maintenance' ? 'Set Available' : 'Maintenance'}
+                                                        </Button>
+                                                    )}
+                                                    {!isManager ? (
+                                                        <Button
+                                                            component={Link}
+                                                            href={`/admin/bikes/${bike.id}/edit`}
+                                                            size="small"
+                                                            variant="contained"
+                                                            startIcon={<EditIcon sx={{ fontSize: 15 }} />}
+                                                            sx={{ textTransform: 'none', fontWeight: 600, fontSize: '0.75rem', borderRadius: 2, height: 40, whiteSpace: 'nowrap' }}
+                                                        >
+                                                            Edit Bike
+                                                        </Button>
+                                                    ) : (
+                                                        <Button
+                                                            size="small"
+                                                            variant="contained"
+                                                            startIcon={<CloudUploadIcon sx={{ fontSize: 15 }} />}
+                                                            onClick={() => {
+                                                                setSelectedBikeForDoc(bike);
+                                                                setDocType('rc');
+                                                                setDocFile(null);
+                                                                setDocExpiryDate('');
+                                                                setUploadDocModalOpen(true);
+                                                            }}
+                                                            sx={{ textTransform: 'none', fontWeight: 600, fontSize: '0.75rem', borderRadius: 2, height: 40, whiteSpace: 'nowrap' }}
+                                                        >
+                                                            Upload Doc
+                                                        </Button>
+                                                    )}
+                                                </div>
                                             </CardContent>
                                         </Card>
                                     );
@@ -1146,18 +1171,28 @@ export default function BikesIndex({
                                     )}
 
                                     <CardContent sx={{ flexGrow: 1, p: 2.5 }}>
-                                        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1 }}>
-                                            <Box>
+                                        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 1, mb: 1 }}>
+                                            <Box sx={{ minWidth: 0 }}>
                                                 <Typography variant="h6" sx={{ fontWeight: 800 }}>
                                                     {bike.brand} {bike.model_name}
                                                 </Typography>
                                                 <Chip
                                                     label={bike.registration_number}
                                                     size="small"
-                                                    sx={{ fontWeight: 700, mt: 0.5, bgcolor: 'primary.50', color: 'primary.dark' }}
+                                                    sx={{ fontWeight: 700, mt: 0.5, bgcolor: 'primary.50', color: 'primary.dark', fontFamily: 'monospace' }}
                                                 />
                                             </Box>
-                                            {getStatusChip(bike.status)}
+                                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, flexShrink: 0 }}>
+                                                {getStatusChip(bike.status)}
+                                                <IconButton
+                                                    size="small"
+                                                    aria-label="More bike actions"
+                                                    onClick={(e) => setRowActionMenu({ anchorEl: e.currentTarget, bike })}
+                                                    sx={{ display: { xs: 'inline-flex', md: 'none' }, minWidth: 36, minHeight: 36 }}
+                                                >
+                                                    <MoreVertIcon fontSize="small" />
+                                                </IconButton>
+                                            </Box>
                                         </Box>
 
                                         <Divider sx={{ my: 1.5 }} />
@@ -1187,7 +1222,63 @@ export default function BikesIndex({
                                             {renderDocumentStatus(bike.documents)}
                                         </Box>
 
-                                        <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 1, mt: 2 }}>
+                                        {/* Mobile 2-Button Footer (< md) */}
+                                        <div className="md:hidden grid grid-cols-2 gap-2.5 pt-3 mt-2 border-t border-slate-200 dark:border-white/10">
+                                            {bike.status === 'on_rent' && !isManager ? (
+                                                <Button
+                                                    variant="outlined"
+                                                    size="small"
+                                                    color="success"
+                                                    startIcon={<CheckIcon sx={{ fontSize: 15 }} />}
+                                                    onClick={() => router.put(`/admin/bikes/${bike.id}`, { status: 'available' }, { preserveScroll: true })}
+                                                    sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 600, fontSize: '0.75rem', height: 40, whiteSpace: 'nowrap' }}
+                                                >
+                                                    Set Available
+                                                </Button>
+                                            ) : (
+                                                <Button
+                                                    variant="outlined"
+                                                    size="small"
+                                                    color={bike.status === 'in_service' || bike.status === 'maintenance' ? 'success' : 'warning'}
+                                                    startIcon={<BuildCircleIcon sx={{ fontSize: 15 }} />}
+                                                    onClick={() => router.post(`/admin/bikes/${bike.id}/toggle-maintenance`, {}, { preserveScroll: true })}
+                                                    sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 600, fontSize: '0.75rem', height: 40, whiteSpace: 'nowrap' }}
+                                                >
+                                                    {bike.status === 'in_service' || bike.status === 'maintenance' ? 'Set Available' : 'Maintenance'}
+                                                </Button>
+                                            )}
+                                            {!isManager ? (
+                                                <Button
+                                                    component={Link}
+                                                    href={`/admin/bikes/${bike.id}/edit`}
+                                                    variant="contained"
+                                                    size="small"
+                                                    startIcon={<EditIcon sx={{ fontSize: 15 }} />}
+                                                    sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 600, fontSize: '0.75rem', height: 40, whiteSpace: 'nowrap' }}
+                                                >
+                                                    Edit Bike
+                                                </Button>
+                                            ) : (
+                                                <Button
+                                                    variant="contained"
+                                                    size="small"
+                                                    startIcon={<CloudUploadIcon sx={{ fontSize: 15 }} />}
+                                                    onClick={() => {
+                                                        setSelectedBikeForDoc(bike);
+                                                        setDocType('rc');
+                                                        setDocFile(null);
+                                                        setDocExpiryDate('');
+                                                        setUploadDocModalOpen(true);
+                                                    }}
+                                                    sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 600, fontSize: '0.75rem', height: 40, whiteSpace: 'nowrap' }}
+                                                >
+                                                    Upload Doc
+                                                </Button>
+                                            )}
+                                        </div>
+
+                                        {/* Desktop Action Row (>= md) */}
+                                        <Box sx={{ display: { xs: 'none', md: 'flex' }, alignItems: 'center', flexWrap: 'wrap', gap: 1, mt: 2 }}>
                                             {bike.status === 'on_rent' && !isManager && (
                                                 <Button
                                                     variant="outlined"

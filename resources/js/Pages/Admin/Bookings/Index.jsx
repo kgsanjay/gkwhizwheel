@@ -1136,8 +1136,16 @@ export default function BookingsIndex({
                                                             />
                                                         </div>
                                                     </Box>
-                                                    <Box sx={{ flexShrink: 0 }}>
+                                                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, flexShrink: 0 }}>
                                                         {renderStatusBadge(b.status)}
+                                                        <IconButton
+                                                            size="small"
+                                                            aria-label={`More actions for ${b.booking_reference}`}
+                                                            onClick={(e) => setActionMenuState({ anchorEl: e.currentTarget, booking: b })}
+                                                            sx={{ minWidth: 38, minHeight: 38, mr: -0.75 }}
+                                                        >
+                                                            <MoreVertIcon fontSize="small" />
+                                                        </IconButton>
                                                     </Box>
                                                 </Box>
 
@@ -1222,68 +1230,91 @@ export default function BookingsIndex({
                                                     </Box>
                                                 </Box>
 
-                                                {/* Actions */}
-                                                <Stack direction="row" spacing={1}>
-                                                    {b.status === 'confirmed' && (
+                                                {/* Clean 2-Button Footer */}
+                                                <div className="grid grid-cols-2 gap-2.5 pt-3 border-t border-slate-200 dark:border-white/10">
+                                                    {waUrl ? (
                                                         <Button
-                                                            variant="contained"
-                                                            size="small"
-                                                            color="primary"
-                                                            fullWidth
-                                                            startIcon={<TwoWheelerIcon sx={{ fontSize: 16 }} />}
-                                                            onClick={() => setHandoverBooking(b)}
-                                                            sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2, minHeight: 40 }}
-                                                        >
-                                                            Handover
-                                                        </Button>
-                                                    )}
-                                                    {b.status === 'handed_over' && (
-                                                        <Button
-                                                            variant="contained"
-                                                            size="small"
-                                                            color="warning"
-                                                            fullWidth
-                                                            startIcon={<AssignmentReturnIcon sx={{ fontSize: 16 }} />}
-                                                            onClick={() => setReturnBooking(b)}
-                                                            sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2, minHeight: 40 }}
-                                                        >
-                                                            Return
-                                                        </Button>
-                                                    )}
-                                                    {(b.status === 'held' || b.status === 'pending_payment') && (
-                                                        <Button
+                                                            component="a"
+                                                            href={waUrl}
+                                                            target="_blank"
+                                                            rel="noopener noreferrer"
                                                             variant="outlined"
                                                             size="small"
-                                                            color="success"
-                                                            fullWidth
-                                                            startIcon={<CheckCircleIcon sx={{ fontSize: 16 }} />}
-                                                            onClick={() => handleQuickStatusUpdate(b, 'confirmed')}
-                                                            sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2, minHeight: 40 }}
+                                                            startIcon={<WhatsAppIcon sx={{ fontSize: 15, color: '#25D366' }} />}
+                                                            sx={{ textTransform: 'none', fontWeight: 600, fontSize: '0.75rem', borderRadius: 2, height: 40, whiteSpace: 'nowrap' }}
                                                         >
-                                                            Confirm
+                                                            WhatsApp
                                                         </Button>
-                                                    )}
-                                                    {!['confirmed', 'handed_over', 'held', 'pending_payment'].includes(b.status) && (
+                                                    ) : b.user?.phone ? (
+                                                        <Button
+                                                            component="a"
+                                                            href={`tel:${b.user.phone}`}
+                                                            variant="outlined"
+                                                            size="small"
+                                                            startIcon={<PhoneIcon sx={{ fontSize: 15 }} />}
+                                                            sx={{ textTransform: 'none', fontWeight: 600, fontSize: '0.75rem', borderRadius: 2, height: 40, whiteSpace: 'nowrap' }}
+                                                        >
+                                                            Call Guest
+                                                        </Button>
+                                                    ) : (
                                                         <Button
                                                             component={Link}
                                                             href={`/admin/bookings/${b.id}/edit`}
                                                             variant="outlined"
                                                             size="small"
-                                                            fullWidth
-                                                            startIcon={<EditIcon sx={{ fontSize: 16 }} />}
-                                                            sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2, minHeight: 40 }}
+                                                            startIcon={<EditIcon sx={{ fontSize: 15 }} />}
+                                                            sx={{ textTransform: 'none', fontWeight: 600, fontSize: '0.75rem', borderRadius: 2, height: 40, whiteSpace: 'nowrap' }}
                                                         >
-                                                            View Details
+                                                            Edit
                                                         </Button>
                                                     )}
-                                                    <IconButton
-                                                        aria-label={`More actions for ${b.booking_reference}`}
-                                                        onClick={(e) => setActionMenuState({ anchorEl: e.currentTarget, booking: b })}
-                                                        sx={{ minWidth: 40, minHeight: 40, border: '1px solid', borderColor: 'divider', borderRadius: 2 }}
-                                                    >
-                                                        <MoreVertIcon fontSize="small" />
-                                                    </IconButton>
-                                                </Stack>
+
+                                                    {b.status === 'confirmed' ? (
+                                                        <Button
+                                                            variant="contained"
+                                                            size="small"
+                                                            color="primary"
+                                                            startIcon={<TwoWheelerIcon sx={{ fontSize: 15 }} />}
+                                                            onClick={() => setHandoverBooking(b)}
+                                                            sx={{ textTransform: 'none', fontWeight: 600, fontSize: '0.75rem', borderRadius: 2, height: 40, whiteSpace: 'nowrap' }}
+                                                        >
+                                                            Handover
+                                                        </Button>
+                                                    ) : b.status === 'handed_over' ? (
+                                                        <Button
+                                                            variant="contained"
+                                                            size="small"
+                                                            color="warning"
+                                                            startIcon={<AssignmentReturnIcon sx={{ fontSize: 15 }} />}
+                                                            onClick={() => setReturnBooking(b)}
+                                                            sx={{ textTransform: 'none', fontWeight: 600, fontSize: '0.75rem', borderRadius: 2, height: 40, whiteSpace: 'nowrap' }}
+                                                        >
+                                                            Return
+                                                        </Button>
+                                                    ) : (b.status === 'held' || b.status === 'pending_payment') ? (
+                                                        <Button
+                                                            variant="contained"
+                                                            size="small"
+                                                            color="success"
+                                                            startIcon={<CheckCircleIcon sx={{ fontSize: 15 }} />}
+                                                            onClick={() => handleQuickStatusUpdate(b, 'confirmed')}
+                                                            sx={{ textTransform: 'none', fontWeight: 600, fontSize: '0.75rem', borderRadius: 2, height: 40, whiteSpace: 'nowrap' }}
+                                                        >
+                                                            Confirm
+                                                        </Button>
+                                                    ) : (
+                                                        <Button
+                                                            component={Link}
+                                                            href={`/admin/bookings/${b.id}/edit`}
+                                                            variant="outlined"
+                                                            size="small"
+                                                            startIcon={<EditIcon sx={{ fontSize: 15 }} />}
+                                                            sx={{ textTransform: 'none', fontWeight: 600, fontSize: '0.75rem', borderRadius: 2, height: 40, whiteSpace: 'nowrap' }}
+                                                        >
+                                                            Manage
+                                                        </Button>
+                                                    )}
+                                                </div>
                                             </CardContent>
                                         </Card>
                                     );
