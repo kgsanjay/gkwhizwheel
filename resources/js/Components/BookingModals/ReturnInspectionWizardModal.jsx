@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { router } from '@inertiajs/react';
 import { compressImageFile } from '@/utils/imageCompressor';
+import { useWakeLock } from '@/hooks/useWakeLock';
 import {
     Dialog,
     DialogTitle,
@@ -154,6 +155,8 @@ export default function ReturnInspectionWizardModal({ open, onClose, booking, st
             setRefundMode('Original Mode (Auto/UPI)');
         }
     }, [open, booking, stores]);
+
+    useWakeLock(Boolean(open));
 
     const [compressionBadge, setCompressionBadge] = useState(null);
 

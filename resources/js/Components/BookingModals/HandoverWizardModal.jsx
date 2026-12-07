@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { router } from '@inertiajs/react';
+import { useWakeLock } from '@/hooks/useWakeLock';
 import {
     Dialog,
     DialogTitle,
@@ -45,6 +46,8 @@ export default function HandoverWizardModal({ open, onClose, booking }) {
     const totalAmount = Number(booking.total_amount ?? 0);
     const paidAmount = Number(booking.paid_amount ?? 0);
     const balanceDue = Math.max(0, Number(booking.balance_due ?? (totalAmount - paidAmount)));
+
+    useWakeLock(Boolean(open));
 
     useEffect(() => {
         if (open) {

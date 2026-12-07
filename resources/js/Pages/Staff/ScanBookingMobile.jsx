@@ -3,6 +3,9 @@ import { Head, Link, router, usePage } from '@inertiajs/react';
 import axios from 'axios';
 import AdminLayout from '../../Layouts/AdminLayout';
 import { useQrCameraScanner } from '../../hooks/useQrCameraScanner';
+import { useWakeLock } from '@/hooks/useWakeLock';
+import FlashlightOnRoundedIcon from '@mui/icons-material/FlashlightOnRounded';
+import FlashlightOffRoundedIcon from '@mui/icons-material/FlashlightOffRounded';
 import {
     Alert,
     Box,
@@ -63,6 +66,8 @@ export default function ScanBooking({ booking = null, pendingPhonepe = null }) {
         }
         router.get('/staff/scan', { ref: val });
     };
+    useWakeLock(true);
+
     const {
         cameraStatus,
         cameraActive,
@@ -70,6 +75,9 @@ export default function ScanBooking({ booking = null, pendingPhonepe = null }) {
         videoRef,
         startCameraScan,
         stopCamera,
+        torchSupported,
+        torchOn,
+        toggleTorch,
     } = useQrCameraScanner(handleNavigateRef);
 
     // Handover & Settlement State
@@ -376,8 +384,22 @@ export default function ScanBooking({ booking = null, pendingPhonepe = null }) {
                     )}
 
                     {cameraActive && (
-                        <Box className="mb-3 rounded-xl overflow-hidden bg-black">
+                        <Box className="relative mb-3 rounded-xl overflow-hidden bg-black">
                             <video ref={videoRef} className="w-full h-56 object-cover" playsInline muted />
+                            {torchSupported && (
+                                <button
+                                    type="button"
+                                    onClick={toggleTorch}
+                                    className={`absolute bottom-3 right-3 min-h-[40px] px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 shadow-lg backdrop-blur-md transition cursor-pointer ${
+                                        torchOn
+                                            ? 'bg-amber-500 text-slate-950'
+                                            : 'bg-slate-900/80 text-white border border-white/20'
+                                    }`}
+                                >
+                                    {torchOn ? <FlashlightOffRoundedIcon sx={{ fontSize: 16 }} /> : <FlashlightOnRoundedIcon sx={{ fontSize: 16 }} />}
+                                    <span>{torchOn ? 'Flashlight Off' : 'Flashlight'}</span>
+                                </button>
+                            )}
                         </Box>
                     )}
 
