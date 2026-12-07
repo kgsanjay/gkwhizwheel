@@ -1562,94 +1562,101 @@ export default function AdminLayout({ children, title, currentStore }) {
                 </AdminErrorBoundary>
             </Box>
 
-            {/* Mobile Staff Quick Dock (Floating Bottom Navigation on Phones) */}
-            <Paper
-                elevation={6}
-                sx={{
-                    position: 'fixed',
-                    bottom: 0,
-                    left: 0,
-                    right: 0,
-                    zIndex: (theme) => theme.zIndex.appBar,
-                    display: { xs: 'block', md: 'none' },
-                    borderTop: '1px solid',
-                    borderColor: isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(226, 232, 240, 0.9)',
-                    bgcolor: isDark ? 'rgba(15, 23, 42, 0.94)' : 'rgba(255, 255, 255, 0.94)',
-                    backdropFilter: 'blur(16px)',
-                    pb: 'env(safe-area-inset-bottom, 0px)',
-                }}
-            >
-                <BottomNavigation
-                    showLabels
-                    value={
-                        url.startsWith('/admin/dashboard') ? 0 :
-                        (url.startsWith('/staff/scan') || url.startsWith('/admin/check-in')) ? 1 :
-                        url.startsWith('/admin/bookings') ? 2 :
-                        url.startsWith('/admin/bikes') ? 3 : -1
-                    }
-                    sx={{
-                        bgcolor: 'transparent',
-                        height: 60,
-                        '& .MuiBottomNavigationAction-root': {
-                            minWidth: 'auto',
-                            minHeight: 48,
-                            py: 0.5,
-                            color: isDark ? '#94A3B8' : '#64748B',
-                            '&.Mui-selected': {
-                                color: 'warning.main',
-                                fontWeight: 700,
-                            },
-                            '& .MuiBottomNavigationAction-label': {
-                                fontSize: '0.68rem',
-                                fontWeight: 600,
-                                '&.Mui-selected': {
-                                    fontSize: '0.7rem',
-                                    fontWeight: 800,
-                                },
-                            },
-                        },
-                    }}
-                >
-                    <BottomNavigationAction
-                        label="Dashboard"
-                        icon={<DashboardIcon sx={{ fontSize: 20 }} />}
-                        component={Link}
-                        href="/admin/dashboard"
-                    />
-                    <BottomNavigationAction
-                        label="Scan Pass"
-                        icon={<QrCodeScannerIcon sx={{ fontSize: 20 }} />}
-                        component={Link}
-                        href="/staff/scan"
-                    />
-                    <BottomNavigationAction
-                        label="Bookings"
-                        icon={
-                            <MuiBadge
-                                badgeContent={sidebar_counts?.bikes?.today_attention ?? sidebar_counts?.bikes?.total ?? 0}
-                                color="warning"
-                                max={99}
-                                sx={{ '& .MuiBadge-badge': { fontSize: '0.62rem', height: 16, minWidth: 16 } }}
+            {/* Mobile Staff Quick Dock (Fixed 5-Slot App Bar with Centered Scan FAB) */}
+            {(() => {
+                const pendingBookingsCount = sidebar_counts?.bikes?.today_attention ?? sidebar_counts?.bikes?.total ?? 0;
+                const isDash = url.startsWith('/admin/dashboard');
+                const isBookings = url.startsWith('/admin/bookings');
+                const isScan = url.startsWith('/staff/scan') || url.startsWith('/admin/check-in');
+                const isFleet = url.startsWith('/admin/bikes');
+
+                return (
+                    <nav
+                        aria-label="Mobile OPS navigation"
+                        className="fixed bottom-0 inset-x-0 z-40 md:hidden bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 shadow-[0_-4px_20px_rgba(15,23,42,0.06)] pb-[env(safe-area-inset-bottom,0px)]"
+                    >
+                        <div className="grid grid-cols-5 items-end h-16">
+                            {/* 1. Dashboard */}
+                            <Link
+                                href="/admin/dashboard"
+                                className={`h-16 flex flex-col items-center justify-center gap-1 transition-colors ${
+                                    isDash
+                                        ? 'text-amber-600 dark:text-amber-400 font-bold'
+                                        : 'text-slate-500 dark:text-slate-400 font-semibold'
+                                }`}
                             >
-                                <ReceiptLongIcon sx={{ fontSize: 20 }} />
-                            </MuiBadge>
-                        }
-                        component={Link}
-                        href="/admin/bookings"
-                    />
-                    <BottomNavigationAction
-                        label="Fleet"
-                        icon={<TwoWheelerIcon sx={{ fontSize: 20 }} />}
-                        component={Link}
-                        href="/admin/bikes"
-                    />
-                    <BottomNavigationAction
-                        label="Menu"
-                        icon={<MenuIcon sx={{ fontSize: 20 }} />}
-                        onClick={() => setMobileMenuOpen(true)}
-                    />
-                </BottomNavigation>
-            </Paper>
+                                <DashboardIcon sx={{ fontSize: 20 }} />
+                                <span className="text-[11px] leading-none whitespace-nowrap">Dashboard</span>
+                            </Link>
+
+                            {/* 2. Bookings */}
+                            <Link
+                                href="/admin/bookings"
+                                className={`relative h-16 flex flex-col items-center justify-center gap-1 transition-colors ${
+                                    isBookings
+                                        ? 'text-amber-600 dark:text-amber-400 font-bold'
+                                        : 'text-slate-500 dark:text-slate-400 font-semibold'
+                                }`}
+                            >
+                                <span className="relative inline-flex">
+                                    <ReceiptLongIcon sx={{ fontSize: 20 }} />
+                                    {pendingBookingsCount > 0 && (
+                                        <span className="absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-amber-500 text-slate-950 text-[10px] font-extrabold leading-4 text-center tabular-nums">
+                                            {pendingBookingsCount > 99 ? '99+' : pendingBookingsCount}
+                                        </span>
+                                    )}
+                                </span>
+                                <span className="text-[11px] leading-none whitespace-nowrap">Bookings</span>
+                            </Link>
+
+                            {/* 3. Center Highlighted Scan FAB */}
+                            <Link
+                                href="/staff/scan"
+                                className="h-16 flex flex-col items-center justify-center gap-1"
+                                aria-label="Scan Pass"
+                            >
+                                <span
+                                    className={`w-[52px] h-[52px] -mt-6 rounded-full flex items-center justify-center text-white shadow-lg shadow-blue-600/35 ring-4 ring-white dark:ring-slate-900 transition-transform active:scale-95 ${
+                                        isScan ? 'bg-blue-700' : 'bg-blue-600 hover:bg-blue-700'
+                                    }`}
+                                >
+                                    <QrCodeScannerIcon sx={{ fontSize: 24 }} />
+                                </span>
+                                <span className="text-[11px] leading-none font-semibold text-blue-600 dark:text-blue-400 whitespace-nowrap">
+                                    Scan
+                                </span>
+                            </Link>
+
+                            {/* 4. Fleet */}
+                            <Link
+                                href="/admin/bikes"
+                                className={`h-16 flex flex-col items-center justify-center gap-1 transition-colors ${
+                                    isFleet
+                                        ? 'text-amber-600 dark:text-amber-400 font-bold'
+                                        : 'text-slate-500 dark:text-slate-400 font-semibold'
+                                }`}
+                            >
+                                <TwoWheelerIcon sx={{ fontSize: 20 }} />
+                                <span className="text-[11px] leading-none whitespace-nowrap">Fleet</span>
+                            </Link>
+
+                            {/* 5. Menu */}
+                            <button
+                                type="button"
+                                onClick={() => setMobileMenuOpen(true)}
+                                className={`h-16 flex flex-col items-center justify-center gap-1 transition-colors cursor-pointer ${
+                                    mobileMenuOpen
+                                        ? 'text-amber-600 dark:text-amber-400 font-bold'
+                                        : 'text-slate-500 dark:text-slate-400 font-semibold'
+                                }`}
+                            >
+                                <MenuIcon sx={{ fontSize: 20 }} />
+                                <span className="text-[11px] leading-none whitespace-nowrap">Menu</span>
+                            </button>
+                        </div>
+                    </nav>
+                );
+            })()}
 
             {/* Mobile Native Bottom-Sheet Menu Drawer */}
             <Drawer
