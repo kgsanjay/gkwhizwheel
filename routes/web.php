@@ -415,6 +415,7 @@ Route::middleware(['admin.timeout', 'admin.auth', 'auth:admin'])->prefix('admin'
     Route::middleware('role:super_admin')->group(function (): void {
         Route::post('/settings', [\App\Http\Controllers\Web\Admin\AdminSettingsWebController::class, 'update'])->name('admin.settings.update');
         Route::post('/settings/maintenance', [\App\Http\Controllers\Web\Admin\AdminSettingsWebController::class, 'maintenanceAction'])->name('admin.settings.maintenance');
+        Route::post('/settings/test-whatsapp', [\App\Http\Controllers\Web\Admin\AdminSettingsWebController::class, 'testWhatsApp'])->name('admin.settings.test-whatsapp');
     });
 
     // Staff/Admin Self-Service Quick-Unlock (4-Digit MPIN & WebAuthn Biometrics)

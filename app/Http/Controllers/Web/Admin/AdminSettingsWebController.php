@@ -145,4 +145,36 @@ class AdminSettingsWebController extends Controller
 
         return redirect()->back()->with('success', $message);
     }
+
+    /**
+     * Send a test WhatsApp notification using the configured Meta Cloud API credentials.
+     */
+    public function testWhatsApp(Request $request, \App\Services\WhatsAppService $whatsAppService): RedirectResponse
+    {
+        abort_unless($request->user()?->isSuperAdmin() || $request->user()?->isAdmin(), 403);
+
+        $validated = $request->validate([
+            'phone' => ['required', 'string', 'min:10', 'max:25'],
+        ]);
+
+        try {
+            $message = \App\Notifications\Messages\WhatsAppMessage::create('booking_confirmation')
+                ->parameters([
+                    $request->user()?->name ?? 'Admin',
+                    'TEST-WA-CHECK',
+                    'GK WhizWheel Test Alert',
+                    'Honnavar / Murudeshwar Hub',
+                    '₹100.00',
+                ]);
+
+            $result = $whatsAppService->sendMessage($validated['phone'], $message);
+            if (! empty($result['skipped'])) {
+                return back()->with('error', 'WhatsApp Cloud API credentials are not configured yet in .env.');
+            }
+
+            return back()->with('success', 'Test WhatsApp notification dispatched to '.$whatsAppService->normalizePhone($validated['phone']).'.');
+        } catch (\Throwable $e) {
+            return back()->with('error', 'Test WhatsApp failed: '.$e->getMessage());
+        }
+    }
 }

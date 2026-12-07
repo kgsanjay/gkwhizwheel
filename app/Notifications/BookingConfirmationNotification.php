@@ -7,10 +7,11 @@ namespace App\Notifications;
 use App\Models\Booking;
 use App\Notifications\Concerns\LogsNotification;
 use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
-class BookingConfirmationNotification extends Notification
+class BookingConfirmationNotification extends Notification implements ShouldQueue
 {
     use LogsNotification;
     use Queueable;
@@ -18,6 +19,7 @@ class BookingConfirmationNotification extends Notification
     public function __construct(
         public readonly Booking $booking
     ) {
+        $this->afterCommit();
     }
 
     public function template(): string
@@ -37,6 +39,16 @@ class BookingConfirmationNotification extends Notification
     {
         $bikeName = trim(($this->booking->bike?->brand ?? '').' '.($this->booking->bike?->model_name ?? 'Bike'));
         $pickupStore = $this->booking->pickupStore?->name ?? 'Pickup Store';
+        $pickupPoint = $this->booking->pickupPoint?->name;
+        $customSpot = $this->booking->pickup_location_details;
+        $pickupSpot = $customSpot
+            ? ($pickupPoint ? "{$pickupPoint}: {$customSpot}" : $customSpot)
+            : ($pickupPoint ?: $pickupStore);
+        $mapsUrl = $this->booking->pickupPoint?->google_maps_url
+            ?: $this->booking->pickupStore?->google_maps_url
+            ?: '';
+        $breakdown = is_array($this->booking->price_breakdown_json) ? $this->booking->price_breakdown_json : [];
+        $pickupTime = (string) ($breakdown['pickup_time'] ?? '09:00');
         $startDate = $this->booking->start_date ? \Carbon\Carbon::parse($this->booking->start_date)->toFormattedDateString() : '';
 
         return \App\Notifications\Messages\WhatsAppMessage::create('booking_confirmation')
@@ -44,7 +56,7 @@ class BookingConfirmationNotification extends Notification
                 $notifiable->name ?? 'Customer',
                 $this->booking->booking_reference,
                 $bikeName,
-                "{$pickupStore} ({$startDate})",
+                trim("{$pickupSpot} ({$startDate} {$pickupTime})".($mapsUrl ? " • {$mapsUrl}" : '')),
                 '₹'.number_format((float) $this->booking->total_amount, 2),
             ])
             ->buttonUrl(route('bookings.confirmation', $this->booking->id))

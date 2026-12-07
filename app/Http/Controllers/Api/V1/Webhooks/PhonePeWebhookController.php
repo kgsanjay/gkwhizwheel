@@ -192,7 +192,14 @@ class PhonePeWebhookController extends Controller
                     $booking->update(['price_breakdown_json' => $breakdown]);
 
                     if ($booking->user !== null) {
-                        $booking->user->notify(new \App\Notifications\PaymentReceiptNotification($payment, $booking));
+                        try {
+                            $booking->user->notify(new \App\Notifications\PaymentReceiptNotification($payment, $booking));
+                        } catch (\Throwable $e) {
+                            \Illuminate\Support\Facades\Log::channel('daily')->warning('PhonePe receipt notification dispatch failed.', [
+                                'booking_id' => $booking->id,
+                                'error' => $e->getMessage(),
+                            ]);
+                        }
                     }
                 } elseif (in_array($booking->status, [BookingStatus::HELD, BookingStatus::PENDING_PAYMENT], true)) {
                     // Transition booking status to CONFIRMED

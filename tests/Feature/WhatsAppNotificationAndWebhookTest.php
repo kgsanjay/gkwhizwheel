@@ -76,6 +76,10 @@ beforeEach(function (): void {
         'role' => UserRole::CUSTOMER,
         'status' => UserStatus::ACTIVE,
     ]);
+    $this->customer->forceFill([
+        'phone_verified_at' => now(),
+        'whatsapp_opt_in' => true,
+    ])->save();
 
     $this->booking = Booking::create([
         'booking_reference' => 'BK-WA-TEST-001',

@@ -8,10 +8,11 @@ use App\Models\Booking;
 use App\Models\Payment;
 use App\Notifications\Concerns\LogsNotification;
 use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
-class PaymentReceiptNotification extends Notification
+class PaymentReceiptNotification extends Notification implements ShouldQueue
 {
     use LogsNotification;
     use Queueable;
@@ -20,6 +21,7 @@ class PaymentReceiptNotification extends Notification
         public readonly Payment $payment,
         public readonly ?Booking $booking = null
     ) {
+        $this->afterCommit();
     }
 
     public function template(): string

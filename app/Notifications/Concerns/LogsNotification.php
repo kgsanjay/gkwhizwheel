@@ -26,7 +26,11 @@ trait LogsNotification
         $phone = (method_exists($notifiable, 'routeNotificationFor') ? $notifiable->routeNotificationFor('whatsapp', $this) : null)
             ?? ($notifiable->phone ?? null);
 
-        if (! empty($phone)) {
+        $isOptedInAndVerified = ! ($notifiable instanceof \App\Models\User)
+            || $notifiable->role !== \App\Enums\UserRole::CUSTOMER
+            || ((bool) $notifiable->whatsapp_opt_in === true && $notifiable->phone_verified_at !== null);
+
+        if (! empty($phone) && $isOptedInAndVerified) {
             $userId = $notifiable->id ?? null;
             $hasFailed = false;
             if ($userId) {

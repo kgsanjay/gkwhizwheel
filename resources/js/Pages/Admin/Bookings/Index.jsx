@@ -241,12 +241,24 @@ export default function BookingsIndex({
         handleFilterChange({ month: newM });
     };
 
-    const getWhatsAppUrl = (phone, name, bookingRef) => {
+    const getWhatsAppUrl = (phone, name, bookingRef, bookingObj = null) => {
         if (!phone) return null;
-        const cleanPhone = phone.replace(/\D/g, '');
+        const cleanPhone = phone.replace(/\D/g, '').replace(/^0+/, '');
         const targetPhone = cleanPhone.length === 10 ? `91${cleanPhone}` : cleanPhone;
-        const text = encodeURIComponent(`Hello ${name || 'Customer'}, this is GK WhizWheel regarding your rental booking #${bookingRef || ''}.`);
-        return `https://wa.me/${targetPhone}?text=${text}`;
+        const pickupSpot = bookingObj?.pickup_location_details
+            ? `${bookingObj?.pickup_point?.name || bookingObj?.pickup_store?.name || 'Hub'} (${bookingObj.pickup_location_details})`
+            : (bookingObj?.pickup_point?.name || bookingObj?.pickup_store?.name || '');
+        const mapsUrl = bookingObj?.pickup_point?.google_maps_url || bookingObj?.pickup_store?.google_maps_url || '';
+        const passUrl = bookingObj?.id && typeof window !== 'undefined'
+            ? `${window.location.origin}/bookings/${bookingObj.id}/confirmation`
+            : '';
+        const lines = [
+            `Hello ${name || 'Rider'}, your GK WhizWheel Pass #${bookingRef || ''} is ready!`,
+            pickupSpot ? `Pickup: ${pickupSpot}` : '',
+            mapsUrl ? `Maps: ${mapsUrl}` : '',
+            passUrl ? `QR Pass: ${passUrl}` : '',
+        ].filter(Boolean);
+        return `https://wa.me/${targetPhone}?text=${encodeURIComponent(lines.join('\n'))}`;
     };
 
     // Build Calendar Grid (42 cells: 6 weeks x 7 days)
@@ -814,7 +826,7 @@ export default function BookingsIndex({
                     ) : (
                         <Grid container spacing={2.5}>
                             {bookings.data.map((b) => {
-                                const waUrl = getWhatsAppUrl(b.user?.phone, b.user?.name, b.booking_reference);
+                                const waUrl = getWhatsAppUrl(b.user?.phone, b.user?.name, b.booking_reference, b);
                                 const balance = Math.max(0, (b.total_amount || 0) - (b.paid_amount || 0));
 
                                 return (
@@ -1164,7 +1176,7 @@ export default function BookingsIndex({
                         ) : (
                             <Stack spacing={1.5}>
                                 {(bookings?.data || []).map((b) => {
-                                    const waUrl = getWhatsAppUrl(b.user?.phone, b.user?.name, b.booking_reference);
+                                    const waUrl = getWhatsAppUrl(b.user?.phone, b.user?.name, b.booking_reference, b);
                                     const totalAmt = Number(b.total_amount || 0);
                                     const paidAmt = Number(b.paid_amount || 0);
                                     const balance = Math.max(0, totalAmt - paidAmt);
@@ -1430,7 +1442,7 @@ export default function BookingsIndex({
                                     </TableRow>
                                 ) : (
                                     bookings.data.map((b) => {
-                                        const waUrl = getWhatsAppUrl(b.user?.phone, b.user?.name, b.booking_reference);
+                                        const waUrl = getWhatsAppUrl(b.user?.phone, b.user?.name, b.booking_reference, b);
                                         const balance = Math.max(0, (b.total_amount || 0) - (b.paid_amount || 0));
 
                                         return (

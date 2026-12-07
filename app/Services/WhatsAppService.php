@@ -10,6 +10,7 @@ use App\Models\NotificationLog;
 use App\Notifications\Messages\WhatsAppMessage;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
 class WhatsAppService
@@ -24,11 +25,24 @@ class WhatsAppService
         WhatsAppMessage $message,
         ?Notification $notification = null
     ): array {
-        $token = (string) config('services.whatsapp.token', 'test_wa_token');
-        $phoneNumberId = (string) config('services.whatsapp.phone_number_id', 'test_wa_phone_id');
+        $token = trim((string) config('services.whatsapp.token', ''));
+        $phoneNumberId = trim((string) config('services.whatsapp.phone_number_id', ''));
         $apiVersion = (string) config('services.whatsapp.api_version', 'v19.0');
 
         $normalizedPhone = $this->normalizePhone($phone);
+        if ($normalizedPhone === '' || $token === '' || $phoneNumberId === '') {
+            Log::channel('daily')->warning('WhatsApp message skipped: missing credentials or recipient.', [
+                'template' => $message->template,
+                'phone_masked' => $normalizedPhone !== '' ? substr($normalizedPhone, 0, 4).'****'.substr($normalizedPhone, -2) : null,
+            ]);
+
+            return [
+                'messaging_product' => 'whatsapp',
+                'skipped' => true,
+                'reason' => 'whatsapp_not_configured',
+            ];
+        }
+
         $url = "https://graph.facebook.com/{$apiVersion}/{$phoneNumberId}/messages";
 
         $components = [];
@@ -85,11 +99,25 @@ class WhatsAppService
             if ($response->successful()) {
                 /** @var array<string, mixed> $data */
                 $data = $response->json();
+                Log::channel('daily')->info('WhatsApp message dispatched.', [
+                    'template' => $message->template,
+                    'to' => substr($normalizedPhone, 0, 4).'****'.substr($normalizedPhone, -2),
+                    'wamid' => $data['messages'][0]['id'] ?? null,
+                ]);
 
                 return $data;
             }
-        } catch (\Throwable) {
-            // fall through to synthetic mock response in testing/local
+
+            Log::channel('daily')->warning('WhatsApp Meta Cloud API non-2xx response.', [
+                'template' => $message->template,
+                'status' => $response->status(),
+                'body' => $response->body(),
+            ]);
+        } catch (\Throwable $e) {
+            Log::channel('daily')->warning('WhatsApp Meta Cloud API exception.', [
+                'template' => $message->template,
+                'error' => $e->getMessage(),
+            ]);
         }
 
         if (app()->environment('local', 'testing')) {
@@ -162,11 +190,12 @@ class WhatsAppService
     }
 
     /**
-     * Normalize Indian or international phone numbers to digits only.
+     * Normalize Indian or international phone numbers to digits only (91XXXXXXXXXX for 10-digit Indian mobiles).
      */
     public function normalizePhone(string $phone): string
     {
         $digits = preg_replace('/\D+/', '', $phone) ?? '';
+        $digits = ltrim($digits, '0');
 
         // If 10-digit Indian mobile number, prefix with 91
         if (strlen($digits) === 10) {

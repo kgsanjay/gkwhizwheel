@@ -76,6 +76,8 @@ beforeEach(function (): void {
         'name' => 'Ravi Kumar',
         'email' => 'ravi.kumar@example.com',
         'phone' => '9876511111',
+        'phone_verified_at' => now(),
+        'whatsapp_opt_in' => true,
         'role' => UserRole::CUSTOMER,
         'status' => UserStatus::ACTIVE,
     ]);

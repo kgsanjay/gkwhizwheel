@@ -55,6 +55,8 @@ export default function SettingsIndex({
         ['branches', 'staff', 'platform'].includes(initialTab) ? initialTab : 'branches'
     );
     const [maintenanceLoading, setMaintenanceLoading] = useState(null);
+    const [testWaPhone, setTestWaPhone] = useState(settings.whatsapp_number || '918660989586');
+    const [testWaLoading, setTestWaLoading] = useState(false);
 
     const { data, setData, post, processing, errors, recentlySuccessful } = useForm({
         brand_name: settings.brand_name || 'G.K. WhizWheel',
@@ -243,6 +245,37 @@ export default function SettingsIndex({
                                 </Paper>
                             </Grid>
                         </Grid>
+
+                        <Box sx={{ mt: 3, pt: 2.5, borderTop: '1px solid', borderColor: 'divider' }}>
+                            <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 1 }}>
+                                Test WhatsApp Notification
+                            </Typography>
+                            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} alignItems={{ sm: 'center' }}>
+                                <TextField
+                                    size="small"
+                                    label="Recipient Mobile (10 digits or 91...)"
+                                    value={testWaPhone}
+                                    onChange={(e) => setTestWaPhone(e.target.value)}
+                                    sx={{ minWidth: { sm: 260 } }}
+                                />
+                                <Button
+                                    variant="outlined"
+                                    color="success"
+                                    startIcon={testWaLoading ? <CircularProgress size={16} color="inherit" /> : <WhatsAppIcon />}
+                                    disabled={testWaLoading || !testWaPhone.trim()}
+                                    onClick={() => {
+                                        setTestWaLoading(true);
+                                        router.post('/admin/settings/test-whatsapp', { phone: testWaPhone }, {
+                                            preserveScroll: true,
+                                            onFinish: () => setTestWaLoading(false),
+                                        });
+                                    }}
+                                    sx={{ fontWeight: 700, textTransform: 'none', minHeight: 40 }}
+                                >
+                                    {testWaLoading ? 'Sending…' : 'Test WhatsApp Notification'}
+                                </Button>
+                            </Stack>
+                        </Box>
                     </CardContent>
                 </Card>
             )}

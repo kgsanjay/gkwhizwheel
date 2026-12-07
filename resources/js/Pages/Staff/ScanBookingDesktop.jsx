@@ -524,7 +524,12 @@ export default function ScanBooking({ booking = null, pendingPhonepe = null }) {
                                         </Button>
                                         <Button
                                             component="a"
-                                            href={`https://wa.me/91${cleanPhone}`}
+                                            href={`https://wa.me/91${cleanPhone}?text=${encodeURIComponent(
+                                                `Hi ${booking.user?.name || 'Rider'}, your GK WhizWheel Pass #${booking.booking_reference} is ready!\n` +
+                                                `Pickup: ${booking.pickup_location_details ? `${booking.pickup_point?.name || booking.pickup_store?.name || 'Hub'} (${booking.pickup_location_details})` : (booking.pickup_point?.name || booking.pickup_store?.name || 'Hub')}\n` +
+                                                (booking.pickup_point?.google_maps_url ? `Maps: ${booking.pickup_point.google_maps_url}\n` : '') +
+                                                `QR Pass: ${typeof window !== 'undefined' ? `${window.location.origin}/bookings/${booking.id}/confirmation` : ''}`
+                                            )}`}
                                             target="_blank"
                                             rel="noreferrer"
                                             size="small"
@@ -533,7 +538,7 @@ export default function ScanBooking({ booking = null, pendingPhonepe = null }) {
                                             startIcon={<WhatsAppIcon />}
                                             sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2 }}
                                         >
-                                            WhatsApp
+                                            Send Pass on WhatsApp ↗
                                         </Button>
                                     </div>
                                 )}
