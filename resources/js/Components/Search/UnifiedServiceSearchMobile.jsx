@@ -14,6 +14,7 @@ import CardTravelIcon from '@mui/icons-material/CardTravel';
 import { useColorMode } from '../../theme/ColorModeContext';
 import { getIstDate } from '../../utils/istDate';
 import NearestHubButton from '@/Components/Common/NearestHubButton';
+import CustomLocationGpsField from '@/Components/Search/CustomLocationGpsField';
 
 const SERVICE_ICONS = {
     bikes: <TwoWheelerIcon sx={{ fontSize: 15 }} />,
@@ -60,6 +61,14 @@ export default function UnifiedServiceSearchMobile({
     setReturnTime,
     rentalDuration = { label: '1 Day (Min)' },
     totalLocationFee = 0,
+    customPickupLocation = '',
+    setCustomPickupLocation,
+    customPickupMapsUrl = '',
+    setCustomPickupMapsUrl,
+    customDropLocation = '',
+    setCustomDropLocation,
+    customDropMapsUrl = '',
+    setCustomDropMapsUrl,
     // Cab props
     cabTripType = 'local',
     setCabTripType,
@@ -332,6 +341,31 @@ export default function UnifiedServiceSearchMobile({
                                 </Box>
                             )}
                         </Box>
+
+                        {(selectedPickup?.slug === 'hotel-delivery' || selectedReturn?.slug === 'hotel-delivery') && (
+                            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+                                {selectedPickup?.slug === 'hotel-delivery' && (
+                                    <CustomLocationGpsField
+                                        label="Pickup Homestay / Hotel / Landmark"
+                                        value={customPickupLocation}
+                                        onChange={setCustomPickupLocation}
+                                        mapsUrl={customPickupMapsUrl}
+                                        onMapsUrlChange={setCustomPickupMapsUrl}
+                                        isDark={isDark}
+                                    />
+                                )}
+                                {selectedReturn?.slug === 'hotel-delivery' && (
+                                    <CustomLocationGpsField
+                                        label="Drop Homestay / Hotel / Landmark"
+                                        value={customDropLocation}
+                                        onChange={setCustomDropLocation}
+                                        mapsUrl={customDropMapsUrl}
+                                        onMapsUrlChange={setCustomDropMapsUrl}
+                                        isDark={isDark}
+                                    />
+                                )}
+                            </Box>
+                        )}
 
                         <Box className="grid grid-cols-2 gap-2">
                             <Box className="min-w-0">

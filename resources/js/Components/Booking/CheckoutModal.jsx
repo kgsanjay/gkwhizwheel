@@ -78,6 +78,10 @@ export default function CheckoutModal({
     presentation = 'dialog',
     initialPickupPointId = '',
     initialReturnPointId = '',
+    initialCustomPickupLocation = '',
+    initialCustomPickupMapsUrl = '',
+    initialCustomDropLocation = '',
+    initialCustomDropMapsUrl = '',
     pickupTime = '09:00',
     returnTime = '09:00',
     groupItems = [],
@@ -154,10 +158,10 @@ export default function CheckoutModal({
     const [heldBooking, setHeldBooking] = useState(null);
     const [pickupPointId, setPickupPointId] = useState(initialPickupPointId ? String(initialPickupPointId) : '');
     const [returnPointId, setReturnPointId] = useState(initialReturnPointId ? String(initialReturnPointId) : '');
-    const [pickupDetails, setPickupDetails] = useState('');
-    const [returnDetails, setReturnDetails] = useState('');
-    const [pickupMapsUrl, setPickupMapsUrl] = useState('');
-    const [dropMapsUrl, setDropMapsUrl] = useState('');
+    const [pickupDetails, setPickupDetails] = useState(initialCustomPickupLocation || '');
+    const [returnDetails, setReturnDetails] = useState(initialCustomDropLocation || '');
+    const [pickupMapsUrl, setPickupMapsUrl] = useState(initialCustomPickupMapsUrl || '');
+    const [dropMapsUrl, setDropMapsUrl] = useState(initialCustomDropMapsUrl || '');
     const [gpsTarget, setGpsTarget] = useState(null);
     const [gpsError, setGpsError] = useState('');
 

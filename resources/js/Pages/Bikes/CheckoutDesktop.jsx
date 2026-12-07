@@ -111,6 +111,10 @@ export default function BikeCheckout({
     returnTime = '09:00',
     pickupPointId = null,
     returnPointId = null,
+    initialCustomPickupLocation = '',
+    initialCustomPickupMapsUrl = '',
+    initialCustomDropLocation = '',
+    initialCustomDropMapsUrl = '',
     couponCode = '',
     selectedAddons = [],
     backUrl = '/services/bikes',
@@ -438,6 +442,10 @@ export default function BikeCheckout({
                                         quote={activeQuote}
                                         initialPickupPointId={pickupPointId}
                                         initialReturnPointId={returnPointId}
+                                        initialCustomPickupLocation={initialCustomPickupLocation}
+                                        initialCustomPickupMapsUrl={initialCustomPickupMapsUrl}
+                                        initialCustomDropLocation={initialCustomDropLocation}
+                                        initialCustomDropMapsUrl={initialCustomDropMapsUrl}
                                         pickupTime={pickupTime}
                                         returnTime={returnTime}
                                         onStateChange={setModalState}

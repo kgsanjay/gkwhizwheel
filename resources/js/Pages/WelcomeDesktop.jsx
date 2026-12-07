@@ -380,6 +380,10 @@ export default function Welcome({
     const [searchStore, setSearchStore] = useState(() => activeBranchId);
     const [pickupPointId, setPickupPointId] = useState('');
     const [returnPointId, setReturnPointId] = useState('');
+    const [customPickupLocation, setCustomPickupLocation] = useState('');
+    const [customPickupMapsUrl, setCustomPickupMapsUrl] = useState('');
+    const [customDropLocation, setCustomDropLocation] = useState('');
+    const [customDropMapsUrl, setCustomDropMapsUrl] = useState('');
     const [searchCategory, setSearchCategory] = useState('');
     const [activeBookingTab, setActiveBookingTab] = useState('bikes');
     const [selectedServiceOption, setSelectedServiceOption] = useState('');
@@ -1243,6 +1247,10 @@ export default function Welcome({
                             };
                             if (effectivePickupPointId) params.pickup_point_id = effectivePickupPointId;
                             if (effectiveReturnPointId) params.return_point_id = effectiveReturnPointId;
+                            if (customPickupLocation.trim()) params.custom_pickup_location = customPickupLocation.trim();
+                            if (customPickupMapsUrl.trim()) params.custom_pickup_maps_url = customPickupMapsUrl.trim();
+                            if (customDropLocation.trim()) params.custom_drop_location = customDropLocation.trim();
+                            if (customDropMapsUrl.trim()) params.custom_drop_maps_url = customDropMapsUrl.trim();
                             router.get(`/${effectiveBranchSlug}/services/bikes`, params);
                             return;
                         }
@@ -1310,6 +1318,14 @@ export default function Welcome({
                             setSelectedPickupPointId={setPickupPointId}
                             selectedReturnPointId={branchPickupPoints.some((p) => String(p.id) === String(returnPointId)) ? returnPointId : (branchPickupPoints[0]?.id || '')}
                             setSelectedReturnPointId={setReturnPointId}
+                            customPickupLocation={customPickupLocation}
+                            setCustomPickupLocation={setCustomPickupLocation}
+                            customPickupMapsUrl={customPickupMapsUrl}
+                            setCustomPickupMapsUrl={setCustomPickupMapsUrl}
+                            customDropLocation={customDropLocation}
+                            setCustomDropLocation={setCustomDropLocation}
+                            customDropMapsUrl={customDropMapsUrl}
+                            setCustomDropMapsUrl={setCustomDropMapsUrl}
                             pickupDate={startDate}
                             onPickupDateChange={(next) => {
                                 setStartDate(next);

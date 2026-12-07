@@ -14,6 +14,7 @@ import NavigationIcon from '@mui/icons-material/Navigation';
 import SearchIcon from '@mui/icons-material/Search';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import NearestHubButton from '@/Components/Common/NearestHubButton';
+import CustomLocationGpsField from '@/Components/Search/CustomLocationGpsField';
 import TwoWheelerIcon from '@mui/icons-material/TwoWheeler';
 import DirectionsCarIcon from '@mui/icons-material/DirectionsCar';
 import HouseIcon from '@mui/icons-material/House';
@@ -71,6 +72,14 @@ export default function UnifiedServiceSearchDesktop({
     rentalDuration = { label: '1 Day (Min)' },
     totalLocationFee = 0,
     onPresetSelection,
+    customPickupLocation = '',
+    setCustomPickupLocation,
+    customPickupMapsUrl = '',
+    setCustomPickupMapsUrl,
+    customDropLocation = '',
+    setCustomDropLocation,
+    customDropMapsUrl = '',
+    setCustomDropMapsUrl,
     // Cab props
     cabTripType = 'local',
     setCabTripType,
@@ -133,6 +142,9 @@ export default function UnifiedServiceSearchDesktop({
                 : `Search ${activeSvc.label || 'Options'} in ${branchLabel} →`
     );
 
+    const selectedPickup = pickupPoints.find((p) => String(p.id) === String(selectedPickupPointId)) || pickupPoints[0];
+    const selectedReturn = pickupPoints.find((p) => String(p.id) === String(selectedReturnPointId)) || pickupPoints[0];
+
     return (
         <Paper
             elevation={isDark ? 8 : 4}
@@ -179,7 +191,10 @@ export default function UnifiedServiceSearchDesktop({
                         >
                             {enabledServices.map((svc) => {
                                 const selected = normalizeServiceSlug(svc.slug) === normalizedActiveSlug;
-                                return (
+                                const selectedPickup = pickupPoints.find((p) => String(p.id) === String(selectedPickupPointId)) || pickupPoints[0];
+    const selectedReturn = pickupPoints.find((p) => String(p.id) === String(selectedReturnPointId)) || pickupPoints[0];
+
+    return (
                                     <Button
                                         key={svc.slug}
                                         role="tab"
@@ -282,7 +297,10 @@ export default function UnifiedServiceSearchDesktop({
                             >
                                 {pickupPoints.map((point) => {
                                     const pFee = Number(point.delivery_fee || point.pickup_fee || 0);
-                                    return (
+                                    const selectedPickup = pickupPoints.find((p) => String(p.id) === String(selectedPickupPointId)) || pickupPoints[0];
+    const selectedReturn = pickupPoints.find((p) => String(p.id) === String(selectedReturnPointId)) || pickupPoints[0];
+
+    return (
                                         <MenuItem key={point.id} value={point.id}>
                                             <Box sx={{ display: 'flex', justifyContent: 'space-between', width: '100%', alignItems: 'center' }}>
                                                 <Typography variant="body2" sx={{ fontWeight: 600 }}>{point.name}</Typography>
@@ -314,7 +332,10 @@ export default function UnifiedServiceSearchDesktop({
                             >
                                 {pickupPoints.map((point) => {
                                     const rFee = Number(point.return_fee || 0);
-                                    return (
+                                    const selectedPickup = pickupPoints.find((p) => String(p.id) === String(selectedPickupPointId)) || pickupPoints[0];
+    const selectedReturn = pickupPoints.find((p) => String(p.id) === String(selectedReturnPointId)) || pickupPoints[0];
+
+    return (
                                         <MenuItem key={point.id} value={point.id}>
                                             <Box sx={{ display: 'flex', justifyContent: 'space-between', width: '100%', alignItems: 'center' }}>
                                                 <Typography variant="body2" sx={{ fontWeight: 600 }}>{point.name}</Typography>
@@ -367,6 +388,31 @@ export default function UnifiedServiceSearchDesktop({
                                 slotProps={{ inputLabel: { shrink: true } }}
                             />
                         </Box>
+
+                        {(selectedPickup?.slug === 'hotel-delivery' || selectedReturn?.slug === 'hotel-delivery') && (
+                            <Box sx={{ mt: 1.5, display: 'flex', flexDirection: 'column', gap: 1 }}>
+                                {selectedPickup?.slug === 'hotel-delivery' && (
+                                    <CustomLocationGpsField
+                                        label="Pickup Homestay / Hotel / Landmark"
+                                        value={customPickupLocation}
+                                        onChange={setCustomPickupLocation}
+                                        mapsUrl={customPickupMapsUrl}
+                                        onMapsUrlChange={setCustomPickupMapsUrl}
+                                        isDark={isDark}
+                                    />
+                                )}
+                                {selectedReturn?.slug === 'hotel-delivery' && (
+                                    <CustomLocationGpsField
+                                        label="Drop Homestay / Hotel / Landmark"
+                                        value={customDropLocation}
+                                        onChange={setCustomDropLocation}
+                                        mapsUrl={customDropMapsUrl}
+                                        onMapsUrlChange={setCustomDropMapsUrl}
+                                        isDark={isDark}
+                                    />
+                                )}
+                            </Box>
+                        )}
 
                         <Box
                             sx={{

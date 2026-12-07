@@ -120,6 +120,10 @@ export default function BranchServiceLanding({
     const [selectedReturnPointId, setSelectedReturnPointId] = useState(
         pickupPoints.some((p) => String(p.id) === String(initialReturnPointId)) ? initialReturnPointId : (pickupPoints[0]?.id || '')
     );
+    const [customPickupLocation, setCustomPickupLocation] = useState(queryParams?.get('custom_pickup_location') || '');
+    const [customPickupMapsUrl, setCustomPickupMapsUrl] = useState(queryParams?.get('custom_pickup_maps_url') || '');
+    const [customDropLocation, setCustomDropLocation] = useState(queryParams?.get('custom_drop_location') || '');
+    const [customDropMapsUrl, setCustomDropMapsUrl] = useState(queryParams?.get('custom_drop_maps_url') || '');
 
     // Cab Search State
     const [cabTripType, setCabTripType] = useState(initialTripType);
@@ -497,6 +501,10 @@ export default function BranchServiceLanding({
         });
         if (selectedPickupPointId) queryParams.set('pickup_point_id', selectedPickupPointId);
         if (selectedReturnPointId) queryParams.set('return_point_id', selectedReturnPointId);
+        if (customPickupLocation.trim()) queryParams.set('custom_pickup_location', customPickupLocation.trim());
+        if (customPickupMapsUrl.trim()) queryParams.set('custom_pickup_maps_url', customPickupMapsUrl.trim());
+        if (customDropLocation.trim()) queryParams.set('custom_drop_location', customDropLocation.trim());
+        if (customDropMapsUrl.trim()) queryParams.set('custom_drop_maps_url', customDropMapsUrl.trim());
         return `/services/bikes/models/${model.id}/${slug}?${queryParams.toString()}`;
     };
 
@@ -516,6 +524,10 @@ export default function BranchServiceLanding({
         });
         if (selectedPickupPointId) queryParams.set('pickup_point_id', selectedPickupPointId);
         if (selectedReturnPointId) queryParams.set('return_point_id', selectedReturnPointId);
+        if (customPickupLocation.trim()) queryParams.set('custom_pickup_location', customPickupLocation.trim());
+        if (customPickupMapsUrl.trim()) queryParams.set('custom_pickup_maps_url', customPickupMapsUrl.trim());
+        if (customDropLocation.trim()) queryParams.set('custom_drop_location', customDropLocation.trim());
+        if (customDropMapsUrl.trim()) queryParams.set('custom_drop_maps_url', customDropMapsUrl.trim());
         return `/services/bikes/checkout?${queryParams.toString()}`;
     };
 
@@ -890,6 +902,14 @@ export default function BranchServiceLanding({
                     setSelectedPickupPointId={setSelectedPickupPointId}
                     selectedReturnPointId={selectedReturnPointId}
                     setSelectedReturnPointId={setSelectedReturnPointId}
+                    customPickupLocation={customPickupLocation}
+                    setCustomPickupLocation={setCustomPickupLocation}
+                    customPickupMapsUrl={customPickupMapsUrl}
+                    setCustomPickupMapsUrl={setCustomPickupMapsUrl}
+                    customDropLocation={customDropLocation}
+                    setCustomDropLocation={setCustomDropLocation}
+                    customDropMapsUrl={customDropMapsUrl}
+                    setCustomDropMapsUrl={setCustomDropMapsUrl}
                     pickupDate={pickupDate}
                     onPickupDateChange={handlePickupDateChange}
                     returnDate={returnDate}
@@ -1129,6 +1149,14 @@ export default function BranchServiceLanding({
                         setSelectedPickupPointId={setSelectedPickupPointId}
                         selectedReturnPointId={selectedReturnPointId}
                         setSelectedReturnPointId={setSelectedReturnPointId}
+                        customPickupLocation={customPickupLocation}
+                        setCustomPickupLocation={setCustomPickupLocation}
+                        customPickupMapsUrl={customPickupMapsUrl}
+                        setCustomPickupMapsUrl={setCustomPickupMapsUrl}
+                        customDropLocation={customDropLocation}
+                        setCustomDropLocation={setCustomDropLocation}
+                        customDropMapsUrl={customDropMapsUrl}
+                        setCustomDropMapsUrl={setCustomDropMapsUrl}
                         pickupDate={pickupDate}
                         onPickupDateChange={handlePickupDateChange}
                         returnDate={returnDate}
