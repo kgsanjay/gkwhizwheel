@@ -137,7 +137,7 @@ class AdminQuickAuthController extends Controller
             'mpin_locked_until' => null,
         ])->save();
 
-        return $this->completeQuickLogin($request, $user);
+        return $this->completeQuickLogin($request, $user, 'mpin');
     }
 
     /**
@@ -185,7 +185,7 @@ class AdminQuickAuthController extends Controller
             'mpin_locked_until' => null,
         ])->save();
 
-        return $this->completeQuickLogin($request, $user);
+        return $this->completeQuickLogin($request, $user, 'biometric');
     }
 
     /**
@@ -295,32 +295,16 @@ class AdminQuickAuthController extends Controller
         return response()->json(['ok' => true]);
     }
 
-    private function completeQuickLogin(Request $request, User $user): JsonResponse
+    private function completeQuickLogin(Request $request, User $user, string $unlockMethod = 'mpin'): JsonResponse
     {
-        if ($user->hasTwoFactorEnabled()) {
-            $request->session()->put([
-                'login.2fa.user_id' => $user->id,
-                'login.2fa.remember' => true,
-                'login.2fa.guard' => 'admin',
-            ]);
-
-            return response()->json(['redirect' => route('admin.2fa.challenge')]);
-        }
-
-        if ($user->requiresTwoFactor()) {
-            $request->session()->put([
-                'login.2fa.user_id' => $user->id,
-                'login.2fa.remember' => true,
-                'login.2fa.setup_required' => true,
-                'login.2fa.guard' => 'admin',
-            ]);
-
-            return response()->json(['redirect' => route('admin.2fa.setup')]);
-        }
-
         Auth::guard('admin')->login($user, true);
-        $request->session()->put('admin.last_activity_time', time());
         $request->session()->regenerate();
+        $request->session()->put([
+            'admin.last_activity_time' => time(),
+            'admin_2fa_verified' => true,
+            '2fa_verified_at' => now()->timestamp,
+            'admin_unlock_method' => $unlockMethod,
+        ]);
         self::queueStaffHintCookie($user);
 
         return response()->json(['redirect' => route('admin.dashboard')]);

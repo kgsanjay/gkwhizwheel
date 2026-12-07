@@ -189,3 +189,111 @@ test('staff can enroll webauthn credential and unlock via openssl verified asser
 
     expect(StaffWebauthnCredential::find($credModelId)?->sign_count)->toBe(1);
 });
+
+test('superadmin with 2fa enabled bypasses authenticator otp when unlocking via mpin and lands on dashboard', function (): void {
+    $superAdmin = User::factory()->create([
+        'role' => UserRole::SUPER_ADMIN,
+        'status' => UserStatus::ACTIVE,
+        'mpin_hash' => Hash::make('9182'),
+        'mpin_set_at' => now(),
+        'two_factor_secret' => encrypt('JBSWY3DPEHPK3PXP'),
+        'two_factor_confirmed_at' => now(),
+    ]);
+
+    $hintCookie = json_encode(['user_id' => $superAdmin->id]);
+
+    $unlockRes = $this->withCredentials()
+        ->withCookie(AdminQuickAuthController::STAFF_HINT_COOKIE, $hintCookie)
+        ->postJson('/admin/quick-auth/mpin-login', ['mpin' => '9182']);
+
+    $unlockRes->assertOk()
+        ->assertJson(['redirect' => route('admin.dashboard')]);
+
+    $this->assertAuthenticatedAs($superAdmin, 'admin');
+    expect(session('admin_2fa_verified'))->toBeTrue()
+        ->and(session('admin_unlock_method'))->toBe('mpin')
+        ->and(session('2fa_verified_at'))->toBeInt();
+
+    $this->get('/admin/dashboard')->assertOk();
+});
+
+test('superadmin with 2fa enabled bypasses authenticator otp when unlocking via biometric webauthn and lands on dashboard', function (): void {
+    $superAdmin = User::factory()->create([
+        'role' => UserRole::SUPER_ADMIN,
+        'status' => UserStatus::ACTIVE,
+        'two_factor_secret' => encrypt('JBSWY3DPEHPK3PXP'),
+        'two_factor_confirmed_at' => now(),
+    ]);
+
+    $keyPair = openssl_pkey_new([
+        'curve_name' => 'prime256v1',
+        'private_key_type' => OPENSSL_KEYTYPE_EC,
+    ]);
+    $details = openssl_pkey_get_details($keyPair);
+    $publicPem = $details['key'];
+
+    $service = app(StaffWebauthnService::class);
+    $regOptions = $this->actingAs($superAdmin, 'admin')
+        ->postJson('/admin/quick-auth/webauthn/register-options')
+        ->assertOk()
+        ->json();
+
+    $clientDataReg = $service->base64UrlEncode(json_encode([
+        'type' => 'webauthn.create',
+        'challenge' => $regOptions['challenge'],
+        'origin' => config('app.url', 'http://localhost'),
+    ], JSON_THROW_ON_ERROR));
+
+    $credId = $service->base64UrlEncode(random_bytes(16));
+    $this->actingAs($superAdmin, 'admin')
+        ->postJson('/admin/quick-auth/webauthn/register', [
+            'credential_id' => $credId,
+            'clientDataJSON' => $clientDataReg,
+            'public_key_pem' => $publicPem,
+            'device_name' => 'MacBook TouchID',
+        ])
+        ->assertOk();
+
+    $this->post('/admin/logout');
+    $hintCookie = json_encode(['user_id' => $superAdmin->id]);
+
+    $authOptions = $this->withCredentials()
+        ->withCookie(AdminQuickAuthController::STAFF_HINT_COOKIE, $hintCookie)
+        ->postJson('/admin/quick-auth/webauthn/login-options')
+        ->assertOk()
+        ->json();
+
+    $clientDataAuthRaw = json_encode([
+        'type' => 'webauthn.get',
+        'challenge' => $authOptions['challenge'],
+        'origin' => config('app.url', 'http://localhost'),
+    ], JSON_THROW_ON_ERROR);
+
+    $rpId = parse_url((string) config('app.url', 'http://localhost'), PHP_URL_HOST) ?: 'localhost';
+    $rpHash = hash('sha256', $rpId, true);
+    $flags = chr(0x01 | 0x04);
+    $signCount = pack('N', 1);
+    $authDataRaw = $rpHash . $flags . $signCount;
+
+    $signature = '';
+    openssl_sign($authDataRaw . hash('sha256', $clientDataAuthRaw, true), $signature, $keyPair, OPENSSL_ALGO_SHA256);
+
+    $loginRes = $this->withCredentials()
+        ->withCookie(AdminQuickAuthController::STAFF_HINT_COOKIE, $hintCookie)
+        ->postJson('/admin/quick-auth/webauthn/login', [
+            'credential_id' => $credId,
+            'clientDataJSON' => $service->base64UrlEncode($clientDataAuthRaw),
+            'authenticatorData' => $service->base64UrlEncode($authDataRaw),
+            'signature' => $service->base64UrlEncode($signature),
+        ]);
+
+    $loginRes->assertOk()
+        ->assertJson(['redirect' => route('admin.dashboard')]);
+
+    $this->assertAuthenticatedAs($superAdmin, 'admin');
+    expect(session('admin_2fa_verified'))->toBeTrue()
+        ->and(session('admin_unlock_method'))->toBe('biometric')
+        ->and(session('2fa_verified_at'))->toBeInt();
+
+    $this->get('/admin/dashboard')->assertOk();
+});
