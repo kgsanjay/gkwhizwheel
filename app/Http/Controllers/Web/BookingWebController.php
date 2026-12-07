@@ -413,6 +413,45 @@ class BookingWebController extends Controller
     }
 
     /**
+     * Render mobile-friendly, print-optimized Itemized Trip Receipt / Invoice View.
+     */
+    public function receipt(string $reference, Request $request): \Illuminate\View\View
+    {
+        $booking = Booking::with(['bike.category', 'pickupStore', 'returnStore', 'addons', 'user', 'payments'])
+            ->where(function ($query) use ($reference): void {
+                if (is_numeric($reference)) {
+                    $query->where('id', (int) $reference)->orWhere('booking_reference', $reference);
+                } else {
+                    $query->where('booking_reference', $reference);
+                }
+            })
+            ->firstOrFail();
+
+        $webUser = \Illuminate\Support\Facades\Auth::guard('web')->user();
+        $adminUser = \Illuminate\Support\Facades\Auth::guard('admin')->user();
+        $actingUser = $adminUser ?? $webUser ?? $request->user();
+
+        if ($actingUser === null) {
+            abort(401, 'Sign in to view this trip receipt.');
+        }
+
+        $isOwner = $webUser !== null && $webUser->id === $booking->user_id;
+        $isAuthorizedStaff = $adminUser !== null && ($adminUser->isSuperAdmin() || $adminUser->can('view', $booking));
+        if (! $isOwner && ! $isAuthorizedStaff && ! $actingUser->can('view', $booking)) {
+            abort(403, 'You are not authorized to view this trip receipt.');
+        }
+
+        $gstin = \App\Models\SiteSetting::getValue('gstin')
+            ?: \App\Models\SiteSetting::getValue('company_gstin')
+            ?: null;
+
+        return view('vouchers.trip_receipt', [
+            'booking' => $booking,
+            'gstin' => $gstin,
+        ]);
+    }
+
+    /**
      * Stream check-in QR code as a PNG image.
      */
     public function qrCode(int|string $id, QrCodeService $qrCodeService, Request $request): \Illuminate\Http\Response

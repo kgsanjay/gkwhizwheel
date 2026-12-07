@@ -64,6 +64,7 @@ import AddIcon from '@mui/icons-material/Add';
 import DownloadIcon from '@mui/icons-material/Download';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import QrCode2Icon from '@mui/icons-material/QrCode2';
+import ReceiptLongIcon from '@mui/icons-material/ReceiptLong';
 import HandoverWizardModal from '../../../Components/BookingModals/HandoverWizardModal';
 import SendReviewLinkButton from '@/Components/Common/SendReviewLinkButton';
 import ReturnInspectionWizardModal from '../../../Components/BookingModals/ReturnInspectionWizardModal';
@@ -1732,6 +1733,17 @@ export default function BookingsIndex({
                                 customerPhone={selectedEvent.customer_phone || ''}
                             />
                         )}
+                        <Button
+                            component="a"
+                            href={`/bookings/${selectedEvent.booking_reference}/receipt`}
+                            target="_blank"
+                            rel="noreferrer"
+                            variant="outlined"
+                            size="small"
+                            startIcon={<ReceiptLongIcon />}
+                        >
+                            Receipt / Bill
+                        </Button>
                         <Button
                             component={Link}
                             href={`/admin/bookings/${selectedEvent.id}/edit`}

@@ -532,13 +532,25 @@ export default function AccountBookings({
                                         {/* Zone 4: Clean Action Cluster */}
                                         <div className="col-span-3 flex items-center justify-end gap-2">
                                             {isConfirmed && (
-                                                <Link
-                                                    href={`/bookings/${b.id}/confirmation`}
-                                                    className="h-9 px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs inline-flex items-center gap-1.5"
-                                                >
-                                                    <QrCode2Icon sx={{ fontSize: 16 }} />
-                                                    Show QR Pass
-                                                </Link>
+                                                <>
+                                                    <Link
+                                                        href={`/bookings/${b.id}/confirmation`}
+                                                        className="h-9 px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs inline-flex items-center gap-1.5"
+                                                    >
+                                                        <QrCode2Icon sx={{ fontSize: 16 }} />
+                                                        Show QR Pass
+                                                    </Link>
+                                                    <a
+                                                        href={`/bookings/${b.booking_reference}/receipt`}
+                                                        className={`h-9 px-3 rounded-xl border font-bold text-xs inline-flex items-center ${
+                                                            isDark
+                                                                ? 'border-slate-700 text-slate-200 hover:bg-slate-800'
+                                                                : 'border-slate-200 text-slate-700 hover:bg-slate-50'
+                                                        }`}
+                                                    >
+                                                        Receipt / Bill
+                                                    </a>
+                                                </>
                                             )}
                                             {isPendingPay && (
                                                 <button

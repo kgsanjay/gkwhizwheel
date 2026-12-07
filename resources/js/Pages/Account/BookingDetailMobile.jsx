@@ -414,6 +414,18 @@ export default function AccountBookingDetail({ booking, qrDataUri }) {
                                 Rate & Review Trip
                             </Button>
                         )}
+                        {isConfirmed && (
+                            <Button
+                                component="a"
+                                href={`/bookings/${booking.booking_reference}/receipt`}
+                                variant="outlined"
+                                size="small"
+                                startIcon={<ReceiptLongIcon />}
+                                sx={{ fontWeight: 700, textTransform: 'none', borderRadius: 2 }}
+                            >
+                                Receipt / Bill
+                            </Button>
+                        )}
                         {isCompleted && hasReview && (
                             <Chip
                                 icon={<StarIcon sx={{ color: '#F59E0B !important', fontSize: 16 }} />}
