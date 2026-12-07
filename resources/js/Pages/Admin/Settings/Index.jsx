@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Head, useForm, usePage, router, Link } from '@inertiajs/react';
 import AdminLayout from '../../../Layouts/AdminLayout';
+import StaffPushToggle from '@/Components/Admin/StaffPushToggle';
 import StoresIndex from '../Stores/Index';
 import PickupPointsIndex from '../PickupPoints/Index';
 import StaffIndex from '../Staff/Index';
@@ -87,6 +88,8 @@ export default function SettingsIndex({
     return (
         <AdminLayout title="Branches & Settings">
             <Head title="Branches & Settings - Admin" />
+
+            <StaffPushToggle variant="card" />
 
             <Paper elevation={0} sx={{ mb: 3, borderBottom: '1px solid', borderColor: 'divider', bgcolor: 'transparent' }}>
                 <Tabs

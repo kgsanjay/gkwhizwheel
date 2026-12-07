@@ -422,6 +422,10 @@ Route::middleware(['admin.timeout', 'admin.auth', 'auth:admin'])->prefix('admin'
         Route::post('/quick-auth/webauthn/register-options', [\App\Http\Controllers\Web\Admin\AdminQuickAuthController::class, 'webauthnRegisterOptions'])->name('admin.quick-auth.webauthn.register-options');
         Route::post('/quick-auth/webauthn/register', [\App\Http\Controllers\Web\Admin\AdminQuickAuthController::class, 'webauthnRegister'])->name('admin.quick-auth.webauthn.register');
         Route::delete('/quick-auth/webauthn/{credential}', [\App\Http\Controllers\Web\Admin\AdminQuickAuthController::class, 'deleteWebauthnCredential'])->name('admin.quick-auth.webauthn.delete');
+
+        Route::post('/push/subscribe', [\App\Http\Controllers\Web\Admin\AdminPushSubscriptionController::class, 'subscribe'])->name('admin.push.subscribe');
+        Route::delete('/push/unsubscribe', [\App\Http\Controllers\Web\Admin\AdminPushSubscriptionController::class, 'unsubscribe'])->name('admin.push.unsubscribe');
+        Route::post('/push/test', [\App\Http\Controllers\Web\Admin\AdminPushSubscriptionController::class, 'test'])->name('admin.push.test');
     });
 
     // Consolidated Stays & Experiences Hub

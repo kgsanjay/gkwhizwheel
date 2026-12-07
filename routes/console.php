@@ -13,6 +13,7 @@ Artisan::command('inspire', function () {
 Schedule::command('bookings:release-expired-holds')->everyMinute();
 Schedule::command('services:release-expired-holds')->everyMinute();
 Schedule::command('bookings:send-reminders')->hourly();
+Schedule::command('bookings:notify-overdue-push')->everyTenMinutes();
 Schedule::command('bikes:check-document-expiry')->dailyAt('06:00');
 Schedule::command('backup:clean')->dailyAt('01:00');
 Schedule::command('backup:run --only-db')->dailyAt('01:30');

@@ -130,6 +130,10 @@ class HandleInertiaRequests extends Middleware
             'can_access_all_stores' => $user->canAccessAllStores(),
             'has_two_factor_enabled' => $user->hasTwoFactorEnabled(),
             'requires_two_factor' => $user->requiresTwoFactor(),
+            'vapid_public_key' => config('services.webpush.public_key'),
+            'has_push_subscription' => $user->isStaffOrAdmin()
+                ? \App\Models\StaffPushSubscription::where('user_id', $user->id)->exists()
+                : false,
         ];
     }
 

@@ -16,6 +16,27 @@ class Booking extends Model
 {
     use HasFactory;
 
+    protected static function booted(): void
+    {
+        $dispatchConfirmedPush = static function (self $booking): void {
+            if ($booking->status !== BookingStatus::CONFIRMED) {
+                return;
+            }
+            try {
+                app(\App\Services\StaffWebPushService::class)->notifyConfirmedBooking($booking);
+            } catch (\Throwable) {
+                // Never block booking confirmation if Web Push fails
+            }
+        };
+
+        static::created($dispatchConfirmedPush);
+        static::updated(static function (self $booking) use ($dispatchConfirmedPush): void {
+            if ($booking->wasChanged('status')) {
+                $dispatchConfirmedPush($booking);
+            }
+        });
+    }
+
     /**
      * The attributes that are mass assignable.
      *

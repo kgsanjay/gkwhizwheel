@@ -1,6 +1,7 @@
 import React, { useState, useEffect, Component } from 'react';
 import { usePage, Link, router } from '@inertiajs/react';
 import InstallAppPrompt from '@/Components/Common/InstallAppPrompt';
+import StaffPushToggle from '@/Components/Admin/StaffPushToggle';
 
 class AdminErrorBoundary extends Component {
     constructor(props) {
@@ -1922,6 +1923,8 @@ export default function AdminLayout({ children, title, currentStore }) {
                             );
                         })}
                 </div>
+
+                <StaffPushToggle variant="menu" />
 
                 <InstallAppPrompt variant="admin-menu" />
 
