@@ -107,26 +107,39 @@ class HomeController extends Controller
             }
         ])->get();
 
-        $pickupPoints = PickupPoint::where('is_active', true)
-            ->orderBy('sort_order')
-            ->get(['id', 'store_id', 'name', 'slug', 'address_line', 'landmark', 'delivery_fee', 'pickup_fee', 'return_fee', 'supports_pickup', 'supports_return']);
+        $publicCatalog = \Illuminate\Support\Facades\Cache::remember('public_catalog_v1', 300, static function (): array {
+            $pickupPoints = PickupPoint::where('is_active', true)
+                ->orderBy('sort_order')
+                ->get(['id', 'store_id', 'name', 'slug', 'address_line', 'landmark', 'google_maps_url', 'delivery_fee', 'pickup_fee', 'return_fee', 'supports_pickup', 'supports_return']);
+
+            $allServiceItems = ServiceItem::whereIn('status', ['available', 'active'])
+                ->with(['images' => fn($q) => $q->orderBy('sort_order'), 'store:id,name,city,slug'])
+                ->orderBy('sort_order')
+                ->get(['id', 'store_id', 'service_type', 'name', 'category', 'description', 'price_base', 'price_unit', 'capacity', 'image_url', 'badge', 'features', 'status', 'sort_order']);
+
+            $activeBikeModelCount = BikeModel::where('is_active', true)->count();
+
+            return [
+                'pickupPoints' => $pickupPoints,
+                'allServiceItems' => $allServiceItems,
+                'activeBikeModelCount' => $activeBikeModelCount,
+            ];
+        });
+
+        $pickupPoints = $publicCatalog['pickupPoints'];
+        $allServiceItems = $publicCatalog['allServiceItems'];
+        $activeBikeModelCount = $publicCatalog['activeBikeModelCount'];
 
         $startDate = $request->query('start_date');
         $endDate = $request->query('end_date');
         $pickupTime = $request->query('pickup_time', '09:00');
         $returnTime = $request->query('return_time', '08:00');
 
-        $allServiceItems = ServiceItem::whereIn('status', ['available', 'active'])
-            ->with(['images' => fn($q) => $q->orderBy('sort_order'), 'store'])
-            ->orderBy('sort_order')
-            ->get();
-
         $branchServiceItems = $activeStoreId
             ? $allServiceItems->filter(fn(ServiceItem $item): bool => (int) $item->store_id === (int) $activeStoreId)->values()
             : $allServiceItems;
 
         $enabledServices = $activeBranch['enabled_services'] ?? [];
-        $activeBikeModelCount = BikeModel::where('is_active', true)->count();
 
         $minBikeRate = $activeStoreId
             ? BranchBikeModelPrice::where('store_id', $activeStoreId)

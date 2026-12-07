@@ -99,6 +99,9 @@ export default defineConfig({
                         if (/[\\/]node_modules[\\/](react|react-dom|scheduler|react-is|es-toolkit)[\\/]/.test(id)) {
                             return 'vendor-react';
                         }
+                        if (/[\\/]node_modules[\\/]@mui[\\/]icons-material[\\/]/.test(id)) {
+                            return 'vendor-icons';
+                        }
                         if (/[\\/]node_modules[\\/](@mui|@emotion)[\\/]/.test(id)) {
                             return 'vendor-mui';
                         }

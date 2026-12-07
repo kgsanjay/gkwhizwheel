@@ -242,7 +242,8 @@ class AdminBikeWebController extends Controller
         $bikeData = collect($validated)->except(['primary_image', 'images', 'documents'])->all();
 
         if ($request->hasFile('primary_image')) {
-            $bikeData['primary_image_path'] = $request->file('primary_image')->store('bikes/primary', 'public');
+            $bikeData['primary_image_path'] = app(\App\Services\ImageOptimizerService::class)
+                ->storeAsWebp($request->file('primary_image'), 'bikes/primary', 'public');
         }
 
         $bike = DB::transaction(function () use ($bikeData, $request, $validated) {
@@ -379,7 +380,8 @@ class AdminBikeWebController extends Controller
         $bikeData = collect($validated)->except(['primary_image', 'documents'])->all();
 
         if ($request->hasFile('primary_image')) {
-            $bikeData['primary_image_path'] = $request->file('primary_image')->store('bikes/primary', 'public');
+            $bikeData['primary_image_path'] = app(\App\Services\ImageOptimizerService::class)
+                ->storeAsWebp($request->file('primary_image'), 'bikes/primary', 'public');
         }
 
         $oldValues = $bike->only(['registration_number', 'model_name', 'current_store_id', 'status', 'base_daily_rate']);

@@ -306,7 +306,8 @@ class AdminServiceWebController extends Controller
             if ($request->hasFile('primary_image')) {
                 $primaryFile = $request->file('primary_image');
                 if ($primaryFile instanceof UploadedFile) {
-                    $path = $primaryFile->store('services/primary', 'public');
+                    $path = app(\App\Services\ImageOptimizerService::class)
+                        ->storeAsWebp($primaryFile, 'services/primary', 'public');
                     ServiceItemImage::create([
                         'service_item_id' => $item->id,
                         'image_path' => $path,
@@ -324,7 +325,8 @@ class AdminServiceWebController extends Controller
                 $targetPrimaryIndex = $request->input('primary_image_index');
                 foreach ($request->file('images') as $idx => $imageFile) {
                     if ($imageFile instanceof UploadedFile) {
-                        $path = $imageFile->store('services/gallery', 'public');
+                        $path = app(\App\Services\ImageOptimizerService::class)
+                            ->storeAsWebp($imageFile, 'services/gallery', 'public');
                         $isPrimary = (! $primarySet && $targetPrimaryIndex !== null && (int) $targetPrimaryIndex === $idx)
                             || (! $primarySet && $targetPrimaryIndex === null && $sortIndex === 0 && ! $request->hasFile('primary_image'));
 
@@ -512,7 +514,8 @@ class AdminServiceWebController extends Controller
                 $file = $request->file('primary_image');
                 if ($file instanceof UploadedFile) {
                     ServiceItemImage::where('service_item_id', $item->id)->update(['is_primary' => false]);
-                    $path = $file->store('services/primary', 'public');
+                    $path = app(\App\Services\ImageOptimizerService::class)
+                        ->storeAsWebp($file, 'services/primary', 'public');
                     $newImg = ServiceItemImage::create([
                         'service_item_id' => $item->id,
                         'image_path' => $path,
@@ -530,7 +533,8 @@ class AdminServiceWebController extends Controller
                 $targetPrimaryIndex = $request->input('primary_image_index');
                 foreach ($request->file('images') as $idx => $imageFile) {
                     if ($imageFile instanceof UploadedFile) {
-                        $path = $imageFile->store('services/gallery', 'public');
+                        $path = app(\App\Services\ImageOptimizerService::class)
+                            ->storeAsWebp($imageFile, 'services/gallery', 'public');
                         $isPrimary = ($targetPrimaryIndex !== null && (int) $targetPrimaryIndex === $idx);
 
                         if ($isPrimary) {

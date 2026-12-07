@@ -18,8 +18,8 @@ export async function compressImageFile(file, options = {}) {
     }
 
     const originalSizeKb = Math.max(1, Math.round(file.size / 1024));
-    const thresholdBytes = options.thresholdBytes ?? 500 * 1024;
-    const maxWidth = options.maxWidth ?? 1600;
+    const thresholdBytes = options.thresholdBytes ?? 250 * 1024;
+    const maxWidth = options.maxWidth ?? 1000;
     const quality = options.quality ?? 0.82;
 
     const isCompressibleImage =
@@ -65,7 +65,11 @@ export async function compressImageFile(file, options = {}) {
 
         ctx.drawImage(img, 0, 0, targetWidth, targetHeight);
 
-        const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', quality));
+        const webpBlob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/webp', quality));
+        const useWebp = Boolean(webpBlob && webpBlob.size > 0);
+        const blob = useWebp
+            ? webpBlob
+            : await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', quality));
         if (!blob || blob.size >= file.size) {
             return {
                 file,
@@ -77,8 +81,8 @@ export async function compressImageFile(file, options = {}) {
         }
 
         const baseName = file.name.replace(/\.[^/.]+$/, '') || 'photo';
-        const compressedFile = new File([blob], `${baseName}.jpg`, {
-            type: 'image/jpeg',
+        const compressedFile = new File([blob], `${baseName}.${useWebp ? 'webp' : 'jpg'}`, {
+            type: useWebp ? 'image/webp' : 'image/jpeg',
             lastModified: Date.now(),
         });
         const compressedSizeKb = Math.max(1, Math.round(compressedFile.size / 1024));
