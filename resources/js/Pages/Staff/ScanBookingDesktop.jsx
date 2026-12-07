@@ -6,6 +6,7 @@ import { useQrCameraScanner } from '../../hooks/useQrCameraScanner';
 import { useWakeLock } from '@/hooks/useWakeLock';
 import FlashlightOnRoundedIcon from '@mui/icons-material/FlashlightOnRounded';
 import FlashlightOffRoundedIcon from '@mui/icons-material/FlashlightOffRounded';
+import VoiceDictationButton from '@/Components/Common/VoiceDictationButton';
 import {
     Alert,
     Box,
@@ -738,14 +739,23 @@ export default function ScanBooking({ booking = null, pendingPhonepe = null }) {
                                     )}
                                 </Box>
 
-                                <TextField
-                                    fullWidth
-                                    size="small"
-                                    label="Handover Note (Optional)"
-                                    value={notes}
-                                    onChange={(e) => setNotes(e.target.value)}
-                                    placeholder="Helmets issued, fuel level, remarks..."
-                                />
+                                <div>
+                                    <div className="flex items-center justify-between mb-1">
+                                        <Typography variant="caption" fontWeight={700} color="text.secondary">
+                                            Handover Note (Optional)
+                                        </Typography>
+                                        <VoiceDictationButton
+                                            onTranscript={(text) => setNotes((prev) => (prev ? `${prev.trimEnd()} ${text}` : text))}
+                                        />
+                                    </div>
+                                    <TextField
+                                        fullWidth
+                                        size="small"
+                                        value={notes}
+                                        onChange={(e) => setNotes(e.target.value)}
+                                        placeholder="Helmets issued, fuel level, remarks..."
+                                    />
+                                </div>
 
                                 <Button
                                     fullWidth
@@ -780,13 +790,22 @@ export default function ScanBooking({ booking = null, pendingPhonepe = null }) {
                                     value={returnOdometer}
                                     onChange={(e) => setReturnOdometer(e.target.value)}
                                 />
-                                <TextField
-                                    fullWidth
-                                    size="small"
-                                    label="Return / Damage / Fuel Note (Optional)"
-                                    value={returnNotes}
-                                    onChange={(e) => setReturnNotes(e.target.value)}
-                                />
+                                <div>
+                                    <div className="flex items-center justify-between mb-1">
+                                        <Typography variant="caption" fontWeight={700} color="text.secondary">
+                                            Return / Damage / Fuel Note (Optional)
+                                        </Typography>
+                                        <VoiceDictationButton
+                                            onTranscript={(text) => setReturnNotes((prev) => (prev ? `${prev.trimEnd()} ${text}` : text))}
+                                        />
+                                    </div>
+                                    <TextField
+                                        fullWidth
+                                        size="small"
+                                        value={returnNotes}
+                                        onChange={(e) => setReturnNotes(e.target.value)}
+                                    />
+                                </div>
 
                                 <Button
                                     fullWidth

@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { router } from '@inertiajs/react';
 import { compressImageFile } from '@/utils/imageCompressor';
 import { useWakeLock } from '@/hooks/useWakeLock';
+import VoiceDictationButton from '@/Components/Common/VoiceDictationButton';
 import {
     Dialog,
     DialogTitle,
@@ -445,15 +446,24 @@ export default function ReturnInspectionWizardModal({ open, onClose, booking, st
                             }}
                         />
 
-                        <TextField
-                            fullWidth
-                            multiline
-                            rows={2}
-                            label="Damage Description / Condition Notes"
-                            placeholder="e.g. Scratched right rear view mirror; tail light intact."
-                            value={damageNotes}
-                            onChange={(e) => setDamageNotes(e.target.value)}
-                        />
+                        <div>
+                            <div className="flex items-center justify-between mb-1">
+                                <Typography variant="caption" fontWeight={700} color="text.secondary">
+                                    Damage Description / Condition Notes
+                                </Typography>
+                                <VoiceDictationButton
+                                    onTranscript={(text) => setDamageNotes((prev) => (prev ? `${prev.trimEnd()} ${text}` : text))}
+                                />
+                            </div>
+                            <TextField
+                                fullWidth
+                                multiline
+                                rows={2}
+                                placeholder="e.g. Scratched right rear view mirror; tail light intact."
+                                value={damageNotes}
+                                onChange={(e) => setDamageNotes(e.target.value)}
+                            />
+                        </div>
 
                         <Box
                             sx={{

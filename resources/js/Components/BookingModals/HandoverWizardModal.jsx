@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { router } from '@inertiajs/react';
 import { useWakeLock } from '@/hooks/useWakeLock';
+import VoiceDictationButton from '@/Components/Common/VoiceDictationButton';
 import {
     Dialog,
     DialogTitle,
@@ -316,10 +317,17 @@ export default function HandoverWizardModal({ open, onClose, booking }) {
                         </TextField>
                     </Grid>
                     <Grid size={{ xs: 12, sm: 6 }}>
+                        <div className="flex items-center justify-between mb-1">
+                            <Typography variant="caption" fontWeight={700} color="text.secondary">
+                                Handover Notes (Optional)
+                            </Typography>
+                            <VoiceDictationButton
+                                onTranscript={(text) => setNotes((prev) => (prev ? `${prev.trimEnd()} ${text}` : text))}
+                            />
+                        </div>
                         <TextField
                             fullWidth
                             size="small"
-                            label="Handover Notes (Optional)"
                             value={notes}
                             onChange={(e) => setNotes(e.target.value)}
                             placeholder="Scratch note, remarks..."
