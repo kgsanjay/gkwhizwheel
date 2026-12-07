@@ -76,6 +76,8 @@ class AdminSettingsWebController extends Controller
 
         SiteSetting::clearCache();
         \Illuminate\Support\Facades\Cache::forget('public_catalog_v1');
+        \Illuminate\Support\Facades\Cache::forget('public_branches_v1');
+        \Illuminate\Support\Facades\Cache::forget('active_promo_v1');
 
         ActivityLog::create([
             'user_id' => $request->user()?->id,
@@ -123,6 +125,8 @@ class AdminSettingsWebController extends Controller
             case 'flush_cache':
                 SiteSetting::clearCache();
         \Illuminate\Support\Facades\Cache::forget('public_catalog_v1');
+        \Illuminate\Support\Facades\Cache::forget('public_branches_v1');
+        \Illuminate\Support\Facades\Cache::forget('active_promo_v1');
                 if (! app()->environment('testing')) {
                     Artisan::call('optimize:clear');
                     Artisan::call('config:cache');

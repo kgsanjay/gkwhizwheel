@@ -7,18 +7,20 @@
 
         <title inertia>{{ config('app.name', 'GK WhizWheel') }}</title>
 
-        <!-- Google Fonts Preconnect -->
-        <link rel="preconnect" href="https://fonts.googleapis.com">
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
-        <!-- Preload Primary Web Font (Inter Variable Latin woff2) & LCP Hero Image -->
-        <link rel="preload" href="https://fonts.gstatic.com/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7W0Q5nw.woff2" as="font" type="font/woff2" crossorigin>
+        <!-- Self-Hosted Primary UI Font (Zero External DNS/TLS Handshake) & LCP Hero Preload -->
+        <link rel="preload" href="/fonts/inter-var-latin.woff2" as="font" type="font/woff2" crossorigin>
         @if (request()->is('/'))
         <link rel="preload" as="image" href="/images/services/two_wheelers.webp">
         @endif
-
-        <!-- Google Fonts: Inter & Roboto (Optimized: removed unused weight 300) -->
-        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+        <style>
+            @font-face {
+                font-family: 'Inter';
+                font-style: normal;
+                font-weight: 400 800;
+                font-display: swap;
+                src: url('/fonts/inter-var-latin.woff2') format('woff2');
+            }
+        </style>
 
         <!-- Favicon & App Icons -->
         <link rel="icon" type="image/x-icon" href="/favicon.ico">

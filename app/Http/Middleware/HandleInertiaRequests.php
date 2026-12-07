@@ -37,20 +37,20 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
-        $publicBranches = fn () => \App\Models\Store::query()
+        $publicBranches = fn () => \Illuminate\Support\Facades\Cache::remember('public_branches_v1', 300, static fn (): array => \App\Models\Store::query()
             ->where('status', \App\Enums\StoreStatus::ACTIVE)
             ->orderBy('id')
             ->get()
             ->map(fn (\App\Models\Store $store): array => self::formatBranch($store))
             ->values()
-            ->all();
+            ->all());
 
         return [
             ...parent::share($request),
             'site_settings' => fn () => \App\Models\SiteSetting::getAllSettings(),
             'public_branches' => $publicBranches,
             'activeBranch' => fn () => self::resolveActiveBranch($request),
-            'active_promo' => fn () => self::resolveActivePromo(),
+            'active_promo' => fn () => \Illuminate\Support\Facades\Cache::remember('active_promo_v1', 300, static fn () => self::resolveActivePromo()),
             'auth' => [
                 'user' => ($webUser = \Illuminate\Support\Facades\Auth::guard('web')->user() ?? ($request->is('admin*') ? \Illuminate\Support\Facades\Auth::guard('admin')->user() : null)) ? $this->formatUser($webUser) : null,
                 'admin' => ($adminUser = \Illuminate\Support\Facades\Auth::guard('admin')->user()) ? $this->formatUser($adminUser) : null,
