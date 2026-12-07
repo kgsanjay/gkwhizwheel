@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Head, Link } from '@inertiajs/react';
 import SharePassButton from '@/Components/Common/SharePassButton';
 import AddToCalendarButton from '@/Components/Common/AddToCalendarButton';
+import InstallAppButton from '@/Components/InstallAppButton';
 import {
     Box,
     Button,
@@ -525,6 +526,7 @@ export default function BookingConfirmation({ booking, qrDataUri }) {
                                         <Typography variant="caption" sx={{ display: 'block', mt: 0.75, fontWeight: 700, color: '#059669' }}>
                                             {dlPickupInstruction}
                                         </Typography>
+                                        <InstallAppButton variant="qr-pass" />
                                     </Box>
                                 </Box>
 

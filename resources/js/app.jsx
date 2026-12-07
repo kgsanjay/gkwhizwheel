@@ -33,6 +33,19 @@ createInertiaApp({
     },
 });
 
+if (typeof window !== 'undefined') {
+    window.__wwDeferredInstallPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        window.__wwDeferredInstallPrompt = e;
+        window.dispatchEvent(new CustomEvent('ww-pwa-prompt-ready'));
+    });
+    window.addEventListener('appinstalled', () => {
+        window.__wwDeferredInstallPrompt = null;
+        window.dispatchEvent(new CustomEvent('ww-pwa-installed'));
+    });
+}
+
 if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
     window.addEventListener('load', () => {
         navigator.serviceWorker.register('/sw.js').catch(() => {

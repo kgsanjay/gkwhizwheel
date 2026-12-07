@@ -2,26 +2,16 @@ import React, { useEffect, useState } from 'react';
 import GetAppRoundedIcon from '@mui/icons-material/GetAppRounded';
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
 import IosShareRoundedIcon from '@mui/icons-material/IosShareRounded';
+import usePwaInstall from '@/hooks/usePwaInstall';
 
 const DISMISS_KEY = 'ww_pwa_install_dismissed';
 
 export default function InstallAppPrompt({ variant = 'footer' }) {
-    const [deferredPrompt, setDeferredPrompt] = useState(null);
-    const [isStandalone, setIsStandalone] = useState(false);
-    const [isIosSafari, setIsIosSafari] = useState(false);
+    const { canInstall, isInstalled, isIosSafari, promptInstall } = usePwaInstall();
     const [dismissed, setDismissed] = useState(false);
     const [showIosTip, setShowIosTip] = useState(false);
 
     useEffect(() => {
-        if (typeof window === 'undefined') return;
-
-        const standalone = window.matchMedia?.('(display-mode: standalone)')?.matches || window.navigator?.standalone === true;
-        setIsStandalone(Boolean(standalone));
-
-        const ua = window.navigator?.userAgent || '';
-        const ios = /iPad|iPhone|iPod/.test(ua) && !window.MSStream;
-        setIsIosSafari(ios);
-
         try {
             if (localStorage.getItem(DISMISS_KEY) === '1') {
                 setDismissed(true);
@@ -29,40 +19,18 @@ export default function InstallAppPrompt({ variant = 'footer' }) {
         } catch {
             // ignore storage errors
         }
-
-        const onBeforeInstall = (e) => {
-            e.preventDefault();
-            setDeferredPrompt(e);
-        };
-        const onInstalled = () => {
-            setDeferredPrompt(null);
-            setIsStandalone(true);
-        };
-
-        window.addEventListener('beforeinstallprompt', onBeforeInstall);
-        window.addEventListener('appinstalled', onInstalled);
-        return () => {
-            window.removeEventListener('beforeinstallprompt', onBeforeInstall);
-            window.removeEventListener('appinstalled', onInstalled);
-        };
     }, []);
 
-    if (isStandalone || dismissed || (!deferredPrompt && !isIosSafari)) {
+    if (isInstalled || dismissed) {
         return null;
     }
 
     const handleInstall = async () => {
-        if (deferredPrompt) {
-            deferredPrompt.prompt();
-            try {
-                const { outcome } = await deferredPrompt.userChoice;
-                if (outcome === 'accepted') {
-                    setDeferredPrompt(null);
-                }
-            } catch {
-                // ignore cancelled prompt
+        if (canInstall) {
+            const result = await promptInstall();
+            if (result.status !== 'unavailable') {
+                return;
             }
-            return;
         }
         setShowIosTip((prev) => !prev);
     };

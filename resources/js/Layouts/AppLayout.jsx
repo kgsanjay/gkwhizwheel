@@ -3,6 +3,7 @@ import { usePage, Link, router } from '@inertiajs/react';
 import FooterDesktop from '../Components/Layout/FooterDesktop';
 import FooterMobile from '../Components/Layout/FooterMobile';
 import CookieConsent from '../Components/CookieConsent';
+import InstallAppButton from '@/Components/InstallAppButton';
 import MyLocationIcon from '@mui/icons-material/MyLocation';
 import { withViewTransition } from '../utils/viewTransition';
 import { getBranchCityName } from '../utils/branchAddress';
@@ -806,6 +807,8 @@ export default function AppLayout({ children, fullWidth = false, noFooterMargin 
                             >
                                 Contact
                             </Button>
+
+                            <InstallAppButton variant="customer-header" />
 
                             {/* Dark / Light Theme Toggle Switch */}
                             <Tooltip title={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}>
@@ -2399,6 +2402,11 @@ export default function AppLayout({ children, fullWidth = false, noFooterMargin 
                             )}
                         </div>
                     </Box>
+                </Box>
+
+                {/* Drawer Install App CTA */}
+                <Box sx={{ px: 2, pt: 1.5 }}>
+                    <InstallAppButton variant="customer-drawer" />
                 </Box>
 
                 {/* Drawer Footer Theme Switcher */}

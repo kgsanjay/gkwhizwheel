@@ -1,7 +1,8 @@
 import React, { useState, useEffect, Component } from 'react';
 import { usePage, Link, router } from '@inertiajs/react';
-import InstallAppPrompt from '@/Components/Common/InstallAppPrompt';
+import InstallAppButton from '@/Components/InstallAppButton';
 import StaffPushToggle from '@/Components/Admin/StaffPushToggle';
+import usePwaInstall from '@/hooks/usePwaInstall';
 
 class AdminErrorBoundary extends Component {
     constructor(props) {
@@ -356,33 +357,10 @@ export default function AdminLayout({ children, title, currentStore }) {
     const [searchQuery, setSearchQuery] = useState('');
 
     // PWA Install state
-    const [installPrompt, setInstallPrompt] = useState(null);
-    const [isStandalone, setIsStandalone] = useState(false);
-    const [showIosInstallModal, setShowIosInstallModal] = useState(false);
-
-    useEffect(() => {
-        const isStandaloneMode = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-        setIsStandalone(isStandaloneMode);
-
-        const handleBeforeInstallPrompt = (e) => {
-            e.preventDefault();
-            setInstallPrompt(e);
-        };
-
-        window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
-        return () => window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
-    }, []);
+    const { canInstall: hasInstallPrompt, isInstalled: isStandalone, promptInstall } = usePwaInstall();
 
     const handleInstallClick = async () => {
-        if (installPrompt) {
-            installPrompt.prompt();
-            const { outcome } = await installPrompt.userChoice;
-            if (outcome === 'accepted') {
-                setInstallPrompt(null);
-            }
-        } else {
-            setShowIosInstallModal(true);
-        }
+        await promptInstall();
     };
 
     // Global keyboard shortcut for Command Palette (Cmd+K / Ctrl+K) and Sidebar Collapse (Cmd+B / Ctrl+B)
@@ -996,6 +974,11 @@ export default function AdminLayout({ children, title, currentStore }) {
                 })}
             </Box>
 
+            {/* Sidebar PWA Install Button */}
+            <Box sx={{ px: sidebarCollapsed ? 1 : 1.5, pb: 1.25, display: 'flex', justifyContent: 'center' }}>
+                <InstallAppButton variant={sidebarCollapsed ? 'admin-sidebar-collapsed' : 'admin-sidebar'} />
+            </Box>
+
             {/* Sidebar User Footer */}
             <Divider sx={{ borderColor: sidebarBorder }} />
             <Box
@@ -1544,7 +1527,7 @@ export default function AdminLayout({ children, title, currentStore }) {
                                 </ListItemIcon>
                                 Live Guest Website
                             </MenuItem>
-                            {!isStandalone && Boolean(installPrompt) && (
+                            {!isStandalone && hasInstallPrompt && (
                                 <MenuItem onClick={() => { handleProfileMenuClose(); handleInstallClick(); }}>
                                     <ListItemIcon>
                                         <InstallMobileIcon fontSize="small" sx={{ color: 'warning.main' }} />
@@ -1926,7 +1909,7 @@ export default function AdminLayout({ children, title, currentStore }) {
 
                 <StaffPushToggle variant="menu" />
 
-                <InstallAppPrompt variant="admin-menu" />
+                <InstallAppButton variant="admin-menu" />
 
                 <Button
                     component={Link}
@@ -2127,54 +2110,6 @@ export default function AdminLayout({ children, title, currentStore }) {
                 </DialogContent>
             </Dialog>
 
-            {/* Mobile / iOS App Install Instructions Modal */}
-            <Dialog
-                open={showIosInstallModal}
-                onClose={() => setShowIosInstallModal(false)}
-                maxWidth="xs"
-                fullWidth
-                PaperProps={{ sx: { borderRadius: 3, p: 1 } }}
-            >
-                <DialogTitle sx={{ fontWeight: 800, display: 'flex', alignItems: 'center', gap: 1 }}>
-                    <InstallMobileIcon color="primary" /> Install WhizWheel Ops App
-                </DialogTitle>
-                <DialogContent>
-                    <Typography variant="body2" sx={{ color: 'text.secondary', mb: 2 }}>
-                        Install the Ground Ops Console to your phone's home screen for fast camera pass scanning, offline access, and instant vehicle dispatch.
-                    </Typography>
-                    <Stack spacing={1.5}>
-                        <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5 }}>
-                            <Box sx={{ width: 24, height: 24, borderRadius: '50%', bgcolor: 'action.selected', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: '0.75rem', flexShrink: 0 }}>
-                                1
-                            </Box>
-                            <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                                Tap the <strong>Share</strong> button <IosShareIcon sx={{ fontSize: 16, verticalAlign: 'middle', mx: 0.3 }} /> in your browser toolbar (Safari or Chrome menu).
-                            </Typography>
-                        </Box>
-                        <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5 }}>
-                            <Box sx={{ width: 24, height: 24, borderRadius: '50%', bgcolor: 'action.selected', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: '0.75rem', flexShrink: 0 }}>
-                                2
-                            </Box>
-                            <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                                Scroll down and tap <strong>"Add to Home Screen"</strong>.
-                            </Typography>
-                        </Box>
-                        <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5 }}>
-                            <Box sx={{ width: 24, height: 24, borderRadius: '50%', bgcolor: 'action.selected', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: '0.75rem', flexShrink: 0 }}>
-                                3
-                            </Box>
-                            <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                                Tap <strong>"Add"</strong>. Launch <strong>WhizWheel Ops</strong> directly anytime!
-                            </Typography>
-                        </Box>
-                    </Stack>
-                </DialogContent>
-                <DialogActions sx={{ p: 2, pt: 0 }}>
-                    <Button variant="contained" onClick={() => setShowIosInstallModal(false)} sx={{ fontWeight: 700, textTransform: 'none', borderRadius: 2 }}>
-                        Got it!
-                    </Button>
-                </DialogActions>
-            </Dialog>
         </Box>
     );
 }
