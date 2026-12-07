@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { Head, useForm, usePage, Link } from '@inertiajs/react';
+import { useWebOtp } from '@/hooks/useWebOtp';
 import { useColorMode } from '../../theme/ColorModeContext';
 import {
     Box,
@@ -173,9 +174,10 @@ export default function CustomerLogin({ status = null, initialTab = 0 }) {
         }
     };
 
-    const handleVerifyOtp = async (e) => {
+    const handleVerifyOtp = async (e, overrideCode = null) => {
         if (e) e.preventDefault();
-        if (!otpValue || otpValue.trim().length !== 6) {
+        const code = (overrideCode ?? otpValue ?? '').trim();
+        if (code.length !== 6) {
             setOtpError('Please enter the 6-digit verification code.');
             return;
         }
@@ -190,7 +192,7 @@ export default function CustomerLogin({ status = null, initialTab = 0 }) {
                 challenge_id: otpData?.challenge_id,
                 identifier: activeInput,
                 login: activeInput,
-                otp: otpValue.trim(),
+                otp: code,
                 name: otpGuestName.trim() || undefined,
                 remember: otpRemember,
             });
@@ -210,6 +212,12 @@ export default function CustomerLogin({ status = null, initialTab = 0 }) {
             setOtpVerifyLoading(false);
         }
     };
+
+    useWebOtp(loginMethod === 'otp' && otpStep === 'verify', (digits) => {
+        setOtpValue(digits);
+        setOtpError(null);
+        handleVerifyOtp(null, digits);
+    });
 
     const handleResendOtp = async (targetChannel = null) => {
         if (resendTimer > 0 || otpRequestLoading) return;
@@ -1343,6 +1351,7 @@ export default function CustomerLogin({ status = null, initialTab = 0 }) {
                                             id="otp-code-input"
                                             name="otp-code-input"
                                             autoFocus
+                                            autoComplete="one-time-code"
                                             value={otpValue}
                                             onChange={(e) => {
                                                 const val = e.target.value.replace(/[^0-9]/g, '').slice(0, 6);
@@ -1351,6 +1360,11 @@ export default function CustomerLogin({ status = null, initialTab = 0 }) {
                                             }}
                                             placeholder="• • • • • •"
                                             slotProps={{
+                                                htmlInput: {
+                                                    inputMode: 'numeric',
+                                                    autoComplete: 'one-time-code',
+                                                    maxLength: 6,
+                                                },
                                                 input: {
                                                     sx: {
                                                         fontSize: '1.4rem',

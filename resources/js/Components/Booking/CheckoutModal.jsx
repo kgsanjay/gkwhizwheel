@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useWebOtp } from '@/hooks/useWebOtp';
 import { router, usePage } from '@inertiajs/react';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -102,6 +103,11 @@ export default function CheckoutModal({
         }, 1000);
         return () => clearInterval(interval);
     }, [resendCountdown]);
+
+    useWebOtp(Boolean(otpChallenge), (digits) => {
+        setOtpCode(digits);
+        handleVerifyOtpAndPay(digits);
+    });
 
     const handleResendOtp = async () => {
         if (resendCountdown > 0 || isSubmitting) return;
@@ -301,8 +307,8 @@ export default function CheckoutModal({
         await proceedWithHoldAndPay();
     };
 
-    const handleVerifyOtpAndPay = async () => {
-        const cleanOtp = otpCode.trim();
+    const handleVerifyOtpAndPay = async (overrideCode = null) => {
+        const cleanOtp = (overrideCode ?? otpCode).trim();
         if (!otpChallenge?.user_id || cleanOtp.length !== 6) return;
         setIsSubmitting(true);
         setErrorMessage('');

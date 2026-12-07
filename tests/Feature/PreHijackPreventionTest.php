@@ -169,3 +169,11 @@ test('verifyCustomerOtp revokes pre-existing tokens, DB sessions, and rotates pa
         ->and($user->tokens()->where('id', $oldToken->accessToken->id)->exists())->toBeFalse()
         ->and(DB::table('sessions')->where('id', 'attacker-session-web')->exists())->toBeFalse();
 });
+
+test('otp notification toSms formats origin-bound WebOTP line matching app.url host', function (): void {
+    config(['app.url' => 'https://staging.whizwheels.in']);
+    $user = User::factory()->make();
+    $sms = (new \App\Notifications\OtpNotification('482910'))->toSms($user);
+
+    expect($sms)->toEndWith('@staging.whizwheels.in #482910');
+});

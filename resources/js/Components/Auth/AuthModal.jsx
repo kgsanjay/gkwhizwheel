@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useWebOtp } from '@/hooks/useWebOtp';
 import {
     Dialog,
     DialogTitle,
@@ -46,9 +47,10 @@ export default function AuthModal({ open, onClose, onSuccess, initialTab = 0, ot
         ? `/auth/google?redirect=${encodeURIComponent(window.location.pathname + window.location.search)}`
         : '/auth/google';
 
-    const handleOtpVerifySubmit = async (e) => {
-        e.preventDefault();
+    const handleOtpVerifySubmit = async (e, overrideCode = null) => {
+        if (e) e.preventDefault();
         if (!otpChallenge?.user_id) return;
+        const cleanOtp = (overrideCode ?? otpCode).trim();
         setLoading(true);
         setErrorMsg(null);
         setFieldErrors({});
@@ -56,7 +58,7 @@ export default function AuthModal({ open, onClose, onSuccess, initialTab = 0, ot
         try {
             const response = await apiClient.post('/auth/checkout-verify-otp', {
                 user_id: otpChallenge.user_id,
-                otp: otpCode.trim(),
+                otp: cleanOtp,
             });
             const token = response.data?.token;
             const user = response.data?.user;
@@ -74,6 +76,11 @@ export default function AuthModal({ open, onClose, onSuccess, initialTab = 0, ot
             setLoading(false);
         }
     };
+
+    useWebOtp(Boolean(open && otpChallenge), (digits) => {
+        setOtpCode(digits);
+        handleOtpVerifySubmit(null, digits);
+    });
 
     const handleTabChange = (event, newValue) => {
         setActiveTab(newValue);
@@ -193,11 +200,12 @@ export default function AuthModal({ open, onClose, onSuccess, initialTab = 0, ot
                             <TextField
                                 fullWidth
                                 autoFocus
+                                autoComplete="one-time-code"
                                 label="6-Digit Verification Code (OTP)"
                                 placeholder="123456"
                                 value={otpCode}
                                 onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                                inputProps={{ maxLength: 6, inputMode: 'numeric' }}
+                                inputProps={{ maxLength: 6, inputMode: 'numeric', autoComplete: 'one-time-code' }}
                                 required
                                 error={Boolean(fieldErrors.otp)}
                                 helperText={fieldErrors.otp?.[0]}

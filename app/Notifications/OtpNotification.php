@@ -55,6 +55,16 @@ class OtpNotification extends Notification
     }
 
     /**
+     * Get the origin-bound W3C WebOTP SMS representation of the notification.
+     */
+    public function toSms(object $notifiable): string
+    {
+        $host = parse_url((string) config('app.url'), PHP_URL_HOST) ?: 'whizwheels.in';
+
+        return "Your GK WhizWheel verification code is {$this->otp}. Valid for 10 minutes.\n\n@{$host} #{$this->otp}";
+    }
+
+    /**
      * Get the mail representation of the notification.
      */
     public function toMail(object $notifiable): MailMessage
