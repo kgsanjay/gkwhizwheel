@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Head, Link } from '@inertiajs/react';
+import SharePassButton from '@/Components/Common/SharePassButton';
 import {
     Box,
     Button,
@@ -306,6 +307,16 @@ export default function BookingConfirmation({ booking, qrDataUri }) {
                         <WhatsAppIcon sx={{ fontSize: 16 }} />
                         Share Pass on WhatsApp
                     </a>
+                    <div className="col-span-2">
+                        <SharePassButton
+                            fullWidth
+                            bookingReference={booking.booking_reference}
+                            vehicleOrServiceName={vehicleName}
+                            pickupDateTime={`${formatShortDay(booking.start_date)} ${pickupTime}`}
+                            hubLocation={pickupStore.name || pickupCity}
+                            mapsUrl={directionsUrl}
+                        />
+                    </div>
                     <a
                         href={whatsappUrl}
                         target="_blank"
@@ -644,6 +655,17 @@ export default function BookingConfirmation({ booking, qrDataUri }) {
                                 </Collapse>
 
                                 <Divider sx={{ my: 2, borderColor: borderCol }} />
+
+                                <Box sx={{ mb: 1.5 }}>
+                                    <SharePassButton
+                                        fullWidth
+                                        bookingReference={booking.booking_reference}
+                                        vehicleOrServiceName={vehicleName}
+                                        pickupDateTime={`${formatShortDay(booking.start_date)} ${pickupTime}`}
+                                        hubLocation={pickupStore.name || pickupCity}
+                                        mapsUrl={directionsUrl}
+                                    />
+                                </Box>
 
                                 <Button
                                     component="a"

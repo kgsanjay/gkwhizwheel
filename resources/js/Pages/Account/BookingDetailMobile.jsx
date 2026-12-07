@@ -3,6 +3,7 @@ import { Head, Link, router, usePage } from '@inertiajs/react';
 import AppLayout from '../../Layouts/MobileAppLayout';
 import apiClient from '../../api/client';
 import OfflinePassStatus from '../../Components/Account/OfflinePassStatus';
+import SharePassButton from '@/Components/Common/SharePassButton';
 import {
     Box,
     Typography,
@@ -584,6 +585,17 @@ export default function AccountBookingDetail({ booking, qrDataUri }) {
                                     >
                                         Directions ↗
                                     </Button>
+                                    <SharePassButton
+                                        bookingReference={booking.booking_reference}
+                                        vehicleOrServiceName={`${bike.brand || ''} ${bike.model_name || 'Rental Bike'}`.trim()}
+                                        pickupDateTime={`${booking.start_date} ${breakdown.pickup_time || '09:00'}`}
+                                        hubLocation={pickupStore.name || 'Honnavar Hub'}
+                                        mapsUrl={
+                                            pickupStore.latitude && pickupStore.longitude
+                                                ? `https://www.google.com/maps/dir/?api=1&destination=${pickupStore.latitude},${pickupStore.longitude}`
+                                                : `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(pickupStore.address || pickupStore.name || 'GK WhizWheel Honnavar')}`
+                                        }
+                                    />
                                     <Button
                                         component="a"
                                         href={`https://wa.me/?text=${encodeURIComponent([
