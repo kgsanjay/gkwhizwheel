@@ -98,8 +98,8 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
-    // Never cache admin, staff, API, auth, or PhonePe callback routes
-    if (isNeverCachePath(url.pathname)) {
+    // Never cache admin, staff, API, auth, PhonePe callback routes, or Inertia XHR navigations outside passes
+    if (isNeverCachePath(url.pathname) || (request.headers.get('X-Inertia') === 'true' && !isPassOrBookingPath(url.pathname))) {
         return;
     }
 

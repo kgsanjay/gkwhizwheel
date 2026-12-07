@@ -256,6 +256,8 @@ export default function BranchServiceLanding({
             return {
                 total: 0,
                 totalWithGst: 0,
+                taxableBase: 0,
+                gstRate: 18,
                 gstAmount: 0,
                 rentalCost: 0,
                 locationFee: 0,
@@ -303,6 +305,8 @@ export default function BranchServiceLanding({
         return {
             total,
             totalWithGst,
+            taxableBase,
+            gstRate,
             gstAmount,
             rentalCost,
             locationFee: totalLocationFee,
@@ -2912,10 +2916,10 @@ export default function BranchServiceLanding({
                                         )}
                                         <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
                                             <Typography variant="body2" sx={{ color: isDark ? '#CBD5E1' : '#334155' }}>
-                                                Taxable Base (SAC {selectedModelForModal?.sac_code || '9973'}):
+                                                Taxable Base (SAC {selectedModelForModal?.sac_code || '997311'}):
                                             </Typography>
                                             <Typography variant="body2" sx={{ fontWeight: 750, color: isDark ? '#CBD5E1' : '#334155' }}>
-                                                ₹{pricing.taxableBase.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                                                ₹{Number(pricing.taxableBase ?? 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                                             </Typography>
                                         </Box>
                                         <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
