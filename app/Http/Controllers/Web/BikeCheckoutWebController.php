@@ -10,6 +10,7 @@ use App\Http\Resources\BikeResource;
 use App\Models\Bike;
 use App\Models\BikeModel;
 use App\Models\PickupPoint;
+use App\Models\ServiceItem;
 use App\Models\Store;
 use App\Services\BikeBookingPayments;
 use App\Services\BookingLocationFees;
@@ -380,6 +381,46 @@ final class BikeCheckoutWebController extends Controller
                 'category_name' => 'Scooter',
             ]);
 
+        $branchSlug = $pickup->slug ?: strtolower((string) $pickup->city) ?: 'honnavar';
+        $serviceRouteMap = [
+            'boating' => 'boating',
+            'scuba' => 'scuba',
+            'homestay' => 'homestays',
+        ];
+        $comboUpsellOffers = ServiceItem::query()
+            ->where('status', 'active')
+            ->whereIn('service_type', ['boating', 'scuba', 'homestay'])
+            ->where(function ($q) use ($pickup): void {
+                $q->where('store_id', $pickup->id)->orWhereNull('store_id');
+            })
+            ->orderByRaw('CASE WHEN store_id = ? THEN 0 ELSE 1 END', [$pickup->id])
+            ->orderBy('sort_order')
+            ->orderBy('price_base')
+            ->get()
+            ->unique('service_type')
+            ->take(3)
+            ->values()
+            ->map(function (ServiceItem $item) use ($branchSlug, $serviceRouteMap, $params): array {
+                $base = (float) $item->price_base;
+                $comboPrice = round($base * 0.90, 0);
+                $routeSegment = $serviceRouteMap[$item->service_type] ?? $item->service_type;
+                $dateParam = ! empty($params['start_date']) ? '&date=' . urlencode((string) $params['start_date']) : '';
+
+                return [
+                    'id' => $item->id,
+                    'service_type' => $item->service_type,
+                    'name' => $item->name,
+                    'price_base' => $base,
+                    'combo_price' => $comboPrice,
+                    'savings' => max(0, round($base - $comboPrice, 0)),
+                    'price_unit' => $item->price_unit ?? 'per booking',
+                    'image_url' => $item->primary_image_url,
+                    'badge' => $item->badge ?: 'Combo 10% Off',
+                    'book_url' => "/{$branchSlug}/services/{$routeSegment}?combo=1{$dateParam}",
+                ];
+            })
+            ->all();
+
         return Inertia::render('Bikes/Checkout', [
             'bike' => $safeBike,
             'bikeModel' => $safeBike,
@@ -389,8 +430,9 @@ final class BikeCheckoutWebController extends Controller
             'totalSelectedBikes' => $totalSelectedBikes,
             'advancePerBike' => $advancePerBike,
             'pricing' => $pricing,
-            'pickupStore' => $pickup->only(['id', 'name', 'city', 'address_line', 'phone']),
-            'returnStore' => $return->only(['id', 'name', 'city', 'address_line', 'phone']),
+            'pickupStore' => $pickup->only(['id', 'name', 'city', 'slug', 'address_line', 'phone']),
+            'returnStore' => $return->only(['id', 'name', 'city', 'slug', 'address_line', 'phone']),
+            'comboUpsellOffers' => $comboUpsellOffers,
             'startDate' => $params['start_date'],
             'endDate' => $params['end_date'],
             'pickupTime' => $params['pickup_time'] ?? '09:00',

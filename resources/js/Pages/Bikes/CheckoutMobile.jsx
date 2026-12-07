@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Head, Link } from '@inertiajs/react';
+import ComboUpsellEngine from '@/Components/Booking/ComboUpsellEngine';
 import { useQuery } from '@tanstack/react-query';
 import {
     Alert,
@@ -99,6 +100,7 @@ export default function BikeCheckout({
     selectedAddons = [],
     backUrl = '/services/bikes',
     initialQuote = null,
+    comboUpsellOffers = [],
 }) {
     const { mode } = useColorMode();
     const isDark = mode === 'dark';
@@ -594,6 +596,12 @@ export default function BikeCheckout({
                                     </Box>
                                 </Box>
                             </Paper>
+
+                            <ComboUpsellEngine
+                                offers={comboUpsellOffers}
+                                bikeTotalAmount={activeQuote?.total_amount ?? pricing?.total_amount ?? 0}
+                                branchName={safePickupStore?.city || safePickupStore?.name || 'Honnavar'}
+                            />
                         </Grid>
                     </Grid>
                 </Container>
