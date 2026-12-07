@@ -31,6 +31,7 @@ class Store extends Model
         'email',
         'whatsapp',
         'google_maps_url',
+        'google_review_url',
         'operating_hours',
         'operating_hours_label',
         'services',

@@ -5,6 +5,7 @@ import apiClient from '../../api/client';
 import OfflinePassStatus from '../../Components/Account/OfflinePassStatus';
 import SharePassButton from '@/Components/Common/SharePassButton';
 import AddToCalendarButton from '@/Components/Common/AddToCalendarButton';
+import SendReviewLinkButton from '@/Components/Common/SendReviewLinkButton';
 import {
     Box,
     Typography,
@@ -387,6 +388,13 @@ export default function AccountBookingDetail({ booking, qrDataUri }) {
                             >
                                 Cancel Booking
                             </Button>
+                        )}
+                        {isCompleted && (
+                            <SendReviewLinkButton
+                                variant="customer"
+                                branchName={pickupStore.name || 'Honnavar Hub'}
+                                reviewUrl={pickupStore.google_review_url || ''}
+                            />
                         )}
                         {isCompleted && !hasReview && (
                             <Button

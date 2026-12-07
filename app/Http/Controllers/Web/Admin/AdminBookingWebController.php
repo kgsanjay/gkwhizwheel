@@ -160,6 +160,7 @@ class AdminBookingWebController extends Controller
                     'bike_model' => $b->bike?->model_name ?? 'Bike',
                     'registration_number' => $b->bike?->registration_number,
                     'pickup_store' => $b->pickupStore?->name,
+                    'pickup_store_review_url' => $b->pickupStore?->google_review_url,
                     'return_store' => $b->returnStore?->name,
                     'total_amount' => (float) $b->total_amount,
                     'agreement_signature_url' => $b->agreement_signature_url,
@@ -281,6 +282,7 @@ class AdminBookingWebController extends Controller
                     'id' => $b->pickupStore?->id,
                     'name' => $b->pickupStore?->name,
                     'city' => $b->pickupStore?->city,
+                    'google_review_url' => $b->pickupStore?->google_review_url,
                 ],
                 'return_store' => [
                     'id' => $b->returnStore?->id,

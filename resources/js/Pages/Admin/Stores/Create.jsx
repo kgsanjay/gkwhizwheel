@@ -33,6 +33,7 @@ export default function StoresCreate({
         longitude: 74.4439,
         phone: '',
         google_maps_url: '',
+        google_review_url: '',
         status: 'active',
     });
 
@@ -175,6 +176,10 @@ export default function StoresCreate({
                                     onChange={(e) => setData('google_maps_url', e.target.value)}
                                     helperText={errors.google_maps_url || 'Paste a Google Maps share URL for the branch.'}
                                     error={Boolean(errors.google_maps_url)} /></Grid>
+                                <Grid size={{ xs: 12 }}><TextField fullWidth label="Google Business Profile Review URL" value={data.google_review_url}
+                                    onChange={(e) => setData('google_review_url', e.target.value)}
+                                    helperText={errors.google_review_url || 'Direct Google Review link (e.g. https://g.page/r/.../review) sent after bike return.'}
+                                    error={Boolean(errors.google_review_url)} /></Grid>
 
 
                                 <Grid size={{ xs: 12 }}>

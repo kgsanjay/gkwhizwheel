@@ -39,6 +39,7 @@ class UpdateStoreRequest extends FormRequest
             'email' => ['nullable', 'email', 'max:255'],
             'operating_hours_label' => ['nullable', 'string', 'max:100'],
             'google_maps_url' => ['nullable', 'url:http,https', 'max:500'],
+            'google_review_url' => ['nullable', 'url:http,https', 'max:500'],
             'operating_hours' => ['nullable', 'array'],
             'status' => ['sometimes', new Enum(StoreStatus::class)],
         ];

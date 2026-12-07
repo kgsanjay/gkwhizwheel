@@ -36,6 +36,7 @@ export default function StoresEdit({
         longitude: store.longitude || 77.5946,
         phone: store.phone || '',
         google_maps_url: store.google_maps_url || '',
+        google_review_url: store.google_review_url || '',
         status: store.status || 'active',
     });
 
@@ -181,6 +182,10 @@ export default function StoresEdit({
                                     onChange={(e) => setData('google_maps_url', e.target.value)}
                                     helperText={errors.google_maps_url || 'Paste the official branch Google Maps share link.'}
                                     error={Boolean(errors.google_maps_url)} /></Grid>
+                                <Grid size={{ xs: 12 }}><TextField fullWidth label="Google Business Profile Review URL" value={data.google_review_url}
+                                    onChange={(e) => setData('google_review_url', e.target.value)}
+                                    helperText={errors.google_review_url || 'Direct Google Review link (e.g. https://g.page/r/.../review) sent after bike return.'}
+                                    error={Boolean(errors.google_review_url)} /></Grid>
 
 
                                 <Grid size={{ xs: 12 }}>

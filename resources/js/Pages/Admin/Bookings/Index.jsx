@@ -65,6 +65,7 @@ import DownloadIcon from '@mui/icons-material/Download';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import QrCode2Icon from '@mui/icons-material/QrCode2';
 import HandoverWizardModal from '../../../Components/BookingModals/HandoverWizardModal';
+import SendReviewLinkButton from '@/Components/Common/SendReviewLinkButton';
 import ReturnInspectionWizardModal from '../../../Components/BookingModals/ReturnInspectionWizardModal';
 
 export default function BookingsIndex({
@@ -933,6 +934,14 @@ export default function BookingsIndex({
                                                                 Return
                                                             </Button>
                                                         )}
+                                                        {(b.status === 'returned' || b.status === 'completed') && (
+                                                            <SendReviewLinkButton
+                                                                fullWidth
+                                                                branchName={b.pickup_store?.name || 'Honnavar Hub'}
+                                                                reviewUrl={b.pickup_store?.google_review_url || ''}
+                                                                customerPhone={b.user?.phone || ''}
+                                                            />
+                                                        )}
                                                         <Button
                                                             component={Link}
                                                             href={`/admin/bookings/${b.id}/edit`}
@@ -1510,6 +1519,13 @@ export default function BookingsIndex({
                                                                 </Button>
                                                             </Tooltip>
                                                         )}
+                                                        {(b.status === 'returned' || b.status === 'completed') && (
+                                                            <SendReviewLinkButton
+                                                                branchName={b.pickup_store?.name || 'Honnavar Hub'}
+                                                                reviewUrl={b.pickup_store?.google_review_url || ''}
+                                                                customerPhone={b.user?.phone || ''}
+                                                            />
+                                                        )}
                                                         {(b.status === 'held' || b.status === 'pending_payment') && (
                                                             <Tooltip title="Confirm Booking">
                                                                 <Button
@@ -1708,6 +1724,13 @@ export default function BookingsIndex({
                             >
                                 Process Return
                             </Button>
+                        )}
+                        {(selectedEvent.status === 'returned' || selectedEvent.status === 'completed') && (
+                            <SendReviewLinkButton
+                                branchName={selectedEvent.pickup_store || 'Honnavar Hub'}
+                                reviewUrl={selectedEvent.pickup_store_review_url || ''}
+                                customerPhone={selectedEvent.customer_phone || ''}
+                            />
                         )}
                         <Button
                             component={Link}
