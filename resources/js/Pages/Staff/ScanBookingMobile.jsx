@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import axios from 'axios';
 import AdminLayout from '../../Layouts/AdminLayout';
+import { useQrCameraScanner } from '../../hooks/useQrCameraScanner';
 import {
     Alert,
     Box,
@@ -46,10 +47,30 @@ export default function ScanBooking({ booking = null, pendingPhonepe = null }) {
 
     // Scanner & Lookup State
     const [refInput, setRefInput] = useState('');
-    const [cameraActive, setCameraActive] = useState(false);
-    const [cameraError, setCameraError] = useState('');
-    const videoRef = useRef(null);
-    const streamRef = useRef(null);
+    const handleNavigateRef = (raw) => {
+        const val = (raw || refInput).trim();
+        if (!val) return;
+        if (val.startsWith('http://') || val.startsWith('https://')) {
+            try {
+                const url = new URL(val);
+                if (url.pathname.startsWith('/staff/scan/')) {
+                    router.visit(url.pathname + url.search);
+                    return;
+                }
+            } catch {
+                // fallback
+            }
+        }
+        router.get('/staff/scan', { ref: val });
+    };
+    const {
+        cameraStatus,
+        cameraActive,
+        cameraError,
+        videoRef,
+        startCameraScan,
+        stopCamera,
+    } = useQrCameraScanner(handleNavigateRef);
 
     // Handover & Settlement State
     const [physicalDlVerified, setPhysicalDlVerified] = useState(false);
@@ -161,77 +182,6 @@ export default function ScanBooking({ booking = null, pendingPhonepe = null }) {
 
         return () => clearInterval(interval);
     }, [booking?.id, booking?.status, liveBalanceDue, settlementMode, phonepeSession?.transaction_id]);
-
-    // Clean up camera stream on unmount
-    useEffect(() => {
-        return () => {
-            if (streamRef.current) {
-                streamRef.current.getTracks().forEach((t) => t.stop());
-            }
-        };
-    }, []);
-
-    const stopCamera = () => {
-        if (streamRef.current) {
-            streamRef.current.getTracks().forEach((t) => t.stop());
-            streamRef.current = null;
-        }
-        setCameraActive(false);
-    };
-
-    const startCameraScan = async () => {
-        setCameraError('');
-        if (!('BarcodeDetector' in window)) {
-            setCameraError('Live camera QR detection is not supported in this browser. Enter the #BK-... reference below.');
-            return;
-        }
-        try {
-            const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-            streamRef.current = stream;
-            setCameraActive(true);
-            setTimeout(() => {
-                if (videoRef.current) {
-                    videoRef.current.srcObject = stream;
-                    videoRef.current.play().catch(() => {});
-                    const detector = new window.BarcodeDetector({ formats: ['qr_code'] });
-                    const tick = async () => {
-                        if (!streamRef.current || !videoRef.current) return;
-                        try {
-                            const codes = await detector.detect(videoRef.current);
-                            if (codes.length > 0 && codes[0].rawValue) {
-                                stopCamera();
-                                handleNavigateRef(codes[0].rawValue);
-                                return;
-                            }
-                        } catch {
-                            // keep scanning
-                        }
-                        if (streamRef.current) requestAnimationFrame(tick);
-                    };
-                    requestAnimationFrame(tick);
-                }
-            }, 150);
-        } catch {
-            setCameraError('Unable to access camera. Please allow camera permission or enter #BK-... manually.');
-        }
-    };
-
-    const handleNavigateRef = (raw) => {
-        const val = (raw || refInput).trim();
-        if (!val) return;
-        if (val.startsWith('http://') || val.startsWith('https://')) {
-            try {
-                const url = new URL(val);
-                if (url.pathname.startsWith('/staff/scan/')) {
-                    router.visit(url.pathname + url.search);
-                    return;
-                }
-            } catch {
-                // fallback
-            }
-        }
-        router.get('/staff/scan', { ref: val });
-    };
 
     const handleConfirmCashReceived = async () => {
         setFormError('');
@@ -367,7 +317,59 @@ export default function ScanBooking({ booking = null, pendingPhonepe = null }) {
                         </Button>
                     </div>
 
-                    {cameraError && (
+                    {cameraStatus === 'requesting' && (
+                        <div className="mb-3 p-4 rounded-xl border border-blue-200 dark:border-blue-500/30 bg-blue-50/70 dark:bg-blue-950/30 text-center">
+                            <CircularProgress size={24} sx={{ mb: 1 }} />
+                            <p className="text-xs font-semibold text-slate-700 dark:text-slate-200">
+                                G.K. WhizWheel needs rear camera access to scan customer QR Ground Passes...
+                            </p>
+                        </div>
+                    )}
+
+                    {cameraStatus === 'prompt' && (
+                        <div className="mb-3 p-3.5 rounded-xl border border-blue-200 dark:border-blue-500/30 bg-blue-50/60 dark:bg-blue-950/30 space-y-2.5">
+                            <p className="text-xs font-medium text-slate-700 dark:text-slate-200">
+                                {cameraError || 'G.K. WhizWheel needs rear camera access to scan customer QR Ground Passes.'}
+                            </p>
+                            <button
+                                type="button"
+                                onClick={startCameraScan}
+                                className="w-full min-h-[52px] px-4 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-bold text-sm flex items-center justify-center gap-2 shadow-md transition cursor-pointer"
+                            >
+                                <QrCodeScannerIcon sx={{ fontSize: 20 }} />
+                                <span>Allow Camera Access to Scan QR Pass</span>
+                            </button>
+                        </div>
+                    )}
+
+                    {cameraStatus === 'denied' && (
+                        <div className="mb-3 p-3.5 rounded-xl border border-rose-200 dark:border-rose-500/30 bg-rose-50/80 dark:bg-rose-950/30 space-y-2">
+                            <p className="text-xs font-extrabold text-rose-800 dark:text-rose-200">
+                                Camera Permission Blocked
+                            </p>
+                            <ul className="text-[11px] text-rose-700 dark:text-rose-300 space-y-1 list-disc pl-4">
+                                <li><strong>iOS Safari:</strong> Settings → Safari → Camera → Allow</li>
+                                <li><strong>Android Chrome:</strong> Lock icon in address bar → Permissions → Camera → Allow</li>
+                            </ul>
+                            <Button
+                                size="small"
+                                variant="outlined"
+                                color="error"
+                                onClick={startCameraScan}
+                                sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2, minHeight: 38 }}
+                            >
+                                Retry Camera
+                            </Button>
+                        </div>
+                    )}
+
+                    {cameraStatus === 'unsupported' && cameraError && (
+                        <Alert severity="info" sx={{ mb: 2, borderRadius: 2, fontSize: '0.8rem' }}>
+                            {cameraError}
+                        </Alert>
+                    )}
+
+                    {cameraActive && cameraError && (
                         <Alert severity="info" sx={{ mb: 2, borderRadius: 2, fontSize: '0.8rem' }}>
                             {cameraError}
                         </Alert>
@@ -392,6 +394,7 @@ export default function ScanBooking({ booking = null, pendingPhonepe = null }) {
                             value={refInput}
                             onChange={(e) => setRefInput(e.target.value)}
                             placeholder="Enter #BK-2026-... or paste QR URL"
+                            inputProps={{ style: { fontSize: '16px' } }}
                         />
                         <Button
                             type="submit"

@@ -65,6 +65,13 @@ export default function FooterMobile({
                 <Link href="/terms" className="text-slate-400 no-underline">Terms</Link>
                 <Link href="/privacy" className="text-slate-400 no-underline">Privacy</Link>
                 <Link href="/refund" className="text-slate-400 no-underline">Refunds</Link>
+                <button
+                    type="button"
+                    onClick={() => window.dispatchEvent(new CustomEvent('ww:open-cookie-settings'))}
+                    className="text-left text-slate-400 bg-transparent border-0 p-0 cursor-pointer text-xs"
+                >
+                    Cookie Settings
+                </button>
             </div>
 
             <div className="pt-3 border-t border-white/10 flex items-center justify-between gap-2 text-[11px] text-slate-400">

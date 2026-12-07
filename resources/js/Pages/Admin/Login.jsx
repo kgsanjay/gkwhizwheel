@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Head, useForm, Link, router } from '@inertiajs/react';
 import { useColorMode } from '../../theme/ColorModeContext';
-import { isWebauthnSupported, unlockWithStaffBiometric } from '../../utils/webauthn';
+import { isPlatformBiometricAvailable, unlockWithStaffBiometric } from '../../utils/webauthn';
 import EmailOutlinedIcon from '@mui/icons-material/EmailOutlined';
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
 import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
@@ -22,6 +22,12 @@ export default function AdminLogin({ status = null, quickUnlock = null }) {
     const [pin, setPin] = useState('');
     const [quickError, setQuickError] = useState('');
     const [quickLoading, setQuickLoading] = useState(false);
+    const [biometricReady, setBiometricReady] = useState(false);
+
+    useEffect(() => {
+        if (!quickUnlock?.has_biometric) return;
+        isPlatformBiometricAvailable().then(setBiometricReady).catch(() => setBiometricReady(false));
+    }, [quickUnlock?.has_biometric]);
 
     const { data, setData, post, processing, errors } = useForm({
         login: '',
@@ -209,7 +215,7 @@ export default function AdminLogin({ status = null, quickUnlock = null }) {
                         </div>
 
                         {/* Biometric Face ID / Fingerprint CTA */}
-                        {quickUnlock.has_biometric && isWebauthnSupported() && (
+                        {quickUnlock.has_biometric && biometricReady && (
                             <button
                                 type="button"
                                 disabled={quickLoading}

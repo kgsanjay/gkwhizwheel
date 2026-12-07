@@ -7,6 +7,18 @@ export const isWebauthnSupported = () =>
     typeof navigator !== 'undefined' &&
     Boolean(navigator.credentials);
 
+export const isPlatformBiometricAvailable = async () => {
+    if (!isWebauthnSupported()) return false;
+    try {
+        if (typeof window.PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable === 'function') {
+            return await window.PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
+        }
+    } catch {
+        return false;
+    }
+    return false;
+};
+
 const base64UrlToBuffer = (base64url) => {
     const padded = base64url.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((base64url.length + 3) % 4);
     const binary = atob(padded);

@@ -2,6 +2,8 @@ import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { usePage, Link, router } from '@inertiajs/react';
 import FooterDesktop from '../Components/Layout/FooterDesktop';
 import FooterMobile from '../Components/Layout/FooterMobile';
+import CookieConsent from '../Components/CookieConsent';
+import MyLocationIcon from '@mui/icons-material/MyLocation';
 import { withViewTransition } from '../utils/viewTransition';
 import { getBranchCityName } from '../utils/branchAddress';
 import {
@@ -196,6 +198,40 @@ export default function AppLayout({ children, fullWidth = false, noFooterMargin 
 
     const getServiceHref = (svc) => svc?.url || `/${activeBranchSlug}/services/${svc.slug}`;
 
+    const [geoBusy, setGeoBusy] = useState(false);
+
+    const handleUseMyLocation = () => {
+        if (typeof navigator === 'undefined' || !navigator.geolocation || publicBranches.length === 0) {
+            return;
+        }
+        setGeoBusy(true);
+        navigator.geolocation.getCurrentPosition(
+            (pos) => {
+                setGeoBusy(false);
+                const { latitude, longitude } = pos.coords;
+                let nearest = publicBranches[0];
+                let minDist = Infinity;
+                publicBranches.forEach((b) => {
+                    const isMrd = `${b.name} ${b.city}`.toLowerCase().includes('murudeshwar');
+                    const bLat = Number(b.latitude ?? (isMrd ? 14.094 : 14.28));
+                    const bLng = Number(b.longitude ?? (isMrd ? 74.4899 : 74.45));
+                    const dist = Math.hypot(latitude - bLat, longitude - bLng);
+                    if (dist < minDist) {
+                        minDist = dist;
+                        nearest = b;
+                    }
+                });
+                if (nearest) {
+                    handleSelectBranch(nearest);
+                }
+            },
+            () => {
+                setGeoBusy(false);
+            },
+            { enableHighAccuracy: false, timeout: 6000, maximumAge: 300000 }
+        );
+    };
+
     const handleOpenBranchMenu = (event) => {
         setBranchMenuAnchor(event.currentTarget);
     };
@@ -208,6 +244,11 @@ export default function AppLayout({ children, fullWidth = false, noFooterMargin 
         setSelectedBranchId(String(branch.id));
         if (typeof window !== 'undefined') {
             localStorage.setItem('customer_active_branch_id', String(branch.id));
+            const hubSlug = (branch.slug || branch.city || '').toLowerCase();
+            if (hubSlug) {
+                const secureAttr = window.location.protocol === 'https:' ? '; Secure' : '';
+                document.cookie = `ww_preferred_hub=${encodeURIComponent(hubSlug)}; Max-Age=15552000; Path=/; SameSite=Lax${secureAttr}`;
+            }
             window.dispatchEvent(new CustomEvent('customerBranchChanged', {
                 detail: { branchId: branch.id, branch },
             }));
@@ -1307,6 +1348,30 @@ export default function AppLayout({ children, fullWidth = false, noFooterMargin 
                                                     </MenuItem>
                                                 );
                                             })}
+                                            {typeof navigator !== 'undefined' && 'geolocation' in navigator && (
+                                                <MenuItem
+                                                    onClick={handleUseMyLocation}
+                                                    disabled={geoBusy}
+                                                    sx={{
+                                                        borderRadius: 1.5,
+                                                        mt: 0.5,
+                                                        py: 0.8,
+                                                        px: 1.5,
+                                                        borderTop: isDark ? '1px solid rgba(255,255,255,0.08)' : '1px solid #E2E8F0',
+                                                    }}
+                                                >
+                                                    <ListItemIcon sx={{ minWidth: 28 }}>
+                                                        <MyLocationIcon sx={{ fontSize: 16, color: '#0284C7' }} />
+                                                    </ListItemIcon>
+                                                    <ListItemText
+                                                        primary={
+                                                            <Typography variant="caption" sx={{ fontWeight: 700, color: '#0284C7' }}>
+                                                                {geoBusy ? 'Detecting Nearest Hub...' : 'Use My Location'}
+                                                            </Typography>
+                                                        }
+                                                    />
+                                                </MenuItem>
+                                            )}
                                         </Menu>
                                     </Box>
                                 )}
@@ -2829,6 +2894,7 @@ export default function AppLayout({ children, fullWidth = false, noFooterMargin 
                     </div>
                 </div>
             </Drawer>
+            <CookieConsent />
         </Box>
     );
 }
