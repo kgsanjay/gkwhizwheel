@@ -273,11 +273,13 @@ export default function UnifiedServiceSearchMobile({
                             <button
                                 type="button"
                                 onClick={() => setOpenDropdown(openDropdown === 'pickup' ? null : 'pickup')}
-                                className="w-full h-11 px-3 rounded-xl border text-base font-medium flex items-center justify-between gap-2 text-left outline-none"
+                                className="w-full h-[46px] px-3 rounded-xl border text-base font-medium flex items-center justify-between gap-2 text-left outline-none"
                                 style={inputStyle}
                             >
                                 <span className="truncate min-w-0 flex-1 pr-2">
-                                    {selectedPickup ? `${selectedPickup.name} (${selectedPickupFee > 0 ? `+₹${selectedPickupFee}` : 'Free'})` : `${branchLabel} Hub`}
+                                    {selectedPickup
+                                        ? `${selectedPickup.slug === 'hotel-delivery' ? 'Custom / Homestay' : selectedPickup.name} (${selectedPickupFee > 0 ? `+₹${selectedPickupFee}` : 'Free'})`
+                                        : `${branchLabel} Hub`}
                                 </span>
                                 <ExpandMoreIcon className="shrink-0" sx={{ fontSize: 18, transform: openDropdown === 'pickup' ? 'rotate(180deg)' : 'none' }} />
                             </button>
@@ -318,11 +320,13 @@ export default function UnifiedServiceSearchMobile({
                             <button
                                 type="button"
                                 onClick={() => setOpenDropdown(openDropdown === 'return' ? null : 'return')}
-                                className="w-full h-11 px-3 rounded-xl border text-base font-medium flex items-center justify-between gap-2 text-left outline-none"
+                                className="w-full h-[46px] px-3 rounded-xl border text-base font-medium flex items-center justify-between gap-2 text-left outline-none"
                                 style={inputStyle}
                             >
                                 <span className="truncate min-w-0 flex-1 pr-2">
-                                    {selectedReturn ? `${selectedReturn.name} (${selectedReturnFee > 0 ? `+₹${selectedReturnFee}` : 'Free'})` : `${branchLabel} Hub`}
+                                    {selectedReturn
+                                        ? `${selectedReturn.slug === 'hotel-delivery' ? 'Custom / Homestay' : selectedReturn.name} (${selectedReturnFee > 0 ? `+₹${selectedReturnFee}` : 'Free'})`
+                                        : `${branchLabel} Hub`}
                                 </span>
                                 <ExpandMoreIcon className="shrink-0" sx={{ fontSize: 18, transform: openDropdown === 'return' ? 'rotate(180deg)' : 'none' }} />
                             </button>
@@ -403,7 +407,7 @@ export default function UnifiedServiceSearchMobile({
                                     value={pickupDate}
                                     min={today}
                                     onChange={(e) => onPickupDateChange?.(e.target.value)}
-                                    className="w-full h-11 px-2.5 rounded-xl border text-base font-medium outline-none"
+                                    className="w-full h-[46px] px-2.5 rounded-xl border text-base font-medium outline-none"
                                     style={inputStyle}
                                 />
                             </Box>
@@ -415,7 +419,7 @@ export default function UnifiedServiceSearchMobile({
                                     type="time"
                                     value={pickupTime}
                                     onChange={(e) => setPickupTime?.(e.target.value)}
-                                    className="w-full h-11 px-2.5 rounded-xl border text-base font-medium outline-none"
+                                    className="w-full h-[46px] px-2.5 rounded-xl border text-base font-medium outline-none"
                                     style={inputStyle}
                                 />
                             </Box>
@@ -431,7 +435,7 @@ export default function UnifiedServiceSearchMobile({
                                     value={returnDate}
                                     min={pickupDate || today}
                                     onChange={(e) => onReturnDateChange?.(e.target.value)}
-                                    className="w-full h-11 px-2.5 rounded-xl border text-base font-medium outline-none"
+                                    className="w-full h-[46px] px-2.5 rounded-xl border text-base font-medium outline-none"
                                     style={inputStyle}
                                 />
                             </Box>
@@ -443,7 +447,7 @@ export default function UnifiedServiceSearchMobile({
                                     type="time"
                                     value={returnTime}
                                     onChange={(e) => setReturnTime?.(e.target.value)}
-                                    className="w-full h-11 px-2.5 rounded-xl border text-base font-medium outline-none"
+                                    className="w-full h-[46px] px-2.5 rounded-xl border text-base font-medium outline-none"
                                     style={inputStyle}
                                 />
                             </Box>
@@ -668,14 +672,15 @@ export default function UnifiedServiceSearchMobile({
                     variant="contained"
                     onClick={onSubmit}
                     sx={{
-                        py: 1.2,
-                        borderRadius: 2.5,
-                        fontWeight: 850,
+                        height: 46,
+                        px: 3,
+                        borderRadius: '12px',
+                        fontWeight: 600,
                         fontSize: '0.92rem',
                         textTransform: 'none',
                         bgcolor: '#F59E0B',
                         color: '#0F172A',
-                        boxShadow: 'none',
+                        boxShadow: '0 1px 2px 0 rgba(0, 0, 0, 0.05)',
                         '&:hover': { bgcolor: '#D97706' },
                     }}
                 >
