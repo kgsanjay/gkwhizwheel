@@ -588,7 +588,11 @@ export default function AccountBookingDetail({ booking, qrDataUri }) {
                                     <Chip
                                         size="small"
                                         icon={<LocationOnIcon sx={{ fontSize: '16px !important' }} />}
-                                        label={pickupStore.name || 'Honnavar Hub'}
+                                        label={
+                                            booking.pickup_location_details
+                                                ? `${booking.pickup_point?.name || pickupStore.name || 'Pickup'}: ${booking.pickup_location_details}`
+                                                : (booking.pickup_point?.name || pickupStore.name || 'Honnavar Hub')
+                                        }
                                         sx={{ fontWeight: 600 }}
                                     />
                                     <Chip
@@ -604,9 +608,11 @@ export default function AccountBookingDetail({ booking, qrDataUri }) {
                                     <Button
                                         component="a"
                                         href={
-                                            pickupStore.latitude && pickupStore.longitude
-                                                ? `https://www.google.com/maps/dir/?api=1&destination=${pickupStore.latitude},${pickupStore.longitude}`
-                                                : `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(pickupStore.address || pickupStore.name || 'GK WhizWheel Honnavar')}`
+                                            booking.pickup_point?.google_maps_url
+                                                ? booking.pickup_point.google_maps_url
+                                                : pickupStore.latitude && pickupStore.longitude
+                                                    ? `https://www.google.com/maps/dir/?api=1&destination=${pickupStore.latitude},${pickupStore.longitude}`
+                                                    : `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(pickupStore.address || pickupStore.name || 'GK WhizWheel Honnavar')}`
                                         }
                                         target="_blank"
                                         rel="noreferrer"

@@ -55,6 +55,11 @@ class AdminSettingsWebController extends Controller
             'google_reviews_count' => ['nullable', 'string', 'max:20'],
             'google_rating_label' => ['nullable', 'string', 'max:100'],
             'google_maps_reviews_url' => ['nullable', 'url:http,https', 'max:500'],
+            'gst_inclusive' => ['nullable', 'boolean'],
+            'tax_rate' => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'advance_booking_amount' => ['nullable', 'numeric', 'min:0', 'max:100000'],
+            'late_return_fee_per_hour' => ['nullable', 'numeric', 'min:0', 'max:10000'],
+            'security_deposit_amount' => ['nullable', 'numeric', 'min:0', 'max:100000'],
         ]);
 
         if (! empty($validated['google_rating_score']) && empty($validated['google_rating_value'])) {

@@ -101,8 +101,10 @@ export default function BookingConfirmation({ booking, qrDataUri }) {
         ? `All ${totalBikesCount} riders: Carry original physical Driving Licence for hub verification.`
         : 'Carry original physical Driving Licence for hub verification.';
     const pickupCity = pickupStore.city || pickupStore.name || 'Honnavar Hub';
-    const directionsUrl = pickupStore.latitude && pickupStore.longitude
-        ? `https://www.google.com/maps/dir/?api=1&destination=${pickupStore.latitude},${pickupStore.longitude}`
+    const directionsUrl = booking.pickup_point?.google_maps_url
+        ? booking.pickup_point.google_maps_url
+        : pickupStore.latitude && pickupStore.longitude
+            ? `https://www.google.com/maps/dir/?api=1&destination=${pickupStore.latitude},${pickupStore.longitude}`
         : `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(formatStoreAddress(pickupStore))}`;
     const whatsappUrl = `https://wa.me/91${(pickupStore.phone || '8660989586').replace(/\D/g, '')}?text=${encodeURIComponent(`Hi GK WhizWheel ${pickupCity} Hub, regarding my booking ${booking.booking_reference}.`)}`;
     const sharePassWhatsappUrl = `https://wa.me/?text=${encodeURIComponent([
@@ -217,7 +219,9 @@ export default function BookingConfirmation({ booking, qrDataUri }) {
                         <div className="flex items-center justify-between gap-2 text-xs">
                             <span className="text-slate-500 dark:text-slate-400 truncate flex items-center gap-1">
                                 <LocationOnIcon sx={{ fontSize: 15, color: '#0D9488' }} />
-                                {pickupStore.name || pickupCity}
+                                {booking.pickup_location_details
+                                    ? `${booking.pickup_point?.name || pickupCity}: ${booking.pickup_location_details}`
+                                    : (booking.pickup_point?.name || pickupStore.name || pickupCity)}
                             </span>
                             <a
                                 href={directionsUrl}

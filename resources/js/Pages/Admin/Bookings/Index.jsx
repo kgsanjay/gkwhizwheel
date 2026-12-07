@@ -932,6 +932,11 @@ export default function BookingsIndex({
                                                         📍 {b.pickup_store?.name}
                                                         {b.return_store?.id !== b.pickup_store?.id && ` ➔ ${b.return_store?.name}`}
                                                     </Typography>
+                                                    {(b.pickup_point?.name || b.pickup_location_details) && (
+                                                        <Typography variant="caption" color="primary.main" sx={{ display: 'block', mt: 0.2, fontWeight: 700 }}>
+                                                            Handover: {b.pickup_point?.name || 'Custom'}{b.pickup_location_details ? ` — ${b.pickup_location_details}` : ''}
+                                                        </Typography>
+                                                    )}
                                                 </Box>
 
                                                 {/* Financial Breakdown */}
@@ -1515,6 +1520,11 @@ export default function BookingsIndex({
                                                     <Typography variant="body2" fontWeight={600}>
                                                         {b.pickup_store?.name}
                                                     </Typography>
+                                                    {(b.pickup_point?.name || b.pickup_location_details) && (
+                                                        <Typography variant="caption" color="primary.main" display="block" fontWeight={700}>
+                                                            {b.pickup_point?.name || 'Custom'}{b.pickup_location_details ? `: ${b.pickup_location_details}` : ''}
+                                                        </Typography>
+                                                    )}
                                                     {b.return_store?.id !== b.pickup_store?.id && (
                                                         <Typography variant="caption" color="warning.main" display="block" fontWeight={600}>
                                                             Return: {b.return_store?.name}

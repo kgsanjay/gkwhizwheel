@@ -16,8 +16,10 @@ use App\Models\BikeCategory;
 use App\Models\BikeModel;
 use App\Models\BranchBikeModelPrice;
 use App\Models\CabVehicle;
+use App\Models\PickupPoint;
 use App\Models\PricingRule;
 use App\Models\ServiceItem;
+use App\Models\SiteSetting;
 use App\Models\Store;
 use Illuminate\Database\Seeder;
 
@@ -68,6 +70,128 @@ class LiveInventorySeeder extends Seeder
                 'services' => ['two_wheelers', 'taxi', 'scuba', 'guide'],
                 'status' => StoreStatus::ACTIVE,
             ]);
+        }
+
+        // 0. Global Business & Pricing Rules (SiteSettings)
+        $defaultSettings = [
+            'gst_inclusive' => '1',
+            'tax_rate' => '0',
+            'advance_booking_amount' => '100',
+            'late_return_fee_per_hour' => '100',
+            'security_deposit_amount' => '0',
+            'free_helmets_included' => '1',
+        ];
+        foreach ($defaultSettings as $settingKey => $settingVal) {
+            SiteSetting::set($settingKey, $settingVal);
+        }
+        SiteSetting::clearCache();
+
+        // 0b. Verified Branch Pickup / Drop Points & Google Maps Links
+        $verifiedPickupPoints = [
+            $honnavar->id => [
+                [
+                    'slug' => 'sharavati-circle',
+                    'name' => 'Sharavathi Circle (Main Hub)',
+                    'address_line' => 'Sharavathi Circle, Palya Main Rd, Honnavar, Karnataka 581334',
+                    'landmark' => 'Near Sharavathi Circle',
+                    'google_maps_url' => 'https://maps.app.goo.gl/CuZYjikYw7h2EWeA6',
+                    'pickup_fee' => 0.00,
+                    'return_fee' => 0.00,
+                    'sort_order' => 1,
+                ],
+                [
+                    'slug' => 'ksrtc-bus-stand-honnavar',
+                    'name' => 'KSRTC Bus Stand, Honnavar',
+                    'address_line' => 'KSRTC Bus Stand, Honnavar, Karnataka 581334',
+                    'landmark' => 'KSRTC Bus Stand Gate',
+                    'google_maps_url' => 'https://maps.app.goo.gl/4meZqALKwRtNBL3Z8',
+                    'pickup_fee' => 50.00,
+                    'return_fee' => 50.00,
+                    'sort_order' => 2,
+                ],
+                [
+                    'slug' => 'railway-station-honnavar',
+                    'name' => 'Railway Station, Honnavar',
+                    'address_line' => 'Railway Station Rd, Honnavar, Karnataka 581341',
+                    'landmark' => 'Honnavar Railway Station Main Exit',
+                    'google_maps_url' => 'https://maps.app.goo.gl/9MDijVRDmo4t8L1B9',
+                    'pickup_fee' => 50.00,
+                    'return_fee' => 50.00,
+                    'sort_order' => 3,
+                ],
+                [
+                    'slug' => 'hotel-delivery',
+                    'name' => 'Other Location / Homestay / Hotel in Area',
+                    'address_line' => 'Custom Homestay, Hotel or Landmark Delivery (Honnavar)',
+                    'landmark' => 'Custom Address / Pin',
+                    'google_maps_url' => null,
+                    'pickup_fee' => 0.00,
+                    'return_fee' => 0.00,
+                    'sort_order' => 99,
+                ],
+            ],
+            $murudeshwar->id => [
+                [
+                    'slug' => 'nwkrtc-bus-stand-murudeshwar',
+                    'name' => 'NWKRTC Bus Stand, Murudeshwar',
+                    'address_line' => 'NWKRTC Bus Stand, Murudeshwar, Karnataka 581350',
+                    'landmark' => 'NWKRTC Bus Stand',
+                    'google_maps_url' => 'https://maps.app.goo.gl/g2Tad9JzeiL17Skt9',
+                    'pickup_fee' => 0.00,
+                    'return_fee' => 0.00,
+                    'sort_order' => 1,
+                ],
+                [
+                    'slug' => 'railway-station-murudeshwar',
+                    'name' => 'Railway Station, Murudeshwar',
+                    'address_line' => 'Railway Station Rd, Murudeshwar, Karnataka 581350',
+                    'landmark' => 'Murudeshwar Railway Station',
+                    'google_maps_url' => 'https://maps.app.goo.gl/f5st7ar5aUcanCDM9',
+                    'pickup_fee' => 50.00,
+                    'return_fee' => 50.00,
+                    'sort_order' => 2,
+                ],
+                [
+                    'slug' => 'shri-murudeshwar-temple-gate',
+                    'name' => 'Shri Murudeshwar Temple Gate',
+                    'address_line' => 'Temple Main Rd, Murudeshwar, Karnataka 581350',
+                    'landmark' => 'Shri Murudeshwar Temple Main Gate',
+                    'google_maps_url' => 'https://maps.app.goo.gl/rxgnFeNhUTKo1Tbi9',
+                    'pickup_fee' => 0.00,
+                    'return_fee' => 0.00,
+                    'sort_order' => 3,
+                ],
+                [
+                    'slug' => 'hotel-delivery',
+                    'name' => 'Other Location / Homestay / Hotel in Area',
+                    'address_line' => 'Custom Homestay, Hotel or Landmark Delivery (Murudeshwar)',
+                    'landmark' => 'Custom Address / Pin',
+                    'google_maps_url' => null,
+                    'pickup_fee' => 0.00,
+                    'return_fee' => 0.00,
+                    'sort_order' => 99,
+                ],
+            ],
+        ];
+        foreach ($verifiedPickupPoints as $branchId => $points) {
+            foreach ($points as $pt) {
+                PickupPoint::updateOrCreate(
+                    ['store_id' => $branchId, 'slug' => $pt['slug']],
+                    [
+                        'name' => $pt['name'],
+                        'address_line' => $pt['address_line'],
+                        'landmark' => $pt['landmark'],
+                        'google_maps_url' => $pt['google_maps_url'],
+                        'pickup_fee' => $pt['pickup_fee'],
+                        'return_fee' => $pt['return_fee'],
+                        'delivery_fee' => $pt['pickup_fee'],
+                        'supports_pickup' => true,
+                        'supports_return' => true,
+                        'is_active' => true,
+                        'sort_order' => $pt['sort_order'],
+                    ]
+                );
+            }
         }
 
         $scooterCategory = BikeCategory::firstOrCreate(
@@ -296,13 +420,13 @@ class LiveInventorySeeder extends Seeder
                 'service_type' => 'taxi',
                 'name' => 'Maruti Suzuki Swift Dzire (2024)',
                 'category' => 'Sedan (AC)',
-                'description' => '2024 Maruti Suzuki Swift Dzire AC sedan for local drops, railway station transfers, and coastal outstation trips.',
+                'description' => '2024 Maruti Suzuki Swift Dzire AC sedan for local drops, railway station transfers, and coastal outstation trips. Request Quote / Admin Managed Rate.',
                 'price_base' => 14.00,
                 'price_unit' => 'per_km',
                 'capacity' => 4,
                 'image_url' => '/images/services/taxi.webp',
-                'badge' => 'AC Sedan',
-                'features' => ['AC', '4+1 Seating', 'Airport & Station Transfers'],
+                'badge' => 'Request Quote / Admin Managed Rate',
+                'features' => ['AC', '4+1 Seating', 'Per-KM & Min KM Editable in Admin'],
                 'status' => 'available',
                 'sort_order' => 1,
             ]);
@@ -313,13 +437,13 @@ class LiveInventorySeeder extends Seeder
                 'service_type' => 'taxi',
                 'name' => 'Maruti Suzuki Ertiga',
                 'category' => '7-Seater MUV (AC)',
-                'description' => 'Spacious 7-seater AC MUV ideal for family groups and multi-stop coastal sightseeing.',
+                'description' => 'Spacious 7-seater AC MUV ideal for family groups and multi-stop coastal sightseeing. Request Quote / Admin Managed Rate.',
                 'price_base' => 18.00,
                 'price_unit' => 'per_km',
                 'capacity' => 7,
                 'image_url' => '/images/services/taxi.webp',
-                'badge' => '7-Seater',
-                'features' => ['AC', '7-Seater MUV', 'Luggage Carrier'],
+                'badge' => 'Request Quote / Admin Managed Rate',
+                'features' => ['AC', '7-Seater MUV', 'Per-KM & Min KM Editable in Admin'],
                 'status' => 'available',
                 'sort_order' => 2,
             ]);
@@ -385,7 +509,7 @@ class LiveInventorySeeder extends Seeder
             $serviceItemsCount++;
         }
 
-        // 5. Backwater Boating — HONNAVAR BRANCH ONLY
+        // 5. Backwater Boating — HONNAVAR BRANCH ONLY (₹1,500 / person)
         ServiceItem::create([
             'store_id' => $honnavar->id,
             'service_type' => 'boating',
@@ -393,7 +517,7 @@ class LiveInventorySeeder extends Seeder
             'category' => 'Backwater Cruise',
             'description' => 'Scenic 1 hr 20 min Sharavathi backwater & mangrove island boat ride departing from Honnavar.',
             'price_base' => 1500.00,
-            'price_unit' => 'per_trip',
+            'price_unit' => 'per_person',
             'capacity' => 8,
             'image_url' => '/images/services/honnavar-backwater-boating.webp',
             'badge' => '1 hr 20 min',

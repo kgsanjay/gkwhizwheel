@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class PickupPoint extends Model
 {
     protected $fillable = [
-        'store_id', 'name', 'slug', 'address_line', 'landmark',
+        'store_id', 'name', 'slug', 'address_line', 'landmark', 'google_maps_url',
         'latitude', 'longitude', 'delivery_fee', 'pickup_fee', 'return_fee', 'supports_pickup',
         'supports_return', 'is_active', 'sort_order',
     ];

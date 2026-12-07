@@ -148,7 +148,7 @@ class BookingWebController extends Controller
             'stream' => ['nullable', 'boolean'],
         ]);
 
-        $booking = Booking::with(['bike.category', 'pickupStore', 'returnStore', 'addons', 'user'])
+        $booking = Booking::with(['bike.category', 'pickupStore', 'returnStore', 'pickupPoint', 'returnPoint', 'addons', 'user'])
             ->where(function ($query) use ($id): void {
                 if (is_numeric($id)) {
                     $query->where('id', (int) $id)->orWhere('booking_reference', (string) $id);
@@ -381,7 +381,7 @@ class BookingWebController extends Controller
      */
     public function printVoucher(int|string $id, \App\Services\VoucherService $voucherService, Request $request): \Illuminate\View\View
     {
-        $booking = Booking::with(['bike.category', 'pickupStore', 'returnStore', 'addons', 'user'])
+        $booking = Booking::with(['bike.category', 'pickupStore', 'returnStore', 'pickupPoint', 'returnPoint', 'addons', 'user'])
             ->where(function ($query) use ($id): void {
                 if (is_numeric($id)) {
                     $query->where('id', (int) $id)->orWhere('booking_reference', (string) $id);

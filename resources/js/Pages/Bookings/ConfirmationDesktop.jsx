@@ -101,8 +101,10 @@ export default function BookingConfirmation({ booking, qrDataUri }) {
         ? `All ${totalBikesCount} riders: Carry original physical Driving Licence for hub verification.`
         : 'Carry original physical Driving Licence for hub verification.';
     const pickupCity = pickupStore.city || pickupStore.name || 'Honnavar Hub';
-    const directionsUrl = pickupStore.latitude && pickupStore.longitude
-        ? `https://www.google.com/maps/dir/?api=1&destination=${pickupStore.latitude},${pickupStore.longitude}`
+    const directionsUrl = booking.pickup_point?.google_maps_url
+        ? booking.pickup_point.google_maps_url
+        : pickupStore.latitude && pickupStore.longitude
+            ? `https://www.google.com/maps/dir/?api=1&destination=${pickupStore.latitude},${pickupStore.longitude}`
         : `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(formatStoreAddress(pickupStore))}`;
     const whatsappUrl = `https://wa.me/91${(pickupStore.phone || '8660989586').replace(/\D/g, '')}?text=${encodeURIComponent(`Hi GK WhizWheel ${pickupCity} Hub, regarding my booking ${booking.booking_reference}.`)}`;
     const sharePassWhatsappUrl = `https://wa.me/?text=${encodeURIComponent([
@@ -521,7 +523,11 @@ export default function BookingConfirmation({ booking, qrDataUri }) {
                                             <Chip label={regNumber} size="small" sx={{ fontWeight: 800, mb: 1.5 }} />
                                         )}
                                         <Typography variant="body2" sx={{ color: textSecondary }}>
-                                            Show this QR code at <strong>{pickupStore.name || pickupCity}</strong> for instant key handover.
+                                            Show this QR code at <strong>{booking.pickup_location_details ? `${booking.pickup_point?.name || pickupCity} (${booking.pickup_location_details})` : (booking.pickup_point?.name || pickupStore.name || pickupCity)}</strong> for instant key handover.
+                                            {' '}
+                                            <a href={directionsUrl} target="_blank" rel="noreferrer" className="underline font-bold text-teal-600 dark:text-sky-400">
+                                                Open in Google Maps ↗
+                                            </a>
                                         </Typography>
                                         <Typography variant="caption" sx={{ display: 'block', mt: 0.75, fontWeight: 700, color: '#059669' }}>
                                             {dlPickupInstruction}

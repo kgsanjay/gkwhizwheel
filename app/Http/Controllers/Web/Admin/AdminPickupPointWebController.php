@@ -131,6 +131,7 @@ class AdminPickupPointWebController extends Controller
             'name' => ['required', 'string', 'min:3', 'max:160'],
             'address_line' => ['nullable', 'string', 'max:255'],
             'landmark' => ['nullable', 'string', 'max:255'],
+            'google_maps_url' => ['nullable', 'url:http,https', 'max:500'],
             'latitude' => ['nullable', 'numeric', 'between:-90,90'],
             'longitude' => ['nullable', 'numeric', 'between:-180,180'],
             'delivery_fee' => ['nullable', 'numeric', 'between:0,999999.99'],

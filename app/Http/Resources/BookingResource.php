@@ -111,8 +111,20 @@ class BookingResource extends JsonResource
                 'city' => $this->pickupStore->city,
                 'address_line' => $this->pickupStore->address_line,
             ]),
-            'pickup_point' => $this->whenLoaded('pickupPoint', fn () => ['id' => $this->pickupPoint?->id, 'name' => $this->pickupPoint?->name]),
-            'return_point' => $this->whenLoaded('returnPoint', fn () => ['id' => $this->returnPoint?->id, 'name' => $this->returnPoint?->name]),
+            'pickup_point' => $this->whenLoaded('pickupPoint', fn () => [
+                'id' => $this->pickupPoint?->id,
+                'name' => $this->pickupPoint?->name,
+                'slug' => $this->pickupPoint?->slug,
+                'address_line' => $this->pickupPoint?->address_line,
+                'google_maps_url' => $this->pickupPoint?->google_maps_url,
+            ]),
+            'return_point' => $this->whenLoaded('returnPoint', fn () => [
+                'id' => $this->returnPoint?->id,
+                'name' => $this->returnPoint?->name,
+                'slug' => $this->returnPoint?->slug,
+                'address_line' => $this->returnPoint?->address_line,
+                'google_maps_url' => $this->returnPoint?->google_maps_url,
+            ]),
             'return_store' => $this->whenLoaded('returnStore', fn () => [
                 'id' => $this->returnStore->id,
                 'name' => $this->returnStore->name,

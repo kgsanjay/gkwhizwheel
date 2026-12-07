@@ -224,14 +224,14 @@ export default function ServiceItemEdit({ serviceConfig = {}, item = {} }) {
                                 {/* Price Base & Unit */}
                                 <Grid size={{ xs: 12, sm: 6 }}>
                                     <TextField
-                                        label="Base Tariff / Rate (₹)"
+                                        label={serviceConfig.slug === 'cabs' || item.service_type === 'taxi' ? 'Per-KM / Base Tariff (₹)' : 'Base Tariff / Rate (₹)'}
                                         required
                                         type="number"
                                         fullWidth
                                         value={data.price_base}
                                         onChange={(e) => setData('price_base', e.target.value)}
                                         error={Boolean(errors.price_base)}
-                                        helperText={errors.price_base}
+                                        helperText={errors.price_base || (item.service_type === 'taxi' ? 'Leave managed rate or set per-km tariff (min km/day & driver allowance in features below).' : '')}
                                         InputProps={{
                                             startAdornment: (
                                                 <InputAdornment position="start">
@@ -264,12 +264,12 @@ export default function ServiceItemEdit({ serviceConfig = {}, item = {} }) {
                                 {/* Capacity & Badge */}
                                 <Grid size={{ xs: 12, sm: 6 }}>
                                     <TextField
-                                        label="Capacity / Seating"
+                                        label={item.service_type === 'homestay' ? 'Max Guests' : 'Capacity / Seating'}
                                         fullWidth
                                         value={data.capacity}
                                         onChange={(e) => setData('capacity', e.target.value)}
                                         error={Boolean(errors.capacity)}
-                                        helperText={errors.capacity}
+                                        helperText={errors.capacity || (item.service_type === 'homestay' ? 'Include check-in/check-out times in features or description.' : '')}
                                     />
                                 </Grid>
 

@@ -22,6 +22,8 @@ import {
     Chip,
     Tabs,
     Tab,
+    Switch,
+    FormControlLabel,
 } from '@mui/material';
 import SaveIcon from '@mui/icons-material/Save';
 import PhoneIcon from '@mui/icons-material/Phone';
@@ -68,6 +70,11 @@ export default function SettingsIndex({
         google_rating_value: settings.google_rating_value || settings.google_rating_score || '5.0',
         google_reviews_count: settings.google_reviews_count || '324+',
         google_maps_reviews_url: settings.google_maps_reviews_url || 'https://maps.app.goo.gl/y94Ap38BbZGWGSDdA',
+        gst_inclusive: settings.gst_inclusive === undefined ? true : settings.gst_inclusive === '1' || settings.gst_inclusive === true,
+        tax_rate: settings.tax_rate ?? '0',
+        advance_booking_amount: settings.advance_booking_amount ?? '100',
+        late_return_fee_per_hour: settings.late_return_fee_per_hour ?? '100',
+        security_deposit_amount: settings.security_deposit_amount ?? '0',
     });
 
     const handleSubmit = (e) => {
@@ -441,6 +448,78 @@ export default function SettingsIndex({
                                         onChange={(e) => setData('google_maps_reviews_url', e.target.value)}
                                         error={Boolean(errors.google_maps_reviews_url)}
                                         helperText={errors.google_maps_reviews_url || 'Target URL for review pill clicks'}
+                                    />
+                                </Grid>
+                            </Grid>
+                        </Paper>
+                    </Grid>
+
+                    <Grid size={{ xs: 12 }}>
+                        <Paper variant="outlined" sx={{ p: 3, borderRadius: 2 }}>
+                            <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 0.5 }}>
+                                Business &amp; Pricing Rules
+                            </Typography>
+                            <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', mb: 2 }}>
+                                Global GST display, online reservation advance, late return hourly fee, and security deposit policy.
+                            </Typography>
+                            <Grid container spacing={2} disableEqualOverflow>
+                                <Grid size={{ xs: 12 }}>
+                                    <FormControlLabel
+                                        control={
+                                            <Switch
+                                                checked={Boolean(data.gst_inclusive)}
+                                                onChange={(e) => setData('gst_inclusive', e.target.checked)}
+                                            />
+                                        }
+                                        label="All prices inclusive of GST (no extra tax surcharge on listed tariffs)"
+                                    />
+                                </Grid>
+                                <Grid size={{ xs: 12, sm: 3 }}>
+                                    <TextField
+                                        label="Additional Tax Rate (%)"
+                                        type="number"
+                                        fullWidth
+                                        size="small"
+                                        value={data.tax_rate}
+                                        onChange={(e) => setData('tax_rate', e.target.value)}
+                                        error={Boolean(errors.tax_rate)}
+                                        helperText={errors.tax_rate || 'Default 0% when GST inclusive'}
+                                    />
+                                </Grid>
+                                <Grid size={{ xs: 12, sm: 3 }}>
+                                    <TextField
+                                        label="Online Booking Advance (₹)"
+                                        type="number"
+                                        fullWidth
+                                        size="small"
+                                        value={data.advance_booking_amount}
+                                        onChange={(e) => setData('advance_booking_amount', e.target.value)}
+                                        error={Boolean(errors.advance_booking_amount)}
+                                        helperText={errors.advance_booking_amount || 'Default ₹100 per bike'}
+                                    />
+                                </Grid>
+                                <Grid size={{ xs: 12, sm: 3 }}>
+                                    <TextField
+                                        label="Late Return Fee (₹/hour)"
+                                        type="number"
+                                        fullWidth
+                                        size="small"
+                                        value={data.late_return_fee_per_hour}
+                                        onChange={(e) => setData('late_return_fee_per_hour', e.target.value)}
+                                        error={Boolean(errors.late_return_fee_per_hour)}
+                                        helperText={errors.late_return_fee_per_hour || 'Default ₹100 / hour'}
+                                    />
+                                </Grid>
+                                <Grid size={{ xs: 12, sm: 3 }}>
+                                    <TextField
+                                        label="Security Deposit (₹)"
+                                        type="number"
+                                        fullWidth
+                                        size="small"
+                                        value={data.security_deposit_amount}
+                                        onChange={(e) => setData('security_deposit_amount', e.target.value)}
+                                        error={Boolean(errors.security_deposit_amount)}
+                                        helperText={errors.security_deposit_amount || 'Default ₹0 (1 Free Helmet)'}
                                     />
                                 </Grid>
                             </Grid>

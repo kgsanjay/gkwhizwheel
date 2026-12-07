@@ -42,6 +42,8 @@ import WhatsAppIcon from '@mui/icons-material/WhatsApp';
 import VerifiedUserIcon from '@mui/icons-material/VerifiedUser';
 import RestartAltIcon from '@mui/icons-material/RestartAlt';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import LocationOnIcon from '@mui/icons-material/LocationOn';
+import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import apiClient, { setAuthToken } from '../../api/client';
 import GoogleButton from '../Auth/GoogleButton';
 
@@ -936,99 +938,170 @@ export default function CheckoutModal({
                     </Card>
                 )}
 
-                {/* Hotel delivery address inputs only if hotel-delivery is selected on page presentation */}
-                {presentation === 'page' && (pickupPoint?.slug === 'hotel-delivery' || returnPoint?.slug === 'hotel-delivery') && (
-                    <Card variant="outlined" sx={{ mb: 2, p: 2, borderRadius: 2 }}>
-                        <Stack spacing={1.5}>
-                            {pickupPoint?.slug === 'hotel-delivery' && (
+                {/* Pickup & Drop Location Selector (Verified Landmarks + Google Maps + Custom Homestay/Location) */}
+                <Card
+                    variant="outlined"
+                    sx={{
+                        borderRadius: 2,
+                        mb: 2.5,
+                        p: 2,
+                        bgcolor: isDark ? 'rgba(255, 255, 255, 0.02)' : '#FFFFFF',
+                        borderColor: isDark ? 'rgba(255, 255, 255, 0.1)' : '#E2E8F0',
+                    }}
+                >
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.5 }}>
+                        <LocationOnIcon sx={{ fontSize: 18, color: '#F59E0B' }} />
+                        <Typography variant="subtitle1" fontWeight={800}>
+                            Pickup &amp; Drop Location
+                        </Typography>
+                    </Box>
+                    <Stack spacing={2}>
+                        {(pickupPointsQuery.isError || returnPointsQuery.isError) && <Alert severity="error">Unable to load pickup points.</Alert>}
+                        <Box>
+                            <TextField
+                                fullWidth
+                                select
+                                size="small"
+                                label={`Pickup point — ${pickupStore?.city || pickupStore?.name || 'Hub'}`}
+                                value={pickupPointId}
+                                disabled={Boolean(heldBooking) || !hasPointOptions}
+                                onChange={(event) => {
+                                    setPickupPointId(event.target.value);
+                                    setPickupDetails('');
+                                }}
+                            >
+                                {pickupPoints.map((point) => (
+                                    <MenuItem key={point.id} value={String(point.id)}>
+                                        {point.name} {point.pickup_fee == null ? '(charge pending)' : Number(point.pickup_fee) === 0 ? '(Free)' : `(+₹${Number(point.pickup_fee).toFixed(0)})`}
+                                    </MenuItem>
+                                ))}
+                            </TextField>
+                            {pickupPoint?.google_maps_url && (
+                                <MuiLink
+                                    href={pickupPoint.google_maps_url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    underline="hover"
+                                    sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.4, mt: 0.75, fontSize: '0.78rem', fontWeight: 700 }}
+                                >
+                                    Open in Google Maps <OpenInNewIcon sx={{ fontSize: 13 }} />
+                                </MuiLink>
+                            )}
+                        </Box>
+
+                        {pickupPoint?.slug === 'hotel-delivery' && (
+                            <Box sx={{ p: 1.5, borderRadius: 2, bgcolor: isDark ? 'rgba(255,255,255,0.03)' : '#F8FAFC', border: 1, borderColor: isDark ? 'rgba(255,255,255,0.08)' : '#E2E8F0' }}>
                                 <TextField
                                     fullWidth
                                     required
                                     size="small"
-                                    label="Hotel name / exact pickup address"
+                                    label="Homestay / Hotel Name, Landmark, or Google Maps Pin Link"
+                                    placeholder="e.g., 1BHK AC WhizWheel Homestay or Hotel Sagar, near Bus Stand"
                                     value={pickupDetails}
                                     disabled={Boolean(heldBooking)}
                                     onChange={(event) => setPickupDetails(event.target.value)}
                                     inputProps={{ maxLength: 255 }}
                                 />
+                                {String(pickupStore?.city || '').toLowerCase().includes('honnavar') && (
+                                    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75, mt: 1 }}>
+                                        {['2BHK Non-AC (Honnavar Homestay)', '1BHK AC (Honnavar Homestay)', '1BHK Non-AC (Honnavar Homestay)', '1 Room Non-AC (Honnavar Homestay)'].map((stay) => (
+                                            <Chip
+                                                key={stay}
+                                                size="small"
+                                                label={stay}
+                                                clickable={!heldBooking}
+                                                onClick={() => !heldBooking && setPickupDetails(stay)}
+                                                variant={pickupDetails === stay ? 'filled' : 'outlined'}
+                                                color={pickupDetails === stay ? 'primary' : 'default'}
+                                                sx={{ fontSize: '0.7rem', fontWeight: 700 }}
+                                            />
+                                        ))}
+                                    </Box>
+                                )}
+                            </Box>
+                        )}
+
+                        <Box>
+                            <TextField
+                                fullWidth
+                                select
+                                size="small"
+                                label={`Return point — ${returnStore?.city || returnStore?.name || 'Hub'}`}
+                                value={returnPointId}
+                                disabled={Boolean(heldBooking) || !hasPointOptions}
+                                onChange={(event) => {
+                                    setReturnPointId(event.target.value);
+                                    setReturnDetails('');
+                                }}
+                            >
+                                {returnPoints.map((point) => (
+                                    <MenuItem key={point.id} value={String(point.id)}>
+                                        {point.name} {point.return_fee == null ? '(charge pending)' : Number(point.return_fee) === 0 ? '(Free)' : `(+₹${Number(point.return_fee).toFixed(0)})`}
+                                    </MenuItem>
+                                ))}
+                            </TextField>
+                            {returnPoint?.google_maps_url && (
+                                <MuiLink
+                                    href={returnPoint.google_maps_url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    underline="hover"
+                                    sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.4, mt: 0.75, fontSize: '0.78rem', fontWeight: 700 }}
+                                >
+                                    Open in Google Maps <OpenInNewIcon sx={{ fontSize: 13 }} />
+                                </MuiLink>
                             )}
-                            {returnPoint?.slug === 'hotel-delivery' && (
+                        </Box>
+
+                        {returnPoint?.slug === 'hotel-delivery' && (
+                            <Box sx={{ p: 1.5, borderRadius: 2, bgcolor: isDark ? 'rgba(255,255,255,0.03)' : '#F8FAFC', border: 1, borderColor: isDark ? 'rgba(255,255,255,0.08)' : '#E2E8F0' }}>
                                 <TextField
                                     fullWidth
                                     required
                                     size="small"
-                                    label="Hotel name / exact return address"
+                                    label="Drop Homestay / Hotel Name, Landmark, or Google Maps Pin Link"
+                                    placeholder="e.g., 1BHK AC WhizWheel Homestay or Hotel Name + Landmark"
                                     value={returnDetails}
                                     disabled={Boolean(heldBooking)}
                                     onChange={(event) => setReturnDetails(event.target.value)}
                                     inputProps={{ maxLength: 255 }}
                                 />
-                            )}
-                        </Stack>
-                    </Card>
-                )}
+                            </Box>
+                        )}
+                    </Stack>
+                </Card>
 
-                {/* Dialog-only Trip Details & Pickup/Return selectors */}
+                {/* Dialog-only Trip Details Summary */}
                 {presentation !== 'page' && (
-                    <>
-                        <Card
-                            variant="outlined"
-                            sx={{
-                                mb: 3,
-                                bgcolor: isDark ? 'rgba(255, 255, 255, 0.03)' : '#F8FAFC',
-                                borderColor: isDark ? 'rgba(255, 255, 255, 0.1)' : '#E2E8F0',
-                                borderRadius: 2,
-                            }}
-                        >
-                            <CardContent sx={{ p: 2, '&:last-child': { pb: 2 } }}>
-                                <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 1, color: isDark ? '#F8FAFC' : '#0F172A' }}>
-                                    Trip Details
-                                </Typography>
-                                <Stack spacing={0.8}>
-                                    <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                                        <Typography variant="caption" color="text.secondary">Pickup Location:</Typography>
-                                        <Typography variant="caption" sx={{ fontWeight: 600, color: isDark ? '#E2E8F0' : '#0F172A' }}>
-                                            {pickupStore.name} ({startDate})
-                                        </Typography>
-                                    </Box>
-                                    <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                                        <Typography variant="caption" color="text.secondary">Return Location:</Typography>
-                                        <Typography variant="caption" sx={{ fontWeight: 600, color: isDark ? '#E2E8F0' : '#0F172A' }}>
-                                            {returnStore.name} ({endDate})
-                                        </Typography>
-                                    </Box>
-                                </Stack>
-                            </CardContent>
-                        </Card>
-
-                        <Card
-                            variant="outlined"
-                            sx={{
-                                borderRadius: 2,
-                                mb: 2,
-                                p: 2,
-                                bgcolor: isDark ? 'rgba(255, 255, 255, 0.02)' : '#FFFFFF',
-                                borderColor: isDark ? 'rgba(255, 255, 255, 0.1)' : '#E2E8F0',
-                            }}
-                        >
-                            <Typography variant="subtitle1" fontWeight={800} sx={{ mb: 1 }}>
-                                Pickup and return locations
+                    <Card
+                        variant="outlined"
+                        sx={{
+                            mb: 3,
+                            bgcolor: isDark ? 'rgba(255, 255, 255, 0.03)' : '#F8FAFC',
+                            borderColor: isDark ? 'rgba(255, 255, 255, 0.1)' : '#E2E8F0',
+                            borderRadius: 2,
+                        }}
+                    >
+                        <CardContent sx={{ p: 2, '&:last-child': { pb: 2 } }}>
+                            <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 1, color: isDark ? '#F8FAFC' : '#0F172A' }}>
+                                Trip Details
                             </Typography>
-                            <Stack spacing={2}>
-                                {(pickupPointsQuery.isError || returnPointsQuery.isError) && <Alert severity="error">Unable to load pickup points.</Alert>}
-                                <TextField fullWidth select label={`Pickup point — ${pickupStore?.city || pickupStore?.name}`}
-                                    value={pickupPointId} disabled={Boolean(heldBooking) || !hasPointOptions}
-                                    onChange={(event) => { setPickupPointId(event.target.value); setPickupDetails(''); }}>
-                                    {pickupPoints.map((point) => <MenuItem key={point.id} value={String(point.id)}>{point.name} {point.pickup_fee == null ? '(charge pending)' : `(+₹${Number(point.pickup_fee).toFixed(2)})`}</MenuItem>)}
-                                </TextField>
-                                <TextField fullWidth select label={`Return point — ${returnStore?.city || returnStore?.name}`}
-                                    value={returnPointId} disabled={Boolean(heldBooking) || !hasPointOptions}
-                                    onChange={(event) => { setReturnPointId(event.target.value); setReturnDetails(''); }}>
-                                    {returnPoints.map((point) => <MenuItem key={point.id} value={String(point.id)}>{point.name} {point.return_fee == null ? '(charge pending)' : `(+₹${Number(point.return_fee).toFixed(2)})`}</MenuItem>)}
-                                </TextField>
+                            <Stack spacing={0.8}>
+                                <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+                                    <Typography variant="caption" color="text.secondary">Pickup Location:</Typography>
+                                    <Typography variant="caption" sx={{ fontWeight: 600, color: isDark ? '#E2E8F0' : '#0F172A' }}>
+                                        {pickupStore.name} ({startDate})
+                                    </Typography>
+                                </Box>
+                                <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+                                    <Typography variant="caption" color="text.secondary">Return Location:</Typography>
+                                    <Typography variant="caption" sx={{ fontWeight: 600, color: isDark ? '#E2E8F0' : '#0F172A' }}>
+                                        {returnStore.name} ({endDate})
+                                    </Typography>
+                                </Box>
                             </Stack>
-                        </Card>
-                    </>
+                        </CardContent>
+                    </Card>
                 )}
 
                 {/* Compact Optional Business GSTIN Toggle */}
@@ -1269,6 +1342,9 @@ export default function CheckoutModal({
                                 ₹{Number(total).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                             </Typography>
                         </Box>
+                        <Typography variant="caption" sx={{ display: 'block', mt: 0.75, fontWeight: 700, color: '#10B981' }}>
+                            All prices inclusive of GST • ₹0 Security Deposit (1 Free Helmet) • ₹100 Online Advance • Late Return Fee: ₹100/hr
+                        </Typography>
                     </Box>
                 )}
 

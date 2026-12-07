@@ -49,7 +49,7 @@ class AdminBookingWebController extends Controller
         $isSuperAdmin = $user->role === UserRole::SUPER_ADMIN;
 
         $query = Booking::query()
-            ->with(['bike.category', 'user', 'pickupStore', 'returnStore', 'payments', 'refunds', 'conditionLogs.photos', 'addons', 'items']);
+            ->with(['bike.category', 'user', 'pickupStore', 'returnStore', 'pickupPoint', 'returnPoint', 'payments', 'refunds', 'conditionLogs.photos', 'addons', 'items']);
 
         // Scope to user's assigned stores if not super admin
         if (! $isSuperAdmin) {
@@ -322,6 +322,20 @@ class AdminBookingWebController extends Controller
                     'name' => $b->returnStore?->name,
                     'city' => $b->returnStore?->city,
                 ],
+                'pickup_location_details' => $b->pickup_location_details,
+                'return_location_details' => $b->return_location_details,
+                'pickup_point' => $b->pickupPoint ? [
+                    'id' => $b->pickupPoint->id,
+                    'name' => $b->pickupPoint->name,
+                    'slug' => $b->pickupPoint->slug,
+                    'google_maps_url' => $b->pickupPoint->google_maps_url,
+                ] : null,
+                'return_point' => $b->returnPoint ? [
+                    'id' => $b->returnPoint->id,
+                    'name' => $b->returnPoint->name,
+                    'slug' => $b->returnPoint->slug,
+                    'google_maps_url' => $b->returnPoint->google_maps_url,
+                ] : null,
                 'created_at' => $b->created_at?->toIso8601String(),
             ]),
             'calendar_events' => $calendarEvents,
