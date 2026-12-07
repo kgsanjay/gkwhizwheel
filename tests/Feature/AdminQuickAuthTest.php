@@ -297,3 +297,65 @@ test('superadmin with 2fa enabled bypasses authenticator otp when unlocking via 
 
     $this->get('/admin/dashboard')->assertOk();
 });
+
+test('customer otp login and customer logout preserve staff hint cookie and allow mpin unlock on admin login', function (): void {
+    $staff = User::factory()->create([
+        'role' => UserRole::STORE_MANAGER,
+        'status' => UserStatus::ACTIVE,
+        'mpin_hash' => Hash::make('2580'),
+        'mpin_set_at' => now(),
+    ]);
+
+    $customer = User::factory()->create([
+        'role' => UserRole::CUSTOMER,
+        'status' => UserStatus::ACTIVE,
+        'phone' => '9876001122',
+    ]);
+
+    $hintCookie = json_encode(['user_id' => $staff->id]);
+
+    // 1. Customer logs in via OTP while staff hint cookie is present on the phone
+    \Illuminate\Support\Facades\Cache::put("login_otp:{$customer->id}", '112233', 600);
+    $otpRes = $this->withCredentials()
+        ->withCookie(AdminQuickAuthController::STAFF_HINT_COOKIE, $hintCookie)
+        ->postJson('/login/otp/verify', [
+            'user_id' => $customer->id,
+            'otp' => '112233',
+        ]);
+    $otpRes->assertOk();
+    $this->assertAuthenticatedAs($customer, 'web');
+
+    // Ensure ww_staff_hint was NOT queued for deletion
+    $queuedForget = collect($otpRes->headers->getCookies())
+        ->first(fn ($c) => $c->getName() === AdminQuickAuthController::STAFF_HINT_COOKIE && $c->getExpiresTime() < time());
+    expect($queuedForget)->toBeNull();
+
+    // 2. Customer logs out from /
+    $logoutRes = $this->withCredentials()
+        ->withCookie(AdminQuickAuthController::STAFF_HINT_COOKIE, $hintCookie)
+        ->post('/logout');
+    $logoutRes->assertRedirect('/');
+
+    $queuedForgetAfterLogout = collect($logoutRes->headers->getCookies())
+        ->first(fn ($c) => $c->getName() === AdminQuickAuthController::STAFF_HINT_COOKIE && $c->getExpiresTime() < time());
+    expect($queuedForgetAfterLogout)->toBeNull();
+
+    // 3. Visiting /admin/login with the preserved ww_staff_hint still offers quickUnlock & MPIN unlock works
+    $this->withCredentials()
+        ->withCookie(AdminQuickAuthController::STAFF_HINT_COOKIE, $hintCookie)
+        ->get('/admin/login')
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('Admin/Login')
+            ->where('quickUnlock.name', $staff->name)
+            ->where('quickUnlock.has_mpin', true)
+        );
+
+    $this->withCredentials()
+        ->withCookie(AdminQuickAuthController::STAFF_HINT_COOKIE, $hintCookie)
+        ->postJson('/admin/quick-auth/mpin-login', ['mpin' => '2580'])
+        ->assertOk()
+        ->assertJson(['redirect' => route('admin.dashboard')]);
+
+    $this->assertAuthenticatedAs($staff, 'admin');
+});

@@ -93,7 +93,15 @@ export default function AdminLogin({ status = null, quickUnlock = null }) {
         }
     };
 
-    const handleSwitchAccount = async () => {
+    const [deviceForgotten, setDeviceForgotten] = useState(false);
+
+    const handleSwitchAccount = () => {
+        setQuickError('');
+        setPin('');
+        setUsePasswordFallback(true);
+    };
+
+    const handleForgetDevice = async () => {
         try {
             const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
             await fetch('/admin/quick-auth/forget-device', {
@@ -104,6 +112,7 @@ export default function AdminLogin({ status = null, quickUnlock = null }) {
         } catch {
             // ignore network errors on cookie clear
         }
+        setDeviceForgotten(true);
         setUsePasswordFallback(true);
     };
 
@@ -199,7 +208,7 @@ export default function AdminLogin({ status = null, quickUnlock = null }) {
                     </div>
                 )}
 
-                {quickUnlock && !usePasswordFallback ? (
+                {quickUnlock && !deviceForgotten && !usePasswordFallback ? (
                     <div className="space-y-4">
                         {/* Remembered Staff Identity */}
                         <div className="flex items-center gap-3 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/80">
@@ -287,13 +296,20 @@ export default function AdminLogin({ status = null, quickUnlock = null }) {
                             </div>
                         )}
 
-                        <div className="pt-2 text-center">
+                        <div className="pt-2 flex flex-col items-center gap-1.5 text-center">
                             <button
                                 type="button"
                                 onClick={handleSwitchAccount}
                                 className="text-xs font-bold text-amber-600 dark:text-amber-400 hover:underline cursor-pointer"
                             >
-                                Switch Staff Account / Login with Password
+                                Switch Account / Enter Phone or Email
+                            </button>
+                            <button
+                                type="button"
+                                onClick={handleForgetDevice}
+                                className="text-[11px] font-medium text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition cursor-pointer"
+                            >
+                                Remove saved device enrollment
                             </button>
                         </div>
                     </div>
@@ -416,6 +432,21 @@ export default function AdminLogin({ status = null, quickUnlock = null }) {
                             </>
                         )}
                     </button>
+
+                    {quickUnlock && !deviceForgotten && (
+                        <div className="pt-1 text-center">
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setQuickError('');
+                                    setUsePasswordFallback(false);
+                                }}
+                                className="text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
+                            >
+                                ← Back to Quick Unlock ({quickUnlock.name})
+                            </button>
+                        </div>
+                    )}
                 </form>
                 )}
 

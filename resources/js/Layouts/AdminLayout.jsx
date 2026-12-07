@@ -1923,6 +1923,20 @@ export default function AdminLayout({ children, title, currentStore }) {
                 </div>
 
                 <Button
+                    component={Link}
+                    href="/"
+                    fullWidth
+                    variant="outlined"
+                    color="inherit"
+                    startIcon={<StorefrontIcon />}
+                    endIcon={<OpenInNewIcon sx={{ fontSize: 16 }} />}
+                    onClick={() => setMobileMenuOpen(false)}
+                    sx={{ borderRadius: 2.5, textTransform: 'none', fontWeight: 700, minHeight: 44, mb: 1.5, borderColor: 'divider' }}
+                >
+                    View Customer Website
+                </Button>
+
+                <Button
                     fullWidth
                     variant="outlined"
                     color="primary"

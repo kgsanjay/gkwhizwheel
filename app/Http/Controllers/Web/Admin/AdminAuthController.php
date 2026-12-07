@@ -704,7 +704,7 @@ class AdminAuthController extends Controller
         Auth::guard($guard)->login($user, $remember);
         $request->session()->put('admin.last_activity_time', time());
         $request->session()->regenerate();
-        AdminQuickAuthController::queueStaffHintCookie($authenticatedUser);
+        AdminQuickAuthController::queueStaffHintCookie($user);
 
         $intended = session()->get('url.intended');
         if ($intended && str_contains($intended, '/admin') && ! str_contains($intended, '/admin/login')) {
@@ -842,6 +842,7 @@ class AdminAuthController extends Controller
             $request->session()->forget(['login.2fa.user_id', 'login.2fa.remember', 'login.2fa.setup_required', 'login.2fa.guard']);
             $request->session()->put('admin.last_activity_time', time());
             $request->session()->regenerate();
+            AdminQuickAuthController::queueStaffHintCookie($user);
         }
 
         $request->session()->put('admin.2fa.new_recovery_codes', $recoveryCodes);
@@ -1003,7 +1004,13 @@ class AdminAuthController extends Controller
 
         if ($isAdminRoute) {
             Auth::guard('admin')->logout();
-            $request->session()->forget(['admin.last_activity_time', 'admin.active_store_id']);
+            $request->session()->forget([
+                'admin.last_activity_time',
+                'admin.active_store_id',
+                'admin_2fa_verified',
+                '2fa_verified_at',
+                'admin_unlock_method',
+            ]);
             // If the active web session is also staff/admin, clear it on admin logout
             if (Auth::guard('web')->check() && Auth::guard('web')->user()?->isStaffOrAdmin()) {
                 Auth::guard('web')->logout();
