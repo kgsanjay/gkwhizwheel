@@ -317,7 +317,7 @@ export default function BookingConfirmation({ booking, qrDataUri }) {
                             bookingReference={booking.booking_reference}
                             vehicleOrServiceName={vehicleName}
                             pickupDateTime={`${formatShortDay(booking.start_date)} ${pickupTime}`}
-                            hubLocation={pickupStore.name || pickupCity}
+                            hubLocation={booking.pickup_location_details ? `${booking.pickup_point?.name || pickupStore.name || pickupCity}: ${booking.pickup_location_details}` : (booking.pickup_point?.name || pickupStore.name || pickupCity)}
                             mapsUrl={directionsUrl}
                         />
                         <AddToCalendarButton
@@ -328,7 +328,7 @@ export default function BookingConfirmation({ booking, qrDataUri }) {
                             pickupTime={pickupTime}
                             endDate={booking.end_date}
                             returnTime={returnTime}
-                            hubLocation={pickupStore.name || pickupCity}
+                            hubLocation={booking.pickup_location_details ? `${booking.pickup_point?.name || pickupStore.name || pickupCity}: ${booking.pickup_location_details}` : (booking.pickup_point?.name || pickupStore.name || pickupCity)}
                         />
                     </div>
                     <a
@@ -681,7 +681,7 @@ export default function BookingConfirmation({ booking, qrDataUri }) {
                                         bookingReference={booking.booking_reference}
                                         vehicleOrServiceName={vehicleName}
                                         pickupDateTime={`${formatShortDay(booking.start_date)} ${pickupTime}`}
-                                        hubLocation={pickupStore.name || pickupCity}
+                                        hubLocation={booking.pickup_location_details ? `${booking.pickup_point?.name || pickupStore.name || pickupCity}: ${booking.pickup_location_details}` : (booking.pickup_point?.name || pickupStore.name || pickupCity)}
                                         mapsUrl={directionsUrl}
                                     />
                                     <AddToCalendarButton
@@ -692,7 +692,7 @@ export default function BookingConfirmation({ booking, qrDataUri }) {
                                         pickupTime={pickupTime}
                                         endDate={booking.end_date}
                                         returnTime={returnTime}
-                                        hubLocation={pickupStore.name || pickupCity}
+                                        hubLocation={booking.pickup_location_details ? `${booking.pickup_point?.name || pickupStore.name || pickupCity}: ${booking.pickup_location_details}` : (booking.pickup_point?.name || pickupStore.name || pickupCity)}
                                     />
                                 </Box>
 

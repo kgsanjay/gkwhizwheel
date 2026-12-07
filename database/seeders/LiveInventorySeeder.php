@@ -65,10 +65,15 @@ class LiveInventorySeeder extends Seeder
                 'pincode' => '581350',
                 'latitude' => 14.0940000,
                 'longitude' => 74.4899000,
+                'google_maps_url' => 'https://maps.app.goo.gl/z3MDWSW7Q7uGYY7b9',
                 'phone' => '+917892094155',
                 'whatsapp' => '917892094155',
                 'services' => ['two_wheelers', 'taxi', 'scuba', 'guide'],
                 'status' => StoreStatus::ACTIVE,
+            ]);
+        } else {
+            $murudeshwar->update([
+                'google_maps_url' => 'https://maps.app.goo.gl/z3MDWSW7Q7uGYY7b9',
             ]);
         }
 
@@ -132,6 +137,16 @@ class LiveInventorySeeder extends Seeder
             ],
             $murudeshwar->id => [
                 [
+                    'slug' => 'gk-whizwheel-store-murudeshwar',
+                    'name' => 'G.K. WhizWheel Store, Murudeshwar (Main Hub)',
+                    'address_line' => 'G.K. WhizWheel Store, Murudeshwar, Karnataka 581350',
+                    'landmark' => 'G.K. WhizWheel Store, Murudeshwar',
+                    'google_maps_url' => 'https://maps.app.goo.gl/z3MDWSW7Q7uGYY7b9',
+                    'pickup_fee' => 0.00,
+                    'return_fee' => 0.00,
+                    'sort_order' => 1,
+                ],
+                [
                     'slug' => 'nwkrtc-bus-stand-murudeshwar',
                     'name' => 'NWKRTC Bus Stand, Murudeshwar',
                     'address_line' => 'NWKRTC Bus Stand, Murudeshwar, Karnataka 581350',
@@ -139,7 +154,7 @@ class LiveInventorySeeder extends Seeder
                     'google_maps_url' => 'https://maps.app.goo.gl/g2Tad9JzeiL17Skt9',
                     'pickup_fee' => 0.00,
                     'return_fee' => 0.00,
-                    'sort_order' => 1,
+                    'sort_order' => 2,
                 ],
                 [
                     'slug' => 'railway-station-murudeshwar',
@@ -149,7 +164,7 @@ class LiveInventorySeeder extends Seeder
                     'google_maps_url' => 'https://maps.app.goo.gl/f5st7ar5aUcanCDM9',
                     'pickup_fee' => 50.00,
                     'return_fee' => 50.00,
-                    'sort_order' => 2,
+                    'sort_order' => 3,
                 ],
                 [
                     'slug' => 'shri-murudeshwar-temple-gate',
@@ -159,7 +174,7 @@ class LiveInventorySeeder extends Seeder
                     'google_maps_url' => 'https://maps.app.goo.gl/rxgnFeNhUTKo1Tbi9',
                     'pickup_fee' => 0.00,
                     'return_fee' => 0.00,
-                    'sort_order' => 3,
+                    'sort_order' => 4,
                 ],
                 [
                     'slug' => 'hotel-delivery',

@@ -610,9 +610,11 @@ export default function AccountBookingDetail({ booking, qrDataUri }) {
                                         href={
                                             booking.pickup_point?.google_maps_url
                                                 ? booking.pickup_point.google_maps_url
-                                                : pickupStore.latitude && pickupStore.longitude
-                                                    ? `https://www.google.com/maps/dir/?api=1&destination=${pickupStore.latitude},${pickupStore.longitude}`
-                                                    : `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(pickupStore.address || pickupStore.name || 'GK WhizWheel Honnavar')}`
+                                                : pickupStore.google_maps_url
+                                                    ? pickupStore.google_maps_url
+                                                    : pickupStore.latitude && pickupStore.longitude
+                                                        ? `https://www.google.com/maps/dir/?api=1&destination=${pickupStore.latitude},${pickupStore.longitude}`
+                                                        : `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(pickupStore.address || pickupStore.name || 'GK WhizWheel Honnavar')}`
                                         }
                                         target="_blank"
                                         rel="noreferrer"
@@ -627,11 +629,19 @@ export default function AccountBookingDetail({ booking, qrDataUri }) {
                                         bookingReference={booking.booking_reference}
                                         vehicleOrServiceName={`${bike.brand || ''} ${bike.model_name || 'Rental Bike'}`.trim()}
                                         pickupDateTime={`${booking.start_date} ${breakdown.pickup_time || '09:00'}`}
-                                        hubLocation={pickupStore.name || 'Honnavar Hub'}
+                                        hubLocation={
+                                            booking.pickup_location_details
+                                                ? `${booking.pickup_point?.name || pickupStore.name || 'Pickup'}: ${booking.pickup_location_details}`
+                                                : (booking.pickup_point?.name || pickupStore.name || 'Honnavar Hub')
+                                        }
                                         mapsUrl={
-                                            pickupStore.latitude && pickupStore.longitude
-                                                ? `https://www.google.com/maps/dir/?api=1&destination=${pickupStore.latitude},${pickupStore.longitude}`
-                                                : `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(pickupStore.address || pickupStore.name || 'GK WhizWheel Honnavar')}`
+                                            booking.pickup_point?.google_maps_url
+                                                ? booking.pickup_point.google_maps_url
+                                                : pickupStore.google_maps_url
+                                                    ? pickupStore.google_maps_url
+                                                    : pickupStore.latitude && pickupStore.longitude
+                                                        ? `https://www.google.com/maps/dir/?api=1&destination=${pickupStore.latitude},${pickupStore.longitude}`
+                                                        : `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(pickupStore.address || pickupStore.name || 'GK WhizWheel Honnavar')}`
                                         }
                                     />
                                     <AddToCalendarButton
@@ -641,7 +651,11 @@ export default function AccountBookingDetail({ booking, qrDataUri }) {
                                         pickupTime={breakdown.pickup_time || '09:00'}
                                         endDate={booking.end_date}
                                         returnTime={breakdown.return_time || '08:00'}
-                                        hubLocation={pickupStore.name || 'Honnavar Hub'}
+                                        hubLocation={
+                                            booking.pickup_location_details
+                                                ? `${booking.pickup_point?.name || pickupStore.name || 'Pickup'}: ${booking.pickup_location_details}`
+                                                : (booking.pickup_point?.name || pickupStore.name || 'Honnavar Hub')
+                                        }
                                     />
                                     <Button
                                         component="a"
@@ -649,10 +663,11 @@ export default function AccountBookingDetail({ booking, qrDataUri }) {
                                             'GK WhizWheel Digital Hub Pickup Pass',
                                             `Booking Ref: #${booking.booking_reference}`,
                                             `Vehicle: ${bike.brand || ''} ${bike.model_name || 'Bike'}`.trim(),
-                                            `Pickup Hub: ${pickupStore.name || 'Honnavar Hub'}`,
+                                            `Pickup Hub: ${booking.pickup_location_details ? `${booking.pickup_point?.name || pickupStore.name || 'Pickup'}: ${booking.pickup_location_details}` : (booking.pickup_point?.name || pickupStore.name || 'Honnavar Hub')}`,
+                                            (booking.pickup_point?.google_maps_url || pickupStore.google_maps_url) ? `Maps: ${booking.pickup_point?.google_maps_url || pickupStore.google_maps_url}` : '',
                                             `Dates: ${booking.start_date} -> ${booking.end_date}`,
                                             'Carry original physical Driving Licence for hub verification.',
-                                        ].join('\n'))}`}
+                                        ].filter(Boolean).join('\n'))}`}
                                         target="_blank"
                                         rel="noreferrer"
                                         size="small"

@@ -174,7 +174,7 @@ export default function CheckoutModal({
         if (pickupPoints.length > 0) {
             if (initialPickupPointId && pickupPoints.some((p) => String(p.id) === String(initialPickupPointId))) {
                 setPickupPointId(String(initialPickupPointId));
-            } else if (!pickupPointId && pickupPoints[0]) {
+            } else if ((!pickupPointId || !pickupPoints.some((p) => String(p.id) === String(pickupPointId))) && pickupPoints[0]) {
                 setPickupPointId(String(pickupPoints[0].id));
             }
         }
@@ -184,7 +184,7 @@ export default function CheckoutModal({
         if (returnPoints.length > 0) {
             if (initialReturnPointId && returnPoints.some((p) => String(p.id) === String(initialReturnPointId))) {
                 setReturnPointId(String(initialReturnPointId));
-            } else if (!returnPointId && returnPoints[0]) {
+            } else if ((!returnPointId || !returnPoints.some((p) => String(p.id) === String(returnPointId))) && returnPoints[0]) {
                 setReturnPointId(String(returnPoints[0].id));
             }
         }
