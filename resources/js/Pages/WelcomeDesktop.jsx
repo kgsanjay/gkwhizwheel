@@ -796,30 +796,6 @@ export default function Welcome({
                                                 height: 30,
                                             }}
                                         />
-                                        <Box
-                                            component="a"
-                                            href={siteSettings.google_maps_reviews_url || 'https://share.google/GoM4iOgiuUIa7ZfwV'}
-                                            target="_blank"
-                                            rel="noreferrer"
-                                            sx={{
-                                                display: 'inline-flex',
-                                                alignItems: 'center',
-                                                gap: 0.6,
-                                                px: 1.4,
-                                                height: 30,
-                                                borderRadius: 9999,
-                                                bgcolor: isDark ? 'rgba(245, 158, 11, 0.14)' : '#FFFBEB',
-                                                border: isDark ? '1px solid rgba(245, 158, 11, 0.32)' : '1px solid #FDE68A',
-                                                color: isDark ? '#FBBF24' : '#B45309',
-                                                textDecoration: 'none',
-                                                fontSize: { xs: '0.72rem', sm: '0.78rem' },
-                                                fontWeight: 700,
-                                                '&:hover': { filter: 'brightness(0.97)' },
-                                            }}
-                                        >
-                                            <StarIcon sx={{ fontSize: 15, color: '#F59E0B' }} />
-                                            {reviewMeta.total > 0 ? `${reviewMeta.average_rating} ★ · ${reviewMeta.total} Verified Reviews` : '5.0 ★ Google Rated'}
-                                        </Box>
                                     </Stack>
 
                                     <Typography
@@ -853,52 +829,12 @@ export default function Welcome({
                                             color: isDark ? '#CBD5E1' : '#475569',
                                             fontSize: { xs: '0.96rem', md: '1.06rem' },
                                             lineHeight: 1.65,
-                                            mb: { xs: 2.25, md: 3 },
-                                            maxWidth: 600,
+                                            mb: { xs: 2.5, md: 3.25 },
+                                            maxWidth: 560,
                                         }}
                                     >
-                                        Book verified {enabledServiceNames ? enabledServiceNames.toLowerCase() : 'two-wheelers, cabs, and coastal experiences'} in <strong>{activeBranchCity}</strong> with transparent pricing, instant QR pass, and zero hidden fees.
+                                        Verified bikes, AC cabs, homestays &amp; boating in <strong>{activeBranchCity}</strong> — instant QR pass, zero hidden fees.
                                     </Typography>
-
-                                    {/* Dynamic Service Pill Selector — strictly scoped to activeBranch.enabled_services */}
-                                    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.9, mb: 3.25 }}>
-                                        {branchHeroSlides.map((slide, idx) => {
-                                            const isSelected = currentSlide % branchHeroSlides.length === idx;
-                                            return (
-                                                <Chip
-                                                    key={slide.id}
-                                                    label={slide.shortLabel}
-                                                    size="small"
-                                                    clickable
-                                                    onClick={() => {
-                                                        setCurrentSlide(idx);
-                                                        setIsPaused(true);
-                                                        const enabledSlugs = (activeBranch?.enabled_services || []).map((s) => s.slug);
-                                                        if (enabledSlugs.includes(slide.id)) {
-                                                            setActiveBookingTab(slide.id);
-                                                        }
-                                                    }}
-                                                    sx={{
-                                                        fontWeight: isSelected ? 800 : 600,
-                                                        fontSize: '0.78rem',
-                                                        height: 32,
-                                                        bgcolor: isSelected
-                                                            ? (isDark ? 'rgba(20, 184, 166, 0.2)' : '#0F172A')
-                                                            : (isDark ? 'rgba(255, 255, 255, 0.05)' : '#FFFFFF'),
-                                                        color: isSelected
-                                                            ? (isDark ? '#2DD4BF' : '#FFFFFF')
-                                                            : (isDark ? '#CBD5E1' : '#334155'),
-                                                        border: isSelected
-                                                            ? `1px solid ${isDark ? '#2DD4BF' : '#0F172A'}`
-                                                            : (isDark ? '1px solid rgba(255, 255, 255, 0.12)' : '1px solid #CBD5E1'),
-                                                        '&:hover': {
-                                                            borderColor: '#0F766E',
-                                                        },
-                                                    }}
-                                                />
-                                            );
-                                        })}
-                                    </Box>
 
                                     {/* Clean Primary & Secondary CTAs */}
                                     <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} sx={{ mb: 3.25 }}>
@@ -1036,21 +972,10 @@ export default function Welcome({
                                                     right: 14,
                                                     display: 'flex',
                                                     alignItems: 'center',
-                                                    justifyContent: 'space-between',
+                                                    justifyContent: 'flex-end',
                                                     gap: 1,
                                                 }}
                                             >
-                                                <Chip
-                                                    size="small"
-                                                    label={activeSlide.badge}
-                                                    sx={{
-                                                        bgcolor: 'rgba(15, 23, 42, 0.82)',
-                                                        color: '#FFFFFF',
-                                                        border: `1px solid ${activeSlide.accent}`,
-                                                        fontWeight: 800,
-                                                        fontSize: '0.73rem',
-                                                    }}
-                                                />
                                                 <Stack direction="row" spacing={0.75}>
                                                     <IconButton
                                                         size="small"
@@ -1149,46 +1074,25 @@ export default function Welcome({
                                                     {activeBranchCity} Hub · {formatBranchPhone(activeBranchPhone)}
                                                 </Typography>
                                             </Box>
-                                            <Stack direction="row" spacing={1} alignItems="center" sx={{ flexShrink: 0 }}>
-                                                <Button
-                                                    component="a"
-                                                    href={`https://wa.me/${activeBranchWhatsapp}?text=${encodeURIComponent(`Hi GK WhizWheel ${activeBranchCity}, I would like to enquire about your services.`)}`}
-                                                    target="_blank"
-                                                    rel="noreferrer"
-                                                    size="small"
-                                                    startIcon={<WhatsAppIcon sx={{ fontSize: 15 }} />}
-                                                    sx={{
-                                                        bgcolor: isDark ? 'rgba(16, 185, 129, 0.16)' : '#ECFDF5',
-                                                        color: isDark ? '#34D399' : '#047857',
-                                                        border: '1px solid rgba(16, 185, 129, 0.35)',
-                                                        fontWeight: 800,
-                                                        fontSize: '0.74rem',
-                                                        px: 1.25,
-                                                        py: 0.45,
-                                                        borderRadius: 1.5,
-                                                    }}
-                                                >
-                                                    WhatsApp
-                                                </Button>
-                                                <Box
-                                                    component="a"
-                                                    href={getBranchMapUrl(activeBranch || primaryBranch)}
-                                                    target="_blank"
-                                                    rel="noreferrer"
-                                                    sx={{
-                                                        display: 'inline-flex',
-                                                        alignItems: 'center',
-                                                        gap: 0.3,
-                                                        color: isDark ? '#38BDF8' : '#0284C7',
-                                                        fontSize: '0.74rem',
-                                                        fontWeight: 700,
-                                                        textDecoration: 'none',
-                                                        '&:hover': { textDecoration: 'underline' },
-                                                    }}
-                                                >
-                                                    <DirectionsIcon sx={{ fontSize: 14 }} /> Directions ↗
-                                                </Box>
-                                            </Stack>
+                                            <Box
+                                                component="a"
+                                                href={getBranchMapUrl(activeBranch || primaryBranch)}
+                                                target="_blank"
+                                                rel="noreferrer"
+                                                sx={{
+                                                    display: 'inline-flex',
+                                                    alignItems: 'center',
+                                                    gap: 0.3,
+                                                    color: isDark ? '#38BDF8' : '#0284C7',
+                                                    fontSize: '0.74rem',
+                                                    fontWeight: 700,
+                                                    textDecoration: 'none',
+                                                    flexShrink: 0,
+                                                    '&:hover': { textDecoration: 'underline' },
+                                                }}
+                                            >
+                                                <DirectionsIcon sx={{ fontSize: 14 }} /> Directions ↗
+                                            </Box>
                                         </Box>
                                     </Paper>
                                 </Grid>

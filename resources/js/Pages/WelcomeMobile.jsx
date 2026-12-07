@@ -334,15 +334,6 @@ export default function WelcomeMobile({
                         >
                             {activeBranch?.operating_hours_label || 'Open 24/7'} · {branchDisplayHub}
                         </span>
-                        <span
-                            className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-extrabold border ${
-                                isDark
-                                    ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
-                                    : 'bg-amber-50 text-amber-800 border-amber-200/80'
-                            }`}
-                        >
-                            {siteSettings.google_rating_label || '5.0 ★ Google Rated'}
-                        </span>
                     </div>
 
                     {/* Signature Two-Tone Headline */}
@@ -353,9 +344,9 @@ export default function WelcomeMobile({
                         </span>
                     </h1>
 
-                    {/* Dynamic DB Subtitle */}
+                    {/* Crisp 1-to-2 Line Subtitle */}
                     <p className={`m-0 mt-1.5 mb-3 text-xs leading-relaxed line-clamp-2 ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
-                        Book {services.map((s) => s.label).slice(0, 4).join(', ')} in {branchLabel} with instant QR pass.
+                        Verified bikes, AC cabs, homestays &amp; boating in {branchLabel} — instant QR pass, zero hidden fees.
                     </p>
 
                     {/* Compact aspect-[16/9] Interactive Service Showcase Card */}
