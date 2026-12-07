@@ -6,6 +6,7 @@ import CookieConsent from '../Components/CookieConsent';
 import MyLocationIcon from '@mui/icons-material/MyLocation';
 import { withViewTransition } from '../utils/viewTransition';
 import { getBranchCityName } from '../utils/branchAddress';
+import { findNearestHub } from '@/utils/hubDistance';
 import {
     AppBar,
     Toolbar,
@@ -208,27 +209,15 @@ export default function AppLayout({ children, fullWidth = false, noFooterMargin 
         navigator.geolocation.getCurrentPosition(
             (pos) => {
                 setGeoBusy(false);
-                const { latitude, longitude } = pos.coords;
-                let nearest = publicBranches[0];
-                let minDist = Infinity;
-                publicBranches.forEach((b) => {
-                    const isMrd = `${b.name} ${b.city}`.toLowerCase().includes('murudeshwar');
-                    const bLat = Number(b.latitude ?? (isMrd ? 14.094 : 14.28));
-                    const bLng = Number(b.longitude ?? (isMrd ? 74.4899 : 74.45));
-                    const dist = Math.hypot(latitude - bLat, longitude - bLng);
-                    if (dist < minDist) {
-                        minDist = dist;
-                        nearest = b;
-                    }
-                });
-                if (nearest) {
-                    handleSelectBranch(nearest);
+                const result = findNearestHub(pos.coords.latitude, pos.coords.longitude, publicBranches);
+                if (result?.branch) {
+                    handleSelectBranch(result.branch);
                 }
             },
             () => {
                 setGeoBusy(false);
             },
-            { enableHighAccuracy: false, timeout: 6000, maximumAge: 300000 }
+            { enableHighAccuracy: false, timeout: 8000, maximumAge: 60000 }
         );
     };
 

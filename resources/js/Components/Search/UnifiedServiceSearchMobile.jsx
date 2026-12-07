@@ -13,6 +13,7 @@ import CardTravelIcon from '@mui/icons-material/CardTravel';
 
 import { useColorMode } from '../../theme/ColorModeContext';
 import { getIstDate } from '../../utils/istDate';
+import NearestHubButton from '@/Components/Common/NearestHubButton';
 
 const SERVICE_ICONS = {
     bikes: <TwoWheelerIcon sx={{ fontSize: 15 }} />,
@@ -201,9 +202,12 @@ export default function UnifiedServiceSearchMobile({
                 {/* Explicit Branch Selector */}
                 {showBranchSelector && branches.length > 0 && (
                     <Box className="relative w-full">
-                        <Typography variant="caption" sx={{ display: 'block', fontWeight: 750, mb: 0.4, color: isDark ? '#CBD5E1' : '#334155' }}>
-                            Branch
-                        </Typography>
+                        <div className="flex items-center justify-between gap-2 mb-1">
+                            <Typography variant="caption" sx={{ display: 'block', fontWeight: 750, color: isDark ? '#CBD5E1' : '#334155' }}>
+                                Branch
+                            </Typography>
+                            <NearestHubButton branches={branches} onSelectBranch={onSelectBranch} className="items-end" />
+                        </div>
                         <button
                             type="button"
                             onClick={() => setOpenDropdown(openDropdown === 'branch' ? null : 'branch')}

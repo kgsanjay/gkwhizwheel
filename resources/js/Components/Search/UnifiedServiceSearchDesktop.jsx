@@ -13,6 +13,7 @@ import LocationOnIcon from '@mui/icons-material/LocationOn';
 import NavigationIcon from '@mui/icons-material/Navigation';
 import SearchIcon from '@mui/icons-material/Search';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
+import NearestHubButton from '@/Components/Common/NearestHubButton';
 import TwoWheelerIcon from '@mui/icons-material/TwoWheeler';
 import DirectionsCarIcon from '@mui/icons-material/DirectionsCar';
 import HouseIcon from '@mui/icons-material/House';
@@ -218,32 +219,35 @@ export default function UnifiedServiceSearchDesktop({
                     )}
 
                     {showBranchSelector && branches.length > 0 && (
-                        <TextField
-                            select
-                            size="small"
-                            label="Branch Hub"
-                            value={activeBranch?.id || ''}
-                            onChange={(e) => {
-                                const found = branches.find((b) => String(b.id) === String(e.target.value));
-                                if (found) onSelectBranch?.(found);
-                            }}
-                            sx={{ minWidth: 215, flexShrink: 0 }}
-                            slotProps={{
-                                input: {
-                                    startAdornment: (
-                                        <InputAdornment position="start">
-                                            <LocationOnIcon sx={{ color: '#F59E0B', fontSize: 18 }} />
-                                        </InputAdornment>
-                                    ),
-                                },
-                            }}
-                        >
-                            {branches.map((b) => (
-                                <MenuItem key={b.id} value={b.id}>
-                                    {b.name || `${b.city} Hub`}
-                                </MenuItem>
-                            ))}
-                        </TextField>
+                        <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1, flexShrink: 0 }}>
+                            <TextField
+                                select
+                                size="small"
+                                label="Branch Hub"
+                                value={activeBranch?.id || ''}
+                                onChange={(e) => {
+                                    const found = branches.find((b) => String(b.id) === String(e.target.value));
+                                    if (found) onSelectBranch?.(found);
+                                }}
+                                sx={{ minWidth: 200, flexShrink: 0 }}
+                                slotProps={{
+                                    input: {
+                                        startAdornment: (
+                                            <InputAdornment position="start">
+                                                <LocationOnIcon sx={{ color: '#F59E0B', fontSize: 18 }} />
+                                            </InputAdornment>
+                                        ),
+                                    },
+                                }}
+                            >
+                                {branches.map((b) => (
+                                    <MenuItem key={b.id} value={b.id}>
+                                        {b.name || `${b.city} Hub`}
+                                    </MenuItem>
+                                ))}
+                            </TextField>
+                            <NearestHubButton branches={branches} onSelectBranch={onSelectBranch} />
+                        </Box>
                     )}
                 </Box>
             )}
