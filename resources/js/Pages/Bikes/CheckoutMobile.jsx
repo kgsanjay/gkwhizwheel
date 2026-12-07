@@ -44,17 +44,32 @@ function TaxBreakupRows({ quote, isDark }) {
     const halfRate = (gstRate / 2).toFixed(gstRate % 2 === 0 ? 0 : 1);
     const cgst = Number(quote.cgst_amount ?? gst?.cgst_amount ?? 0);
     const sgst = Number(quote.sgst_amount ?? gst?.sgst_amount ?? 0);
+    const breakdown = quote.price_breakdown_json || {};
+    const days = Number(breakdown.days || 1);
+    const multiDayPct = Number(breakdown.multi_day_discount_percent || 0);
+    const multiDaySavings = Number(breakdown.multi_day_discount_amount || 0);
+    const baseTariffAmount = Number(quote.base_amount ?? breakdown.base_amount ?? taxable);
 
     return (
         <Box sx={{ pt: 1.25, display: 'flex', flexDirection: 'column', gap: 0.6 }}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <Typography variant="caption" sx={{ color: isDark ? '#94A3B8' : '#64748B' }}>
-                    Base Rental
+                    Base Tariff ({days} {days === 1 ? 'Day' : 'Days'})
                 </Typography>
                 <Typography variant="caption" sx={{ fontWeight: 700, color: isDark ? '#F8FAFC' : '#0F172A' }}>
-                    ₹{taxable.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                    ₹{baseTariffAmount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                 </Typography>
             </Box>
+            {multiDaySavings > 0 && (
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <Typography variant="caption" sx={{ color: isDark ? '#34D399' : '#059669', fontWeight: 700 }}>
+                        Multi-Day Savings ({multiDayPct}% off)
+                    </Typography>
+                    <Typography variant="caption" sx={{ fontWeight: 800, color: isDark ? '#34D399' : '#059669' }}>
+                        -₹{multiDaySavings.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                    </Typography>
+                </Box>
+            )}
             {gst?.status === 'configured' && (
                 <>
                     <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>

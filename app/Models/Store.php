@@ -32,6 +32,8 @@ class Store extends Model
         'whatsapp',
         'google_maps_url',
         'google_review_url',
+        'multi_day_discount_percent',
+        'weekend_surge_percent',
         'operating_hours',
         'operating_hours_label',
         'services',
@@ -48,6 +50,8 @@ class Store extends Model
         return [
             'latitude' => 'decimal:7',
             'longitude' => 'decimal:7',
+            'multi_day_discount_percent' => 'decimal:2',
+            'weekend_surge_percent' => 'decimal:2',
             'operating_hours' => 'array',
             'services' => 'array',
             'status' => StoreStatus::class,

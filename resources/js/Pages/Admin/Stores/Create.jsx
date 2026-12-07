@@ -34,6 +34,8 @@ export default function StoresCreate({
         phone: '',
         google_maps_url: '',
         google_review_url: '',
+        multi_day_discount_percent: 0,
+        weekend_surge_percent: 0,
         status: 'active',
     });
 
@@ -180,6 +182,16 @@ export default function StoresCreate({
                                     onChange={(e) => setData('google_review_url', e.target.value)}
                                     helperText={errors.google_review_url || 'Direct Google Review link (e.g. https://g.page/r/.../review) sent after bike return.'}
                                     error={Boolean(errors.google_review_url)} /></Grid>
+                                <Grid size={{ xs: 12, sm: 6 }}><TextField fullWidth type="number" label="Multi-Day Discount % (>= 3 days)" value={data.multi_day_discount_percent}
+                                    onChange={(e) => setData('multi_day_discount_percent', e.target.value)}
+                                    inputProps={{ min: 0, max: 50, step: 0.5 }}
+                                    helperText={errors.multi_day_discount_percent || 'Optional % off for 3+ day rentals (0% = disabled).'}
+                                    error={Boolean(errors.multi_day_discount_percent)} /></Grid>
+                                <Grid size={{ xs: 12, sm: 6 }}><TextField fullWidth type="number" label="Peak Weekend Surge % (Fri–Sun)" value={data.weekend_surge_percent}
+                                    onChange={(e) => setData('weekend_surge_percent', e.target.value)}
+                                    inputProps={{ min: 0, max: 50, step: 0.5 }}
+                                    helperText={errors.weekend_surge_percent || 'Optional % surge on Fri–Sun (0% = disabled).'}
+                                    error={Boolean(errors.weekend_surge_percent)} /></Grid>
 
 
                                 <Grid size={{ xs: 12 }}>

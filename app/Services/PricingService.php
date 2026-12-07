@@ -194,6 +194,10 @@ class PricingService
                     PricingRateType::FIXED_OVERRIDE => (float) $selectedRule->value - $baseDailyRate,
                     PricingRateType::FLAT_ADDON => (float) $selectedRule->value,
                 };
+            } elseif (in_array($dayOfWeek, [0, 5, 6], true) && (float) ($pickupStoreModel->weekend_surge_percent ?? 0) > 0) {
+                $surgePercent = (float) $pickupStoreModel->weekend_surge_percent;
+                $adjustment = round($baseDailyRate * ($surgePercent / 100), 2);
+                $ruleName = "Peak Weekend Surge (+{$surgePercent}%)";
             } elseif (in_array($dayOfWeek, [0, 5, 6], true) && $branchRates['weekend_rate'] !== null) {
                 // Friday-Sunday tariff from the pickup branch's model rate card.
                 $weekendRate = $branchRates['weekend_rate'];
@@ -330,12 +334,17 @@ class PricingService
             }
         }
 
-        // 7. Aggregate Totals
+        // 7. Aggregate Totals & Optional Branch Multi-Day Discount (>= 3 days)
         $baseAmount = round($totalBaseAmount, 2);
         $adjustmentsAmount = round($totalAdjustments, 2);
+        $multiDayDiscountPercent = (float) ($pickupStoreModel->multi_day_discount_percent ?? 0);
+        $multiDayDiscountAmount = ($billedDays >= 3 && $multiDayDiscountPercent > 0)
+            ? round(max(0.0, $baseAmount + $adjustmentsAmount) * ($multiDayDiscountPercent / 100), 2)
+            : 0.0;
+
         $oneWayFeeAmount = round($oneWayFee, 2);
         $addonAmount = round($totalAddonsAmount, 2);
-        $discountFinalAmount = round($discountAmount, 2);
+        $discountFinalAmount = round($discountAmount + $multiDayDiscountAmount, 2);
         $depositFinalAmount = round($depositAmount, 2);
 
         $rentalSubtotal = round(max(0.0, $baseAmount + $adjustmentsAmount - $discountFinalAmount) + $oneWayFeeAmount + $addonAmount, 2);
@@ -359,6 +368,8 @@ class PricingService
             'addon_amount' => $addonAmount,
             'addons' => $addonsBreakdown,
             'coupon' => $couponDetails,
+            'multi_day_discount_percent' => $multiDayDiscountPercent,
+            'multi_day_discount_amount' => $multiDayDiscountAmount,
             'discount_amount' => $discountFinalAmount,
             'rental_subtotal' => $rentalSubtotal,
             'deposit_amount' => $depositFinalAmount,
