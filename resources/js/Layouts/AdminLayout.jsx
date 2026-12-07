@@ -1,5 +1,6 @@
 import React, { useState, useEffect, Component } from 'react';
 import { usePage, Link, router } from '@inertiajs/react';
+import InstallAppPrompt from '@/Components/Common/InstallAppPrompt';
 
 class AdminErrorBoundary extends Component {
     constructor(props) {
@@ -1921,6 +1922,8 @@ export default function AdminLayout({ children, title, currentStore }) {
                             );
                         })}
                 </div>
+
+                <InstallAppPrompt variant="admin-menu" />
 
                 <Button
                     component={Link}

@@ -4,6 +4,7 @@ import WhatsAppIcon from '@mui/icons-material/WhatsApp';
 import PhoneIcon from '@mui/icons-material/Phone';
 import StarIcon from '@mui/icons-material/Star';
 import VerifiedUserIcon from '@mui/icons-material/VerifiedUser';
+import InstallAppPrompt from '@/Components/Common/InstallAppPrompt';
 
 export default function FooterMobile({
     activeBranch = null,
@@ -72,6 +73,10 @@ export default function FooterMobile({
                 >
                     Cookie Settings
                 </button>
+            </div>
+
+            <div className="mb-4">
+                <InstallAppPrompt variant="footer" />
             </div>
 
             <div className="pt-3 border-t border-white/10 flex items-center justify-between gap-2 text-[11px] text-slate-400">

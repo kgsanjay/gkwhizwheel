@@ -1,7 +1,7 @@
-const CACHE_NAME = 'gk-whizwheel-ops-v1';
+const CACHE_NAME = 'gk-whizwheel-v2';
 const STATIC_ASSETS = [
     '/favicon.ico',
-    '/manifest.json',
+    '/manifest.webmanifest',
 ];
 
 self.addEventListener('install', (event) => {

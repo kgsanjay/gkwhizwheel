@@ -1,0 +1,65 @@
+{
+  "name": "G.K. WhizWheel — Rentals & Coastal Experiences",
+  "short_name": "WhizWheel",
+  "description": "Two-wheeler rentals, cab dispatch, backwater boating, scuba diving, and coastal stays across Honnavar & Murudeshwar.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#2563eb",
+  "icons": [
+    {
+      "src": "/images/icons/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/images/icons/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Scan QR Pass",
+      "short_name": "Scan Pass",
+      "description": "Open the staff QR pass scanner for vehicle handover",
+      "url": "/staff/scan",
+      "icons": [
+        {
+          "src": "/images/icons/icon-192x192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Admin Bookings",
+      "short_name": "Admin Bookings",
+      "description": "Manage live rentals, handovers, and returns",
+      "url": "/admin/bookings",
+      "icons": [
+        {
+          "src": "/images/icons/icon-192x192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "My Bookings",
+      "short_name": "My Bookings",
+      "description": "View your active trips and QR passes",
+      "url": "/my-bookings",
+      "icons": [
+        {
+          "src": "/images/icons/icon-192x192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
+}

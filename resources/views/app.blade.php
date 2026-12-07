@@ -22,17 +22,17 @@
         <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon/favicon-32x32.png">
         <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon/favicon-16x16.png">
         <link rel="apple-touch-icon" sizes="180x180" href="/images/favicon/apple-touch-icon.png">
-        <link rel="manifest" href="/images/favicon/site.webmanifest">
-        <meta name="msapplication-TileColor" content="#0B0F19">
+        <meta name="msapplication-TileColor" content="#2563eb">
         <meta name="msapplication-config" content="/images/favicon/browserconfig.xml">
 
         <!-- PWA & Mobile App Support -->
-        <link rel="manifest" href="/manifest.json">
-        <meta name="theme-color" content="#0B0F19">
+        <link rel="manifest" href="/manifest.webmanifest">
+        <meta name="theme-color" media="(prefers-color-scheme: light)" content="#2563eb">
+        <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0B0F19">
         <meta name="mobile-web-app-capable" content="yes">
         <meta name="apple-mobile-web-app-capable" content="yes">
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-        <meta name="apple-mobile-web-app-title" content="WhizWheel Ops">
+        <meta name="apple-mobile-web-app-title" content="WhizWheel">
 
         <!-- Pre-paint Theme Sync (CSP Nonced) -->
         <script nonce="{{ app()->bound('csp-nonce') ? app('csp-nonce') : '' }}">
