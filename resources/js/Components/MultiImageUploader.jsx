@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { compressImageFile } from '@/utils/imageCompressor';
 import {
     Box,
     Typography,
@@ -127,16 +128,23 @@ export default function MultiImageUploader({
         }));
     };
 
-    const handleFiles = (files) => {
+    const [compressionBadge, setCompressionBadge] = useState(null);
+
+    const handleFiles = async (files) => {
         if (!files || files.length === 0) return;
         setUploadError('');
 
         const validFiles = [];
         for (let i = 0; i < files.length; i++) {
-            const file = files[i];
-            if (!file.type.startsWith('image/')) {
-                setUploadError(`File "${file.name}" is not an image.`);
+            const rawFile = files[i];
+            if (!rawFile.type.startsWith('image/')) {
+                setUploadError(`File "${rawFile.name}" is not an image.`);
                 return;
+            }
+            const res = await compressImageFile(rawFile);
+            const file = res.file;
+            if (res.optimized && res.label) {
+                setCompressionBadge(res.label);
             }
             if (file.size > maxFileSizeMb * 1024 * 1024) {
                 setUploadError(`File "${file.name}" exceeds ${maxFileSizeMb}MB limit.`);
@@ -355,6 +363,12 @@ export default function MultiImageUploader({
                     <Chip size="small" label="WEBP" sx={{ height: 20, fontSize: '0.68rem', fontWeight: 600 }} />
                     <Chip size="small" label={`Max ${maxFileSizeMb}MB`} color="warning" variant="outlined" sx={{ height: 20, fontSize: '0.68rem', fontWeight: 600 }} />
                 </Stack>
+
+                {compressionBadge && (
+                    <Typography variant="caption" sx={{ display: 'block', mt: 1, fontWeight: 700, color: 'success.main' }}>
+                        {compressionBadge}
+                    </Typography>
+                )}
             </Box>
 
             {/* Gallery Grid */}

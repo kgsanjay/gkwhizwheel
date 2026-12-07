@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { router } from '@inertiajs/react';
+import { compressImageFile } from '@/utils/imageCompressor';
 import {
     Dialog,
     DialogTitle,
@@ -154,11 +155,20 @@ export default function ReturnInspectionWizardModal({ open, onClose, booking, st
         }
     }, [open, booking, stores]);
 
-    const handlePhotoAdd = (e) => {
+    const [compressionBadge, setCompressionBadge] = useState(null);
+
+    const handlePhotoAdd = async (e) => {
         const files = Array.from(e.target.files || []);
         if (files.length === 0) return;
 
-        const combined = [...photos, ...files].slice(0, 6);
+        const results = await Promise.all(files.map((f) => compressImageFile(f)));
+        const compressedFiles = results.map((r) => r.file);
+        const latestLabel = results.find((r) => r.optimized && r.label)?.label || null;
+        if (latestLabel) {
+            setCompressionBadge(latestLabel);
+        }
+
+        const combined = [...photos, ...compressedFiles].slice(0, 6);
         setPhotos(combined);
 
         const newPreviews = combined.map((file) => URL.createObjectURL(file));
@@ -477,6 +487,12 @@ export default function ReturnInspectionWizardModal({ open, onClose, booking, st
                                 />
                             </Button>
                         </Box>
+
+                        {compressionBadge && (
+                            <Typography variant="caption" sx={{ display: 'block', mb: 1, fontWeight: 700, color: 'success.main' }}>
+                                {compressionBadge}
+                            </Typography>
+                        )}
 
                         {photoPreviews.length > 0 && (
                             <Grid container spacing={1.5}>

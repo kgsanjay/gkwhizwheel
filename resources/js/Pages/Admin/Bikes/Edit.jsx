@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Head, Link, useForm, router } from '@inertiajs/react';
 import AdminLayout from '../../../Layouts/AdminLayout';
+import { compressImageFile } from '@/utils/imageCompressor';
 import {
     Box,
     Typography,
@@ -98,11 +99,14 @@ export default function BikesEdit({
         }
     };
 
-    const handlePrimaryImageChange = (file) => {
-        if (file) {
-            setData('primary_image', file);
-            setImagePreview(URL.createObjectURL(file));
-        }
+    const [imageCompressionNote, setImageCompressionNote] = useState(null);
+
+    const handlePrimaryImageChange = async (file) => {
+        if (!file) return;
+        const res = await compressImageFile(file);
+        setData('primary_image', res.file);
+        setImagePreview(URL.createObjectURL(res.file));
+        setImageCompressionNote(res.optimized ? res.label : null);
     };
 
     const handleRemovePrimaryImage = () => {
@@ -129,9 +133,11 @@ export default function BikesEdit({
         }
     };
 
-    const handleDocFileChange = (index, file) => {
+    const handleDocFileChange = async (index, file) => {
+        if (!file) return;
+        const res = await compressImageFile(file);
         const newDocs = [...data.documents];
-        newDocs[index].file = file;
+        newDocs[index].file = res.file;
         setData('documents', newDocs);
     };
 
@@ -534,6 +540,11 @@ export default function BikesEdit({
                                                 Remove
                                             </Button>
                                         </Box>
+                                        {imageCompressionNote && (
+                                            <Typography variant="caption" sx={{ display: 'block', mt: 0.75, fontWeight: 700, color: 'success.main' }}>
+                                                {imageCompressionNote}
+                                            </Typography>
+                                        )}
                                     </Stack>
                                 </Box>
                             ) : (

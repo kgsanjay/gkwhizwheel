@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Head, Link, router, usePage, useForm } from '@inertiajs/react';
 import AdminLayout from '../../../Layouts/AdminLayout';
+import { compressImageFile } from '@/utils/imageCompressor';
 import BikeModelsIndex from '../BikeModels/Index';
 import PricingIndex from '../Pricing/Index';
 import RelocationsIndex from '../Relocations/Index';
@@ -1696,7 +1697,15 @@ export default function BikesIndex({
                                     type="file"
                                     hidden
                                     accept=".pdf,.png,.jpg,.jpeg"
-                                    onChange={(e) => setDocFile(e.target.files[0] || null)}
+                                    onChange={async (e) => {
+                                        const raw = e.target.files?.[0] || null;
+                                        if (!raw) {
+                                            setDocFile(null);
+                                            return;
+                                        }
+                                        const res = await compressImageFile(raw);
+                                        setDocFile(res.file);
+                                    }}
                                     required
                                 />
                             </Button>
