@@ -597,6 +597,16 @@ class AdminAuthController extends Controller
             $user->forceFill(['email_verified_at' => now()])->save();
         }
 
+        if ($user->phone_verified_at === null) {
+            $user->tokens()->delete();
+            \Illuminate\Support\Facades\DB::table('sessions')->where('user_id', $user->id)->delete();
+            $user->forceFill([
+                'phone_verified_at' => now(),
+                'password' => Hash::make(Str::random(40)),
+                'whatsapp_opt_in' => (bool) ($request->boolean('whatsapp_opt_in', true)),
+            ])->save();
+        }
+
         Auth::guard('web')->login($user, (bool) ($validated['remember'] ?? false));
         if ($request->hasSession()) {
             $request->session()->regenerate();

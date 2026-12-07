@@ -21,6 +21,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
@@ -43,7 +44,7 @@ class AuthController extends Controller
             'password' => $request->validated('password'),
             'role' => UserRole::CUSTOMER,
             'status' => UserStatus::ACTIVE,
-            'whatsapp_opt_in' => $request->boolean('whatsapp_opt_in'),
+            'whatsapp_opt_in' => false,
         ]);
 
         $token = $this->issueToken($user);
@@ -264,6 +265,8 @@ class AuthController extends Controller
             ], 403);
         }
 
+        $this->finalizePhoneVerificationOnFirstOtp($user, $request);
+
         if ($user->email_verified_at === null) {
             $user->forceFill(['email_verified_at' => now()])->save();
         }
@@ -296,6 +299,24 @@ class AuthController extends Controller
             'data' => null,
             'message' => 'Logged out successfully.',
         ]);
+    }
+
+    /**
+     * Revoke any pre-verification tokens, passwords, and sessions on first verified OTP.
+     */
+    private function finalizePhoneVerificationOnFirstOtp(User $user, Request $request): void
+    {
+        if ($user->phone_verified_at !== null) {
+            return;
+        }
+
+        $user->tokens()->delete();
+        DB::table('sessions')->where('user_id', $user->id)->delete();
+        $user->forceFill([
+            'phone_verified_at' => now(),
+            'password' => Hash::make(Str::random(40)),
+            'whatsapp_opt_in' => (bool) ($request->boolean('whatsapp_opt_in', true)),
+        ])->save();
     }
 
     /**
@@ -502,7 +523,7 @@ class AuthController extends Controller
             'password' => Hash::make(Str::random(32)),
             'role' => UserRole::CUSTOMER,
             'status' => UserStatus::ACTIVE,
-            'whatsapp_opt_in' => true,
+            'whatsapp_opt_in' => false,
         ]);
 
         if ($request->boolean('verify_phone')) {
@@ -633,6 +654,8 @@ class AuthController extends Controller
                 $user->update($safeUpdates);
             }
         }
+
+        $this->finalizePhoneVerificationOnFirstOtp($user, $request);
 
         if ($user->email_verified_at === null && ! empty($user->email) && ! str_ends_with((string) $user->email, '@whizwheels.local')) {
             $user->forceFill(['email_verified_at' => now()])->save();
