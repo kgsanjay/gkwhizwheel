@@ -1,83 +1,162 @@
-const CACHE_NAME = 'gk-whizwheel-v2';
-const STATIC_ASSETS = [
+const STATIC_CACHE = 'whizwheel-static-v1';
+const PASS_CACHE = 'whizwheel-passes-v1';
+const ALLOWED_CACHES = new Set([STATIC_CACHE, PASS_CACHE]);
+
+const PRECACHE_ASSETS = [
     '/favicon.ico',
     '/manifest.webmanifest',
+    '/images/icons/icon-192x192.png',
+    '/images/icons/icon-512x512.png',
 ];
+
+const NEVER_CACHE_PREFIXES = [
+    '/admin',
+    '/staff',
+    '/api/',
+    '/payments',
+    '/phonepe',
+    '/checkout',
+    '/login',
+    '/logout',
+    '/register',
+    '/sanctum',
+];
+
+function isNeverCachePath(pathname) {
+    return NEVER_CACHE_PREFIXES.some((prefix) => pathname.startsWith(prefix));
+}
+
+function isPassOrBookingPath(pathname) {
+    return (
+        pathname.startsWith('/pass') ||
+        pathname.startsWith('/my-bookings') ||
+        pathname === '/account' ||
+        pathname.startsWith('/account/bookings') ||
+        /^\/bookings\/[^/]+\/confirmation/.test(pathname)
+    );
+}
+
+function isStaticAssetPath(pathname) {
+    return (
+        pathname.startsWith('/build/') ||
+        pathname.startsWith('/images/') ||
+        pathname === '/favicon.ico' ||
+        pathname === '/manifest.webmanifest' ||
+        /\.(?:js|css|woff2?|ttf|png|jpe?g|webp|svg|ico)$/i.test(pathname)
+    );
+}
+
+function getPassCacheKey(request) {
+    const isInertia = request.headers.get('X-Inertia') === 'true';
+    if (!isInertia) {
+        return request;
+    }
+    const url = new URL(request.url);
+    url.searchParams.set('__sw_inertia', '1');
+    return new Request(url.toString(), { method: 'GET' });
+}
+
+async function notifyPassCached(url) {
+    const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const client of clients) {
+        client.postMessage({ type: 'WW_PASS_CACHED', url });
+    }
+}
 
 self.addEventListener('install', (event) => {
     event.waitUntil(
-        caches.open(CACHE_NAME).then((cache) => {
-            return cache.addAll(STATIC_ASSETS);
-        }).then(() => self.skipWaiting())
+        caches
+            .open(STATIC_CACHE)
+            .then((cache) => cache.addAll(PRECACHE_ASSETS))
+            .then(() => self.skipWaiting())
     );
 });
 
 self.addEventListener('activate', (event) => {
     event.waitUntil(
-        caches.keys().then((cacheNames) => {
-            return Promise.all(
-                cacheNames
-                    .filter((name) => name !== CACHE_NAME)
-                    .map((name) => caches.delete(name))
-            );
-        }).then(() => self.clients.claim())
+        caches
+            .keys()
+            .then((names) =>
+                Promise.all(
+                    names
+                        .filter((name) => !ALLOWED_CACHES.has(name))
+                        .map((name) => caches.delete(name))
+                )
+            )
+            .then(() => self.clients.claim())
     );
 });
 
 self.addEventListener('fetch', (event) => {
     const { request } = event;
+    if (request.method !== 'GET') {
+        return;
+    }
+
     const url = new URL(request.url);
-
-    // Only handle GET requests and http/https schemes
-    if (request.method !== 'GET' || !url.protocol.startsWith('http')) {
+    if (!url.protocol.startsWith('http') || url.origin !== self.location.origin) {
         return;
     }
 
-    // Skip API and mutations
-    if (url.pathname.startsWith('/api/') || url.pathname.includes('/livewire/')) {
+    // Never cache admin, staff, API, auth, or PhonePe callback routes
+    if (isNeverCachePath(url.pathname)) {
         return;
     }
 
-    // Navigation requests (HTML pages) - Network first, fall back to cached page if offline
-    if (request.mode === 'navigate') {
+    // QR Ground Pass & Customer Bookings: Network-First with timeout -> PASS_CACHE fallback
+    if (isPassOrBookingPath(url.pathname)) {
+        const cacheKey = getPassCacheKey(request);
+
         event.respondWith(
-            fetch(request)
-                .then((response) => {
-                    if (response.status === 200) {
-                        const copy = response.clone();
-                        caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+            (async () => {
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 4500);
+
+                try {
+                    const networkResponse = await fetch(request, { signal: controller.signal });
+                    clearTimeout(timeoutId);
+
+                    if (networkResponse && networkResponse.status === 200) {
+                        const cache = await caches.open(PASS_CACHE);
+                        await cache.put(cacheKey, networkResponse.clone());
+                        notifyPassCached(url.pathname).catch(() => {});
                     }
-                    return response;
-                })
-                .catch(() => {
-                    return caches.match(request).then((cachedResponse) => {
-                        return cachedResponse || caches.match('/admin/dashboard');
+
+                    return networkResponse;
+                } catch {
+                    clearTimeout(timeoutId);
+                    const cache = await caches.open(PASS_CACHE);
+                    const cached = await cache.match(cacheKey);
+                    if (cached) {
+                        return cached;
+                    }
+                    return new Response('Offline — Saved pass not found on this device yet.', {
+                        status: 503,
+                        statusText: 'Service Unavailable',
+                        headers: { 'Content-Type': 'text/plain; charset=utf-8' },
                     });
-                })
+                }
+            })()
         );
         return;
     }
 
-    // Static assets (Vite build assets, images, fonts) - Stale-while-revalidate
-    if (url.pathname.startsWith('/build/') || url.pathname.startsWith('/images/') || url.pathname.endsWith('.ico') || url.pathname.endsWith('.png')) {
+    // Static assets (Vite JS/CSS, images, fonts): Cache-First with background update
+    if (isStaticAssetPath(url.pathname)) {
         event.respondWith(
-            caches.match(request).then((cachedResponse) => {
-                const fetchPromise = fetch(request).then((networkResponse) => {
-                    if (networkResponse && networkResponse.status === 200) {
-                        const copy = networkResponse.clone();
-                        caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
-                    }
-                    return networkResponse;
-                }).catch(() => null);
+            caches.open(STATIC_CACHE).then(async (cache) => {
+                const cached = await cache.match(request);
+                const networkUpdate = fetch(request)
+                    .then((networkResponse) => {
+                        if (networkResponse && networkResponse.status === 200) {
+                            cache.put(request, networkResponse.clone());
+                        }
+                        return networkResponse;
+                    })
+                    .catch(() => null);
 
-                return cachedResponse || fetchPromise;
+                return cached || (await networkUpdate);
             })
         );
-        return;
     }
-
-    // Default: try network, fallback to cache
-    event.respondWith(
-        fetch(request).catch(() => caches.match(request))
-    );
 });

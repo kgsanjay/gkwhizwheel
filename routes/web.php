@@ -195,6 +195,7 @@ Route::match(['get', 'post'], '/payment/phonepe/callback', [\App\Http\Controller
     ->name('payment.phonepe.callback');
 
 Route::get('/account', [\App\Http\Controllers\Web\CustomerAccountWebController::class, 'index'])->name('account.index');
+Route::get('/my-bookings', fn () => redirect()->route('account.index'));
 Route::get('/account/bookings', fn () => redirect()->route('account.index'))->name('account.bookings.index');
 Route::get('/account/bookings/{id}', [\App\Http\Controllers\Web\CustomerAccountWebController::class, 'show'])->name('account.bookings.show');
 Route::post('/account/bookings/{id}/pay', [\App\Http\Controllers\Web\CustomerAccountWebController::class, 'payBooking'])->middleware('auth')->name('account.bookings.pay');

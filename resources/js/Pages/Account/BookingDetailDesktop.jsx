@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import AppLayout from '../../Layouts/AppLayout';
 import apiClient from '../../api/client';
+import OfflinePassStatus from '../../Components/Account/OfflinePassStatus';
 import {
     Box,
     Typography,
@@ -466,7 +467,9 @@ export default function AccountBookingDetail({ booking, qrDataUri }) {
 
                 {/* Express Hub Check-In QR Pass (Confirmed Bookings) */}
                 {isConfirmed && (booking.qr_data_uri || qrDataUri) && (
-                    <Paper
+                    <>
+                        <OfflinePassStatus mode="banner" />
+                        <Paper
                         elevation={0}
                         sx={{
                             p: { xs: 2.5, sm: 3 },
@@ -515,24 +518,26 @@ export default function AccountBookingDetail({ booking, qrDataUri }) {
                                 </Box>
                             </Grid>
                             <Grid size={{ xs: 12, sm: 8, md: 9 }} sx={{ textAlign: { xs: 'center', sm: 'left' } }}>
-                                <Box
-                                    sx={{
-                                        display: 'inline-flex',
-                                        alignItems: 'center',
-                                        gap: 1,
-                                        px: 1.5,
-                                        py: 0.5,
-                                        bgcolor: isDark ? 'rgba(16, 185, 129, 0.14)' : '#ECFDF5',
-                                        color: isDark ? '#34D399' : '#065F46',
-                                        border: isDark ? '1px solid rgba(16, 185, 129, 0.3)' : 'none',
-                                        borderRadius: 2,
-                                        mb: 1,
-                                    }}
-                                >
-                                    <CheckCircleIcon sx={{ fontSize: 18 }} />
-                                    <Typography variant="caption" sx={{ fontWeight: 800, textTransform: 'uppercase', letterSpacing: 0.5 }}>
-                                        Express Hub Check-In Pass
-                                    </Typography>
+                                <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: { xs: 'center', sm: 'flex-start' }, gap: 1, mb: 1 }}>
+                                    <Box
+                                        sx={{
+                                            display: 'inline-flex',
+                                            alignItems: 'center',
+                                            gap: 1,
+                                            px: 1.5,
+                                            py: 0.5,
+                                            bgcolor: isDark ? 'rgba(16, 185, 129, 0.14)' : '#ECFDF5',
+                                            color: isDark ? '#34D399' : '#065F46',
+                                            border: isDark ? '1px solid rgba(16, 185, 129, 0.3)' : 'none',
+                                            borderRadius: 2,
+                                        }}
+                                    >
+                                        <CheckCircleIcon sx={{ fontSize: 18 }} />
+                                        <Typography variant="caption" sx={{ fontWeight: 800, textTransform: 'uppercase', letterSpacing: 0.5 }}>
+                                            Express Hub Check-In Pass
+                                        </Typography>
+                                    </Box>
+                                    <OfflinePassStatus mode="badge" />
                                 </Box>
                                 <Typography variant="h5" sx={{ fontWeight: 800, color: isDark ? '#FFFFFF' : '#0F172A', mb: 0.5 }}>
                                     Instant Vehicle Handover Pass
@@ -602,6 +607,7 @@ export default function AccountBookingDetail({ booking, qrDataUri }) {
                             </Grid>
                         </Grid>
                     </Paper>
+                    </>
                 )}
 
                 {/* Held / Pending Payment Banner */}
