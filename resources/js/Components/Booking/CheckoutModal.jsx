@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useWebOtp } from '@/hooks/useWebOtp';
+import { resolvePlaceName } from '@/utils/reverseGeocode';
 import { router, usePage } from '@inertiajs/react';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -173,16 +174,20 @@ export default function CheckoutModal({
         }
         setGpsTarget(target);
         navigator.geolocation.getCurrentPosition(
-            (pos) => {
+            async (pos) => {
                 const lat = Number(pos.coords.latitude.toFixed(6));
                 const lng = Number(pos.coords.longitude.toFixed(6));
                 const mapsUrl = `https://maps.google.com/?q=${lat},${lng}`;
                 if (target === 'pickup') {
                     setPickupMapsUrl(mapsUrl);
-                    setPickupDetails((prev) => prev.trim() ? prev : `Current GPS Location (${lat.toFixed(5)}, ${lng.toFixed(5)})`);
                 } else {
                     setDropMapsUrl(mapsUrl);
-                    setReturnDetails((prev) => prev.trim() ? prev : `Current GPS Location (${lat.toFixed(5)}, ${lng.toFixed(5)})`);
+                }
+                const placeName = await resolvePlaceName(lat, lng);
+                if (target === 'pickup') {
+                    setPickupDetails((prev) => (prev.trim() && !/^Current GPS Location/i.test(prev) ? prev : placeName));
+                } else {
+                    setReturnDetails((prev) => (prev.trim() && !/^Current GPS Location/i.test(prev) ? prev : placeName));
                 }
                 setGpsTarget(null);
             },

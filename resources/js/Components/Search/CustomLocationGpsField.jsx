@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Alert, Box, Button, Chip, CircularProgress, TextField } from '@mui/material';
 import MyLocationIcon from '@mui/icons-material/MyLocation';
+import { resolvePlaceName } from '@/utils/reverseGeocode';
 
 /**
  * Inline custom homestay/hotel/landmark input paired with 1-tap Geolocation GPS pin capture.
@@ -24,13 +25,15 @@ export default function CustomLocationGpsField({
         }
         setLocating(true);
         navigator.geolocation.getCurrentPosition(
-            (pos) => {
+            async (pos) => {
                 const lat = Number(pos.coords.latitude.toFixed(6));
                 const lng = Number(pos.coords.longitude.toFixed(6));
                 const url = `https://maps.google.com/?q=${lat},${lng}`;
                 onMapsUrlChange?.(url);
-                if (!String(value || '').trim()) {
-                    onChange?.(`Current GPS Location (${lat.toFixed(5)}, ${lng.toFixed(5)})`);
+                const current = String(value || '').trim();
+                if (!current || /^Current GPS Location/i.test(current)) {
+                    const placeName = await resolvePlaceName(lat, lng);
+                    onChange?.(placeName);
                 }
                 setLocating(false);
             },
