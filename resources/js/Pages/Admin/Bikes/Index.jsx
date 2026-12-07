@@ -365,26 +365,25 @@ export default function BikesIndex({
         ];
 
         const todayStr = new Date().toISOString().slice(0, 10);
-        const thirtyDaysLater = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
+        const fifteenDaysLater = new Date(Date.now() + 15 * 86400000).toISOString().slice(0, 10);
 
         return (
             <div className="flex items-center gap-1">
                 {items.map((item) => {
-                    const isPresent = Boolean(item.doc);
+                    const exp = item.doc?.expiry_date || null;
                     let pillClasses = 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/50 dark:text-rose-300 dark:border-rose-800';
-                    let statusText = 'Missing';
+                    let statusText = 'Missing / No Expiry Date';
 
-                    if (isPresent) {
-                        const exp = item.doc.expiry_date;
-                        if (exp && exp < todayStr) {
+                    if (item.doc && exp) {
+                        if (exp < todayStr) {
                             pillClasses = 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/50 dark:text-rose-300 dark:border-rose-800';
                             statusText = `Expired (${exp})`;
-                        } else if (exp && exp <= thirtyDaysLater) {
+                        } else if (exp <= fifteenDaysLater) {
                             pillClasses = 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800';
                             statusText = `Expiring Soon (${exp})`;
                         } else {
                             pillClasses = 'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800';
-                            statusText = exp ? `Valid until ${exp}` : 'Valid / Active';
+                            statusText = `Valid until ${exp}`;
                         }
                     }
 

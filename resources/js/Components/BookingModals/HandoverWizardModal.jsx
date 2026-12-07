@@ -161,6 +161,12 @@ export default function HandoverWizardModal({ open, onClose, booking }) {
             </DialogTitle>
 
             <DialogContent sx={{ pt: 2.5, overflowX: 'hidden' }}>
+                {Array.isArray(booking.bike?.compliance_issues) && booking.bike.compliance_issues.length > 0 && (
+                    <Alert severity="error" sx={{ mb: 2, borderRadius: 2 }}>
+                        <strong>Compliance Warning:</strong> {booking.bike.compliance_issues.join(' • ')}
+                    </Alert>
+                )}
+
                 {formError && (
                     <Alert severity="error" sx={{ mb: 2, borderRadius: 2 }}>
                         {formError}

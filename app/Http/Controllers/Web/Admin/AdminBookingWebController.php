@@ -253,6 +253,7 @@ class AdminBookingWebController extends Controller
                     'category' => $b->bike?->category?->name,
                     'odometer_reading' => (int) ($b->bike?->odometer_reading ?? 0),
                     'base_daily_rate' => (float) ($b->bike?->base_daily_rate ?? $b->bike?->category?->base_daily_rate ?? 500.0),
+                    'compliance_issues' => $b->bike ? app(\App\Services\BikeComplianceGate::class)->problems($b->bike) : [],
                 ],
                 'latest_condition_log' => ($latestLog = $b->conditionLogs->sortByDesc('id')->first()) ? [
                     'id' => $latestLog->id,

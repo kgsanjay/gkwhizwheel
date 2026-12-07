@@ -306,6 +306,23 @@ class AdminDashboardController extends Controller
             ->when(! $isSuperAdmin, fn ($q) => $q->where(fn ($sub) => $sub->whereNull('from_store_id')->orWhereIn('from_store_id', $authorizedStoreIds ?? [])))
             ->count();
 
+        $complianceAlertsCount = (clone $bikeQuery)
+            ->where(function ($q): void {
+                $cutoff = now()->addDays(30)->toDateString();
+                $q->whereHas('documents', fn ($docQ) => $docQ
+                    ->whereIn('document_type', [
+                        \App\Enums\BikeDocumentType::RC->value,
+                        \App\Enums\BikeDocumentType::INSURANCE->value,
+                        \App\Enums\BikeDocumentType::EMISSION_CERTIFICATE->value,
+                    ])
+                    ->where(fn ($sub) => $sub->whereNull('expiry_date')->orWhere('expiry_date', '<=', $cutoff))
+                )->orWhereDoesntHave('documents', fn ($docQ) => $docQ->whereIn('document_type', [
+                    \App\Enums\BikeDocumentType::INSURANCE->value,
+                    \App\Enums\BikeDocumentType::EMISSION_CERTIFICATE->value,
+                ]));
+            })
+            ->count();
+
         return Inertia::render('Admin/Dashboard', [
             'metrics' => [
                 'active_rentals' => $activeRentalsCount,
@@ -318,6 +335,7 @@ class AdminDashboardController extends Controller
                 'unverified_kyc' => $unverifiedKycCount,
                 'month_revenue' => $monthRevenue,
                 'active_pricing_rules' => $activePricingRulesCount,
+                'compliance_alerts' => $complianceAlertsCount,
             ],
             'branch_comparison' => $branchComparison,
             'service_metrics' => array_values($serviceMetrics),

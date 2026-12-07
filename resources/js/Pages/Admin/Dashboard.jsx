@@ -262,6 +262,44 @@ export default function AdminDashboard({
                 </Grid>
             )}
 
+            {/* Compact Compliance Alerts Counter */}
+            <Box
+                component={Link}
+                href="/admin/bikes"
+                sx={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: 1.5,
+                    p: 1.5,
+                    mb: 2.5,
+                    borderRadius: 2.5,
+                    textDecoration: 'none',
+                    border: '1px solid',
+                    borderColor: Number(metrics.compliance_alerts || 0) > 0 ? 'warning.main' : 'divider',
+                    bgcolor: Number(metrics.compliance_alerts || 0) > 0
+                        ? (isDark ? 'rgba(245, 158, 11, 0.08)' : '#FFFBEB')
+                        : 'background.paper',
+                }}
+            >
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}>
+                    <Chip
+                        size="small"
+                        color={Number(metrics.compliance_alerts || 0) > 0 ? 'warning' : 'success'}
+                        label={`Compliance Alerts: ${Number(metrics.compliance_alerts || 0)}`}
+                        sx={{ fontWeight: 800 }}
+                    />
+                    <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 600 }}>
+                        {Number(metrics.compliance_alerts || 0) > 0
+                            ? `${metrics.compliance_alerts} bike(s) need PUC / Insurance / RC renewal this month`
+                            : 'All fleet RC, Insurance & PUC documents are valid'}
+                    </Typography>
+                </Box>
+                <Typography variant="caption" sx={{ fontWeight: 800, color: 'primary.main', whiteSpace: 'nowrap' }}>
+                    Review Fleet →
+                </Typography>
+            </Box>
+
             {/* Ground Manager Action Queue (Front-and-Center for Staff / Ground Manager) */}
             {userRole === 'staff' && (
                 <Card
