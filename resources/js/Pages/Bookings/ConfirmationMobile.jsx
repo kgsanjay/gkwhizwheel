@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Head, Link } from '@inertiajs/react';
 import SharePassButton from '@/Components/Common/SharePassButton';
+import AddToCalendarButton from '@/Components/Common/AddToCalendarButton';
 import {
     Box,
     Button,
@@ -307,7 +308,7 @@ export default function BookingConfirmation({ booking, qrDataUri }) {
                         <WhatsAppIcon sx={{ fontSize: 16 }} />
                         Share Pass on WhatsApp
                     </a>
-                    <div className="col-span-2">
+                    <div className="col-span-2 grid grid-cols-2 gap-2">
                         <SharePassButton
                             fullWidth
                             bookingReference={booking.booking_reference}
@@ -315,6 +316,16 @@ export default function BookingConfirmation({ booking, qrDataUri }) {
                             pickupDateTime={`${formatShortDay(booking.start_date)} ${pickupTime}`}
                             hubLocation={pickupStore.name || pickupCity}
                             mapsUrl={directionsUrl}
+                        />
+                        <AddToCalendarButton
+                            fullWidth
+                            bookingReference={booking.booking_reference}
+                            vehicleOrServiceName={vehicleName}
+                            startDate={booking.start_date}
+                            pickupTime={pickupTime}
+                            endDate={booking.end_date}
+                            returnTime={returnTime}
+                            hubLocation={pickupStore.name || pickupCity}
                         />
                     </div>
                     <a
@@ -656,7 +667,7 @@ export default function BookingConfirmation({ booking, qrDataUri }) {
 
                                 <Divider sx={{ my: 2, borderColor: borderCol }} />
 
-                                <Box sx={{ mb: 1.5 }}>
+                                <Box sx={{ mb: 1.5, display: 'flex', flexDirection: 'column', gap: 1.5 }}>
                                     <SharePassButton
                                         fullWidth
                                         bookingReference={booking.booking_reference}
@@ -664,6 +675,16 @@ export default function BookingConfirmation({ booking, qrDataUri }) {
                                         pickupDateTime={`${formatShortDay(booking.start_date)} ${pickupTime}`}
                                         hubLocation={pickupStore.name || pickupCity}
                                         mapsUrl={directionsUrl}
+                                    />
+                                    <AddToCalendarButton
+                                        fullWidth
+                                        bookingReference={booking.booking_reference}
+                                        vehicleOrServiceName={vehicleName}
+                                        startDate={booking.start_date}
+                                        pickupTime={pickupTime}
+                                        endDate={booking.end_date}
+                                        returnTime={returnTime}
+                                        hubLocation={pickupStore.name || pickupCity}
                                     />
                                 </Box>
 

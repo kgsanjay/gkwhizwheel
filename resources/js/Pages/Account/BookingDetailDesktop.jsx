@@ -4,6 +4,7 @@ import AppLayout from '../../Layouts/AppLayout';
 import apiClient from '../../api/client';
 import OfflinePassStatus from '../../Components/Account/OfflinePassStatus';
 import SharePassButton from '@/Components/Common/SharePassButton';
+import AddToCalendarButton from '@/Components/Common/AddToCalendarButton';
 import {
     Box,
     Typography,
@@ -595,6 +596,15 @@ export default function AccountBookingDetail({ booking, qrDataUri }) {
                                                 ? `https://www.google.com/maps/dir/?api=1&destination=${pickupStore.latitude},${pickupStore.longitude}`
                                                 : `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(pickupStore.address || pickupStore.name || 'GK WhizWheel Honnavar')}`
                                         }
+                                    />
+                                    <AddToCalendarButton
+                                        bookingReference={booking.booking_reference}
+                                        vehicleOrServiceName={`${bike.brand || ''} ${bike.model_name || 'Rental Bike'}`.trim()}
+                                        startDate={booking.start_date}
+                                        pickupTime={breakdown.pickup_time || '09:00'}
+                                        endDate={booking.end_date}
+                                        returnTime={breakdown.return_time || '08:00'}
+                                        hubLocation={pickupStore.name || 'Honnavar Hub'}
                                     />
                                     <Button
                                         component="a"
