@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Box, Typography, Button } from '@mui/material';
+import { Box, Typography, Button, Checkbox, FormControlLabel } from '@mui/material';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import CheckIcon from '@mui/icons-material/Check';
 import LocationOnIcon from '@mui/icons-material/LocationOn';
@@ -152,10 +152,24 @@ export default function UnifiedServiceSearchMobile({
         color: isDark ? '#F8FAFC' : '#0F172A',
     };
 
+    const [sameCustomAsPickup, setSameCustomAsPickup] = useState(
+        !customDropLocation || customDropLocation === customPickupLocation
+    );
+    const isHonnavar = String(activeBranch?.slug || branchLabel || '').toLowerCase().includes('honnavar');
+
     const selectedPickup = pickupPoints.find((p) => String(p.id) === String(selectedPickupPointId)) || pickupPoints[0];
     const selectedPickupFee = Number(selectedPickup?.delivery_fee || selectedPickup?.pickup_fee || 0);
     const selectedReturn = pickupPoints.find((p) => String(p.id) === String(selectedReturnPointId)) || pickupPoints[0];
     const selectedReturnFee = Number(selectedReturn?.return_fee || 0);
+    const isCustomPickup = selectedPickup?.slug === 'hotel-delivery';
+    const isCustomReturn = selectedReturn?.slug === 'hotel-delivery';
+
+    useEffect(() => {
+        if (isCustomPickup && isCustomReturn && sameCustomAsPickup) {
+            if (customDropLocation !== customPickupLocation) setCustomDropLocation?.(customPickupLocation);
+            if (customDropMapsUrl !== customPickupMapsUrl) setCustomDropMapsUrl?.(customPickupMapsUrl);
+        }
+    }, [isCustomPickup, isCustomReturn, sameCustomAsPickup, customPickupLocation, customPickupMapsUrl]);
 
     const cabTripOptions = [
         { value: 'local', label: 'Local / Point-to-Point' },
@@ -263,10 +277,10 @@ export default function UnifiedServiceSearchMobile({
                                 className="w-full h-11 px-3 rounded-xl border text-base font-medium flex items-center justify-between gap-2 text-left outline-none"
                                 style={inputStyle}
                             >
-                                <span className="truncate">
+                                <span className="truncate min-w-0 flex-1 pr-2">
                                     {selectedPickup ? `${selectedPickup.name} (${selectedPickupFee > 0 ? `+₹${selectedPickupFee}` : 'Free'})` : `${branchLabel} Hub`}
                                 </span>
-                                <ExpandMoreIcon sx={{ fontSize: 18, transform: openDropdown === 'pickup' ? 'rotate(180deg)' : 'none' }} />
+                                <ExpandMoreIcon className="shrink-0" sx={{ fontSize: 18, transform: openDropdown === 'pickup' ? 'rotate(180deg)' : 'none' }} />
                             </button>
                             {openDropdown === 'pickup' && pickupPoints.length > 0 && (
                                 <Box className={`absolute top-full left-0 right-0 mt-1.5 z-50 max-h-60 overflow-y-auto rounded-xl border shadow-xl ${isDark ? 'bg-slate-900 border-slate-700' : 'bg-white border-slate-200'}`}>
@@ -308,10 +322,10 @@ export default function UnifiedServiceSearchMobile({
                                 className="w-full h-11 px-3 rounded-xl border text-base font-medium flex items-center justify-between gap-2 text-left outline-none"
                                 style={inputStyle}
                             >
-                                <span className="truncate">
+                                <span className="truncate min-w-0 flex-1 pr-2">
                                     {selectedReturn ? `${selectedReturn.name} (${selectedReturnFee > 0 ? `+₹${selectedReturnFee}` : 'Free'})` : `${branchLabel} Hub`}
                                 </span>
-                                <ExpandMoreIcon sx={{ fontSize: 18, transform: openDropdown === 'return' ? 'rotate(180deg)' : 'none' }} />
+                                <ExpandMoreIcon className="shrink-0" sx={{ fontSize: 18, transform: openDropdown === 'return' ? 'rotate(180deg)' : 'none' }} />
                             </button>
                             {openDropdown === 'return' && pickupPoints.length > 0 && (
                                 <Box className={`absolute top-full left-0 right-0 mt-1.5 z-50 max-h-60 overflow-y-auto rounded-xl border shadow-xl ${isDark ? 'bg-slate-900 border-slate-700' : 'bg-white border-slate-200'}`}>
@@ -342,25 +356,40 @@ export default function UnifiedServiceSearchMobile({
                             )}
                         </Box>
 
-                        {(selectedPickup?.slug === 'hotel-delivery' || selectedReturn?.slug === 'hotel-delivery') && (
+                        {(isCustomPickup || isCustomReturn) && (
                             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
-                                {selectedPickup?.slug === 'hotel-delivery' && (
+                                {isCustomPickup && (
                                     <CustomLocationGpsField
                                         label="Pickup Homestay / Hotel / Landmark"
                                         value={customPickupLocation}
                                         onChange={setCustomPickupLocation}
                                         mapsUrl={customPickupMapsUrl}
                                         onMapsUrlChange={setCustomPickupMapsUrl}
+                                        showHonnavarSuggestions={isHonnavar}
                                         isDark={isDark}
                                     />
                                 )}
-                                {selectedReturn?.slug === 'hotel-delivery' && (
+                                {isCustomPickup && isCustomReturn && (
+                                    <FormControlLabel
+                                        control={
+                                            <Checkbox
+                                                size="small"
+                                                checked={sameCustomAsPickup}
+                                                onChange={(e) => setSameCustomAsPickup(e.target.checked)}
+                                            />
+                                        }
+                                        label="Return location same as Pickup"
+                                        sx={{ ml: 0, '& .MuiFormControlLabel-label': { fontSize: '0.8rem', fontWeight: 650 } }}
+                                    />
+                                )}
+                                {isCustomReturn && (!isCustomPickup || !sameCustomAsPickup) && (
                                     <CustomLocationGpsField
                                         label="Drop Homestay / Hotel / Landmark"
                                         value={customDropLocation}
                                         onChange={setCustomDropLocation}
                                         mapsUrl={customDropMapsUrl}
                                         onMapsUrlChange={setCustomDropMapsUrl}
+                                        showHonnavarSuggestions={isHonnavar}
                                         isDark={isDark}
                                     />
                                 )}

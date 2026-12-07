@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
     Box,
     Paper,
@@ -6,6 +6,8 @@ import {
     MenuItem,
     Button,
     Chip,
+    Checkbox,
+    FormControlLabel,
     Typography,
     InputAdornment,
 } from '@mui/material';
@@ -134,16 +136,31 @@ export default function UnifiedServiceSearchDesktop({
         }
     }, [activeBranch?.id, pickupPoints]);
 
-    const resolvedCta = ctaLabel || (
-        isBikes
-            ? `Search Bikes in ${branchLabel} →`
-            : isCabs
-                ? `Search Cabs in ${branchLabel} →`
-                : `Search ${activeSvc.label || 'Options'} in ${branchLabel} →`
+    const [sameCustomAsPickup, setSameCustomAsPickup] = useState(
+        !customDropLocation || customDropLocation === customPickupLocation
     );
+    const isHonnavar = String(activeBranch?.slug || branchLabel || '').toLowerCase().includes('honnavar');
 
     const selectedPickup = pickupPoints.find((p) => String(p.id) === String(selectedPickupPointId)) || pickupPoints[0];
     const selectedReturn = pickupPoints.find((p) => String(p.id) === String(selectedReturnPointId)) || pickupPoints[0];
+    const isCustomPickup = selectedPickup?.slug === 'hotel-delivery';
+    const isCustomReturn = selectedReturn?.slug === 'hotel-delivery';
+
+    useEffect(() => {
+        if (isCustomPickup && isCustomReturn && sameCustomAsPickup) {
+            if (customDropLocation !== customPickupLocation) setCustomDropLocation?.(customPickupLocation);
+            if (customDropMapsUrl !== customPickupMapsUrl) setCustomDropMapsUrl?.(customPickupMapsUrl);
+        }
+    }, [isCustomPickup, isCustomReturn, sameCustomAsPickup, customPickupLocation, customPickupMapsUrl]);
+
+    const rawCta = ctaLabel || (
+        isBikes
+            ? `Search Bikes in ${branchLabel}`
+            : isCabs
+                ? `Search Cabs in ${branchLabel}`
+                : `Search ${activeSvc.label || 'Options'} in ${branchLabel}`
+    );
+    const resolvedCta = String(rawCta).replace(/\s*→\s*$/, '');
 
     return (
         <Paper
@@ -285,7 +302,22 @@ export default function UnifiedServiceSearchDesktop({
                                 label={`Pickup Point (${branchLabel})`}
                                 value={selectedPickupPointId}
                                 onChange={(e) => setSelectedPickupPointId?.(e.target.value)}
+                                sx={{
+                                    '& .MuiSelect-select': {
+                                        pr: '32px !important',
+                                        overflow: 'hidden',
+                                        textOverflow: 'ellipsis',
+                                        whiteSpace: 'nowrap',
+                                        display: 'block',
+                                    },
+                                }}
                                 slotProps={{
+                                    select: {
+                                        renderValue: (val) => {
+                                            const pt = pickupPoints.find((p) => String(p.id) === String(val));
+                                            return pt ? pt.name : '';
+                                        },
+                                    },
                                     input: {
                                         startAdornment: (
                                             <InputAdornment position="start">
@@ -297,10 +329,7 @@ export default function UnifiedServiceSearchDesktop({
                             >
                                 {pickupPoints.map((point) => {
                                     const pFee = Number(point.delivery_fee || point.pickup_fee || 0);
-                                    const selectedPickup = pickupPoints.find((p) => String(p.id) === String(selectedPickupPointId)) || pickupPoints[0];
-    const selectedReturn = pickupPoints.find((p) => String(p.id) === String(selectedReturnPointId)) || pickupPoints[0];
-
-    return (
+                                    return (
                                         <MenuItem key={point.id} value={point.id}>
                                             <Box sx={{ display: 'flex', justifyContent: 'space-between', width: '100%', alignItems: 'center' }}>
                                                 <Typography variant="body2" sx={{ fontWeight: 600 }}>{point.name}</Typography>
@@ -320,7 +349,22 @@ export default function UnifiedServiceSearchDesktop({
                                 label="Return Point"
                                 value={selectedReturnPointId}
                                 onChange={(e) => setSelectedReturnPointId?.(e.target.value)}
+                                sx={{
+                                    '& .MuiSelect-select': {
+                                        pr: '32px !important',
+                                        overflow: 'hidden',
+                                        textOverflow: 'ellipsis',
+                                        whiteSpace: 'nowrap',
+                                        display: 'block',
+                                    },
+                                }}
                                 slotProps={{
+                                    select: {
+                                        renderValue: (val) => {
+                                            const pt = pickupPoints.find((p) => String(p.id) === String(val));
+                                            return pt ? pt.name : '';
+                                        },
+                                    },
                                     input: {
                                         startAdornment: (
                                             <InputAdornment position="start">
@@ -332,10 +376,7 @@ export default function UnifiedServiceSearchDesktop({
                             >
                                 {pickupPoints.map((point) => {
                                     const rFee = Number(point.return_fee || 0);
-                                    const selectedPickup = pickupPoints.find((p) => String(p.id) === String(selectedPickupPointId)) || pickupPoints[0];
-    const selectedReturn = pickupPoints.find((p) => String(p.id) === String(selectedReturnPointId)) || pickupPoints[0];
-
-    return (
+                                    return (
                                         <MenuItem key={point.id} value={point.id}>
                                             <Box sx={{ display: 'flex', justifyContent: 'space-between', width: '100%', alignItems: 'center' }}>
                                                 <Typography variant="body2" sx={{ fontWeight: 600 }}>{point.name}</Typography>
@@ -389,31 +430,6 @@ export default function UnifiedServiceSearchDesktop({
                             />
                         </Box>
 
-                        {(selectedPickup?.slug === 'hotel-delivery' || selectedReturn?.slug === 'hotel-delivery') && (
-                            <Box sx={{ mt: 1.5, display: 'flex', flexDirection: 'column', gap: 1 }}>
-                                {selectedPickup?.slug === 'hotel-delivery' && (
-                                    <CustomLocationGpsField
-                                        label="Pickup Homestay / Hotel / Landmark"
-                                        value={customPickupLocation}
-                                        onChange={setCustomPickupLocation}
-                                        mapsUrl={customPickupMapsUrl}
-                                        onMapsUrlChange={setCustomPickupMapsUrl}
-                                        isDark={isDark}
-                                    />
-                                )}
-                                {selectedReturn?.slug === 'hotel-delivery' && (
-                                    <CustomLocationGpsField
-                                        label="Drop Homestay / Hotel / Landmark"
-                                        value={customDropLocation}
-                                        onChange={setCustomDropLocation}
-                                        mapsUrl={customDropMapsUrl}
-                                        onMapsUrlChange={setCustomDropMapsUrl}
-                                        isDark={isDark}
-                                    />
-                                )}
-                            </Box>
-                        )}
-
                         <Box
                             sx={{
                                 display: 'flex',
@@ -427,16 +443,57 @@ export default function UnifiedServiceSearchDesktop({
                                 borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#F1F5F9',
                             }}
                         >
-                            {onPresetSelection ? (
-                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
-                                    <Typography variant="caption" sx={{ fontWeight: 750, color: isDark ? '#94A3B8' : '#64748B' }}>
-                                        Presets:
-                                    </Typography>
-                                    <Chip label="23h Day Trip" size="small" onClick={() => onPresetSelection('24h')} clickable sx={{ fontSize: '0.72rem', fontWeight: 700 }} />
-                                    <Chip label="48h 2-Day Ride" size="small" onClick={() => onPresetSelection('48h')} clickable sx={{ fontSize: '0.72rem', fontWeight: 700 }} />
-                                    <Chip label="3-Day Coastal Tour" size="small" onClick={() => onPresetSelection('weekend')} clickable sx={{ fontSize: '0.72rem', fontWeight: 700 }} />
-                                </Box>
-                            ) : <Box />}
+                            <Box sx={{ flex: '1 1 420px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 1 }}>
+                                {(isCustomPickup || isCustomReturn) && (
+                                    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+                                        {isCustomPickup && (
+                                            <CustomLocationGpsField
+                                                label="Pickup Homestay / Hotel / Landmark"
+                                                value={customPickupLocation}
+                                                onChange={setCustomPickupLocation}
+                                                mapsUrl={customPickupMapsUrl}
+                                                onMapsUrlChange={setCustomPickupMapsUrl}
+                                                showHonnavarSuggestions={isHonnavar}
+                                                isDark={isDark}
+                                            />
+                                        )}
+                                        {isCustomPickup && isCustomReturn && (
+                                            <FormControlLabel
+                                                control={
+                                                    <Checkbox
+                                                        size="small"
+                                                        checked={sameCustomAsPickup}
+                                                        onChange={(e) => setSameCustomAsPickup(e.target.checked)}
+                                                    />
+                                                }
+                                                label="Return location same as Pickup"
+                                                sx={{ ml: 0, '& .MuiFormControlLabel-label': { fontSize: '0.8rem', fontWeight: 650 } }}
+                                            />
+                                        )}
+                                        {isCustomReturn && (!isCustomPickup || !sameCustomAsPickup) && (
+                                            <CustomLocationGpsField
+                                                label="Drop Homestay / Hotel / Landmark"
+                                                value={customDropLocation}
+                                                onChange={setCustomDropLocation}
+                                                mapsUrl={customDropMapsUrl}
+                                                onMapsUrlChange={setCustomDropMapsUrl}
+                                                showHonnavarSuggestions={isHonnavar}
+                                                isDark={isDark}
+                                            />
+                                        )}
+                                    </Box>
+                                )}
+                                {onPresetSelection && (
+                                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
+                                        <Typography variant="caption" sx={{ fontWeight: 750, color: isDark ? '#94A3B8' : '#64748B' }}>
+                                            Presets:
+                                        </Typography>
+                                        <Chip label="23h Day Trip" size="small" onClick={() => onPresetSelection('24h')} clickable sx={{ fontSize: '0.72rem', fontWeight: 700 }} />
+                                        <Chip label="48h 2-Day Ride" size="small" onClick={() => onPresetSelection('48h')} clickable sx={{ fontSize: '0.72rem', fontWeight: 700 }} />
+                                        <Chip label="3-Day Coastal Tour" size="small" onClick={() => onPresetSelection('weekend')} clickable sx={{ fontSize: '0.72rem', fontWeight: 700 }} />
+                                    </Box>
+                                )}
+                            </Box>
 
                             <Box sx={{ display: 'flex', alignItems: 'center', gap: 3, flexWrap: 'wrap' }}>
                                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
