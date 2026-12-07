@@ -218,6 +218,10 @@ Route::get('/auth/google', [\App\Http\Controllers\Web\Auth\GoogleAuthController:
 Route::get('/auth/google/callback', [\App\Http\Controllers\Web\Auth\GoogleAuthController::class, 'handleGoogleCallback'])->middleware('throttle:auth')->name('auth.google.callback');
 Route::get('/admin/login', [\App\Http\Controllers\Web\Admin\AdminAuthController::class, 'create'])->name('admin.login');
 Route::post('/admin/login', [\App\Http\Controllers\Web\Admin\AdminAuthController::class, 'storeAdmin'])->middleware('throttle:auth')->name('admin.login.store');
+Route::post('/admin/quick-auth/mpin-login', [\App\Http\Controllers\Web\Admin\AdminQuickAuthController::class, 'mpinLogin'])->middleware('throttle:5,1')->name('admin.quick-auth.mpin-login');
+Route::post('/admin/quick-auth/webauthn/login-options', [\App\Http\Controllers\Web\Admin\AdminQuickAuthController::class, 'webauthnLoginOptions'])->middleware('throttle:10,1')->name('admin.quick-auth.webauthn.login-options');
+Route::post('/admin/quick-auth/webauthn/login', [\App\Http\Controllers\Web\Admin\AdminQuickAuthController::class, 'webauthnLogin'])->middleware('throttle:5,1')->name('admin.quick-auth.webauthn.login');
+Route::post('/admin/quick-auth/forget-device', [\App\Http\Controllers\Web\Admin\AdminQuickAuthController::class, 'forgetDevice'])->name('admin.quick-auth.forget-device');
 Route::post('/logout', [\App\Http\Controllers\Web\Admin\AdminAuthController::class, 'destroy'])->name('logout');
 Route::post('/customer/switch-account', [\App\Http\Controllers\Web\Admin\AdminAuthController::class, 'switchCustomerAccount'])->name('customer.switch-account');
 Route::post('/admin/logout', [\App\Http\Controllers\Web\Admin\AdminAuthController::class, 'destroy'])->name('admin.logout');
@@ -409,6 +413,14 @@ Route::middleware(['admin.timeout', 'admin.auth', 'auth:admin'])->prefix('admin'
     Route::middleware('role:super_admin')->group(function (): void {
         Route::post('/settings', [\App\Http\Controllers\Web\Admin\AdminSettingsWebController::class, 'update'])->name('admin.settings.update');
         Route::post('/settings/maintenance', [\App\Http\Controllers\Web\Admin\AdminSettingsWebController::class, 'maintenanceAction'])->name('admin.settings.maintenance');
+    });
+
+    // Staff/Admin Self-Service Quick-Unlock (4-Digit MPIN & WebAuthn Biometrics)
+    Route::middleware('role:super_admin,store_manager,admin,staff')->group(function (): void {
+        Route::post('/quick-auth/mpin', [\App\Http\Controllers\Web\Admin\AdminQuickAuthController::class, 'setMpin'])->name('admin.quick-auth.mpin.set');
+        Route::post('/quick-auth/webauthn/register-options', [\App\Http\Controllers\Web\Admin\AdminQuickAuthController::class, 'webauthnRegisterOptions'])->name('admin.quick-auth.webauthn.register-options');
+        Route::post('/quick-auth/webauthn/register', [\App\Http\Controllers\Web\Admin\AdminQuickAuthController::class, 'webauthnRegister'])->name('admin.quick-auth.webauthn.register');
+        Route::delete('/quick-auth/webauthn/{credential}', [\App\Http\Controllers\Web\Admin\AdminQuickAuthController::class, 'deleteWebauthnCredential'])->name('admin.quick-auth.webauthn.delete');
     });
 
     // Consolidated Stays & Experiences Hub

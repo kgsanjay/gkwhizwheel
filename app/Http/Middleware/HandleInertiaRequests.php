@@ -54,6 +54,13 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => ($webUser = \Illuminate\Support\Facades\Auth::guard('web')->user() ?? ($request->is('admin*') ? \Illuminate\Support\Facades\Auth::guard('admin')->user() : null)) ? $this->formatUser($webUser) : null,
                 'admin' => ($adminUser = \Illuminate\Support\Facades\Auth::guard('admin')->user()) ? $this->formatUser($adminUser) : null,
+                'quick_auth' => $adminUser ? [
+                    'has_mpin' => $adminUser->mpin_hash !== null,
+                    'mpin_set_at' => $adminUser->mpin_set_at?->toIso8601String(),
+                    'biometric_devices' => $adminUser->webauthnCredentials()
+                        ->orderByDesc('id')
+                        ->get(['id', 'device_name', 'last_used_at', 'created_at']),
+                ] : null,
             ],
             'sidebar_counts' => fn () => ($user = \Illuminate\Support\Facades\Auth::guard('admin')->user() ?? $request->user()) && $user->isStaffOrAdmin() ? [
                 'bikes' => [

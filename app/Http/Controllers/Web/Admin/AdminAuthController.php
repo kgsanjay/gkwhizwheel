@@ -47,11 +47,26 @@ class AdminAuthController extends Controller
         }
 
         $component = $isAdminRoute ? 'Admin/Login' : 'Auth/Login';
-
-        return Inertia::render($component, [
+        $props = [
             'status' => session('status'),
             'initialTab' => 0, // 0 for Login, 1 for Sign Up
-        ]);
+        ];
+
+        if ($isAdminRoute) {
+            $hintUser = AdminQuickAuthController::resolveHintedStaffUser($request);
+            if ($hintUser && ($hintUser->mpin_hash !== null || $hintUser->webauthnCredentials()->exists())) {
+                $roleVal = $hintUser->role instanceof UserRole ? $hintUser->role->value : (string) $hintUser->role;
+                $props['quickUnlock'] = [
+                    'name' => $hintUser->name,
+                    'role_label' => ucwords(str_replace('_', ' ', $roleVal)),
+                    'has_mpin' => $hintUser->mpin_hash !== null,
+                    'has_biometric' => $hintUser->webauthnCredentials()->exists(),
+                    'mpin_locked_until' => $hintUser->mpin_locked_until?->toIso8601String(),
+                ];
+            }
+        }
+
+        return Inertia::render($component, $props);
     }
 
     /**
@@ -189,6 +204,7 @@ class AdminAuthController extends Controller
 
         $request->session()->put('admin.last_activity_time', time());
         $request->session()->regenerate();
+        AdminQuickAuthController::queueStaffHintCookie($authenticatedUser);
 
         $intended = session()->get('url.intended');
         if ($intended && str_contains($intended, '/admin') && ! str_contains($intended, '/admin/login')) {
@@ -678,6 +694,7 @@ class AdminAuthController extends Controller
         Auth::guard($guard)->login($user, $remember);
         $request->session()->put('admin.last_activity_time', time());
         $request->session()->regenerate();
+        AdminQuickAuthController::queueStaffHintCookie($authenticatedUser);
 
         $intended = session()->get('url.intended');
         if ($intended && str_contains($intended, '/admin') && ! str_contains($intended, '/admin/login')) {

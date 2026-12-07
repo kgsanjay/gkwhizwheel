@@ -118,6 +118,10 @@ import AppShortcutIcon from '@mui/icons-material/AppShortcut';
 import Alert from '@mui/material/Alert';
 import PlaceIcon from '@mui/icons-material/Place';
 import TuneIcon from '@mui/icons-material/Tune';
+import FingerprintIcon from '@mui/icons-material/Fingerprint';
+import DeleteIcon from '@mui/icons-material/Delete';
+import TextField from '@mui/material/TextField';
+import { isWebauthnSupported, registerStaffBiometric } from '../utils/webauthn';
 import HistoryEduIcon from '@mui/icons-material/HistoryEdu';
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
@@ -273,6 +277,80 @@ export default function AdminLayout({ children, title, currentStore }) {
     const [anchorEl, setAnchorEl] = useState(null);
     const [newBookingAnchor, setNewBookingAnchor] = useState(null);
     const [searchOpen, setSearchOpen] = useState(false);
+    const [quickAuthOpen, setQuickAuthOpen] = useState(false);
+    const [quickBannerDismissed, setQuickBannerDismissed] = useState(() =>
+        typeof window !== 'undefined' && sessionStorage.getItem('ww_quick_auth_dismissed') === '1'
+    );
+    const [mpinValue, setMpinValue] = useState('');
+    const [mpinConfirm, setMpinConfirm] = useState('');
+    const [quickAuthSaving, setQuickAuthSaving] = useState(false);
+    const [quickAuthMsg, setQuickAuthMsg] = useState('');
+    const [quickAuthErr, setQuickAuthErr] = useState('');
+    const quickAuth = auth?.quick_auth || null;
+
+    const handleSaveMpin = async (e) => {
+        e.preventDefault();
+        setQuickAuthErr('');
+        setQuickAuthMsg('');
+        setQuickAuthSaving(true);
+        try {
+            const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+            const res = await fetch('/admin/quick-auth/mpin', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': csrf,
+                    Accept: 'application/json',
+                },
+                credentials: 'same-origin',
+                body: JSON.stringify({ mpin: mpinValue, mpin_confirmation: mpinConfirm }),
+            });
+            const payload = await res.json();
+            if (!res.ok) {
+                setQuickAuthErr(payload.message || 'Could not save 4-digit MPIN.');
+                return;
+            }
+            setMpinValue('');
+            setMpinConfirm('');
+            setQuickAuthMsg('4-digit MPIN saved for quick unlock on this device.');
+            router.reload({ only: ['auth'] });
+        } catch {
+            setQuickAuthErr('Network error while saving MPIN.');
+        } finally {
+            setQuickAuthSaving(false);
+        }
+    };
+
+    const handleEnrollBiometric = async () => {
+        setQuickAuthErr('');
+        setQuickAuthMsg('');
+        setQuickAuthSaving(true);
+        try {
+            await registerStaffBiometric();
+            setQuickAuthMsg('Fingerprint / Face ID enrolled on this device.');
+            router.reload({ only: ['auth'] });
+        } catch (err) {
+            setQuickAuthErr(err?.message || 'Biometric enrollment failed.');
+        } finally {
+            setQuickAuthSaving(false);
+        }
+    };
+
+    const handleRemoveBiometric = async (credId) => {
+        setQuickAuthErr('');
+        setQuickAuthMsg('');
+        try {
+            const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+            await fetch(`/admin/quick-auth/webauthn/${credId}`, {
+                method: 'DELETE',
+                headers: { 'X-CSRF-TOKEN': csrf, Accept: 'application/json' },
+                credentials: 'same-origin',
+            });
+            router.reload({ only: ['auth'] });
+        } catch {
+            setQuickAuthErr('Could not remove biometric device.');
+        }
+    };
     const [searchQuery, setSearchQuery] = useState('');
 
     // PWA Install state
@@ -1446,6 +1524,12 @@ export default function AdminLayout({ children, title, currentStore }) {
                                 />
                             </Box>
                             <Divider sx={{ my: 1 }} />
+                            <MenuItem onClick={() => { handleProfileMenuClose(); setQuickAuthOpen(true); }}>
+                                <ListItemIcon>
+                                    <FingerprintIcon fontSize="small" color="primary" />
+                                </ListItemIcon>
+                                Quick Unlock (MPIN &amp; Face ID)
+                            </MenuItem>
                             <MenuItem onClick={() => { handleProfileMenuClose(); toggleColorMode(); }}>
                                 <ListItemIcon>
                                     {isDark ? <LightModeIcon fontSize="small" sx={{ color: 'warning.main' }} /> : <DarkModeIcon fontSize="small" />}
@@ -1555,6 +1639,45 @@ export default function AdminLayout({ children, title, currentStore }) {
                     <Alert severity="error" sx={{ mb: 2.5, borderRadius: 2, fontWeight: 600 }}>
                         {flash.error}
                     </Alert>
+                )}
+
+                {quickAuth && !quickAuth.has_mpin && !quickBannerDismissed && (
+                    <div className="mb-4 rounded-xl border border-blue-200 dark:border-blue-500/30 bg-blue-50/80 dark:bg-blue-950/30 px-3.5 py-3 flex flex-wrap items-center justify-between gap-2.5">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                            <FingerprintIcon sx={{ fontSize: 22 }} className="text-blue-600 dark:text-blue-400 shrink-0" />
+                            <div className="min-w-0">
+                                <p className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white">
+                                    Set 4-Digit MPIN &amp; Enable Fingerprint / Face ID
+                                </p>
+                                <p className="text-[11px] text-slate-600 dark:text-slate-300">
+                                    Unlock the OPS Console in 1 tap next time on this device.
+                                </p>
+                            </div>
+                        </div>
+                        <div className="flex items-center gap-2 shrink-0">
+                            <Button
+                                size="small"
+                                variant="contained"
+                                onClick={() => setQuickAuthOpen(true)}
+                                sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2 }}
+                            >
+                                Setup Now
+                            </Button>
+                            <Button
+                                size="small"
+                                variant="text"
+                                onClick={() => {
+                                    setQuickBannerDismissed(true);
+                                    if (typeof window !== 'undefined') {
+                                        sessionStorage.setItem('ww_quick_auth_dismissed', '1');
+                                    }
+                                }}
+                                sx={{ textTransform: 'none', fontWeight: 600 }}
+                            >
+                                Later
+                            </Button>
+                        </div>
+                    </div>
                 )}
 
                 <AdminErrorBoundary>
@@ -1802,6 +1925,17 @@ export default function AdminLayout({ children, title, currentStore }) {
                 <Button
                     fullWidth
                     variant="outlined"
+                    color="primary"
+                    startIcon={<FingerprintIcon />}
+                    onClick={() => { setMobileMenuOpen(false); setQuickAuthOpen(true); }}
+                    sx={{ borderRadius: 2.5, textTransform: 'none', fontWeight: 700, minHeight: 44, mb: 1.5 }}
+                >
+                    Change MPIN / Manage Biometrics
+                </Button>
+
+                <Button
+                    fullWidth
+                    variant="outlined"
                     color="error"
                     startIcon={<LogoutIcon />}
                     onClick={() => { setMobileMenuOpen(false); handleLogout(); }}
@@ -1810,6 +1944,107 @@ export default function AdminLayout({ children, title, currentStore }) {
                     Sign Out ({user?.name || 'Staff'})
                 </Button>
             </Drawer>
+
+            {/* Quick Unlock (MPIN & WebAuthn Biometrics) Setup Dialog */}
+            <Dialog
+                open={quickAuthOpen}
+                onClose={() => setQuickAuthOpen(false)}
+                maxWidth="xs"
+                fullWidth
+                PaperProps={{ sx: { borderRadius: 3, overflowX: 'hidden' } }}
+            >
+                <DialogTitle sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontWeight: 800 }}>
+                    <span className="flex items-center gap-2">
+                        <FingerprintIcon color="primary" />
+                        Quick Unlock Settings
+                    </span>
+                    <IconButton size="small" onClick={() => setQuickAuthOpen(false)}>
+                        <CloseIcon fontSize="small" />
+                    </IconButton>
+                </DialogTitle>
+                <DialogContent dividers>
+                    {quickAuthErr && <Alert severity="error" sx={{ mb: 2 }}>{quickAuthErr}</Alert>}
+                    {quickAuthMsg && <Alert severity="success" sx={{ mb: 2 }}>{quickAuthMsg}</Alert>}
+
+                    <form onSubmit={handleSaveMpin} className="space-y-3 mb-5">
+                        <Typography variant="subtitle2" fontWeight={800}>
+                            {quickAuth?.has_mpin ? 'Change 4-Digit Quick MPIN' : 'Set 4-Digit Quick MPIN'}
+                        </Typography>
+                        <TextField
+                            fullWidth
+                            size="small"
+                            label="New 4-Digit MPIN"
+                            type="password"
+                            inputProps={{ maxLength: 4, inputMode: 'numeric', pattern: '[0-9]*' }}
+                            value={mpinValue}
+                            onChange={(e) => setMpinValue(e.target.value.replace(/\D/g, '').slice(0, 4))}
+                            required
+                        />
+                        <TextField
+                            fullWidth
+                            size="small"
+                            label="Confirm 4-Digit MPIN"
+                            type="password"
+                            inputProps={{ maxLength: 4, inputMode: 'numeric', pattern: '[0-9]*' }}
+                            value={mpinConfirm}
+                            onChange={(e) => setMpinConfirm(e.target.value.replace(/\D/g, '').slice(0, 4))}
+                            required
+                        />
+                        <Button
+                            type="submit"
+                            fullWidth
+                            variant="contained"
+                            disabled={quickAuthSaving || mpinValue.length !== 4 || mpinValue !== mpinConfirm}
+                            sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2, minHeight: 42 }}
+                        >
+                            {quickAuth?.has_mpin ? 'Update 4-Digit MPIN' : 'Save 4-Digit MPIN'}
+                        </Button>
+                    </form>
+
+                    <Divider sx={{ my: 2 }} />
+
+                    <Typography variant="subtitle2" fontWeight={800} sx={{ mb: 1 }}>
+                        Fingerprint / Face ID (WebAuthn)
+                    </Typography>
+                    {isWebauthnSupported() ? (
+                        <Button
+                            fullWidth
+                            variant="outlined"
+                            startIcon={<FingerprintIcon />}
+                            disabled={quickAuthSaving}
+                            onClick={handleEnrollBiometric}
+                            sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2, minHeight: 42, mb: 1.5 }}
+                        >
+                            Enable Fingerprint / Face ID on This Device
+                        </Button>
+                    ) : (
+                        <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1.5 }}>
+                            Biometric passkeys are unavailable in this browser; use your 4-digit MPIN instead.
+                        </Typography>
+                    )}
+
+                    {(quickAuth?.biometric_devices || []).length > 0 && (
+                        <div className="space-y-1.5">
+                            {quickAuth.biometric_devices.map((dev) => (
+                                <div key={dev.id} className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg border border-slate-200 dark:border-white/10">
+                                    <div className="min-w-0">
+                                        <p className="text-xs font-bold truncate">{dev.device_name}</p>
+                                        <p className="text-[11px] text-slate-500">Enrolled device</p>
+                                    </div>
+                                    <IconButton size="small" color="error" onClick={() => handleRemoveBiometric(dev.id)}>
+                                        <DeleteIcon fontSize="small" />
+                                    </IconButton>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                </DialogContent>
+                <DialogActions sx={{ px: 2.5, py: 1.5 }}>
+                    <Button onClick={() => setQuickAuthOpen(false)} sx={{ textTransform: 'none', fontWeight: 700 }}>
+                        Done
+                    </Button>
+                </DialogActions>
+            </Dialog>
 
             {/* Quick Command Palette Dialog (⌘K) */}
             <Dialog

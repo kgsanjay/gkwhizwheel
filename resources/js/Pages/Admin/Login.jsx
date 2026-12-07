@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { Head, useForm, Link } from '@inertiajs/react';
+import { Head, useForm, Link, router } from '@inertiajs/react';
 import { useColorMode } from '../../theme/ColorModeContext';
+import { isWebauthnSupported, unlockWithStaffBiometric } from '../../utils/webauthn';
 import EmailOutlinedIcon from '@mui/icons-material/EmailOutlined';
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
 import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
@@ -10,11 +11,17 @@ import DarkModeIcon from '@mui/icons-material/DarkMode';
 import LightModeIcon from '@mui/icons-material/LightMode';
 import ShieldOutlinedIcon from '@mui/icons-material/ShieldOutlined';
 import LockPersonIcon from '@mui/icons-material/LockPerson';
+import FingerprintIcon from '@mui/icons-material/Fingerprint';
+import BackspaceOutlinedIcon from '@mui/icons-material/BackspaceOutlined';
 
-export default function AdminLogin({ status = null }) {
+export default function AdminLogin({ status = null, quickUnlock = null }) {
     const { mode, toggleColorMode } = useColorMode();
     const isDark = mode === 'dark';
     const [showPassword, setShowPassword] = useState(false);
+    const [usePasswordFallback, setUsePasswordFallback] = useState(!quickUnlock);
+    const [pin, setPin] = useState('');
+    const [quickError, setQuickError] = useState('');
+    const [quickLoading, setQuickLoading] = useState(false);
 
     const { data, setData, post, processing, errors } = useForm({
         login: '',
@@ -25,6 +32,73 @@ export default function AdminLogin({ status = null }) {
     const handleSubmit = (e) => {
         e.preventDefault();
         post('/admin/login');
+    };
+
+    const submitMpin = async (digits) => {
+        setQuickError('');
+        setQuickLoading(true);
+        try {
+            const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+            const res = await fetch('/admin/quick-auth/mpin-login', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': csrf,
+                    Accept: 'application/json',
+                },
+                credentials: 'same-origin',
+                body: JSON.stringify({ mpin: digits }),
+            });
+            const payload = await res.json();
+            if (!res.ok) {
+                setPin('');
+                setQuickError(payload.message || 'Incorrect 4-digit MPIN.');
+                return;
+            }
+            window.location.href = payload.redirect || '/admin/dashboard';
+        } catch {
+            setPin('');
+            setQuickError('Network error. Please try again.');
+        } finally {
+            setQuickLoading(false);
+        }
+    };
+
+    const handleDigitPress = (digit) => {
+        if (quickLoading || pin.length >= 4) return;
+        const next = `${pin}${digit}`;
+        setPin(next);
+        setQuickError('');
+        if (next.length === 4) {
+            submitMpin(next);
+        }
+    };
+
+    const handleBiometricUnlock = async () => {
+        setQuickError('');
+        setQuickLoading(true);
+        try {
+            const payload = await unlockWithStaffBiometric();
+            window.location.href = payload.redirect || '/admin/dashboard';
+        } catch (err) {
+            setQuickError(err?.message || 'Biometric unlock failed. Use your 4-digit MPIN.');
+        } finally {
+            setQuickLoading(false);
+        }
+    };
+
+    const handleSwitchAccount = async () => {
+        try {
+            const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+            await fetch('/admin/quick-auth/forget-device', {
+                method: 'POST',
+                headers: { 'X-CSRF-TOKEN': csrf, Accept: 'application/json' },
+                credentials: 'same-origin',
+            });
+        } catch {
+            // ignore network errors on cookie clear
+        }
+        setUsePasswordFallback(true);
     };
 
     return (
@@ -110,7 +184,115 @@ export default function AdminLogin({ status = null }) {
                     </div>
                 )}
 
-                {/* Login Form */}
+                {quickError && (
+                    <div
+                        role="alert"
+                        className="mb-4 rounded-xl border border-red-200 dark:border-red-800/60 bg-red-50 dark:bg-red-950/50 px-3.5 py-2.5 text-xs font-medium text-red-800 dark:text-red-200"
+                    >
+                        {quickError}
+                    </div>
+                )}
+
+                {quickUnlock && !usePasswordFallback ? (
+                    <div className="space-y-4">
+                        {/* Remembered Staff Identity */}
+                        <div className="flex items-center gap-3 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/80">
+                            <div className="w-11 h-11 rounded-full bg-amber-500 text-slate-950 font-black text-base flex items-center justify-center shrink-0">
+                                {(quickUnlock.name || 'S').charAt(0).toUpperCase()}
+                            </div>
+                            <div className="min-w-0 flex-1">
+                                <p className="text-sm font-extrabold text-slate-900 dark:text-white truncate">{quickUnlock.name}</p>
+                                <p className="text-[11px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+                                    {quickUnlock.role_label}
+                                </p>
+                            </div>
+                        </div>
+
+                        {/* Biometric Face ID / Fingerprint CTA */}
+                        {quickUnlock.has_biometric && isWebauthnSupported() && (
+                            <button
+                                type="button"
+                                disabled={quickLoading}
+                                onClick={handleBiometricUnlock}
+                                className="w-full h-12 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-bold text-sm flex items-center justify-center gap-2 shadow-md shadow-blue-600/25 transition cursor-pointer disabled:opacity-60"
+                            >
+                                <FingerprintIcon sx={{ fontSize: 22 }} />
+                                <span>Unlock with Fingerprint / Face ID</span>
+                            </button>
+                        )}
+
+                        {/* 4-Digit MPIN Keypad */}
+                        {quickUnlock.has_mpin && (
+                            <div className="pt-1">
+                                <p className="text-center text-xs font-semibold text-slate-500 dark:text-slate-400 mb-3">
+                                    Enter 4-Digit Quick MPIN
+                                </p>
+                                <div className="flex items-center justify-center gap-3.5 mb-4">
+                                    {[0, 1, 2, 3].map((idx) => (
+                                        <span
+                                            key={idx}
+                                            className={`w-4 h-4 rounded-full border-2 transition-all ${
+                                                pin.length > idx
+                                                    ? 'bg-amber-500 border-amber-500 scale-110'
+                                                    : 'border-slate-300 dark:border-slate-600 bg-transparent'
+                                            }`}
+                                        />
+                                    ))}
+                                </div>
+
+                                <div className="grid grid-cols-3 gap-2.5 max-w-[280px] mx-auto">
+                                    {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((d) => (
+                                        <button
+                                            key={d}
+                                            type="button"
+                                            disabled={quickLoading}
+                                            onClick={() => handleDigitPress(d)}
+                                            className="h-12 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 hover:bg-slate-100 dark:hover:bg-slate-700 active:scale-95 text-lg font-extrabold text-slate-900 dark:text-white transition cursor-pointer disabled:opacity-50"
+                                        >
+                                            {d}
+                                        </button>
+                                    ))}
+                                    <button
+                                        type="button"
+                                        disabled={quickLoading || pin.length === 0}
+                                        onClick={() => setPin('')}
+                                        className="h-12 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 transition cursor-pointer disabled:opacity-40"
+                                    >
+                                        Clear
+                                    </button>
+                                    <button
+                                        type="button"
+                                        disabled={quickLoading}
+                                        onClick={() => handleDigitPress('0')}
+                                        className="h-12 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 hover:bg-slate-100 dark:hover:bg-slate-700 active:scale-95 text-lg font-extrabold text-slate-900 dark:text-white transition cursor-pointer disabled:opacity-50"
+                                    >
+                                        0
+                                    </button>
+                                    <button
+                                        type="button"
+                                        aria-label="Backspace"
+                                        disabled={quickLoading || pin.length === 0}
+                                        onClick={() => setPin((p) => p.slice(0, -1))}
+                                        className="h-12 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 flex items-center justify-center transition cursor-pointer disabled:opacity-40"
+                                    >
+                                        <BackspaceOutlinedIcon sx={{ fontSize: 20 }} />
+                                    </button>
+                                </div>
+                            </div>
+                        )}
+
+                        <div className="pt-2 text-center">
+                            <button
+                                type="button"
+                                onClick={handleSwitchAccount}
+                                className="text-xs font-bold text-amber-600 dark:text-amber-400 hover:underline cursor-pointer"
+                            >
+                                Switch Staff Account / Login with Password
+                            </button>
+                        </div>
+                    </div>
+                ) : (
+                /* Login Form */
                 <form onSubmit={handleSubmit} noValidate className="space-y-4">
                     <div>
                         <label
@@ -229,6 +411,7 @@ export default function AdminLogin({ status = null }) {
                         )}
                     </button>
                 </form>
+                )}
 
                 {/* Security Audit Notice */}
                 <div className="mt-6 p-3.5 rounded-xl bg-slate-100 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/60 text-center">

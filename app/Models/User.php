@@ -50,6 +50,7 @@ class User extends Authenticatable
      */
     protected $hidden = [
         'password',
+        'mpin_hash',
         'two_factor_secret',
         'two_factor_recovery_codes',
     ];
@@ -64,6 +65,9 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'mpin_set_at' => 'datetime',
+            'mpin_attempts' => 'integer',
+            'mpin_locked_until' => 'datetime',
             'role' => UserRole::class,
             'status' => UserStatus::class,
             'whatsapp_opt_in' => 'boolean',
@@ -71,6 +75,14 @@ class User extends Authenticatable
             'two_factor_recovery_codes' => 'encrypted:array',
             'two_factor_confirmed_at' => 'datetime',
         ];
+    }
+
+    /**
+     * Staff WebAuthn / Biometric device credentials.
+     */
+    public function webauthnCredentials(): HasMany
+    {
+        return $this->hasMany(StaffWebauthnCredential::class);
     }
 
     /**
