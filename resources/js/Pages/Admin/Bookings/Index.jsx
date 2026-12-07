@@ -415,6 +415,56 @@ export default function BookingsIndex({
                 </Stack>
             </Box>
 
+            {/* 1-Tap Operational Time-Window Filter Pills */}
+            <div className="flex items-center gap-2 overflow-x-auto pb-1 mb-4">
+                {[
+                    { key: '', label: 'All', count: stats.total ?? 0, tone: 'default' },
+                    { key: 'today_pickups', label: "Today's Pickups", count: stats.today_handovers ?? 0, tone: 'blue' },
+                    { key: 'due_returns', label: 'Due Returns', count: stats.today_returns ?? 0, tone: 'amber' },
+                    { key: 'overdue', label: 'Overdue', count: stats.overdue ?? 0, tone: 'red' },
+                ].map((pill) => {
+                    const active = (filters.time_window || '') === pill.key;
+                    let cls = 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800';
+                    if (pill.tone === 'red') {
+                        cls = active
+                            ? 'border-rose-600 bg-rose-600 text-white shadow-sm'
+                            : 'border-rose-300 dark:border-rose-700 bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300';
+                    } else if (active) {
+                        cls = 'border-blue-600 bg-blue-600 text-white shadow-sm';
+                    }
+
+                    return (
+                        <button
+                            key={pill.key || 'all'}
+                            type="button"
+                            onClick={() =>
+                                router.get(
+                                    '/admin/bookings',
+                                    { ...filters, time_window: pill.key || undefined },
+                                    { preserveState: true, preserveScroll: true }
+                                )
+                            }
+                            className={`min-h-[38px] px-3.5 py-1.5 rounded-full border text-xs font-extrabold whitespace-nowrap inline-flex items-center gap-1.5 transition cursor-pointer shrink-0 ${cls}`}
+                        >
+                            <span>{pill.label}</span>
+                            {pill.key !== '' && (
+                                <span
+                                    className={`px-1.5 py-0.5 rounded-full text-[11px] font-black tabular-nums ${
+                                        active
+                                            ? 'bg-white/20 text-white'
+                                            : pill.tone === 'red'
+                                                ? 'bg-rose-600 text-white'
+                                                : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'
+                                    }`}
+                                >
+                                    {pill.count}
+                                </span>
+                            )}
+                        </button>
+                    );
+                })}
+            </div>
+
             {/* Top Metrics Row */}
             <Grid container spacing={2} sx={{ mb: 3.5 }}>
                 <Grid size={{ xs: 12, sm: 6, md: 3 }}>

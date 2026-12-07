@@ -104,6 +104,35 @@ class AdminBookingWebController extends Controller
             $query->whereDate('end_date', '<=', $dateTo);
         }
 
+        // Operational Time-Window Filter (Asia/Kolkata)
+        $nowIst = Carbon::now('Asia/Kolkata');
+        $todayIst = $nowIst->toDateString();
+        $timeWindow = (string) $request->query('time_window', '');
+
+        $resolveOverdueIds = static function ($baseQuery) use ($todayIst, $nowIst): array {
+            return (clone $baseQuery)
+                ->where('status', BookingStatus::HANDED_OVER)
+                ->whereDate('end_date', '<=', $todayIst)
+                ->get(['id', 'end_date', 'price_breakdown_json'])
+                ->filter(function (Booking $b) use ($nowIst): bool {
+                    $bd = is_array($b->price_breakdown_json) ? $b->price_breakdown_json : [];
+                    $retTime = (string) ($bd['return_time'] ?? '08:00');
+                    $endStr = $b->end_date instanceof Carbon ? $b->end_date->toDateString() : substr((string) $b->end_date, 0, 10);
+                    return Carbon::parse("{$endStr} {$retTime}", 'Asia/Kolkata')->lt($nowIst);
+                })
+                ->pluck('id')
+                ->all();
+        };
+
+        if ($timeWindow === 'today_pickups') {
+            $query->where('status', BookingStatus::CONFIRMED)->whereDate('start_date', $todayIst);
+        } elseif ($timeWindow === 'due_returns') {
+            $query->where('status', BookingStatus::HANDED_OVER)->whereDate('end_date', $todayIst);
+        } elseif ($timeWindow === 'overdue') {
+            $overdueIds = $resolveOverdueIds($query);
+            $query->whereIn('id', $overdueIds ?: [-1]);
+        }
+
         // Calendar Events query (broader set for interactive calendar view)
         $calendarQuery = Booking::query()
             ->with(['bike', 'user', 'pickupStore', 'returnStore']);
@@ -172,7 +201,7 @@ class AdminBookingWebController extends Controller
         $bookings = $query->orderByDesc('created_at')->paginate(15)->withQueryString();
 
         // Stats summary (scoped to user's stores and active store_id filter)
-        $today = Carbon::today()->toDateString();
+        $today = $todayIst;
         $baseStatsQuery = Booking::query();
         if (! $isSuperAdmin) {
             $userStoreIds = $user->accessibleStoreIds();
@@ -187,6 +216,8 @@ class AdminBookingWebController extends Controller
                     ->orWhere('return_store_id', (int) $storeId);
             });
         }
+
+        $overdueCount = count($resolveOverdueIds($baseStatsQuery));
 
         $stats = [
             'total' => (clone $baseStatsQuery)->count(),
@@ -204,6 +235,7 @@ class AdminBookingWebController extends Controller
                 ->where('status', BookingStatus::HANDED_OVER)
                 ->whereDate('end_date', $today)
                 ->count(),
+            'overdue' => $overdueCount,
         ];
 
         $stores = Store::where('status', StoreStatus::ACTIVE)
@@ -302,6 +334,7 @@ class AdminBookingWebController extends Controller
                 'store_id' => $request->query('store_id', ''),
                 'channel' => $request->query('channel', ''),
                 'status' => $request->query('status', ''),
+                'time_window' => $timeWindow,
                 'date_from' => $request->query('date_from', ''),
                 'date_to' => $request->query('date_to', ''),
                 'view_mode' => $requestedViewMode,
