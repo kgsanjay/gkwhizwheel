@@ -25,6 +25,7 @@ class ExtendBookingRequest extends FormRequest
     {
         return [
             'new_end_date' => ['required', 'date'],
+            'new_return_time' => ['nullable', 'date_format:H:i'],
         ];
     }
 }

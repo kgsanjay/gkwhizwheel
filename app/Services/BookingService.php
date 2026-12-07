@@ -505,61 +505,99 @@ class BookingService
         Booking $booking,
         string $newEndDate,
         AvailabilityService $availabilityService,
-        PricingService $pricingService
+        PricingService $pricingService,
+        ?string $newReturnTime = null
     ): Booking {
         $this->ensureCurrentStatus($booking, [BookingStatus::CONFIRMED, BookingStatus::HANDED_OVER], BookingStatus::CONFIRMED);
 
-        return DB::transaction(function () use (
+        $updatedBooking = DB::transaction(function () use (
             $booking,
             $newEndDate,
             $availabilityService,
-            $pricingService
+            $pricingService,
+            $newReturnTime
         ): Booking {
             // Concurrency safety: acquire row-level lock on bike before checking availability & updating
             $bike = \App\Models\Bike::where('id', $booking->bike_id)->lockForUpdate()->firstOrFail();
 
             $currentEnd = \Carbon\Carbon::parse($booking->end_date)->startOfDay();
             $targetEnd = \Carbon\Carbon::parse($newEndDate)->startOfDay();
-
-            if ($targetEnd->lte($currentEnd)) {
-                throw new \InvalidArgumentException('New end date must be after current end date.');
-            }
-
-            $extensionStart = $currentEnd->copy()->addDay()->toDateString();
+            $breakdown = is_array($booking->price_breakdown_json) ? $booking->price_breakdown_json : [];
+            $currentReturnTime = (string) ($breakdown['return_time'] ?? '18:00');
             $targetEndString = $targetEnd->toDateString();
 
-            $isAvailable = $availabilityService->checkAvailability(
-                bike: $bike,
-                startDate: $extensionStart,
-                endDate: $targetEndString,
-                excludeBookingId: $booking->id
-            );
-
-            if (! $isAvailable) {
-                throw new \App\Exceptions\BikeNotAvailableException('The bike is not available for the requested extension dates.');
+            if ($targetEnd->lt($currentEnd)) {
+                throw new \InvalidArgumentException('New return date cannot be before current return date.');
             }
 
-            $extensionQuote = $pricingService->calculateQuote(
-                bike: $bike,
-                startDate: $extensionStart,
-                endDate: $targetEndString,
-                pickupStore: $booking->return_store_id,
-                returnStore: $booking->return_store_id
-            );
+            if ($targetEnd->equalTo($currentEnd)) {
+                if ($newReturnTime === null || $newReturnTime <= $currentReturnTime) {
+                    throw new \InvalidArgumentException('New return date/time must be after current return date/time.');
+                }
 
-            $additionalRental = (float) ($extensionQuote['price_breakdown_json']['rental_subtotal'] ?? $extensionQuote['base_amount']);
+                $isAvailable = $availabilityService->checkAvailability(
+                    bike: $bike,
+                    startDate: $targetEndString,
+                    endDate: $targetEndString,
+                    excludeBookingId: $booking->id
+                );
+
+                if (! $isAvailable) {
+                    throw new \App\Exceptions\BikeNotAvailableException('The bike has a conflicting reservation. Please call the branch counter.');
+                }
+
+                [$oldH, $oldM] = array_pad(array_map('intval', explode(':', $currentReturnTime)), 2, 0);
+                [$newH, $newM] = array_pad(array_map('intval', explode(':', $newReturnTime)), 2, 0);
+                $extraHours = max(1, (int) ceil((($newH * 60 + $newM) - ($oldH * 60 + $oldM)) / 60));
+                $dailyRate = (float) ($bike->bikeModel?->daily_rate ?? 500);
+                $hourlyRate = (float) ($bike->bikeModel?->hourly_rate ?? round($dailyRate / 8, 2));
+                $additionalRental = round(min($dailyRate > 0 ? $dailyRate : $hourlyRate * $extraHours, $hourlyRate * $extraHours), 2);
+                $extensionQuote = [
+                    'base_amount' => $additionalRental,
+                    'extra_hours' => $extraHours,
+                    'hourly_rate' => $hourlyRate,
+                ];
+            } else {
+                $extensionStart = $currentEnd->copy()->addDay()->toDateString();
+
+                $isAvailable = $availabilityService->checkAvailability(
+                    bike: $bike,
+                    startDate: $extensionStart,
+                    endDate: $targetEndString,
+                    excludeBookingId: $booking->id
+                );
+
+                if (! $isAvailable) {
+                    throw new \App\Exceptions\BikeNotAvailableException('The bike is not available for the requested extension dates.');
+                }
+
+                $extensionQuote = $pricingService->calculateQuote(
+                    bike: $bike,
+                    startDate: $extensionStart,
+                    endDate: $targetEndString,
+                    pickupStore: $booking->return_store_id,
+                    returnStore: $booking->return_store_id
+                );
+
+                $additionalRental = (float) ($extensionQuote['price_breakdown_json']['rental_subtotal'] ?? $extensionQuote['base_amount']);
+            }
+
             $newTotal = round((float) $booking->total_amount + $additionalRental, 2);
-            $newBase = round((float) $booking->base_amount + (float) $extensionQuote['base_amount'], 2);
+            $newBase = round((float) $booking->base_amount + (float) ($extensionQuote['base_amount'] ?? $additionalRental), 2);
 
-            $breakdown = is_array($booking->price_breakdown_json) ? $booking->price_breakdown_json : [];
             $extensions = $breakdown['extensions'] ?? [];
             $extensions[] = [
                 'previous_end_date' => $booking->end_date,
+                'previous_return_time' => $currentReturnTime,
                 'new_end_date' => $targetEndString,
+                'new_return_time' => $newReturnTime ?? $currentReturnTime,
                 'extension_quote' => $extensionQuote,
                 'extended_at' => now()->toIso8601String(),
             ];
             $breakdown['extensions'] = $extensions;
+            if ($newReturnTime !== null) {
+                $breakdown['return_time'] = $newReturnTime;
+            }
 
             $booking->update([
                 'end_date' => $targetEndString,
@@ -568,8 +606,35 @@ class BookingService
                 'price_breakdown_json' => $breakdown,
             ]);
 
+            \App\Models\ActivityLog::create([
+                'user_id' => $booking->user_id,
+                'store_id' => $booking->return_store_id ?? $booking->pickup_store_id,
+                'action' => 'booking.extended',
+                'subject_type' => Booking::class,
+                'subject_id' => $booking->id,
+                'new_values' => [
+                    'new_end_date' => $targetEndString,
+                    'new_return_time' => $newReturnTime ?? $currentReturnTime,
+                    'additional_amount' => $additionalRental,
+                    'new_total' => $newTotal,
+                ],
+            ]);
+
             return $booking->refresh();
         });
+
+        try {
+            $storeId = $updatedBooking->return_store_id ?? $updatedBooking->pickup_store_id;
+            app(StaffWebPushService::class)->sendToBranchStaff($storeId, [
+                'title' => 'Rental Extended',
+                'body' => "Booking {$updatedBooking->booking_reference} extended to {$updatedBooking->end_date}" . ($newReturnTime ? " ({$newReturnTime})" : ''),
+                'url' => '/admin/bookings',
+            ]);
+        } catch (\Throwable) {
+            // Non-blocking push notification
+        }
+
+        return $updatedBooking;
     }
 
     /**

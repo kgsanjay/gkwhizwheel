@@ -402,13 +402,15 @@ class CustomerAccountWebController extends Controller
         abort_unless((int) $booking->user_id === (int) $user->id, 403, 'You do not own this booking.');
 
         $newEndDate = (string) $request->validated('new_end_date');
+        $newReturnTime = $request->validated('new_return_time');
 
         try {
             $booking = $bookingService->extend(
                 booking: $booking,
                 newEndDate: $newEndDate,
                 availabilityService: $availabilityService,
-                pricingService: $pricingService
+                pricingService: $pricingService,
+                newReturnTime: is_string($newReturnTime) && $newReturnTime !== '' ? $newReturnTime : null
             );
         } catch (\InvalidArgumentException|\App\Exceptions\BikeNotAvailableException|\App\Exceptions\InvalidBookingTransitionException $e) {
             if ($request->wantsJson()) {

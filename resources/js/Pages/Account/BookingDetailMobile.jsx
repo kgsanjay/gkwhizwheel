@@ -90,9 +90,11 @@ export default function AccountBookingDetail({ booking, qrDataUri }) {
 
     // Extend modal state
     const [extendModalOpen, setExtendModalOpen] = useState(false);
-    const [newEndDate, setNewEndDate] = useState('');
+    const [newEndDate, setNewEndDate] = useState(booking.end_date || '');
+    const [newReturnTime, setNewReturnTime] = useState(booking.price_breakdown_json?.return_time || '18:00');
     const [extendLoading, setExtendLoading] = useState(false);
     const [extendError, setExtendError] = useState('');
+    const [extendSuccessPayPrompt, setExtendSuccessPayPrompt] = useState(false);
 
     // Review modal state
     const [reviewModalOpen, setReviewModalOpen] = useState(false);
@@ -201,12 +203,14 @@ export default function AccountBookingDetail({ booking, qrDataUri }) {
         e.preventDefault();
         setExtendLoading(true);
         setExtendError('');
+        setExtendSuccessPayPrompt(false);
 
         router.post(`/account/bookings/${booking.id}/extend`, {
             new_end_date: newEndDate,
+            new_return_time: newReturnTime || undefined,
         }, {
             onSuccess: () => {
-                setExtendModalOpen(false);
+                setExtendSuccessPayPrompt(true);
             },
             onError: (errors) => {
                 setExtendError(errors?.new_end_date || Object.values(errors || {})[0] || 'Unable to extend booking. The bike might be booked on the requested dates.');
@@ -372,10 +376,15 @@ export default function AccountBookingDetail({ booking, qrDataUri }) {
                                 variant="outlined"
                                 color="secondary"
                                 startIcon={<UpdateIcon />}
-                                onClick={() => setExtendModalOpen(true)}
+                                onClick={() => {
+                                    setExtendError('');
+                                    setExtendSuccessPayPrompt(false);
+                                    setNewEndDate(booking.end_date || '');
+                                    setExtendModalOpen(true);
+                                }}
                                 sx={{ fontWeight: 700 }}
                             >
-                                Extend Rental
+                                Extend Return Time
                             </Button>
                         )}
                         {canCancel && (
@@ -1266,45 +1275,91 @@ export default function AccountBookingDetail({ booking, qrDataUri }) {
                         color: isDark ? '#F8FAFC' : '#0F172A',
                         borderRadius: 3,
                         border: isDark ? '1px solid rgba(255, 255, 255, 0.1)' : 'none',
+                        overflowX: 'hidden',
                     },
                 }}
             >
                 <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <Typography variant="h6" sx={{ fontWeight: 800 }}>
-                        Extend Rental Trip
+                        Extend Return Time
                     </Typography>
                     <IconButton size="small" onClick={() => setExtendModalOpen(false)} sx={{ color: isDark ? '#94A3B8' : '#64748B' }}>
                         <CloseIcon />
                     </IconButton>
                 </DialogTitle>
                 <Box component="form" onSubmit={handleExtendSubmit}>
-                    <DialogContent dividers sx={{ borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#E2E8F0' }}>
+                    <DialogContent dividers sx={{ borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#E2E8F0', overflowX: 'hidden' }}>
                         <Typography variant="body2" sx={{ color: isDark ? '#94A3B8' : '#64748B', mb: 2 }}>
-                            Current return date is <strong>{booking.end_date}</strong>. Choose a new return date to extend your trip:
+                            Current return: <strong>{booking.end_date}</strong>{booking.price_breakdown_json?.return_time ? ` (${booking.price_breakdown_json.return_time})` : ''}. Pick a new return date &amp; time:
                         </Typography>
-                        {extendError && <Alert severity="error" sx={{ mb: 2 }}>{extendError}</Alert>}
-                        <TextField
-                            fullWidth
-                            type="date"
-                            label="New Return Date"
-                            slotProps={{
-                                inputLabel: { shrink: true },
-                                htmlInput: { min: booking.end_date },
-                            }}
-                            InputLabelProps={{ shrink: true }}
-                            inputProps={{ min: booking.end_date }}
-                            value={newEndDate}
-                            onChange={(e) => setNewEndDate(e.target.value)}
-                            required
-                        />
+                        {extendSuccessPayPrompt && (
+                            <Alert severity="success" sx={{ mb: 2 }}>
+                                Return time extended! {balanceDue > 0 ? `Updated balance due: ${formatInr(balanceDue)}. Pay online now via PhonePe.` : 'No additional balance due.'}
+                            </Alert>
+                        )}
+                        {extendError && (
+                            <>
+                                <Alert severity="error" sx={{ mb: 1.5 }}>{extendError}</Alert>
+                                <Button
+                                    component="a"
+                                    href={`tel:${pickupStore.phone || returnStore.phone || '+918660989586'}`}
+                                    variant="outlined"
+                                    color="warning"
+                                    fullWidth
+                                    startIcon={<PhoneIcon />}
+                                    sx={{ mb: 2, fontWeight: 700 }}
+                                >
+                                    Call Branch Counter
+                                </Button>
+                            </>
+                        )}
+                        <Stack spacing={2}>
+                            <TextField
+                                fullWidth
+                                type="date"
+                                label="New Return Date"
+                                slotProps={{
+                                    inputLabel: { shrink: true },
+                                    htmlInput: { min: booking.end_date },
+                                }}
+                                InputLabelProps={{ shrink: true }}
+                                inputProps={{ min: booking.end_date }}
+                                value={newEndDate}
+                                onChange={(e) => setNewEndDate(e.target.value)}
+                                required
+                            />
+                            <TextField
+                                fullWidth
+                                type="time"
+                                label="New Return Time"
+                                slotProps={{
+                                    inputLabel: { shrink: true },
+                                }}
+                                InputLabelProps={{ shrink: true }}
+                                value={newReturnTime}
+                                onChange={(e) => setNewReturnTime(e.target.value)}
+                            />
+                        </Stack>
                     </DialogContent>
-                    <DialogActions sx={{ p: 2 }}>
+                    <DialogActions sx={{ p: 2, flexWrap: 'wrap', gap: 1 }}>
                         <Button onClick={() => setExtendModalOpen(false)} disabled={extendLoading} sx={{ color: isDark ? '#94A3B8' : '#64748B' }}>
-                            Cancel
+                            Close
                         </Button>
-                        <Button type="submit" variant="contained" color="secondary" disabled={extendLoading} sx={{ fontWeight: 700 }}>
-                            {extendLoading ? <CircularProgress size={22} color="inherit" /> : 'Check Availability & Extend'}
-                        </Button>
+                        {extendSuccessPayPrompt && balanceDue > 0 ? (
+                            <Button
+                                variant="contained"
+                                color="primary"
+                                disabled={payLoading}
+                                onClick={() => handlePayOnline('balance')}
+                                sx={{ fontWeight: 800 }}
+                            >
+                                {payLoading ? 'Opening PhonePe…' : `Pay Extension (${formatInr(balanceDue)}) via PhonePe`}
+                            </Button>
+                        ) : (
+                            <Button type="submit" variant="contained" color="secondary" disabled={extendLoading} sx={{ fontWeight: 700 }}>
+                                {extendLoading ? <CircularProgress size={22} color="inherit" /> : 'Check Availability & Extend'}
+                            </Button>
+                        )}
                     </DialogActions>
                 </Box>
             </Dialog>
