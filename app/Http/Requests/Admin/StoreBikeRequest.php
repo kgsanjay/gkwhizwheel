@@ -44,6 +44,8 @@ class StoreBikeRequest extends FormRequest
             'model_name' => ['required', 'string', 'max:100'],
             'registration_number' => ['required', 'string', 'max:30', 'unique:bikes,registration_number'],
             'fuel_type' => ['required', new Enum(FuelType::class)],
+            'sac_code' => ['nullable', 'string', 'max:10'],
+            'gst_rate' => ['nullable', 'numeric', 'in:5,18,40'],
             'transmission' => ['required', new Enum(Transmission::class)],
             'base_daily_rate_override' => ['nullable', 'numeric', 'min:0'],
             'deposit_amount_override' => ['nullable', 'numeric', 'min:0'],

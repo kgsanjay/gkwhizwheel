@@ -32,6 +32,8 @@ class Bike extends Model
         'model_name',
         'registration_number',
         'fuel_type',
+        'sac_code',
+        'gst_rate',
         'transmission',
         'base_daily_rate_override',
         'weekend_daily_rate_override',
@@ -51,6 +53,7 @@ class Bike extends Model
     {
         return [
             'fuel_type' => FuelType::class,
+            'gst_rate' => 'decimal:2',
             'transmission' => Transmission::class,
             'status' => BikeStatus::class,
             'base_daily_rate_override' => 'decimal:2',
@@ -66,6 +69,10 @@ class Bike extends Model
      */
     public function effectiveGstRate(): float
     {
+        if ($this->gst_rate !== null) {
+            return (float) $this->gst_rate;
+        }
+
         if ($this->bike_model_id !== null) {
             $model = $this->relationLoaded('bikeModel') ? $this->bikeModel : $this->bikeModel()->first();
             if ($model !== null) {
@@ -82,6 +89,10 @@ class Bike extends Model
 
     public function effectiveSacCode(): string
     {
+        if (! empty($this->sac_code)) {
+            return (string) $this->sac_code;
+        }
+
         if ($this->bike_model_id !== null) {
             $model = $this->relationLoaded('bikeModel') ? $this->bikeModel : $this->bikeModel()->first();
             if ($model !== null) {
@@ -89,7 +100,7 @@ class Bike extends Model
             }
         }
 
-        return (string) config('bike_gst.sac', '9973');
+        return (string) config('bike_gst.sac', '997311');
     }
 
     /**

@@ -1284,24 +1284,33 @@ export default function CheckoutModal({
                             const halfRate = (gstRate / 2).toFixed(gstRate % 2 === 0 ? 0 : 1);
                             const cgst = Number(finalQuote.cgst_amount ?? gst.cgst_amount ?? (Number(gst.gst_amount) / 2));
                             const sgst = Number(finalQuote.sgst_amount ?? gst.sgst_amount ?? (Number(gst.gst_amount) - cgst));
-                            const sacCode = finalQuote.sac_code || gst.sac_code || '9973';
+                            const sacCode = finalQuote.sac_code || gst.sac_code || '997311';
                             return (
                                 <>
-                                    <Button
-                                        size="small"
-                                        onClick={() => setShowTaxBreakup((v) => !v)}
-                                        endIcon={
-                                            <ExpandMoreIcon
-                                                sx={{
-                                                    transform: showTaxBreakup ? 'rotate(180deg)' : 'rotate(0deg)',
-                                                    transition: 'transform 0.2s',
-                                                }}
-                                            />
-                                        }
-                                        sx={{ px: 0, textTransform: 'none', fontWeight: 700, fontSize: '0.8rem' }}
-                                    >
-                                        Tax & Fare Breakup ({gstRate}% GST included)
-                                    </Button>
+                                    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 1 }}>
+                                        <Button
+                                            size="small"
+                                            onClick={() => setShowTaxBreakup((v) => !v)}
+                                            endIcon={
+                                                <ExpandMoreIcon
+                                                    sx={{
+                                                        transform: showTaxBreakup ? 'rotate(180deg)' : 'rotate(0deg)',
+                                                        transition: 'transform 0.2s',
+                                                    }}
+                                                />
+                                            }
+                                            sx={{ px: 0, textTransform: 'none', fontWeight: 700, fontSize: '0.8rem' }}
+                                        >
+                                            Tax & Fare Breakup (SAC {sacCode} • {gstRate}% GST)
+                                        </Button>
+                                        <Chip
+                                            size="small"
+                                            label={`Incl. ${gstRate}% GST`}
+                                            color="success"
+                                            variant="outlined"
+                                            sx={{ fontWeight: 800, fontSize: '0.7rem', height: 22 }}
+                                        />
+                                    </Box>
                                     <Collapse in={showTaxBreakup}>
                                         <Box sx={{ pt: 1, pb: 0.5, display: 'flex', flexDirection: 'column', gap: 0.6 }}>
                                             <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 1 }}>

@@ -52,7 +52,7 @@ class BikeModel extends Model
 
     public function effectiveSacCode(): string
     {
-        return (string) ($this->sac_code ?: config('bike_gst.sac', '9973'));
+        return (string) ($this->sac_code ?: config('bike_gst.sac', '997311'));
     }
 
     public function category(): BelongsTo

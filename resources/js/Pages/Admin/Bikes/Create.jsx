@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Head, Link, useForm } from '@inertiajs/react';
 import AdminLayout from '../../../Layouts/AdminLayout';
 import { compressImageFile } from '@/utils/imageCompressor';
+import { BIKE_GST_SLABS } from '@/utils/gstCalculator';
 import {
     Box,
     Typography,
@@ -47,6 +48,8 @@ export default function BikesCreate({
         home_store_id: stores[0]?.id || '',
         current_store_id: stores[0]?.id || '',
         fuel_type: fuel_types[0]?.value || 'petrol',
+        sac_code: '997311',
+        gst_rate: '18.00',
         transmission: transmissions[0]?.value || 'manual',
         odometer_reading: 0,
         base_daily_rate_override: '',
@@ -273,6 +276,28 @@ export default function BikesCreate({
                                     >
                                         {transmissions.map((t) => (
                                             <MenuItem key={t.value} value={t.value}>{t.label}</MenuItem>
+                                        ))}
+                                    </TextField>
+                                </Grid>
+                                <Grid size={{ xs: 12 }}>
+                                    <TextField
+                                        select
+                                        required
+                                        fullWidth
+                                        size="small"
+                                        label="GST Slab (SAC 997311)"
+                                        value={data.gst_rate}
+                                        onChange={(e) => {
+                                            setData('gst_rate', e.target.value);
+                                            setData('sac_code', '997311');
+                                        }}
+                                        error={Boolean(errors.gst_rate)}
+                                        helperText={errors.gst_rate || 'Inclusive GST extracted from listed tariff under SAC 997311.'}
+                                    >
+                                        {BIKE_GST_SLABS.map((slab) => (
+                                            <MenuItem key={slab.value} value={slab.value}>
+                                                {slab.label}
+                                            </MenuItem>
                                         ))}
                                     </TextField>
                                 </Grid>

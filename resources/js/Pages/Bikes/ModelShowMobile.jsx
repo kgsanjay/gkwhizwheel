@@ -504,7 +504,10 @@ export default function ModelShow({ model, stores = [], initialFilters = {}, ini
                                     ₹{Number(activeDailyRate).toLocaleString('en-IN')}
                                 </span>
                                 <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-                                    / day · Incl. all taxes
+                                    / day
+                                </span>
+                                <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold">
+                                    Incl. {Number(model.gst_rate ?? 18)}% GST
                                 </span>
                             </div>
                         )}

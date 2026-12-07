@@ -51,6 +51,8 @@ class UpdateBikeRequest extends FormRequest
                 Rule::unique('bikes', 'registration_number')->ignore($bikeId),
             ],
             'fuel_type' => ['sometimes', new Enum(FuelType::class)],
+            'sac_code' => ['sometimes', 'nullable', 'string', 'max:10'],
+            'gst_rate' => ['sometimes', 'nullable', 'numeric', 'in:5,18,40'],
             'transmission' => ['sometimes', new Enum(Transmission::class)],
             'base_daily_rate_override' => ['nullable', 'numeric', 'min:0'],
             'deposit_amount_override' => ['nullable', 'numeric', 'min:0'],

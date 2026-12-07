@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Head, Link, useForm, router } from '@inertiajs/react';
 import AdminLayout from '../../../Layouts/AdminLayout';
 import { compressImageFile } from '@/utils/imageCompressor';
+import { BIKE_GST_SLABS } from '@/utils/gstCalculator';
 import {
     Box,
     Typography,
@@ -54,6 +55,8 @@ export default function BikesEdit({
         home_store_id: bike.home_store_id || '',
         current_store_id: bike.current_store_id || '',
         fuel_type: bike.fuel_type || 'petrol',
+        sac_code: bike.sac_code || '997311',
+        gst_rate: bike.gst_rate || '18.00',
         transmission: bike.transmission || 'manual',
         odometer_reading: bike.odometer_reading || 0,
         base_daily_rate_override: bike.base_daily_rate_override ?? '',
@@ -324,6 +327,28 @@ export default function BikesEdit({
                                     >
                                         {fuel_types.map((f) => (
                                             <MenuItem key={f.value} value={f.value}>{f.label}</MenuItem>
+                                        ))}
+                                    </TextField>
+                                </Grid>
+                                <Grid size={{ xs: 12 }}>
+                                    <TextField
+                                        select
+                                        required
+                                        fullWidth
+                                        size="small"
+                                        label="GST Slab (SAC 997311)"
+                                        value={data.gst_rate}
+                                        onChange={(e) => {
+                                            setData('gst_rate', e.target.value);
+                                            setData('sac_code', '997311');
+                                        }}
+                                        error={Boolean(errors.gst_rate)}
+                                        helperText={errors.gst_rate || 'Inclusive GST extracted from listed tariff under SAC 997311.'}
+                                    >
+                                        {BIKE_GST_SLABS.map((slab) => (
+                                            <MenuItem key={slab.value} value={slab.value}>
+                                                {slab.label}
+                                            </MenuItem>
                                         ))}
                                     </TextField>
                                 </Grid>

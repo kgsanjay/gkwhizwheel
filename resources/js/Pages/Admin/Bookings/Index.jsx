@@ -3,6 +3,7 @@ import { Head, Link, router, useForm } from '@inertiajs/react';
 import AdminLayout from '../../../Layouts/AdminLayout';
 import DispatchIndex from '../Dispatch/Index';
 import { useColorMode } from '../../../theme/ColorModeContext';
+import { calculateInclusiveGst } from '@/utils/gstCalculator';
 import {
     Box,
     Typography,
@@ -1717,6 +1718,24 @@ export default function BookingsIndex({
                                     ₹{selectedEvent.total_amount?.toLocaleString('en-IN')}
                                 </Typography>
                             </Box>
+                            {Number(selectedEvent.total_amount || 0) > 0 && (() => {
+                                const gstSplit = calculateInclusiveGst(
+                                    selectedEvent.total_amount,
+                                    selectedEvent.gst_rate ?? 18,
+                                    selectedEvent.sac_code || '997311'
+                                );
+                                const half = (gstSplit.gstRate / 2).toFixed(gstSplit.gstRate % 2 === 0 ? 0 : 1);
+                                return (
+                                    <Box sx={{ p: 1.25, borderRadius: 2, bgcolor: 'action.hover', fontSize: '0.75rem' }}>
+                                        <Typography variant="caption" fontWeight={800} display="block" sx={{ mb: 0.4 }}>
+                                            SAC {gstSplit.sacCode} • Incl. {gstSplit.gstRate}% GST
+                                        </Typography>
+                                        <Typography variant="caption" color="text.secondary" display="block">
+                                            Taxable: ₹{gstSplit.taxableAmount.toFixed(2)} • CGST ({half}%): ₹{gstSplit.cgstAmount.toFixed(2)} • SGST ({half}%): ₹{gstSplit.sgstAmount.toFixed(2)}
+                                        </Typography>
+                                    </Box>
+                                );
+                            })()}
                             {selectedEvent.agreement_signature_url && (
                                 <Box sx={{ p: 1.5, borderRadius: 2, border: '1px solid', borderColor: 'divider', bgcolor: '#FFFFFF' }}>
                                     <Typography variant="caption" sx={{ display: 'block', fontWeight: 700, color: '#475569', mb: 0.5 }}>

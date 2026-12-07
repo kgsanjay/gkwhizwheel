@@ -28,7 +28,7 @@ final class BikeGstQuote
     public function calculate(float $subtotal, ?float $overrideRate = null, ?string $sacCode = null): array
     {
         $subtotal = round(max(0.0, $subtotal), 2);
-        $sac = $sacCode ?: (string) config('bike_gst.sac', '9973');
+        $sac = $sacCode ?: (string) config('bike_gst.sac', '997311');
         $configured = $overrideRate ?? config('bike_gst.rate_percent');
 
         if ($configured === null || $configured === '') {
@@ -57,17 +57,19 @@ final class BikeGstQuote
         }
 
         if ($mode === 'inclusive') {
-            $taxable = round($subtotal / (1 + ($rate / 100)), 2);
-            $tax = round($subtotal - $taxable, 2);
-            $total = $subtotal;
+            $split = GstCalculator::splitInclusive($subtotal, $rate, $sac);
+            $taxable = $split['taxable_amount'];
+            $tax = $split['gst_amount'];
+            $cgst = $split['cgst_amount'];
+            $sgst = $split['sgst_amount'];
+            $total = $split['total_amount'];
         } else {
             $taxable = $subtotal;
             $tax = round($subtotal * ($rate / 100), 2);
             $total = round($subtotal + $tax, 2);
+            $cgst = round($tax / 2, 2);
+            $sgst = round($tax - $cgst, 2);
         }
-
-        $cgst = round($tax / 2, 2);
-        $sgst = round($tax - $cgst, 2);
 
         return [
             'status' => 'configured',

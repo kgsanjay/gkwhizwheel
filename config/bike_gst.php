@@ -20,5 +20,5 @@ return [
     'supplier_name' => env('BIKE_GST_SUPPLIER_NAME', 'G K WHIZWHEELS RENTAL BIKE'),
     'supplier_legal_name' => env('BIKE_GST_SUPPLIER_LEGAL_NAME', 'G VINAYAK'),
     'supplier_address' => env('BIKE_GST_SUPPLIER_ADDRESS', 'Ground Floor, 417/D Shop No 1, Venkatesh Nilaya, Palya Main Road, Honnavar, Karnataka - 581334'),
-    'sac' => env('BIKE_GST_SAC', '9973'),
+    'sac' => env('BIKE_GST_SAC', '997311'),
 ];

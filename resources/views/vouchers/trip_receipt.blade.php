@@ -202,10 +202,23 @@
                         <td class="amt" style="color: #059669; font-weight: 700;">-₹{{ number_format((float) $booking->discount_amount, 2) }}</td>
                     </tr>
                     @endif
-                    @if((float) $booking->tax_amount > 0)
+                    @if((float) $booking->tax_amount > 0 || (float) $booking->gst_rate > 0)
+                    @php
+                        $rcSac = $booking->sac_code ?: '997311';
+                        $rcRate = (float) ($booking->gst_rate ?? 18);
+                        $rcSplit = \App\Services\GstCalculator::splitInclusive((float) $totalAmount, $rcRate, $rcSac);
+                        $rcTaxable = (float) $booking->taxable_amount > 0 ? (float) $booking->taxable_amount : $rcSplit['taxable_amount'];
+                        $rcCgst = (float) $booking->cgst_amount > 0 ? (float) $booking->cgst_amount : $rcSplit['cgst_amount'];
+                        $rcSgst = (float) $booking->sgst_amount > 0 ? (float) $booking->sgst_amount : $rcSplit['sgst_amount'];
+                        $rcHalf = rtrim(rtrim(number_format($rcRate / 2, 1), '0'), '.');
+                    @endphp
                     <tr>
-                        <td>GST ({{ number_format((float) $booking->gst_rate, 2) }}%)</td>
-                        <td class="amt">₹{{ number_format((float) $booking->tax_amount, 2) }}</td>
+                        <td>Taxable Value (SAC {{ $rcSac }})</td>
+                        <td class="amt">₹{{ number_format($rcTaxable, 2) }}</td>
+                    </tr>
+                    <tr>
+                        <td>CGST ({{ $rcHalf }}%) + SGST ({{ $rcHalf }}%)</td>
+                        <td class="amt">₹{{ number_format($rcCgst, 2) }} + ₹{{ number_format($rcSgst, 2) }}</td>
                     </tr>
                     @endif
                     @if((float) $booking->late_fee_amount > 0)
