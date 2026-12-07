@@ -2,13 +2,6 @@ import React, { useState } from 'react';
 import { Alert, Box, Button, Chip, CircularProgress, TextField } from '@mui/material';
 import MyLocationIcon from '@mui/icons-material/MyLocation';
 
-const HONNAVAR_HOMESTAYS = [
-    '2BHK Non-AC (Honnavar Homestay)',
-    '1BHK AC (Honnavar Homestay)',
-    '1BHK Non-AC (Honnavar Homestay)',
-    '1 Room Non-AC (Honnavar Homestay)',
-];
-
 /**
  * Inline custom homestay/hotel/landmark input paired with 1-tap Geolocation GPS pin capture.
  */
@@ -18,7 +11,6 @@ export default function CustomLocationGpsField({
     onChange,
     mapsUrl = '',
     onMapsUrlChange,
-    showHonnavarSuggestions = false,
     isDark = false,
 }) {
     const [locating, setLocating] = useState(false);
@@ -109,22 +101,6 @@ export default function CustomLocationGpsField({
                     />
                 )}
             </Box>
-            {showHonnavarSuggestions && (
-                <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75, mt: 1 }}>
-                    {HONNAVAR_HOMESTAYS.map((stay) => (
-                        <Chip
-                            key={stay}
-                            size="small"
-                            label={stay}
-                            variant={value === stay ? 'filled' : 'outlined'}
-                            color={value === stay ? 'primary' : 'default'}
-                            onClick={() => onChange?.(stay)}
-                            clickable
-                            sx={{ fontSize: '0.72rem', fontWeight: 650 }}
-                        />
-                    ))}
-                </Box>
-            )}
             {gpsError && <Alert severity="warning" sx={{ mt: 1 }}>{gpsError}</Alert>}
         </Box>
     );

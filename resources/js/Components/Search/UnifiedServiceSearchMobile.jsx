@@ -155,7 +155,6 @@ export default function UnifiedServiceSearchMobile({
     const [sameCustomAsPickup, setSameCustomAsPickup] = useState(
         !customDropLocation || customDropLocation === customPickupLocation
     );
-    const isHonnavar = String(activeBranch?.slug || branchLabel || '').toLowerCase().includes('honnavar');
 
     const selectedPickup = pickupPoints.find((p) => String(p.id) === String(selectedPickupPointId)) || pickupPoints[0];
     const selectedPickupFee = Number(selectedPickup?.delivery_fee || selectedPickup?.pickup_fee || 0);
@@ -365,7 +364,6 @@ export default function UnifiedServiceSearchMobile({
                                         onChange={setCustomPickupLocation}
                                         mapsUrl={customPickupMapsUrl}
                                         onMapsUrlChange={setCustomPickupMapsUrl}
-                                        showHonnavarSuggestions={isHonnavar}
                                         isDark={isDark}
                                     />
                                 )}
@@ -389,7 +387,6 @@ export default function UnifiedServiceSearchMobile({
                                         onChange={setCustomDropLocation}
                                         mapsUrl={customDropMapsUrl}
                                         onMapsUrlChange={setCustomDropMapsUrl}
-                                        showHonnavarSuggestions={isHonnavar}
                                         isDark={isDark}
                                     />
                                 )}

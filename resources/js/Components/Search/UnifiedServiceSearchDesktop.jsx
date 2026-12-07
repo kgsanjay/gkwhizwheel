@@ -139,7 +139,6 @@ export default function UnifiedServiceSearchDesktop({
     const [sameCustomAsPickup, setSameCustomAsPickup] = useState(
         !customDropLocation || customDropLocation === customPickupLocation
     );
-    const isHonnavar = String(activeBranch?.slug || branchLabel || '').toLowerCase().includes('honnavar');
 
     const selectedPickup = pickupPoints.find((p) => String(p.id) === String(selectedPickupPointId)) || pickupPoints[0];
     const selectedReturn = pickupPoints.find((p) => String(p.id) === String(selectedReturnPointId)) || pickupPoints[0];
@@ -453,7 +452,6 @@ export default function UnifiedServiceSearchDesktop({
                                                 onChange={setCustomPickupLocation}
                                                 mapsUrl={customPickupMapsUrl}
                                                 onMapsUrlChange={setCustomPickupMapsUrl}
-                                                showHonnavarSuggestions={isHonnavar}
                                                 isDark={isDark}
                                             />
                                         )}
@@ -477,7 +475,6 @@ export default function UnifiedServiceSearchDesktop({
                                                 onChange={setCustomDropLocation}
                                                 mapsUrl={customDropMapsUrl}
                                                 onMapsUrlChange={setCustomDropMapsUrl}
-                                                showHonnavarSuggestions={isHonnavar}
                                                 isDark={isDark}
                                             />
                                         )}

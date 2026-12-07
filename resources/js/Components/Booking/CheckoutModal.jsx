@@ -1069,22 +1069,6 @@ export default function CheckoutModal({
                                     )}
                                 </Box>
                                 {gpsError && <Alert severity="warning" sx={{ mt: 1 }}>{gpsError}</Alert>}
-                                {String(pickupStore?.city || '').toLowerCase().includes('honnavar') && (
-                                    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75, mt: 1 }}>
-                                        {['2BHK Non-AC (Honnavar Homestay)', '1BHK AC (Honnavar Homestay)', '1BHK Non-AC (Honnavar Homestay)', '1 Room Non-AC (Honnavar Homestay)'].map((stay) => (
-                                            <Chip
-                                                key={stay}
-                                                size="small"
-                                                label={stay}
-                                                clickable={!heldBooking}
-                                                onClick={() => !heldBooking && setPickupDetails(stay)}
-                                                variant={pickupDetails === stay ? 'filled' : 'outlined'}
-                                                color={pickupDetails === stay ? 'primary' : 'default'}
-                                                sx={{ fontSize: '0.7rem', fontWeight: 700 }}
-                                            />
-                                        ))}
-                                    </Box>
-                                )}
                             </Box>
                         )}
 
