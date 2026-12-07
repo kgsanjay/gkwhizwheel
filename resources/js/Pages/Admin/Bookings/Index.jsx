@@ -1640,6 +1640,18 @@ export default function BookingsIndex({
                                     ₹{selectedEvent.total_amount?.toLocaleString('en-IN')}
                                 </Typography>
                             </Box>
+                            {selectedEvent.agreement_signature_url && (
+                                <Box sx={{ p: 1.5, borderRadius: 2, border: '1px solid', borderColor: 'divider', bgcolor: '#FFFFFF' }}>
+                                    <Typography variant="caption" sx={{ display: 'block', fontWeight: 700, color: '#475569', mb: 0.5 }}>
+                                        Customer Handover Signature
+                                    </Typography>
+                                    <img
+                                        src={selectedEvent.agreement_signature_url}
+                                        alt="Customer Signature"
+                                        style={{ maxHeight: 56, maxWidth: '100%', objectFit: 'contain' }}
+                                    />
+                                </Box>
+                            )}
                         </Stack>
                     </DialogContent>
                     <DialogActions sx={{ p: 2, pt: 1, gap: 1 }}>

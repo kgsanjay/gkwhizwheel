@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { router } from '@inertiajs/react';
 import { useWakeLock } from '@/hooks/useWakeLock';
 import VoiceDictationButton from '@/Components/Common/VoiceDictationButton';
+import SignaturePad from '@/Components/Common/SignaturePad';
 import {
     Dialog,
     DialogTitle,
@@ -42,6 +43,7 @@ export default function HandoverWizardModal({ open, onClose, booking }) {
     );
     const [fuelLevel, setFuelLevel] = useState('Full (100%)');
     const [notes, setNotes] = useState('');
+    const [signatureDataUrl, setSignatureDataUrl] = useState('');
     const [formError, setFormError] = useState('');
 
     const totalAmount = Number(booking.total_amount ?? 0);
@@ -60,6 +62,7 @@ export default function HandoverWizardModal({ open, onClose, booking }) {
             setOdometerReading(booking.bike?.odometer_reading != null ? String(booking.bike.odometer_reading) : '0');
             setFuelLevel('Full (100%)');
             setNotes('');
+            setSignatureDataUrl('');
             setFormError('');
         }
     }, [open, booking]);
@@ -68,6 +71,10 @@ export default function HandoverWizardModal({ open, onClose, booking }) {
         setFormError('');
         if (!dlVerified) {
             setFormError("Please confirm you have verified the rider's original Driving Licence.");
+            return;
+        }
+        if (!signatureDataUrl) {
+            setFormError('Please capture customer signature before completing Vehicle Handover.');
             return;
         }
 
@@ -89,6 +96,7 @@ export default function HandoverWizardModal({ open, onClose, booking }) {
         formData.append('helmets_issued', helmetsIssued);
         formData.append('fuel_level', fuelLevel);
         if (notes.trim()) formData.append('notes', notes.trim());
+        formData.append('signature', signatureDataUrl);
 
         router.post(`/admin/bookings/${booking.id}/handover`, formData, {
             forceFormData: true,
@@ -332,6 +340,9 @@ export default function HandoverWizardModal({ open, onClose, booking }) {
                             onChange={(e) => setNotes(e.target.value)}
                             placeholder="Scratch note, remarks..."
                         />
+                    </Grid>
+                    <Grid size={{ xs: 12 }}>
+                        <SignaturePad onChange={setSignatureDataUrl} />
                     </Grid>
                 </Grid>
             </DialogContent>

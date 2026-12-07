@@ -726,7 +726,25 @@
                     <div class="sign-box">
                         <div class="sign-lbl">Hirer / Rider Acceptance</div>
                         <div class="sign-disclaimer">I inspected and accepted the vehicle in roadworthy condition and agree to rental terms.</div>
-                        <div class="sign-line">Rider Signature / Date</div>
+                        @php
+                            $sigUri = null;
+                            if (! empty($booking->agreement_signature_path) && $booking->agreement_signature_path !== 'COUNTER_STAFF_QR_HANDOVER') {
+                                $sigBytes = \Illuminate\Support\Facades\Storage::disk('public')->exists($booking->agreement_signature_path)
+                                    ? \Illuminate\Support\Facades\Storage::disk('public')->get($booking->agreement_signature_path)
+                                    : (\Illuminate\Support\Facades\Storage::disk('local')->exists($booking->agreement_signature_path)
+                                        ? \Illuminate\Support\Facades\Storage::disk('local')->get($booking->agreement_signature_path)
+                                        : null);
+                                if ($sigBytes) {
+                                    $sigUri = 'data:image/png;base64,' . base64_encode($sigBytes);
+                                }
+                            }
+                        @endphp
+                        @if($sigUri)
+                            <img src="{{ $sigUri }}" alt="Customer Signature" style="max-height: 44px; max-width: 180px; display: block; margin: 6px auto 2px;" />
+                            <div class="sign-line" style="margin-top: 4px;">Signed {{ $booking->agreement_signed_at?->timezone('Asia/Kolkata')->format('d M Y, h:i A') }}</div>
+                        @else
+                            <div class="sign-line">Rider Signature / Date</div>
+                        @endif
                     </div>
                 </td>
                 <td class="sign-col">

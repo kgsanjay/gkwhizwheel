@@ -358,6 +358,7 @@ class StaffQrScanController extends Controller
             'payment_reference' => ['nullable', 'string', 'max:120'],
             'notes' => ['nullable', 'string', 'max:500'],
             'odometer_reading' => ['nullable', 'integer', 'min:0'],
+            'signature' => ['nullable', 'string'],
         ], [
             'physical_dl_verified.accepted' => 'Please confirm the original Driving Licence was physically verified at the desk.',
         ]);
@@ -402,10 +403,12 @@ class StaffQrScanController extends Controller
                 ]);
             }
 
+            $signaturePath = $bookingService->storeBase64Signature($validated['signature'] ?? null) ?? 'COUNTER_STAFF_QR_HANDOVER';
+
             $bookingService->markHandedOver(
                 booking: $booking,
                 odometerReading: $odometer,
-                signaturePath: 'COUNTER_STAFF_QR_HANDOVER',
+                signaturePath: $signaturePath,
                 notes: $validated['notes'] ?? null,
                 photoPaths: [],
                 staffId: $staff->id

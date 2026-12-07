@@ -7,6 +7,7 @@ import { useWakeLock } from '@/hooks/useWakeLock';
 import FlashlightOnRoundedIcon from '@mui/icons-material/FlashlightOnRounded';
 import FlashlightOffRoundedIcon from '@mui/icons-material/FlashlightOffRounded';
 import VoiceDictationButton from '@/Components/Common/VoiceDictationButton';
+import SignaturePad from '@/Components/Common/SignaturePad';
 import {
     Alert,
     Box,
@@ -85,6 +86,7 @@ export default function ScanBooking({ booking = null, pendingPhonepe = null }) {
     const [physicalDlVerified, setPhysicalDlVerified] = useState(false);
     const [settlementMode, setSettlementMode] = useState('phonepe'); // 'phonepe' | 'cash'
     const [notes, setNotes] = useState('');
+    const [signatureDataUrl, setSignatureDataUrl] = useState('');
     const [submitting, setSubmitting] = useState(false);
     const [formError, setFormError] = useState('');
 
@@ -231,6 +233,10 @@ export default function ScanBooking({ booking = null, pendingPhonepe = null }) {
             setFormError('Please settle the remaining balance via PhonePe or Cash before handover.');
             return;
         }
+        if (!signatureDataUrl) {
+            setFormError('Please capture customer signature before completing Vehicle Handover.');
+            return;
+        }
 
         setSubmitting(true);
         router.post(
@@ -238,6 +244,7 @@ export default function ScanBooking({ booking = null, pendingPhonepe = null }) {
             {
                 physical_dl_verified: true,
                 notes: notes.trim() || null,
+                signature: signatureDataUrl,
             },
             {
                 preserveScroll: true,
@@ -757,6 +764,8 @@ export default function ScanBooking({ booking = null, pendingPhonepe = null }) {
                                     />
                                 </div>
 
+                                <SignaturePad onChange={setSignatureDataUrl} />
+
                                 <Button
                                     fullWidth
                                     size="large"
@@ -781,6 +790,12 @@ export default function ScanBooking({ booking = null, pendingPhonepe = null }) {
                                         Physical DL Verified {booking.physical_dl_verified_at ? `• ${formatDate(booking.physical_dl_verified_at)}` : ''}
                                     </span>
                                 </div>
+                                {booking.agreement_signature_url && (
+                                    <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white p-2.5">
+                                        <p className="text-[11px] font-bold text-slate-500 mb-1">Captured Customer Signature</p>
+                                        <img src={booking.agreement_signature_url} alt="Customer Signature" className="max-h-16 object-contain" />
+                                    </div>
+                                )}
 
                                 <TextField
                                     fullWidth

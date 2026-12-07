@@ -12,6 +12,8 @@ use App\Models\BikeConditionLog;
 use App\Models\BikeConditionPhoto;
 use App\Models\Booking;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Notification;
 
 class BookingService
@@ -130,6 +132,33 @@ class BookingService
     }
 
     /**
+     * Decode and store a base64 signature PNG/JPEG/WEBP on the public disk.
+     */
+    public function storeBase64Signature(?string $sigData): ?string
+    {
+        if (empty($sigData) || ! preg_match('#^data:image/(png|jpeg|jpg|webp);base64,#i', $sigData)) {
+            return null;
+        }
+
+        $rawImage = preg_replace('#^data:image/\w+;base64,#i', '', $sigData);
+        $decoded = base64_decode((string) $rawImage, true);
+        if ($decoded === false || strlen($decoded) > 524288) {
+            return null;
+        }
+
+        $imgInfo = @getimagesizefromstring($decoded);
+        if ($imgInfo === false || ! in_array($imgInfo['mime'] ?? '', ['image/png', 'image/jpeg', 'image/webp'], true)) {
+            return null;
+        }
+
+        $ext = $imgInfo['mime'] === 'image/jpeg' ? 'jpg' : ($imgInfo['mime'] === 'image/webp' ? 'webp' : 'png');
+        $filename = 'signatures/bookings/sig_' . Str::random(20) . '.' . $ext;
+        Storage::disk('public')->put($filename, $decoded);
+
+        return $filename;
+    }
+
+    /**
      * Transition booking to HANDED_OVER when the customer receives the bike.
      * Flips the bike status to ON_RENT, updates odometer reading, and records inspection.
      *
@@ -214,6 +243,21 @@ class BookingService
                 'physical_dl_verified_at' => $booking->physical_dl_verified_at ?? now(),
                 'verified_by_user_id' => $booking->verified_by_user_id ?? $staffId,
             ]);
+
+            if (! empty($signaturePath) && $signaturePath !== 'COUNTER_STAFF_QR_HANDOVER') {
+                \App\Models\ActivityLog::create([
+                    'user_id' => $staffId,
+                    'store_id' => $booking->pickup_store_id,
+                    'action' => 'booking.handover_signed',
+                    'subject_type' => Booking::class,
+                    'subject_id' => $booking->id,
+                    'new_values' => [
+                        'signature_path' => $signaturePath,
+                        'signed_at' => now()->toIso8601String(),
+                        'staff_user_id' => $staffId,
+                    ],
+                ]);
+            }
 
             // Flip all bikes in the booking to ON_RENT and record odometer
             foreach ($bikes as $unitBike) {

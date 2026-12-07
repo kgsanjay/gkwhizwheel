@@ -11,10 +11,30 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Facades\Storage;
 
 class Booking extends Model
 {
     use HasFactory;
+
+    /**
+     * @var list<string>
+     */
+    protected $appends = [
+        'agreement_signature_url',
+    ];
+
+    public function getAgreementSignatureUrlAttribute(): ?string
+    {
+        $path = $this->agreement_signature_path;
+        if (empty($path) || $path === 'COUNTER_STAFF_QR_HANDOVER') {
+            return null;
+        }
+        if (Storage::disk('public')->exists($path)) {
+            return '/storage/' . ltrim($path, '/');
+        }
+        return null;
+    }
 
     protected static function booted(): void
     {

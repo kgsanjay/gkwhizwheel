@@ -162,6 +162,8 @@ class AdminBookingWebController extends Controller
                     'pickup_store' => $b->pickupStore?->name,
                     'return_store' => $b->returnStore?->name,
                     'total_amount' => (float) $b->total_amount,
+                    'agreement_signature_url' => $b->agreement_signature_url,
+                    'agreement_signed_at' => $b->agreement_signed_at?->toIso8601String(),
                 ];
             });
 
@@ -696,23 +698,7 @@ class AdminBookingWebController extends Controller
             }
         }
 
-        $signaturePath = null;
-        if ($request->filled('signature')) {
-            $sigData = (string) $request->input('signature');
-            if (preg_match('#^data:image/(png|jpeg|jpg|webp);base64,#i', $sigData)) {
-                $rawImage = preg_replace('#^data:image/\w+;base64,#i', '', $sigData);
-                $decoded = base64_decode((string) $rawImage, true);
-                if ($decoded !== false && strlen($decoded) <= 524288) {
-                    $imgInfo = @getimagesizefromstring($decoded);
-                    if ($imgInfo !== false && in_array($imgInfo['mime'] ?? '', ['image/png', 'image/jpeg', 'image/webp'], true)) {
-                        $ext = $imgInfo['mime'] === 'image/jpeg' ? 'jpg' : ($imgInfo['mime'] === 'image/webp' ? 'webp' : 'png');
-                        $filename = 'signatures/bookings/sig_'.Str::random(20).'.'.$ext;
-                        Storage::disk('local')->put($filename, $decoded);
-                        $signaturePath = $filename;
-                    }
-                }
-            }
-        }
+        $signaturePath = $bookingService->storeBase64Signature($request->input('signature'));
 
         $inspectionNotes = trim(
             ($validated['notes'] ?? '').
