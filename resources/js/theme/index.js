@@ -42,34 +42,39 @@ export const getTheme = (mode = 'dark') => {
         },
         typography: {
             fontFamily: [
-                'Inter',
-                'Roboto',
+                '"Lexend Deca"',
+                'system-ui',
                 '-apple-system',
                 'BlinkMacSystemFont',
                 '"Segoe UI"',
                 'sans-serif',
             ].join(','),
             h1: {
+                fontFamily: ['"Plus Jakarta Sans"', '"Lexend Deca"', 'sans-serif'].join(','),
                 fontWeight: 800,
                 fontSize: '2.5rem',
-                letterSpacing: '-0.025em',
+                letterSpacing: '-0.02em',
                 color: isDark ? '#F8FAFC' : '#0F172A',
             },
             h2: {
+                fontFamily: ['"Plus Jakarta Sans"', '"Lexend Deca"', 'sans-serif'].join(','),
                 fontWeight: 700,
                 fontSize: '2rem',
                 letterSpacing: '-0.02em',
                 color: isDark ? '#F8FAFC' : '#0F172A',
             },
             h3: {
+                fontFamily: ['"Plus Jakarta Sans"', '"Lexend Deca"', 'sans-serif'].join(','),
                 fontWeight: 700,
                 fontSize: '1.5rem',
-                letterSpacing: '-0.015em',
+                letterSpacing: '-0.02em',
                 color: isDark ? '#F8FAFC' : '#0F172A',
             },
             h4: {
+                fontFamily: ['"Plus Jakarta Sans"', '"Lexend Deca"', 'sans-serif'].join(','),
                 fontWeight: 600,
                 fontSize: '1.25rem',
+                letterSpacing: '-0.02em',
                 color: isDark ? '#F8FAFC' : '#0F172A',
             },
             h5: {
@@ -101,6 +106,7 @@ export const getTheme = (mode = 'dark') => {
                 color: isDark ? '#CBD5E1' : '#334155',
             },
             button: {
+                fontFamily: ['"Plus Jakarta Sans"', '"Lexend Deca"', 'sans-serif'].join(','),
                 fontWeight: 600,
                 textTransform: 'none',
                 letterSpacing: '0.01em',

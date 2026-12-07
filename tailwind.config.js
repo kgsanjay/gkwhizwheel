@@ -14,7 +14,8 @@ export default {
     theme: {
         extend: {
             fontFamily: {
-                sans: ['Figtree', ...defaultTheme.fontFamily.sans],
+                sans: ['"Lexend Deca"', 'system-ui', '-apple-system', ...defaultTheme.fontFamily.sans],
+                heading: ['"Plus Jakarta Sans"', '"Lexend Deca"', 'sans-serif'],
             },
         },
     },

@@ -2,6 +2,13 @@
 @tailwind components;
 @tailwind utilities;
 
+html,
+body {
+    font-family: 'Lexend Deca', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
 .no-scrollbar {
     -ms-overflow-style: none;
     scrollbar-width: none;
@@ -16,6 +23,7 @@ input[type="time"],
 input[type="datetime-local"] {
     position: relative;
     color-scheme: light;
+    font-variant-numeric: tabular-nums;
 }
 
 .dark input[type="date"],
@@ -84,9 +92,20 @@ span a:not([class*="MuiButton"]) {
     text-underline-offset: 2.5px;
 }
 
-/* Modern Typography: balanced headings & pretty multi-line card descriptions */
+/* Modern Typography: balanced headings, tight tracking, & tabular figures */
+h1, h2, h3, h4, .font-heading {
+    font-family: 'Plus Jakarta Sans', 'Lexend Deca', sans-serif;
+    letter-spacing: -0.02em;
+}
+
 h1, h2, h3, h4, h5, h6 {
     text-wrap: balance;
+}
+
+.tabular-nums,
+.MuiTableCell-root,
+.MuiChip-label {
+    font-variant-numeric: tabular-nums;
 }
 
 .pretty-text {

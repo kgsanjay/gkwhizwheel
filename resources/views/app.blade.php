@@ -7,20 +7,13 @@
 
         <title inertia>{{ config('app.name', 'GK WhizWheel') }}</title>
 
-        <!-- Self-Hosted Primary UI Font (Zero External DNS/TLS Handshake) & LCP Hero Preload -->
-        <link rel="preload" href="/fonts/inter-var-latin.woff2" as="font" type="font/woff2" crossorigin>
+        <!-- Google Fonts (Plus Jakarta Sans + Lexend Deca with display=swap) & LCP Hero Preload -->
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Lexend+Deca:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
         @if (request()->is('/'))
         <link rel="preload" as="image" href="/images/services/two_wheelers.webp">
         @endif
-        <style>
-            @font-face {
-                font-family: 'Inter';
-                font-style: normal;
-                font-weight: 400 800;
-                font-display: swap;
-                src: url('/fonts/inter-var-latin.woff2') format('woff2');
-            }
-        </style>
 
         <!-- Favicon & App Icons -->
         <link rel="icon" type="image/x-icon" href="/favicon.ico">
