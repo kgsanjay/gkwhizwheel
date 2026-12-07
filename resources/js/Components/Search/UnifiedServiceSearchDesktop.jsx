@@ -164,7 +164,6 @@ export default function UnifiedServiceSearchDesktop({
     return (
         <Paper
             elevation={isDark ? 8 : 4}
-            className="ww-search-card"
             sx={{
                 borderRadius: 4,
                 overflow: 'hidden',
@@ -208,46 +207,41 @@ export default function UnifiedServiceSearchDesktop({
                         >
                             {enabledServices.map((svc) => {
                                 const selected = normalizeServiceSlug(svc.slug) === normalizedActiveSlug;
-                                const isBikesTab = normalizeServiceSlug(svc.slug) === 'bikes';
                                 return (
-                                    <Box key={svc.slug} sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', flexShrink: 0 }}>
-                                        <Button
-                                            role="tab"
-                                            aria-selected={selected}
-                                            onClick={() => onSelectService?.(normalizeServiceSlug(svc.slug))}
-                                            startIcon={SERVICE_ICONS[svc.slug]}
-                                            size="small"
-                                            sx={{
-                                                flexShrink: 0,
-                                                whiteSpace: 'nowrap',
-                                                height: 40,
-                                                borderRadius: 9999,
-                                                px: 1.75,
-                                                py: 0.75,
-                                                fontSize: '0.82rem',
-                                                fontWeight: selected ? 800 : 600,
-                                                textTransform: 'none',
-                                                bgcolor: selected
-                                                    ? (isDark ? '#38BDF8' : '#0F172A')
-                                                    : (isDark ? 'rgba(255, 255, 255, 0.04)' : '#FFFFFF'),
-                                                color: selected
-                                                    ? (isDark ? '#0F172A' : '#FFFFFF')
-                                                    : (isDark ? '#CBD5E1' : '#334155'),
-                                                border: 1,
-                                                borderColor: selected
-                                                    ? (isDark ? '#38BDF8' : '#0F172A')
-                                                    : (isDark ? 'rgba(255, 255, 255, 0.12)' : '#CBD5E1'),
-                                                '& .MuiButton-startIcon': {
-                                                    color: selected ? (isDark ? '#0F172A' : '#F59E0B') : '#F59E0B',
-                                                },
-                                            }}
-                                        >
-                                            {svc.label}
-                                        </Button>
-                                        {selected && isBikesTab && (
-                                            <div aria-hidden="true" className="mt-1 h-[3px] w-10 rounded-full ww-led-strip" />
-                                        )}
-                                    </Box>
+                                    <Button
+                                        key={svc.slug}
+                                        role="tab"
+                                        aria-selected={selected}
+                                        onClick={() => onSelectService?.(normalizeServiceSlug(svc.slug))}
+                                        startIcon={SERVICE_ICONS[svc.slug]}
+                                        size="small"
+                                        sx={{
+                                            flexShrink: 0,
+                                            whiteSpace: 'nowrap',
+                                            height: 40,
+                                            borderRadius: 9999,
+                                            px: 1.75,
+                                            py: 0.75,
+                                            fontSize: '0.82rem',
+                                            fontWeight: selected ? 800 : 600,
+                                            textTransform: 'none',
+                                            bgcolor: selected
+                                                ? (isDark ? '#38BDF8' : '#0F172A')
+                                                : (isDark ? 'rgba(255, 255, 255, 0.04)' : '#FFFFFF'),
+                                            color: selected
+                                                ? (isDark ? '#0F172A' : '#FFFFFF')
+                                                : (isDark ? '#CBD5E1' : '#334155'),
+                                            border: 1,
+                                            borderColor: selected
+                                                ? (isDark ? '#38BDF8' : '#0F172A')
+                                                : (isDark ? 'rgba(255, 255, 255, 0.12)' : '#CBD5E1'),
+                                            '& .MuiButton-startIcon': {
+                                                color: selected ? (isDark ? '#0F172A' : '#F59E0B') : '#F59E0B',
+                                            },
+                                        }}
+                                    >
+                                        {svc.label}
+                                    </Button>
                                 );
                             })}
                         </Box>

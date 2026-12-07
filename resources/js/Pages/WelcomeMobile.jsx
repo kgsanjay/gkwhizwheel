@@ -8,7 +8,6 @@ import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import MobileAppLayout from '../Layouts/MobileAppLayout';
 import PageHead from '../Components/SEO/PageHead';
 import UnifiedServiceSearchMobile from '../Components/Search/UnifiedServiceSearchMobile';
-import HeroLedTailLightBackdrop from '../Components/Home/HeroLedTailLightBackdrop';
 import ServiceOverviewCardMobile from '../Components/Home/ServiceOverviewCardMobile';
 import { useColorMode } from '../theme/ColorModeContext';
 import { getIstDate } from '../utils/istDate';
@@ -27,7 +26,6 @@ export default function WelcomeMobile({
 }) {
     const { mode } = useColorMode();
     const isDark = mode === 'dark';
-    const [brakeFlare, setBrakeFlare] = useState(false);
     const { site_settings: siteSettings = {} } = usePage().props;
 
     const fallbackBranch = activeBranch || branches?.[0] || {};
@@ -323,9 +321,8 @@ export default function WelcomeMobile({
             />
 
             {/* COMPACT COASTAL HERO + SHOWCASE CARD + SHARED UNIFIED SERVICE SEARCH */}
-            <section className={`relative overflow-hidden px-3.5 pt-3.5 pb-4 border-b ${isDark ? 'bg-[#0B1120] border-white/10' : 'bg-gradient-to-b from-amber-50/60 via-white to-slate-50/40 border-slate-200'}`}>
-                <HeroLedTailLightBackdrop isDark={isDark} compact />
-                <div className="relative z-10">
+            <section className={`px-3.5 pt-3.5 pb-4 border-b ${isDark ? 'bg-[#0B1120] border-white/10' : 'bg-gradient-to-b from-amber-50/60 via-white to-slate-50/40 border-slate-200'}`}>
+                <div>
                     {/* Top Pill Row */}
                     <div className="flex items-center flex-wrap gap-1.5 mb-2">
                         <span
@@ -365,7 +362,7 @@ export default function WelcomeMobile({
 
                         return (
                             <div
-                                className={`mb-3.5 aspect-[16/9] rounded-2xl overflow-hidden relative shadow-sm border ${
+                                className={`mb-3.5 aspect-[16/9] rounded-2xl overflow-hidden relative ww-showcase-border-beam border ${
                                     isDark ? 'border-white/10 bg-slate-900' : 'border-slate-200/80 bg-slate-900'
                                 }`}
                                 onTouchStart={(e) => {
@@ -384,10 +381,6 @@ export default function WelcomeMobile({
                                     }
                                 }}
                             >
-                                <div
-                                    aria-hidden="true"
-                                    className={`absolute top-0 inset-x-0 z-10 h-[3px] rounded-full ww-led-strip ${brakeFlare ? 'ww-led-brake-flare' : ''}`}
-                                />
                                 <img
                                     src={slideImage}
                                     alt={slide.label}
@@ -426,10 +419,6 @@ export default function WelcomeMobile({
                                     </div>
                                     <Link
                                         href={`/${branchSlug}/services/${slide.slug}`}
-                                        onMouseEnter={() => setBrakeFlare(true)}
-                                        onMouseLeave={() => setBrakeFlare(false)}
-                                        onFocus={() => setBrakeFlare(true)}
-                                        onBlur={() => setBrakeFlare(false)}
                                         className="shrink-0 px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold no-underline shadow-sm"
                                     >
                                         Book Now →

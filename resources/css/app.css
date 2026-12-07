@@ -193,77 +193,54 @@ dialog.native-spec-dialog[open]::backdrop {
     animation: 220ms cubic-bezier(0.22, 1, 0.36, 1) both ww-vt-fade-in;
 }
 
-/* GPU-composited Hero LED Tail-Light Motion Animation */
-@keyframes ww-led-sweep {
-    0% {
-        transform: translate3d(-26%, 18px, 0) scaleX(0.92);
-        opacity: 0;
+/* Animated Tail-Light Border Beam strictly on Hero Showcase Card */
+@property --border-angle {
+    syntax: '<angle>';
+    inherits: false;
+    initial-value: 0deg;
+}
+
+@keyframes ww-border-beam-spin {
+    from {
+        --border-angle: 0deg;
     }
-    20% {
-        opacity: 0.95;
-    }
-    55% {
-        transform: translate3d(28%, -12px, 0) scaleX(1.06);
-        opacity: 0.9;
-    }
-    85% {
-        opacity: 0.25;
-    }
-    100% {
-        transform: translate3d(78%, -32px, 0) scaleX(0.95);
-        opacity: 0;
+    to {
+        --border-angle: 360deg;
     }
 }
 
-@keyframes ww-led-amber-sweep {
-    0% {
-        transform: translate3d(-34%, 24px, 0) scaleX(0.9);
-        opacity: 0;
-    }
-    25% {
-        opacity: 0.7;
-    }
-    65% {
-        transform: translate3d(24%, -8px, 0) scaleX(1.04);
-        opacity: 0.65;
-    }
-    100% {
-        transform: translate3d(70%, -26px, 0) scaleX(0.92);
-        opacity: 0;
-    }
+.ww-showcase-border-beam {
+    position: relative;
+    box-shadow: 0 8px 30px -10px rgba(220, 38, 38, 0.18);
 }
 
-.ww-led-trail-red {
-    will-change: transform, opacity;
-    animation: ww-led-sweep 8s ease-in-out infinite;
-}
-
-.ww-led-trail-amber {
-    will-change: transform, opacity;
-    animation: ww-led-amber-sweep 8s ease-in-out infinite;
-    animation-delay: 0.45s;
-}
-
-.ww-led-strip {
-    background: linear-gradient(90deg, transparent 0%, #EF4444 35%, #DC2626 65%, transparent 100%);
-    box-shadow: 0 0 10px rgba(239, 68, 68, 0.32);
-    opacity: 0.8;
-    transition: box-shadow 350ms cubic-bezier(0.22, 1, 0.36, 1), filter 350ms ease, opacity 350ms ease;
-}
-
-.ww-led-strip.ww-led-brake-flare,
-.ww-search-card:focus-within .ww-led-strip {
-    box-shadow: 0 0 22px rgba(239, 68, 68, 0.85), 0 0 42px rgba(220, 38, 38, 0.45);
-    filter: brightness(1.25);
-    opacity: 1;
+.ww-showcase-border-beam::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 2px;
+    background: conic-gradient(
+        from var(--border-angle, 0deg),
+        transparent 65%,
+        #EF4444 78%,
+        #DC2626 88%,
+        #F59E0B 94%,
+        transparent 100%
+    );
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    pointer-events: none;
+    animation: ww-border-beam-spin 4.5s linear infinite;
+    z-index: 2;
 }
 
 /* 3. ACCESSIBILITY: Smooth scrolling respect user preferences */
 @media (prefers-reduced-motion: reduce) {
-    .ww-led-trail-red,
-    .ww-led-trail-amber {
+    .ww-showcase-border-beam::before {
         animation: none !important;
-        opacity: 0.25 !important;
     }
 
     *,

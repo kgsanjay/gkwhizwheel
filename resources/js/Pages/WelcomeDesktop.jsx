@@ -6,7 +6,6 @@ import { Link, router, usePage } from '@inertiajs/react';
 import AppLayout from '../Layouts/AppLayout';
 import PageHead from '../Components/SEO/PageHead';
 import BranchDynamicSections from '../Components/Home/BranchDynamicSections';
-import HeroLedTailLightBackdrop from '../Components/Home/HeroLedTailLightBackdrop';
 import UnifiedServiceSearchDesktop from '../Components/Search/UnifiedServiceSearchDesktop';
 import blogArticles from '../data/blogArticles.json';
 import {
@@ -765,8 +764,6 @@ export default function Welcome({
                     ? activeSlide.href
                     : `/${activeBranchSlug}${activeSlide.href || '/services/bikes'}`;
 
-                const [brakeFlare, setBrakeFlare] = useState(false);
-
                 return (
                     <Box
                         component="section"
@@ -774,7 +771,6 @@ export default function Welcome({
                         sx={{
                             width: '100%',
                             position: 'relative',
-                            overflow: 'hidden',
                             pt: { xs: 4, sm: 5.5, md: 7 },
                             pb: { xs: 6.5, sm: 8, md: 9 },
                             mb: 0,
@@ -782,8 +778,7 @@ export default function Welcome({
                             borderBottom: isDark ? '1px solid rgba(255, 255, 255, 0.08)' : '1px solid #E2E8F0',
                         }}
                     >
-                        <HeroLedTailLightBackdrop isDark={isDark} />
-                        <Box sx={{ position: 'relative', zIndex: 1, maxWidth: '1440px', mx: 'auto', width: '100%', px: { xs: 2, sm: 3, md: 4 } }}>
+                        <Box sx={{ maxWidth: '1440px', mx: 'auto', width: '100%', px: { xs: 2, sm: 3, md: 4 } }}>
                             <Grid container spacing={{ xs: 3.5, md: 5 }} alignItems="center">
                                 {/* Left Hero Column — Crisp Positioning, Branch-Scoped Pills & CTAs */}
                                 <Grid size={{ xs: 12, lg: 6.5 }}>
@@ -849,10 +844,6 @@ export default function Welcome({
                                             href={`/${activeBranchSlug}/services/bikes`}
                                             size="large"
                                             endIcon={<ArrowForwardIcon />}
-                                            onMouseEnter={() => setBrakeFlare(true)}
-                                            onMouseLeave={() => setBrakeFlare(false)}
-                                            onFocus={() => setBrakeFlare(true)}
-                                            onBlur={() => setBrakeFlare(false)}
                                             sx={{
                                                 bgcolor: '#F59E0B',
                                                 color: '#0F172A',
@@ -926,7 +917,7 @@ export default function Welcome({
                                         elevation={0}
                                         onMouseEnter={() => setIsPaused(true)}
                                         onMouseLeave={() => setIsPaused(false)}
-                                        className="rounded-3xl shadow-lg"
+                                        className="rounded-3xl ww-showcase-border-beam"
                                         sx={{
                                             p: { xs: 1.5, sm: 2 },
                                             bgcolor: isDark ? 'rgba(15, 23, 42, 0.9)' : '#FFFFFF',
@@ -937,10 +928,6 @@ export default function Welcome({
                                             gap: 1.5,
                                         }}
                                     >
-                                        <div
-                                            aria-hidden="true"
-                                            className={`h-[3px] w-full rounded-full ww-led-strip ${brakeFlare ? 'ww-led-brake-flare' : ''}`}
-                                        />
                                         {/* Showcase Image Stage */}
                                         <Box
                                             sx={{
