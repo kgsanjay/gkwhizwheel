@@ -101,7 +101,9 @@ export default function BookingConfirmation({ booking, qrDataUri }) {
         ? `All ${totalBikesCount} riders: Carry original physical Driving Licence for hub verification.`
         : 'Carry original physical Driving Licence for hub verification.';
     const pickupCity = pickupStore.city || pickupStore.name || 'Honnavar Hub';
-    const directionsUrl = booking.pickup_point?.google_maps_url
+    const directionsUrl = booking.custom_pickup_maps_url
+        ? booking.custom_pickup_maps_url
+        : booking.pickup_point?.google_maps_url
         ? booking.pickup_point.google_maps_url
         : pickupStore.latitude && pickupStore.longitude
             ? `https://www.google.com/maps/dir/?api=1&destination=${pickupStore.latitude},${pickupStore.longitude}`

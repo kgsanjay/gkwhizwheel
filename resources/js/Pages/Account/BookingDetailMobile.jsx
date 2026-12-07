@@ -608,8 +608,10 @@ export default function AccountBookingDetail({ booking, qrDataUri }) {
                                     <Button
                                         component="a"
                                         href={
-                                            booking.pickup_point?.google_maps_url
-                                                ? booking.pickup_point.google_maps_url
+                                            booking.custom_pickup_maps_url
+                                                ? booking.custom_pickup_maps_url
+                                                : booking.pickup_point?.google_maps_url
+                                                    ? booking.pickup_point.google_maps_url
                                                 : pickupStore.google_maps_url
                                                     ? pickupStore.google_maps_url
                                                     : pickupStore.latitude && pickupStore.longitude

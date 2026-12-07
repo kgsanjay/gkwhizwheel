@@ -22,6 +22,8 @@ class BookingPickupPoints
             'return_point_id' => null,
             'pickup_location_details' => null,
             'return_location_details' => null,
+            'custom_pickup_maps_url' => null,
+            'custom_drop_maps_url' => null,
         ];
         $channel = $params['channel'] ?? null;
         $isOnline = $channel instanceof BookingChannel
@@ -62,6 +64,9 @@ class BookingPickupPoints
             }
             $result[$kind.'_point_id'] = $point->id;
             $result[$kind.'_location_details'] = $details !== '' ? $details : null;
+            $mapsField = $kind === 'pickup' ? 'custom_pickup_maps_url' : 'custom_drop_maps_url';
+            $mapsUrl = trim((string) ($params[$mapsField] ?? ''));
+            $result[$mapsField] = ($point->slug === 'hotel-delivery' && $mapsUrl !== '') ? $mapsUrl : null;
         }
         return $result;
     }

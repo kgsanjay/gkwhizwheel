@@ -34,6 +34,8 @@ class BookingResource extends JsonResource
             'return_point_id' => $this->return_point_id,
             'pickup_location_details' => $this->pickup_location_details,
             'return_location_details' => $this->return_location_details,
+            'custom_pickup_maps_url' => $this->custom_pickup_maps_url,
+            'custom_drop_maps_url' => $this->custom_drop_maps_url,
             'channel' => $this->channel?->value ?? (string) $this->channel,
             'status' => $this->status?->value ?? (string) $this->status,
             'start_date' => $this->start_date?->toDateString(),

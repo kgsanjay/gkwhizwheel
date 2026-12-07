@@ -48,6 +48,8 @@ class HoldBookingRequest extends FormRequest
             'return_point_id' => ['nullable', 'integer', 'exists:pickup_points,id'],
             'pickup_location_details' => ['nullable', 'string', 'max:255'],
             'return_location_details' => ['nullable', 'string', 'max:255'],
+            'custom_pickup_maps_url' => ['nullable', 'url:http,https', 'max:500'],
+            'custom_drop_maps_url' => ['nullable', 'url:http,https', 'max:500'],
             'coupon_code' => ['nullable', 'string', 'max:50'],
             'addons' => ['nullable', 'array'],
             'addons.*.addon_type' => ['required_with:addons', 'string', 'max:50', \Illuminate\Validation\Rule::in(array_keys(\App\Services\PricingService::ADDON_RATES))],

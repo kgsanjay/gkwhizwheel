@@ -44,6 +44,7 @@ import RestartAltIcon from '@mui/icons-material/RestartAlt';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import LocationOnIcon from '@mui/icons-material/LocationOn';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
+import MyLocationIcon from '@mui/icons-material/MyLocation';
 import apiClient, { setAuthToken } from '../../api/client';
 import GoogleButton from '../Auth/GoogleButton';
 
@@ -155,6 +156,39 @@ export default function CheckoutModal({
     const [returnPointId, setReturnPointId] = useState(initialReturnPointId ? String(initialReturnPointId) : '');
     const [pickupDetails, setPickupDetails] = useState('');
     const [returnDetails, setReturnDetails] = useState('');
+    const [pickupMapsUrl, setPickupMapsUrl] = useState('');
+    const [dropMapsUrl, setDropMapsUrl] = useState('');
+    const [gpsTarget, setGpsTarget] = useState(null);
+    const [gpsError, setGpsError] = useState('');
+
+    const handleUseCurrentLocation = (target) => {
+        setGpsError('');
+        if (typeof navigator === 'undefined' || !navigator.geolocation) {
+            setGpsError('Geolocation is not supported by your browser. Please enter your landmark or Google Maps pin link manually.');
+            return;
+        }
+        setGpsTarget(target);
+        navigator.geolocation.getCurrentPosition(
+            (pos) => {
+                const lat = Number(pos.coords.latitude.toFixed(6));
+                const lng = Number(pos.coords.longitude.toFixed(6));
+                const mapsUrl = `https://maps.google.com/?q=${lat},${lng}`;
+                if (target === 'pickup') {
+                    setPickupMapsUrl(mapsUrl);
+                    setPickupDetails((prev) => prev.trim() ? prev : `Current GPS Location (${lat.toFixed(5)}, ${lng.toFixed(5)})`);
+                } else {
+                    setDropMapsUrl(mapsUrl);
+                    setReturnDetails((prev) => prev.trim() ? prev : `Current GPS Location (${lat.toFixed(5)}, ${lng.toFixed(5)})`);
+                }
+                setGpsTarget(null);
+            },
+            () => {
+                setGpsError('Unable to fetch GPS location. Please allow location access or type your homestay/landmark below.');
+                setGpsTarget(null);
+            },
+            { enableHighAccuracy: true, timeout: 10000 }
+        );
+    };
     const pickupPointsQuery = useQuery({
         queryKey: ['checkout-pickup-points', pickupStore?.id],
         queryFn: () => apiClient.get('/pickup-points', { params: { store_id: pickupStore.id } }),
@@ -377,6 +411,8 @@ export default function CheckoutModal({
                     return_point_id: Number(returnPointId),
                     pickup_location_details: pickupPoint?.slug === 'hotel-delivery' ? pickupDetails.trim() : null,
                     return_location_details: returnPoint?.slug === 'hotel-delivery' ? returnDetails.trim() : null,
+                    custom_pickup_maps_url: pickupPoint?.slug === 'hotel-delivery' && pickupMapsUrl ? pickupMapsUrl : null,
+                    custom_drop_maps_url: returnPoint?.slug === 'hotel-delivery' && dropMapsUrl ? dropMapsUrl : null,
                     coupon_code: couponCode.trim() || undefined,
                     addons: selectedAddons,
                 };
@@ -996,12 +1032,39 @@ export default function CheckoutModal({
                                     required
                                     size="small"
                                     label="Homestay / Hotel Name, Landmark, or Google Maps Pin Link"
-                                    placeholder="e.g., 1BHK AC WhizWheel Homestay or Hotel Sagar, near Bus Stand"
+                                    placeholder="Enter Homestay, Hotel Name, or Landmark in Honnavar / Murudeshwar..."
                                     value={pickupDetails}
                                     disabled={Boolean(heldBooking)}
                                     onChange={(event) => setPickupDetails(event.target.value)}
                                     inputProps={{ maxLength: 255 }}
                                 />
+                                <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 1, mt: 1.25 }}>
+                                    <Button
+                                        type="button"
+                                        size="small"
+                                        variant="outlined"
+                                        disabled={Boolean(heldBooking) || gpsTarget === 'pickup'}
+                                        onClick={() => handleUseCurrentLocation('pickup')}
+                                        startIcon={gpsTarget === 'pickup' ? <CircularProgress size={14} /> : <MyLocationIcon sx={{ fontSize: 16 }} />}
+                                        sx={{ minHeight: 40, borderRadius: 2, textTransform: 'none', fontWeight: 700 }}
+                                    >
+                                        {gpsTarget === 'pickup' ? 'Locating…' : 'Use Current Location (GPS)'}
+                                    </Button>
+                                    {pickupMapsUrl && (
+                                        <Chip
+                                            size="small"
+                                            color="success"
+                                            label="GPS Pin Attached ✓"
+                                            component="a"
+                                            href={pickupMapsUrl}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            clickable
+                                            sx={{ fontWeight: 700 }}
+                                        />
+                                    )}
+                                </Box>
+                                {gpsError && <Alert severity="warning" sx={{ mt: 1 }}>{gpsError}</Alert>}
                                 {String(pickupStore?.city || '').toLowerCase().includes('honnavar') && (
                                     <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75, mt: 1 }}>
                                         {['2BHK Non-AC (Honnavar Homestay)', '1BHK AC (Honnavar Homestay)', '1BHK Non-AC (Honnavar Homestay)', '1 Room Non-AC (Honnavar Homestay)'].map((stay) => (
@@ -1060,12 +1123,38 @@ export default function CheckoutModal({
                                     required
                                     size="small"
                                     label="Drop Homestay / Hotel Name, Landmark, or Google Maps Pin Link"
-                                    placeholder="e.g., 1BHK AC WhizWheel Homestay or Hotel Name + Landmark"
+                                    placeholder="Enter Homestay, Hotel Name, or Landmark in Honnavar / Murudeshwar..."
                                     value={returnDetails}
                                     disabled={Boolean(heldBooking)}
                                     onChange={(event) => setReturnDetails(event.target.value)}
                                     inputProps={{ maxLength: 255 }}
                                 />
+                                <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 1, mt: 1.25 }}>
+                                    <Button
+                                        type="button"
+                                        size="small"
+                                        variant="outlined"
+                                        disabled={Boolean(heldBooking) || gpsTarget === 'return'}
+                                        onClick={() => handleUseCurrentLocation('return')}
+                                        startIcon={gpsTarget === 'return' ? <CircularProgress size={14} /> : <MyLocationIcon sx={{ fontSize: 16 }} />}
+                                        sx={{ minHeight: 40, borderRadius: 2, textTransform: 'none', fontWeight: 700 }}
+                                    >
+                                        {gpsTarget === 'return' ? 'Locating…' : 'Use Current Location (GPS)'}
+                                    </Button>
+                                    {dropMapsUrl && (
+                                        <Chip
+                                            size="small"
+                                            color="success"
+                                            label="GPS Pin Attached ✓"
+                                            component="a"
+                                            href={dropMapsUrl}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            clickable
+                                            sx={{ fontWeight: 700 }}
+                                        />
+                                    )}
+                                </Box>
                             </Box>
                         )}
                     </Stack>

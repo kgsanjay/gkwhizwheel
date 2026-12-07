@@ -72,6 +72,8 @@ class Booking extends Model
         'return_point_id',
         'pickup_location_details',
         'return_location_details',
+        'custom_pickup_maps_url',
+        'custom_drop_maps_url',
         'return_store_id',
         'channel',
         'status',

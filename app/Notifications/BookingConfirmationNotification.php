@@ -44,7 +44,8 @@ class BookingConfirmationNotification extends Notification implements ShouldQueu
         $pickupSpot = $customSpot
             ? ($pickupPoint ? "{$pickupPoint}: {$customSpot}" : $customSpot)
             : ($pickupPoint ?: $pickupStore);
-        $mapsUrl = $this->booking->pickupPoint?->google_maps_url
+        $mapsUrl = $this->booking->custom_pickup_maps_url
+            ?: $this->booking->pickupPoint?->google_maps_url
             ?: $this->booking->pickupStore?->google_maps_url
             ?: '';
         $breakdown = is_array($this->booking->price_breakdown_json) ? $this->booking->price_breakdown_json : [];

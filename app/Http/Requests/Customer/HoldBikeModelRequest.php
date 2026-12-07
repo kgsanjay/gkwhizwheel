@@ -35,6 +35,8 @@ class HoldBikeModelRequest extends FormRequest
             'return_point_id' => ['nullable', 'integer', 'exists:pickup_points,id'],
             'pickup_location_details' => ['nullable', 'string', 'max:255'],
             'return_location_details' => ['nullable', 'string', 'max:255'],
+            'custom_pickup_maps_url' => ['nullable', 'url:http,https', 'max:500'],
+            'custom_drop_maps_url' => ['nullable', 'url:http,https', 'max:500'],
             'start_date' => ['required', 'date_format:Y-m-d', 'after_or_equal:today'],
             'end_date' => ['required', 'date_format:Y-m-d', 'after_or_equal:start_date'],
             'pickup_time' => ['nullable', 'string', 'max:10'],

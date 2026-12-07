@@ -248,7 +248,7 @@ export default function BookingsIndex({
         const pickupSpot = bookingObj?.pickup_location_details
             ? `${bookingObj?.pickup_point?.name || bookingObj?.pickup_store?.name || 'Hub'} (${bookingObj.pickup_location_details})`
             : (bookingObj?.pickup_point?.name || bookingObj?.pickup_store?.name || '');
-        const mapsUrl = bookingObj?.pickup_point?.google_maps_url || bookingObj?.pickup_store?.google_maps_url || '';
+        const mapsUrl = bookingObj?.custom_pickup_maps_url || bookingObj?.pickup_point?.google_maps_url || bookingObj?.pickup_store?.google_maps_url || '';
         const passUrl = bookingObj?.id && typeof window !== 'undefined'
             ? `${window.location.origin}/bookings/${bookingObj.id}/confirmation`
             : '';
@@ -948,6 +948,14 @@ export default function BookingsIndex({
                                                     {(b.pickup_point?.name || b.pickup_location_details) && (
                                                         <Typography variant="caption" color="primary.main" sx={{ display: 'block', mt: 0.2, fontWeight: 700 }}>
                                                             Handover: {b.pickup_point?.name || 'Custom'}{b.pickup_location_details ? ` — ${b.pickup_location_details}` : ''}
+                                                            {(b.custom_pickup_maps_url || b.pickup_point?.google_maps_url) && (
+                                                                <>
+                                                                    {' '}
+                                                                    <a href={b.custom_pickup_maps_url || b.pickup_point.google_maps_url} target="_blank" rel="noreferrer" style={{ textDecoration: 'underline' }}>
+                                                                        Open GPS Pin ↗
+                                                                    </a>
+                                                                </>
+                                                            )}
                                                         </Typography>
                                                     )}
                                                 </Box>

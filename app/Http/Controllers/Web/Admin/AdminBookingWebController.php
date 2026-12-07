@@ -330,6 +330,8 @@ class AdminBookingWebController extends Controller
                 ],
                 'pickup_location_details' => $b->pickup_location_details,
                 'return_location_details' => $b->return_location_details,
+                'custom_pickup_maps_url' => $b->custom_pickup_maps_url,
+                'custom_drop_maps_url' => $b->custom_drop_maps_url,
                 'pickup_point' => $b->pickupPoint ? [
                     'id' => $b->pickupPoint->id,
                     'name' => $b->pickupPoint->name,

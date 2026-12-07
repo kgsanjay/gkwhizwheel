@@ -491,9 +491,9 @@ export default function ScanBooking({ booking = null, pendingPhonepe = null }) {
                             {(booking.pickup_point?.name || booking.pickup_location_details) && (
                                 <div className="text-xs font-bold text-amber-600 dark:text-amber-400">
                                     Handover Spot: {booking.pickup_point?.name || 'Custom'}{booking.pickup_location_details ? ` — ${booking.pickup_location_details}` : ''}
-                                    {booking.pickup_point?.google_maps_url && (
-                                        <a href={booking.pickup_point.google_maps_url} target="_blank" rel="noreferrer" className="ml-2 underline text-blue-600 dark:text-blue-400">
-                                            Maps ↗
+                                    {(booking.custom_pickup_maps_url || booking.pickup_point?.google_maps_url) && (
+                                        <a href={booking.custom_pickup_maps_url || booking.pickup_point.google_maps_url} target="_blank" rel="noreferrer" className="ml-2 underline text-blue-600 dark:text-blue-400">
+                                            Open GPS Pin in Google Maps ↗
                                         </a>
                                     )}
                                 </div>
