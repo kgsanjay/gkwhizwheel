@@ -1451,9 +1451,14 @@ export default function CheckoutModal({
                     label={
                         <Typography variant="body2">
                             I have reviewed the rental price, pickup and return conditions, and agree to the{' '}
-                            <MuiLink href="/rental-terms" target="_blank" rel="noopener noreferrer">
-                                bike rental terms
-                            </MuiLink>. I understand the amount due at pickup.
+                            <MuiLink href="/terms-and-conditions" target="_blank" rel="noopener noreferrer">
+                                Terms &amp; Conditions
+                            </MuiLink>{' '}
+                            and{' '}
+                            <MuiLink href="/privacy-policy" target="_blank" rel="noopener noreferrer">
+                                Privacy Policy
+                            </MuiLink>
+                            . I understand the amount due at pickup.
                         </Typography>
                     }
                 />

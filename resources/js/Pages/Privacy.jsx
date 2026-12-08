@@ -1,378 +1,127 @@
-import React, { useState } from 'react';
-import { Head, Link } from '@inertiajs/react';
-import AppLayout from '../Layouts/AppLayout';
-import { useColorMode } from '../theme/ColorModeContext';
-import {
-    Box,
-    Container,
-    Typography,
-    Grid,
-    Card,
-    CardContent,
-    Button,
-    Chip,
-    Paper,
-    Stack,
-    Divider,
-    Accordion,
-    AccordionSummary,
-    AccordionDetails,
-    Breadcrumbs,
-} from '@mui/material';
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import SecurityIcon from '@mui/icons-material/Security';
-import VerifiedUserIcon from '@mui/icons-material/VerifiedUser';
-import BadgeIcon from '@mui/icons-material/Badge';
-import LocationOnIcon from '@mui/icons-material/LocationOn';
-import DeleteForeverIcon from '@mui/icons-material/DeleteForever';
-import ContactSupportIcon from '@mui/icons-material/ContactSupport';
-import ShieldIcon from '@mui/icons-material/Shield';
-import LockIcon from '@mui/icons-material/Lock';
-import EmailIcon from '@mui/icons-material/Email';
+import React from 'react';
+import LegalPageLayout, { LegalSection } from '@/Components/Legal/LegalPageLayout';
+
+const SECTIONS = [
+    { id: 'fiduciary', label: '1. Data Fiduciary & Scope' },
+    { id: 'collection', label: '2. Data Collected & Purpose' },
+    { id: 'retention', label: '3. Retention & GPS Policy' },
+    { id: 'processors', label: '4. Third-Party Processors' },
+    { id: 'rights', label: '5. DPDP Data Principal Rights' },
+    { id: 'grievance', label: '6. Grievance Officer' },
+];
 
 export default function Privacy() {
-    const { mode } = useColorMode();
-    const isDark = mode === 'dark';
-
-    const [selectedCategory, setSelectedCategory] = useState('all');
-
-    const privacySections = [
-        {
-            id: 'info-collected',
-            category: 'collection',
-            icon: <BadgeIcon sx={{ color: '#F59E0B', fontSize: 26 }} />,
-            title: '1. Information We Collect',
-            summary: 'Personal identification, KYC credentials, location telemetry, and booking history.',
-            badge: 'Essential',
-            badgeColor: 'warning',
-            details: [
-                'Account Information: Full name, mobile phone number, email address, and authentication credentials.',
-                'KYC & Government ID Verification: Digital photographs or scans of your Indian Driving License (DL) and Proof of Identity (Aadhaar Card or Passport). This is mandated under Indian Motor Vehicles Act for self-drive commercial vehicle rentals.',
-                'Location & GPS Telemetry: Precise and approximate geolocation data collected when you use our mobile application to locate nearby rental stations, calculate route distances, and provide 24/7 roadside emergency breakdown assistance across coastal Karnataka.',
-                'Transaction & Payment Records: Booking details, rental duration, transaction reference identifiers, and payment gateway responses. We do NOT store credit/debit card numbers or UPI PINs on our servers (payments are handled securely via PCI-DSS certified Razorpay and PhonePe).',
-                'Device & Diagnostic Telemetry: Mobile operating system version, device hardware model, crash logs, and screen view analytics to guarantee app stability and customer experience.',
-            ],
-        },
-        {
-            id: 'purpose',
-            category: 'usage',
-            icon: <VerifiedUserIcon sx={{ color: '#F59E0B', fontSize: 26 }} />,
-            title: '2. How We Use Your Information',
-            summary: 'Identity verification, vehicle dispatch, roadside safety, and statutory compliance.',
-            badge: 'Legitimate Use',
-            badgeColor: 'info',
-            details: [
-                'Fulfilling vehicle reservations, station platform handover, and return check-in processing.',
-                'Verifying that the operator possesses an active, valid driving license and meets minimum age requirements.',
-                'Dispatching roadside assistance and mechanics in the event of an emergency or breakdown along the coastal belt (Honnavar, Gokarna, Murudeshwar, Jog Falls).',
-                'Sending transactional notifications, reservation confirmations, invoice receipts, and vehicle return reminders via SMS, WhatsApp, and Push Notifications.',
-                'Complying with statutory reporting requirements under the Karnataka State Motor Vehicles Department and law enforcement inquiries.',
-            ],
-        },
-        {
-            id: 'sharing',
-            category: 'sharing',
-            icon: <SecurityIcon sx={{ color: '#F59E0B', fontSize: 26 }} />,
-            title: '3. Data Sharing & Third-Party Disclosures',
-            summary: 'Strict zero-sale policy; sharing strictly restricted to certified service partners.',
-            badge: 'Zero Data Sale',
-            badgeColor: 'success',
-            details: [
-                'We NEVER sell, trade, or rent your personal information to third-party data brokers or advertisers.',
-                'Payment Processors: Transaction details are transmitted securely to RBI-authorized, PCI-DSS Level 1 payment gateways (Razorpay, PhonePe).',
-                'Cloud Infrastructure & Storage: Encrypted KYC images and database records are hosted on secure enterprise cloud servers with strict firewall and role-based access policies.',
-                'Legal & Law Enforcement: In the event of a traffic violation, accident, or official police investigation involving a rental vehicle, relevant booking and KYC records may be provided to competent authorities as required by Indian law.',
-            ],
-        },
-        {
-            id: 'security',
-            category: 'security',
-            icon: <LockIcon sx={{ color: '#F59E0B', fontSize: 26 }} />,
-            title: '4. Data Storage & Security Measures',
-            summary: 'TLS 1.3 encryption in transit, AES-256 encryption at rest, and role-based staff access.',
-            badge: 'Encrypted',
-            badgeColor: 'primary',
-            details: [
-                'All network communications between mobile apps, web browsers, and our API servers use TLS 1.3 encryption with HTTPS.',
-                'Sensitive customer credentials and authentication tokens are stored securely using device keychain storage (iOS Keychain and Android Keystore) via Expo Secure Store.',
-                'KYC documents are held in restricted private cloud buckets with pre-signed temporary access URLs accessible only to authorized verification officers.',
-                'Routine security audits and vulnerability scanning are executed to protect systems against unauthorized access.',
-            ],
-        },
-        {
-            id: 'deletion',
-            category: 'rights',
-            icon: <DeleteForeverIcon sx={{ color: '#EF4444', fontSize: 26 }} />,
-            title: '5. Account & Data Deletion (App Store Guideline 5.1.1v)',
-            summary: 'Your right to access, rectify, or permanently delete your account and personal records.',
-            badge: 'User Rights',
-            badgeColor: 'error',
-            details: [
-                'You have the right to request access to your personal data or request permanent deletion of your customer account at any time.',
-                'How to request account deletion in the mobile app: Navigate to Profile > Settings > Account Security > Request Account Deletion, or email our Data Privacy Officer directly at privacy@gkwhizwheel.com with your registered mobile number.',
-                'Upon receiving an account deletion request, your profile, authentication tokens, and personal credentials will be permanently erased within 14 business days, subject only to statutory accounting and tax retention obligations under Indian law.',
-            ],
-        },
-        {
-            id: 'contact',
-            category: 'contact',
-            icon: <ContactSupportIcon sx={{ color: '#F59E0B', fontSize: 26 }} />,
-            title: '6. Grievance Redressal & Privacy Contact',
-            summary: 'Official Grievance Officer details in accordance with Information Technology Act, 2000.',
-            badge: 'Official',
-            badgeColor: 'default',
-            details: [
-                'Grievance Officer: Sanjay Bhat / Customer Operations Lead',
-                'Entity: GK WhizWheel Mobility Solutions LLP',
-                'Office Address: Station Road Hub, Near Exit Platform 1, Honnavar, Uttara Kannada, Karnataka - 581334, India',
-                'Email: privacy@gkwhizwheel.com / support@gkwhizwheel.com',
-                'Helpline: +91 94801 23456 (9:00 AM to 7:00 PM IST, Monday through Saturday)',
-            ],
-        },
-    ];
-
-    const categories = [
-        { id: 'all', label: 'All Clauses' },
-        { id: 'collection', label: 'Data Collection' },
-        { id: 'usage', label: 'Data Usage' },
-        { id: 'sharing', label: 'Sharing & Disclosure' },
-        { id: 'security', label: 'Security' },
-        { id: 'rights', label: 'Account Deletion' },
-        { id: 'contact', label: 'Grievance Contact' },
-    ];
-
-    const filteredSections = selectedCategory === 'all'
-        ? privacySections
-        : privacySections.filter((s) => s.category === selectedCategory);
-
     return (
-        <AppLayout>
-            <Head>
-                <title>Privacy Policy | GK WhizWheel Mobile & Web</title>
-                <meta
-                    name="description"
-                    content="Privacy Policy for GK WhizWheel self-drive bike rentals and travel services in Honnavar, Karnataka. Learn how we collect, protect, and handle your data and KYC records."
-                />
-            </Head>
+        <LegalPageLayout
+            title="Privacy Policy & Customer Data Protection"
+            seoTitle="Privacy Policy (DPDP Act 2023) | G.K. WhizWheel"
+            seoDescription="DPDP Act 2023 & DPDP Rules 2025 compliant Privacy Policy for G.K. WhizWheel across Honnavar and Murudeshwar, Uttara Kannada, Karnataka."
+            eyebrow="India DPDP Act 2023 Compliant"
+            subtitle="How G.K. WhizWheel (Honnavar & Murudeshwar, Uttara Kannada, Karnataka) collects, processes, protects, and deletes your personal data."
+            currentPath="/privacy-policy"
+            sections={SECTIONS}
+        >
+            <LegalSection id="fiduciary" title="1. Data Fiduciary & Scope">
+                <p>
+                    <strong>G.K. WhizWheel</strong>, operating coastal mobility, homestay, and travel hubs in{' '}
+                    <strong>Honnavar</strong> and <strong>Murudeshwar</strong> (Uttara Kannada District, Karnataka, India),
+                    acts as the <strong>Data Fiduciary</strong> under the <em>Digital Personal Data Protection Act, 2023</em>{' '}
+                    (DPDP Act) and <em>DPDP Rules, 2025</em> for personal data collected through{' '}
+                    <code>whizwheels.in</code>, our Progressive Web App (PWA), and our branch pickup desks.
+                </p>
+                <p>
+                    We collect only personal data that is strictly necessary to verify rider eligibility, issue QR Ground Passes,
+                    process PhonePe advance payments, comply with Indian Motor Vehicles &amp; GST laws, and deliver your booked service.
+                </p>
+            </LegalSection>
 
-            {/* Hero Header */}
-            <Box
-                sx={{
-                    bgcolor: isDark ? '#0B1120' : '#0F172A',
-                    color: '#FFFFFF',
-                    pt: { xs: 5, md: 8 },
-                    pb: { xs: 6, md: 9 },
-                    position: 'relative',
-                    overflow: 'hidden',
-                }}
-            >
-                <Container maxWidth={false} sx={{ maxWidth: '1440px' }}>
-                    <Breadcrumbs
-                        separator="›"
-                        sx={{
-                            mb: 3,
-                            '& .MuiBreadcrumbs-separator': { color: '#94A3B8' },
-                            '& a': { color: '#94A3B8', textDecoration: 'none', fontSize: '0.85rem' },
-                            '& a:hover': { color: '#F59E0B' },
-                        }}
-                    >
-                        <Link href="/">Home</Link>
-                        <Typography sx={{ color: '#F59E0B', fontSize: '0.85rem', fontWeight: 600 }}>
-                            Privacy Policy
-                        </Typography>
-                    </Breadcrumbs>
+            <LegalSection id="collection" title="2. Data Collected & Specific Purpose">
+                <ul className="list-disc pl-5 space-y-2">
+                    <li>
+                        <strong>Mobile Number:</strong> Used for OTP authentication, booking confirmation, and WhatsApp QR Ground Pass
+                        delivery (WhatsApp messages are sent only when you explicitly opt in and verify your phone number).
+                    </li>
+                    <li>
+                        <strong>Full Name &amp; Contact Details:</strong> Printed on your booking pass, GST tax invoice (SAC 997311),
+                        and used for branch coordination.
+                    </li>
+                    <li>
+                        <strong>Driving Licence &amp; Government ID (KYC):</strong> Verified physically at hub handover and recorded
+                        strictly to comply with the <em>Motor Vehicles Act, 1988</em> and Karnataka Rent-a-Motor-Cycle / homestay
+                        guest register regulations.
+                    </li>
+                    <li>
+                        <strong>GPS Pin / Custom Landmark Location:</strong> Optional coordinates or homestay/landmark text provided
+                        when selecting <em>Other Location / Homestay / Hotel in Area</em> so our ground team can deliver or pick up
+                        your vehicle accurately.
+                    </li>
+                    <li>
+                        <strong>PhonePe Payment Reference:</strong> Transaction ID, payment status, and masked instrument metadata
+                        returned by PhonePe to confirm your <code>₹100</code> online advance or balance settlement. We never store
+                        full card numbers, CVVs, or UPI PINs.
+                    </li>
+                </ul>
+            </LegalSection>
 
-                    <Grid container spacing={4} alignItems="center">
-                        <Grid item xs={12} md={8}>
-                            <Chip
-                                icon={<ShieldIcon sx={{ fontSize: '1rem !important', color: '#F59E0B !important' }} />}
-                                label="Data Protection & User Privacy"
-                                sx={{
-                                    bgcolor: 'rgba(245, 158, 11, 0.15)',
-                                    color: '#F59E0B',
-                                    fontWeight: 700,
-                                    fontSize: '0.8rem',
-                                    mb: 2,
-                                    border: '1px solid rgba(245, 158, 11, 0.3)',
-                                }}
-                            />
-                            <Typography
-                                variant="h2"
-                                component="h1"
-                                sx={{
-                                    fontWeight: 900,
-                                    fontSize: { xs: '2rem', md: '2.8rem' },
-                                    lineHeight: 1.2,
-                                    mb: 2,
-                                }}
-                            >
-                                Privacy Policy
-                            </Typography>
-                            <Typography
-                                variant="body1"
-                                sx={{
-                                    color: '#94A3B8',
-                                    fontSize: { xs: '0.95rem', md: '1.05rem' },
-                                    maxWidth: 680,
-                                    lineHeight: 1.6,
-                                }}
-                            >
-                                At GK WhizWheel, we value your trust and are committed to protecting your personal
-                                information, KYC records, and device privacy. This policy outlines our transparency
-                                practices for both our mobile application and web platform.
-                            </Typography>
-                        </Grid>
+            <LegalSection id="retention" title="3. Data Retention Periods & GPS Non-Tracking">
+                <ul className="list-disc pl-5 space-y-2">
+                    <li>
+                        <strong>Booking &amp; GST Tax Records:</strong> Retained for <strong>8 financial years</strong> as mandated
+                        under Indian GST and Income Tax statutory record-keeping norms.
+                    </li>
+                    <li>
+                        <strong>Temporary GPS Pickup Pins:</strong> Used solely to dispatch delivery/pickup staff for the active
+                        booking. G.K. WhizWheel does <strong>not</strong> perform live background GPS tracking of your personal phone
+                        post-handover.
+                    </li>
+                    <li>
+                        <strong>KYC &amp; Account Records:</strong> Retained while your account is active or as required by local
+                        police/RTO compliance rules; deleted or anonymized upon verified erasure request when no statutory hold applies.
+                    </li>
+                </ul>
+            </LegalSection>
 
-                        <Grid item xs={12} md={4}>
-                            <Paper
-                                sx={{
-                                    p: 3,
-                                    borderRadius: 3,
-                                    bgcolor: 'rgba(30, 41, 59, 0.7)',
-                                    border: '1px solid rgba(255,255,255,0.1)',
-                                    backdropFilter: 'blur(8px)',
-                                }}
-                            >
-                                <Typography variant="caption" sx={{ color: '#94A3B8', display: 'block', mb: 0.5 }}>
-                                    Last Updated
-                                </Typography>
-                                <Typography variant="subtitle1" sx={{ color: '#FFFFFF', fontWeight: 700, mb: 2 }}>
-                                    September 12, 2026
-                                </Typography>
+            <LegalSection id="processors" title="4. Third-Party Data Processors">
+                <p>We share limited, purpose-bound data only with vetted service providers:</p>
+                <ul className="list-disc pl-5 space-y-2">
+                    <li>
+                        <strong>PhonePe:</strong> Processes UPI, card, and net-banking advance payments securely over encrypted
+                        gateways.
+                    </li>
+                    <li>
+                        <strong>Meta WhatsApp Cloud API:</strong> Delivers booking confirmations, Google Maps hub links, QR Ground
+                        Passes, and return receipts strictly to opted-in customers.
+                    </li>
+                    <li>
+                        <strong>OpenStreetMap Nominatim:</strong> Receives anonymous latitude/longitude coordinates only when you tap{' '}
+                        <em>Use Current Location</em> so the browser can display a readable nearby landmark name.
+                    </li>
+                </ul>
+            </LegalSection>
 
-                                <Typography variant="caption" sx={{ color: '#94A3B8', display: 'block', mb: 0.5 }}>
-                                    App Store Compliance
-                                </Typography>
-                                <Typography variant="body2" sx={{ color: '#10B981', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                                    ✓ Apple Guideline 5.1.1 & Google Play Verified
-                                </Typography>
-                            </Paper>
-                        </Grid>
-                    </Grid>
-                </Container>
-            </Box>
+            <LegalSection id="rights" title="5. Your Rights Under the India DPDP Act (Data Principal Rights)">
+                <p>As a Data Principal in India, you have the following 5 statutory rights:</p>
+                <ol className="list-decimal pl-5 space-y-2">
+                    <li><strong>Right to Access Information:</strong> Request a summary of personal data processed about you and processing activities.</li>
+                    <li><strong>Right to Correction &amp; Updating:</strong> Request correction of inaccurate or incomplete profile, phone, or KYC details.</li>
+                    <li><strong>Right to Erasure:</strong> Request deletion of personal data that is no longer necessary for the purpose collected (subject to statutory GST/RTO retention).</li>
+                    <li><strong>Right to Consent Withdrawal:</strong> Withdraw consent for WhatsApp alerts or optional communications at any time via account settings or our Grievance Officer.</li>
+                    <li><strong>Right to Nominate:</strong> Nominate another individual to exercise your DPDP rights in the event of death or incapacity.</li>
+                </ol>
+            </LegalSection>
 
-            {/* Filter Pills */}
-            <Box sx={{ bgcolor: isDark ? '#1E293B' : '#F8FAFC', py: 2, borderBottom: '1px solid', borderColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)' }}>
-                <Container maxWidth={false} sx={{ maxWidth: '1440px' }}>
-                    <Stack direction="row" spacing={1} sx={{ overflowX: 'auto', py: 0.5 }}>
-                        {categories.map((c) => (
-                            <Chip
-                                key={c.id}
-                                label={c.label}
-                                onClick={() => setSelectedCategory(c.id)}
-                                variant={selectedCategory === c.id ? 'filled' : 'outlined'}
-                                sx={{
-                                    fontWeight: selectedCategory === c.id ? 700 : 500,
-                                    bgcolor: selectedCategory === c.id ? '#F59E0B' : 'transparent',
-                                    color: selectedCategory === c.id ? '#0F172A' : (isDark ? '#94A3B8' : '#64748B'),
-                                    borderColor: selectedCategory === c.id ? '#F59E0B' : (isDark ? 'rgba(255,255,255,0.15)' : 'rgba(0,0,0,0.12)'),
-                                    '&:hover': {
-                                        bgcolor: selectedCategory === c.id ? '#D97706' : 'rgba(245, 158, 11, 0.08)',
-                                    },
-                                }}
-                            />
-                        ))}
-                    </Stack>
-                </Container>
-            </Box>
-
-            {/* Policy Clauses Body */}
-            <Container maxWidth={false} sx={{ maxWidth: '1440px', py: 6 }}>
-                <Stack spacing={3}>
-                    {filteredSections.map((sec) => (
-                        <Card
-                            key={sec.id}
-                            sx={{
-                                borderRadius: 3,
-                                border: '1px solid',
-                                borderColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)',
-                                bgcolor: isDark ? '#0F172A' : '#FFFFFF',
-                                boxShadow: isDark ? '0 4px 20px rgba(0,0,0,0.4)' : '0 4px 15px rgba(0,0,0,0.03)',
-                            }}
-                        >
-                            <CardContent sx={{ p: { xs: 3, md: 4 } }}>
-                                <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} alignItems={{ xs: 'flex-start', sm: 'center' }} justifyContent="space-between" mb={2}>
-                                    <Stack direction="row" spacing={1.5} alignItems="center">
-                                        {sec.icon}
-                                        <Typography variant="h6" sx={{ fontWeight: 800, color: isDark ? '#FFFFFF' : '#0F172A' }}>
-                                            {sec.title}
-                                        </Typography>
-                                    </Stack>
-                                    <Chip label={sec.badge} color={sec.badgeColor} size="small" sx={{ fontWeight: 700 }} />
-                                </Stack>
-
-                                <Typography variant="body2" sx={{ color: isDark ? '#94A3B8' : '#64748B', mb: 2, fontWeight: 500 }}>
-                                    {sec.summary}
-                                </Typography>
-
-                                <Divider sx={{ my: 2, opacity: 0.5 }} />
-
-                                <Stack spacing={1.5}>
-                                    {sec.details.map((detail, idx) => (
-                                        <Typography
-                                            key={idx}
-                                            variant="body2"
-                                            sx={{
-                                                color: isDark ? '#CBD5E1' : '#334155',
-                                                lineHeight: 1.7,
-                                                display: 'flex',
-                                                gap: 1.5,
-                                            }}
-                                        >
-                                            <Box component="span" sx={{ color: '#F59E0B', fontWeight: 700 }}>•</Box>
-                                            <Box component="span">{detail}</Box>
-                                        </Typography>
-                                    ))}
-                                </Stack>
-                            </CardContent>
-                        </Card>
-                    ))}
-                </Stack>
-
-                {/* Quick Help Card */}
-                <Paper
-                    sx={{
-                        mt: 6,
-                        p: { xs: 3, md: 4 },
-                        borderRadius: 3,
-                        bgcolor: isDark ? '#1E293B' : '#EFF6FF',
-                        border: '1px solid',
-                        borderColor: isDark ? 'rgba(255,255,255,0.1)' : '#BFDBFE',
-                    }}
-                >
-                    <Grid container spacing={3} alignItems="center">
-                        <Grid item xs={12} md={8}>
-                            <Typography variant="h6" sx={{ fontWeight: 800, color: isDark ? '#FFFFFF' : '#1E3A8A', mb: 0.5 }}>
-                                Have questions regarding your privacy or KYC records?
-                            </Typography>
-                            <Typography variant="body2" sx={{ color: isDark ? '#94A3B8' : '#475569' }}>
-                                Reach out directly to our customer support desk or submit an account data deletion inquiry.
-                            </Typography>
-                        </Grid>
-                        <Grid item xs={12} md={4} sx={{ textAlign: { xs: 'left', md: 'right' } }}>
-                            <Button
-                                component={Link}
-                                href="/contact"
-                                variant="contained"
-                                startIcon={<EmailIcon />}
-                                sx={{
-                                    bgcolor: '#F59E0B',
-                                    color: '#0F172A',
-                                    fontWeight: 700,
-                                    borderRadius: 2,
-                                    textTransform: 'none',
-                                    px: 3,
-                                    py: 1,
-                                    '&:hover': { bgcolor: '#D97706' },
-                                }}
-                            >
-                                Contact Support
-                            </Button>
-                        </Grid>
-                    </Grid>
-                </Paper>
-            </Container>
-        </AppLayout>
+            <LegalSection id="grievance" title="6. Grievance Officer & Response Timeline">
+                <p>
+                    To exercise any DPDP right, withdraw consent, or report a privacy concern, contact our designated Grievance Officer:
+                </p>
+                <div className="rounded-xl p-4 bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-white/10 space-y-1.5 text-xs sm:text-sm">
+                    <p className="m-0"><strong>Grievance Officer:</strong> Operations &amp; Compliance Desk, G.K. WhizWheel</p>
+                    <p className="m-0"><strong>Hubs:</strong> Sharavathi Circle (Honnavar) &amp; G.K. WhizWheel Store (Murudeshwar), Uttara Kannada, Karnataka</p>
+                    <p className="m-0"><strong>Website:</strong> <a href="https://whizwheels.in" className="text-teal-700 dark:text-teal-300 font-semibold">whizwheels.in</a> · <strong>Email:</strong> support@whizwheels.in</p>
+                    <p className="m-0 tabular-nums"><strong>Phone / WhatsApp:</strong> +91 97316 99125 (Honnavar) · +91 78920 94155 (Murudeshwar)</p>
+                    <p className="m-0"><strong>Response SLA:</strong> Acknowledgement within <strong>48 hours</strong>; full resolution within <strong>15 business days</strong>.</p>
+                </div>
+            </LegalSection>
+        </LegalPageLayout>
     );
 }

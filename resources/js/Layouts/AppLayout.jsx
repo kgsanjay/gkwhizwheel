@@ -3,6 +3,8 @@ import { usePage, Link, router } from '@inertiajs/react';
 import FooterDesktop from '../Components/Layout/FooterDesktop';
 import FooterMobile from '../Components/Layout/FooterMobile';
 import CookieConsent from '../Components/CookieConsent';
+import BackToTopButton from '../Components/BackToTopButton';
+import FloatingWhatsAppWidget from '../Components/FloatingWhatsAppWidget';
 import InstallAppButton from '@/Components/InstallAppButton';
 import MyLocationIcon from '@mui/icons-material/MyLocation';
 import { withViewTransition } from '../utils/viewTransition';
@@ -590,10 +592,11 @@ export default function AppLayout({ children, fullWidth = false, noFooterMargin 
             <AppBar
                 position="sticky"
                 elevation={0}
+                className="sticky top-0 z-40 backdrop-blur-md"
                 sx={{
-                    bgcolor: isDark ? 'rgba(15, 23, 42, 0.95)' : 'rgba(255, 255, 255, 0.96)',
-                    backdropFilter: 'blur(16px)',
-                    borderBottom: isDark ? '1px solid rgba(255, 255, 255, 0.08)' : '1px solid #E2E8F0',
+                    bgcolor: isDark ? 'rgba(15, 23, 42, 0.9)' : 'rgba(255, 255, 255, 0.9)',
+                    backdropFilter: 'blur(12px)',
+                    borderBottom: isDark ? '1px solid rgba(255, 255, 255, 0.08)' : '1px solid rgba(226, 232, 240, 0.7)',
                     width: '100%',
                     color: isDark ? '#F8FAFC' : '#0F172A',
                 }}
@@ -2891,6 +2894,8 @@ export default function AppLayout({ children, fullWidth = false, noFooterMargin 
                     </div>
                 </div>
             </Drawer>
+            <BackToTopButton />
+            <FloatingWhatsAppWidget />
             <CookieConsent />
         </Box>
     );

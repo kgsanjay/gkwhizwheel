@@ -63,9 +63,11 @@ export default function FooterMobile({
                 <Link href="/explore" className="text-slate-400 no-underline">Guides</Link>
                 <Link href="/account" className="text-slate-400 no-underline">My Bookings</Link>
                 <Link href="/contact" className="text-slate-400 no-underline">Contact</Link>
-                <Link href="/terms" className="text-slate-400 no-underline">Terms</Link>
-                <Link href="/privacy" className="text-slate-400 no-underline">Privacy</Link>
-                <Link href="/refund" className="text-slate-400 no-underline">Refunds</Link>
+                <Link href="/terms-and-conditions" className="text-slate-400 no-underline">Terms &amp; Conditions</Link>
+                <Link href="/privacy-policy" className="text-slate-400 no-underline">Privacy Policy</Link>
+                <Link href="/refund-policy" className="text-slate-400 no-underline">Refund Policy</Link>
+                <Link href="/rider-safety-kyc" className="text-slate-400 no-underline">Rider KYC &amp; Safety</Link>
+                <Link href="/cookie-policy" className="text-slate-400 no-underline">Cookie Policy</Link>
                 <button
                     type="button"
                     onClick={() => window.dispatchEvent(new CustomEvent('ww:open-cookie-settings'))}

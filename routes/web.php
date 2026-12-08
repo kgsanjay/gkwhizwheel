@@ -178,9 +178,14 @@ Route::post('/contact', [\App\Http\Controllers\Web\ContactWebController::class, 
     ->middleware('throttle:contact')
     ->name('contact.store');
 Route::get('/terms', fn () => Inertia::render('Terms'))->name('terms');
+Route::get('/terms-and-conditions', fn () => Inertia::render('Terms'))->name('terms-and-conditions');
 Route::get('/rental-terms', fn () => Inertia::render('Terms'));
 Route::get('/privacy', fn () => Inertia::render('Privacy'))->name('privacy');
-Route::get('/privacy-policy', fn () => Inertia::render('Privacy'));
+Route::get('/privacy-policy', fn () => Inertia::render('Privacy'))->name('privacy-policy');
+Route::get('/refund-policy', fn () => Inertia::render('Legal/RefundPolicy'))->name('refund-policy');
+Route::get('/refund', fn () => Inertia::render('Legal/RefundPolicy'));
+Route::get('/rider-safety-kyc', fn () => Inertia::render('Legal/RiderSafetyKyc'))->name('rider-safety-kyc');
+Route::get('/cookie-policy', fn () => Inertia::render('Legal/CookiePolicy'))->name('cookie-policy');
 
 Route::get('/bookings/{id}/confirmation', [\App\Http\Controllers\Web\BookingWebController::class, 'confirmation'])->name('bookings.confirmation');
 Route::get('/bookings/{id}', fn (int $id) => redirect()->route('bookings.confirmation', $id))->whereNumber('id');

@@ -129,30 +129,56 @@ export default function FooterDesktop({
                         </ul>
                     </div>
 
-                    {/* Col 3: Quick Links & Support */}
-                    <div className="lg:col-span-2 space-y-3">
-                        <h3 className="m-0 text-xs font-extrabold uppercase tracking-wider text-white">
-                            Quick Links
-                        </h3>
-                        <ul className="m-0 p-0 list-none space-y-2.5">
-                            {[
-                                { label: 'Home', href: '/' },
-                                { label: 'About Us', href: '/about' },
-                                { label: 'Travel Guides', href: '/explore' },
-                                { label: 'My Bookings', href: '/account' },
-                                { label: 'Contact Us', href: '/contact' },
-                                { label: 'Staff Portal', href: '/staff/login' },
-                            ].map((item) => (
-                                <li key={item.href}>
-                                    <Link
-                                        href={item.href}
-                                        className="text-sm text-slate-400 hover:text-amber-400 no-underline transition"
-                                    >
-                                        {item.label}
-                                    </Link>
-                                </li>
-                            ))}
-                        </ul>
+                    {/* Col 3: Quick Links & Legal */}
+                    <div className="lg:col-span-2 space-y-5">
+                        <div className="space-y-3">
+                            <h3 className="m-0 text-xs font-extrabold uppercase tracking-wider text-white">
+                                Quick Links
+                            </h3>
+                            <ul className="m-0 p-0 list-none space-y-2">
+                                {[
+                                    { label: 'Home', href: '/' },
+                                    { label: 'About Us', href: '/about' },
+                                    { label: 'Travel Guides', href: '/explore' },
+                                    { label: 'My Bookings', href: '/account' },
+                                    { label: 'Contact Us', href: '/contact' },
+                                    { label: 'Staff Portal', href: '/staff/login' },
+                                ].map((item) => (
+                                    <li key={item.href}>
+                                        <Link
+                                            href={item.href}
+                                            className="text-sm text-slate-400 hover:text-amber-400 no-underline transition"
+                                        >
+                                            {item.label}
+                                        </Link>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+
+                        <div className="space-y-2.5 pt-2 border-t border-white/10">
+                            <h3 className="m-0 text-xs font-extrabold uppercase tracking-wider text-white">
+                                Legal &amp; Rider Policies
+                            </h3>
+                            <ul className="m-0 p-0 list-none space-y-2">
+                                {[
+                                    { label: 'Privacy Policy (DPDP)', href: '/privacy-policy' },
+                                    { label: 'Terms & Conditions', href: '/terms-and-conditions' },
+                                    { label: 'Refund & Cancellation', href: '/refund-policy' },
+                                    { label: 'Rider Safety & KYC', href: '/rider-safety-kyc' },
+                                    { label: 'Cookie Policy', href: '/cookie-policy' },
+                                ].map((item) => (
+                                    <li key={item.href}>
+                                        <Link
+                                            href={item.href}
+                                            className="text-xs text-slate-400 hover:text-amber-400 no-underline transition"
+                                        >
+                                            {item.label}
+                                        </Link>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
                     </div>
 
                     {/* Col 4: Our Hubs (Dynamic branches.map) */}
@@ -207,14 +233,20 @@ export default function FooterDesktop({
                 <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
                     <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-4 gap-y-2">
                         <span>© {currentYear} G.K. WhizWheel. All rights reserved.</span>
-                        <Link href="/terms" className="text-slate-400 hover:text-amber-400 no-underline">
+                        <Link href="/terms-and-conditions" className="text-slate-400 hover:text-amber-400 no-underline">
                             Terms &amp; Conditions
                         </Link>
-                        <Link href="/privacy" className="text-slate-400 hover:text-amber-400 no-underline">
+                        <Link href="/privacy-policy" className="text-slate-400 hover:text-amber-400 no-underline">
                             Privacy Policy
                         </Link>
-                        <Link href="/refund" className="text-slate-400 hover:text-amber-400 no-underline">
+                        <Link href="/refund-policy" className="text-slate-400 hover:text-amber-400 no-underline">
                             Refund Policy
+                        </Link>
+                        <Link href="/rider-safety-kyc" className="text-slate-400 hover:text-amber-400 no-underline">
+                            Rider KYC &amp; Safety
+                        </Link>
+                        <Link href="/cookie-policy" className="text-slate-400 hover:text-amber-400 no-underline">
+                            Cookie Policy
                         </Link>
                         <button
                             type="button"

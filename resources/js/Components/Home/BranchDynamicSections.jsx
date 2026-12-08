@@ -33,6 +33,16 @@ import BadgeIcon from '@mui/icons-material/Badge';
 import { useColorMode } from '../../theme/ColorModeContext';
 import ServiceOverviewCardDesktop from './ServiceOverviewCardDesktop';
 import { getBranchCityName, formatBranchAddress } from '../../utils/branchAddress';
+import { useScrollReveal } from '../../hooks/useScrollReveal';
+
+function RevealBlock({ children, delayMs = 0 }) {
+    const { ref, revealClass, revealStyle } = useScrollReveal(delayMs);
+    return (
+        <div ref={ref} className={revealClass} style={revealStyle}>
+            {children}
+        </div>
+    );
+}
 
 const SERVICE_ICONS = {
     bikes: <TwoWheelerIcon fontSize="small" />,
@@ -294,6 +304,7 @@ export default function BranchDynamicSections({
             <Box component="section" className="deferred-section" sx={{ py: 7, px: 4, bgcolor: isDark ? '#0D1527' : '#F8FAFC' }}>
                 <div className="max-w-[1440px] mx-auto space-y-14">
                     {/* Explore Around Active Branch (aspect-[4/3] Destination Cards) */}
+                    <RevealBlock>
                     <div>
                         <div className="flex flex-wrap items-end justify-between gap-4 mb-4 md:mb-6">
                             <div>
@@ -407,8 +418,10 @@ export default function BranchDynamicSections({
                             ))}
                         </div>
                     </div>
+                    </RevealBlock>
 
                     {/* Enhanced 2-Column FAQ Section */}
+                    <RevealBlock delayMs={60}>
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
                         <div className="lg:col-span-4 space-y-4">
                             <p className={`m-0 text-xs font-extrabold uppercase tracking-wider ${isDark ? 'text-sky-400' : 'text-teal-700'}`}>
@@ -489,8 +502,10 @@ export default function BranchDynamicSections({
                             })}
                         </div>
                     </div>
+                    </RevealBlock>
 
                     {/* Dedicated Contact Us & Active Hub Map Section */}
+                    <RevealBlock delayMs={100}>
                     <div
                         className={`rounded-3xl border shadow-sm overflow-hidden grid grid-cols-1 lg:grid-cols-12 ${
                             isDark ? 'bg-[#131D2F] border-white/10' : 'bg-white border-slate-200'
@@ -620,6 +635,7 @@ export default function BranchDynamicSections({
                             )}
                         </div>
                     </div>
+                    </RevealBlock>
                 </div>
             </Box>
         </>

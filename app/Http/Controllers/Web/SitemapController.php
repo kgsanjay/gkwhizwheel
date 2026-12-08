@@ -37,6 +37,11 @@ class SitemapController extends Controller
             ['loc' => url('/how-it-works'), 'priority' => '0.6', 'changefreq' => 'monthly'],
             ['loc' => url('/blog'), 'priority' => '0.8', 'changefreq' => 'weekly'],
             ['loc' => url('/contact'), 'priority' => '0.6', 'changefreq' => 'monthly'],
+            ['loc' => url('/privacy-policy'), 'priority' => '0.4', 'changefreq' => 'monthly'],
+            ['loc' => url('/terms-and-conditions'), 'priority' => '0.4', 'changefreq' => 'monthly'],
+            ['loc' => url('/refund-policy'), 'priority' => '0.4', 'changefreq' => 'monthly'],
+            ['loc' => url('/rider-safety-kyc'), 'priority' => '0.4', 'changefreq' => 'monthly'],
+            ['loc' => url('/cookie-policy'), 'priority' => '0.4', 'changefreq' => 'monthly'],
         ];
 
         foreach (BlogController::articles() as $article) {
