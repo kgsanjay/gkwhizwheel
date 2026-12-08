@@ -120,9 +120,9 @@ class SystemDiagnosticsService
             if (! Schema::hasTable('service_items')) {
                 return ['status' => 'warning', 'detail' => 'service_items table not migrated yet', 'hint' => 'Run php artisan migrate --force.'];
             }
-            $homestayCount = ServiceItem::where('service_type', 'homestay')->where('status', 'active')->count();
-            $cabCount = ServiceItem::where('service_type', 'taxi')->where('status', 'active')->count();
-            $boatingItems = ServiceItem::where('service_type', 'boating')->where('status', 'active')->get(['id', 'price_base']);
+            $homestayCount = ServiceItem::where('service_type', 'homestay')->whereIn('status', ['available', 'active'])->count();
+            $cabCount = ServiceItem::where('service_type', 'taxi')->whereIn('status', ['available', 'active'])->count();
+            $boatingItems = ServiceItem::where('service_type', 'boating')->whereIn('status', ['available', 'active'])->get(['id', 'price_base']);
             $boatingRateOk = $boatingItems->contains(fn ($i) => (float) $i->price_base === 1500.0);
             $status = ($homestayCount > 0 && $cabCount > 0 && $boatingItems->isNotEmpty()) ? 'ok' : 'warning';
             return [
