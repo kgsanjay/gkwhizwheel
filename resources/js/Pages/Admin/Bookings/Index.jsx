@@ -70,6 +70,7 @@ import HandoverWizardModal from '../../../Components/BookingModals/HandoverWizar
 import SendReviewLinkButton from '@/Components/Common/SendReviewLinkButton';
 import ReturnInspectionWizardModal from '../../../Components/BookingModals/ReturnInspectionWizardModal';
 import WalkInQuickBookModal from '@/Components/Admin/WalkInQuickBookModal';
+import { usePullToRefresh, PullToRefreshPill } from '@/hooks/usePullToRefresh';
 
 export default function BookingsIndex({
     bookings = { data: [], links: [], current_page: 1, last_page: 1, total: 0 },
@@ -131,6 +132,7 @@ export default function BookingsIndex({
     const [handoverBooking, setHandoverBooking] = useState(null);
     const [returnBooking, setReturnBooking] = useState(null);
     const [walkInOpen, setWalkInOpen] = useState(false);
+    const { pullDistance, refreshing } = usePullToRefresh();
     const [actionMenuState, setActionMenuState] = useState({ anchorEl: null, booking: null });
 
     useEffect(() => {
@@ -370,6 +372,7 @@ export default function BookingsIndex({
 
     return (
         <AdminLayout title="Two-Wheeler Bookings & Calendar">
+            <PullToRefreshPill pullDistance={pullDistance} refreshing={refreshing} />
             <Head title="Two-Wheeler Bookings - Admin" />
 
             {/* Header & Quick Action */}

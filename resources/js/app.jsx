@@ -12,6 +12,14 @@ const appName = import.meta.env.VITE_APP_NAME || 'GK WhizWheel';
 
 createInertiaApp({
     title: (title) => (title ? `${title} - ${appName}` : appName),
+    defaults: {
+        visitOptions: () => ({
+            viewTransition: typeof window !== 'undefined' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+        }),
+        prefetch: {
+            cacheFor: '30s',
+        },
+    },
     resolve: (name) =>
         resolvePageComponent(
             `./Pages/${name}.jsx`,
@@ -29,7 +37,10 @@ createInertiaApp({
         );
     },
     progress: {
+        delay: 250,
         color: '#F59E0B',
+        includeCSS: true,
+        showSpinner: false,
     },
 });
 

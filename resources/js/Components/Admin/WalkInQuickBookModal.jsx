@@ -203,8 +203,10 @@ export default function WalkInQuickBookModal({
             onClose={handleResetAndClose}
             fullWidth
             maxWidth="sm"
+            className="ww-bottom-sheet-dialog"
             PaperProps={{ sx: { overflowX: 'hidden', borderRadius: 3 } }}
         >
+            <Box className="md:hidden w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-600 mx-auto mt-2.5 mb-0.5" />
             <DialogTitle sx={{ display: 'flex', alignItems: 'center', gap: 1, fontWeight: 700 }}>
                 <DirectionsBikeIcon color="primary" />
                 {createdResult ? 'Walk-In Ground Pass Ready' : '30-Second Walk-In Counter Book'}

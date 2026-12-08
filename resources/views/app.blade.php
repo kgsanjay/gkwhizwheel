@@ -2,7 +2,7 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
     <head>
         <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
         <title inertia>{{ config('app.name', 'GK WhizWheel') }}</title>
@@ -38,7 +38,8 @@
             <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
             <meta name="apple-mobile-web-app-title" content="WhizWheel OPS">
         @endif
-        <meta name="theme-color" media="(prefers-color-scheme: light)" content="#2563eb">
+        <meta name="theme-color" content="#0F172A">
+        <meta name="theme-color" media="(prefers-color-scheme: light)" content="#0F172A">
         <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0B0F19">
 
         <!-- Pre-paint Theme Sync (CSP Nonced) -->

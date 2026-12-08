@@ -2,11 +2,24 @@
 @tailwind components;
 @tailwind utilities;
 
+*,
+*::before,
+*::after {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
 html,
 body {
     font-family: 'Lexend Deca', system-ui, -apple-system, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    overscroll-behavior-y: none;
+}
+
+/* Slim 2px brand-accent Inertia progress bar */
+#nprogress .bar {
+    height: 2px !important;
 }
 
 .no-scrollbar {
@@ -191,6 +204,57 @@ dialog.native-spec-dialog[open]::backdrop {
 
 ::view-transition-new(root) {
     animation: 220ms cubic-bezier(0.22, 1, 0.36, 1) both ww-vt-fade-in;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+        animation: none !important;
+    }
+}
+
+/* Lightweight GPU Shimmer Skeleton */
+@keyframes ww-shimmer-slide {
+    0% {
+        transform: translateX(-100%);
+    }
+    100% {
+        transform: translateX(100%);
+    }
+}
+
+.ww-shimmer {
+    position: relative;
+    overflow: hidden;
+    background-color: rgba(148, 163, 184, 0.16);
+}
+
+.ww-shimmer::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+    animation: ww-shimmer-slide 1.3s ease-in-out infinite;
+    will-change: transform;
+}
+
+/* Mobile Bottom Sheet modal styling (< 768px) */
+@media (max-width: 767.98px) {
+    .ww-bottom-sheet-dialog .MuiDialog-container {
+        align-items: flex-end;
+    }
+    .ww-bottom-sheet-dialog .MuiDialog-paper {
+        margin: 0;
+        width: 100%;
+        max-width: 100%;
+        border-radius: 24px 24px 0 0 !important;
+        max-height: 90dvh;
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    .ww-bottom-sheet-dialog .MuiBackdrop-root {
+        backdrop-filter: blur(6px);
+    }
 }
 
 /* Animated Tail-Light Border Beam strictly on Hero Showcase Card */

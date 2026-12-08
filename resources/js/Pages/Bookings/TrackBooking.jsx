@@ -4,6 +4,7 @@ import AppLayout from '@/Layouts/AppLayout';
 import PageHead from '@/Components/SEO/PageHead';
 import AddToCalendarButton from '@/Components/Common/AddToCalendarButton';
 import { useColorMode } from '@/theme/ColorModeContext';
+import { usePullToRefresh, PullToRefreshPill } from '@/hooks/usePullToRefresh';
 import QrCode2Icon from '@mui/icons-material/QrCode2';
 import DirectionsIcon from '@mui/icons-material/Directions';
 import SearchIcon from '@mui/icons-material/Search';
@@ -16,6 +17,7 @@ export default function TrackBooking({ pass = null, lookupError = null }) {
     const [mobile, setMobile] = useState('');
     const [pickupDate, setPickupDate] = useState('');
     const [submitting, setSubmitting] = useState(false);
+    const { pullDistance, refreshing } = usePullToRefresh();
 
     const handleSubmit = (e) => {
         e.preventDefault();
@@ -37,6 +39,7 @@ export default function TrackBooking({ pass = null, lookupError = null }) {
 
     return (
         <AppLayout>
+            <PullToRefreshPill pullDistance={pullDistance} refreshing={refreshing} />
             <PageHead
                 title="Find My Pass / Track Booking | G.K. WhizWheel"
                 description="Instantly retrieve your G.K. WhizWheel QR Ground Pass, verified Google Maps pickup pin, and calendar reminder."

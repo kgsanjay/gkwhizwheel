@@ -5,6 +5,7 @@ import FooterMobile from '../Components/Layout/FooterMobile';
 import CookieConsent from '../Components/CookieConsent';
 import BackToTopButton from '../Components/BackToTopButton';
 import FloatingWhatsAppWidget from '../Components/FloatingWhatsAppWidget';
+import CustomerBottomNav from '../Components/CustomerBottomNav';
 import MyLocationIcon from '@mui/icons-material/MyLocation';
 import QrCode2Icon from '@mui/icons-material/QrCode2';
 import { withViewTransition } from '../utils/viewTransition';
@@ -3015,6 +3016,7 @@ export default function AppLayout({ children, fullWidth = false, noFooterMargin 
             </Drawer>
             <BackToTopButton />
             <FloatingWhatsAppWidget />
+            <CustomerBottomNav />
             <CookieConsent />
         </Box>
     );

@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { Head, Link, usePage, router } from '@inertiajs/react';
 import { useTheme } from '@mui/material/styles';
 import AdminLayout from '../../Layouts/AdminLayout';
+import { usePullToRefresh, PullToRefreshPill } from '@/hooks/usePullToRefresh';
 import {
     Box,
     Typography,
@@ -79,6 +80,7 @@ export default function AdminDashboard({
     const [statusFilter, setStatusFilter] = useState('all');
     const [copiedRef, setCopiedRef] = useState(null);
     const [storeAnchorEl, setStoreAnchorEl] = useState(null);
+    const { pullDistance, refreshing } = usePullToRefresh();
 
     const handleCopy = (text) => {
         navigator.clipboard.writeText(text);
@@ -183,6 +185,7 @@ export default function AdminDashboard({
 
     return (
         <AdminLayout title="Operational Dashboard" currentStore={current_store}>
+            <PullToRefreshPill pullDistance={pullDistance} refreshing={refreshing} />
             <Head title="Operations Console - GK WhizWheels" />
 
             {pending_relocations.length > 0 && (
