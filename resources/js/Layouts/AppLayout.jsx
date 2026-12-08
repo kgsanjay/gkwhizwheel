@@ -504,23 +504,198 @@ export default function AppLayout({ children, fullWidth = false, noFooterMargin 
                 Skip to main content
             </Box>
 
-            {/* Single Crisp Sticky Navigation Header */}
+            {/* Tier 1: Top Utility Bar (1440px Container — Multi-service Coastal Travel Hub) */}
+            <Box
+                className="hidden md:block"
+                sx={{
+                    background: 'linear-gradient(90deg, #050914 0%, #0B1528 50%, #050914 100%)',
+                    borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+                    py: { xs: 0.65, md: 0.75 },
+                    width: '100%',
+                }}
+            >
+                <Box sx={{ ...SITE_CONTAINER_SX, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1.5 }}>
+                    <Stack direction="row" spacing={{ xs: 1, md: 1.75 }} alignItems="center" sx={{ minWidth: 0 }}>
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.6, minWidth: 0 }}>
+                            <LocationOnIcon sx={{ fontSize: 15, color: '#F59E0B', flexShrink: 0 }} />
+                            <Typography variant="caption" noWrap sx={{ color: '#E2E8F0', fontWeight: 600, fontSize: { xs: '0.72rem', md: '0.76rem' } }}>
+                                {locationLabel}
+                            </Typography>
+                            <Box
+                                component={Link}
+                                href="/explore"
+                                sx={{
+                                    display: { xs: 'none', sm: 'inline-flex' },
+                                    alignItems: 'center',
+                                    gap: 0.35,
+                                    color: '#38BDF8',
+                                    fontSize: '0.74rem',
+                                    fontWeight: 700,
+                                    textDecoration: 'none',
+                                    ml: 0.5,
+                                    whiteSpace: 'nowrap',
+                                    '&:hover': { textDecoration: 'underline' },
+                                }}
+                            >
+                                <ExploreIcon sx={{ fontSize: 13.5 }} /> Explore
+                            </Box>
+                        </Box>
+                        <Box
+                            sx={{
+                                display: { xs: 'none', md: 'inline-flex' },
+                                alignItems: 'center',
+                                gap: 0.6,
+                                px: 1.1,
+                                py: 0.2,
+                                borderRadius: 9999,
+                                bgcolor: 'rgba(245, 158, 11, 0.1)',
+                                border: '1px solid rgba(245, 158, 11, 0.25)',
+                            }}
+                        >
+                            <VerifiedUserIcon sx={{ fontSize: 13.5, color: '#10B981', flexShrink: 0 }} />
+                            <Typography
+                                variant="caption"
+                                sx={{
+                                    display: { xs: 'none', md: 'inline', lg: 'none' },
+                                    color: '#FBBF24',
+                                    fontWeight: 700,
+                                    fontSize: '0.73rem',
+                                    whiteSpace: 'nowrap',
+                                }}
+                            >
+                                Trusted Coastal Travel Hub
+                            </Typography>
+                            <Typography
+                                variant="caption"
+                                sx={{
+                                    display: { xs: 'none', lg: 'inline' },
+                                    color: '#FBBF24',
+                                    fontWeight: 700,
+                                    fontSize: '0.74rem',
+                                    whiteSpace: 'nowrap',
+                                }}
+                            >
+                                Coastal Travel Hub • Rides, Stays & Experiences
+                            </Typography>
+                        </Box>
+                    </Stack>
+
+                    <Stack direction="row" spacing={{ xs: 1.25, md: 2 }} alignItems="center" sx={{ flexShrink: 0 }}>
+                        <Box
+                            sx={{
+                                display: { xs: 'none', lg: 'flex' },
+                                alignItems: 'center',
+                                gap: 0.45,
+                                color: '#34D399',
+                                fontSize: '0.74rem',
+                                fontWeight: 700,
+                                whiteSpace: 'nowrap',
+                            }}
+                        >
+                            <AccessTimeIcon sx={{ fontSize: 13.5, color: '#34D399' }} />
+                            {operatingHours}
+                        </Box>
+                        <Box
+                            component="a"
+                            href={`tel:${primaryPhone}`}
+                            sx={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: 0.5,
+                                color: '#E2E8F0',
+                                textDecoration: 'none',
+                                fontSize: { xs: '0.72rem', md: '0.76rem' },
+                                fontWeight: 600,
+                                whiteSpace: 'nowrap',
+                                '&:hover': { color: '#F59E0B' },
+                            }}
+                        >
+                            <PhoneIcon sx={{ fontSize: 13, color: '#F59E0B' }} />
+                            {formatBranchPhone(primaryPhone)}
+                        </Box>
+                        <Box
+                            component="a"
+                            href={`mailto:${primaryEmail}`}
+                            sx={{
+                                display: { xs: 'none', xl: 'flex' },
+                                alignItems: 'center',
+                                gap: 0.5,
+                                color: '#E2E8F0',
+                                textDecoration: 'none',
+                                fontSize: '0.76rem',
+                                fontWeight: 600,
+                                whiteSpace: 'nowrap',
+                                '&:hover': { color: '#F59E0B' },
+                            }}
+                        >
+                            <EmailIcon sx={{ fontSize: 13, color: '#F59E0B' }} />
+                            {primaryEmail}
+                        </Box>
+                        <Box
+                            component="a"
+                            href={whatsappGeneralUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            sx={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: 0.45,
+                                px: { xs: 0.9, md: 1.1 },
+                                py: 0.25,
+                                borderRadius: 1.5,
+                                bgcolor: 'rgba(16, 185, 129, 0.14)',
+                                border: '1px solid rgba(16, 185, 129, 0.35)',
+                                color: '#34D399',
+                                textDecoration: 'none',
+                                fontSize: { xs: '0.7rem', md: '0.74rem' },
+                                fontWeight: 700,
+                                whiteSpace: 'nowrap',
+                                '&:hover': { bgcolor: 'rgba(16, 185, 129, 0.24)' },
+                            }}
+                        >
+                            <WhatsAppIcon sx={{ fontSize: 14 }} />
+                            WhatsApp
+                        </Box>
+                        <Box
+                            component={Link}
+                            href="/admin/login"
+                            sx={{
+                                display: { xs: 'none', md: 'inline-flex' },
+                                color: '#94A3B8',
+                                textDecoration: 'none',
+                                fontSize: '0.75rem',
+                                fontWeight: 600,
+                                whiteSpace: 'nowrap',
+                                '&:hover': { color: '#F59E0B' },
+                            }}
+                        >
+                            Staff Portal →
+                        </Box>
+                    </Stack>
+                </Box>
+            </Box>
+
+            {/* Tier 2 & 3: Sticky Navbar + Service Navigation Bar (1440px Container) */}
             <AppBar
                 position="sticky"
                 elevation={0}
                 className="sticky top-0 z-40 backdrop-blur-md"
                 sx={{
-                    bgcolor: isDark ? 'rgba(15, 23, 42, 0.92)' : 'rgba(255, 255, 255, 0.95)',
+                    bgcolor: isDark ? 'rgba(15, 23, 42, 0.9)' : 'rgba(255, 255, 255, 0.9)',
                     backdropFilter: 'blur(12px)',
-                    borderBottom: isDark ? '1px solid rgba(255, 255, 255, 0.08)' : '1px solid rgba(226, 232, 240, 0.8)',
+                    borderBottom: isDark ? '1px solid rgba(255, 255, 255, 0.08)' : '1px solid rgba(226, 232, 240, 0.7)',
                     width: '100%',
                     color: isDark ? '#F8FAFC' : '#0F172A',
                 }}
             >
-                {/* Mobile Single-Row Header (< 1024px): Logo | Branch Switcher + Call Icon + Rent a Bike */}
+                {/* Unified Mobile Header (< 768px): Logo | Branch Dropdown | Theme | Menu */}
                 <Box
-                    className="flex lg:hidden h-[68px] px-3 items-center justify-between gap-2"
-                    sx={{ width: '100%' }}
+                    className="flex md:hidden h-[68px] px-3 items-center justify-between gap-2 border-b"
+                    sx={{
+                        width: '100%',
+                        bgcolor: isDark ? '#0F172A' : '#FFFFFF',
+                        borderColor: isDark ? '#1E293B' : '#E2E8F0',
+                    }}
                 >
                     <Box
                         component={Link}
@@ -532,7 +707,7 @@ export default function AppLayout({ children, fullWidth = false, noFooterMargin 
                             component="img"
                             src="/images/whizwheel-logo.png"
                             alt="G.K. WhizWheel"
-                            className="h-9 sm:h-10 w-auto max-w-[150px] object-contain shrink-0"
+                            className="h-12 sm:h-14 w-auto max-w-[175px] sm:max-w-[205px] object-contain shrink-0"
                         />
                     </Box>
 
@@ -544,15 +719,15 @@ export default function AppLayout({ children, fullWidth = false, noFooterMargin 
                                 aria-label="Select active hub"
                                 endIcon={<KeyboardArrowDownIcon sx={{ fontSize: 13 }} />}
                                 sx={{
-                                    py: 0.45,
-                                    px: 1.1,
+                                    py: 0.4,
+                                    px: 1,
                                     minWidth: 0,
-                                    borderRadius: 9999,
+                                    borderRadius: 2,
                                     bgcolor: isDark ? 'rgba(245, 158, 11, 0.14)' : '#FEF3C7',
                                     border: isDark ? '1px solid rgba(245, 158, 11, 0.32)' : '1px solid #FDE68A',
                                     color: isDark ? '#FBBF24' : '#92400E',
-                                    fontSize: '0.72rem',
-                                    fontWeight: 700,
+                                    fontSize: '0.74rem',
+                                    fontWeight: 800,
                                     textTransform: 'none',
                                     whiteSpace: 'nowrap',
                                 }}
@@ -560,98 +735,68 @@ export default function AppLayout({ children, fullWidth = false, noFooterMargin 
                                 {activeBranch?.city || activeBranch?.name || 'Hub'}
                             </Button>
                         )}
-                        <Tooltip title={`Call ${activeBranch?.name || 'Hub'}`}>
-                            <IconButton
-                                component="a"
-                                href={`tel:${activeBranch?.phone || primaryPhone}`}
-                                aria-label="Call hub"
-                                size="small"
-                                className="w-9 h-9 rounded-full shrink-0"
-                                sx={{
-                                    border: isDark ? '1px solid rgba(255, 255, 255, 0.14)' : '1px solid #E2E8F0',
-                                    bgcolor: isDark ? 'rgba(255, 255, 255, 0.05)' : '#FFFFFF',
-                                    color: isDark ? '#FBBF24' : '#0F172A',
-                                }}
-                            >
-                                <PhoneIcon sx={{ fontSize: 17 }} />
-                            </IconButton>
-                        </Tooltip>
-                        <Link
-                            href={getServiceHref({ slug: 'bikes' })}
-                            prefetch
-                            cacheFor="30s"
-                            className="inline-flex items-center justify-center rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 px-3.5 py-1.5 text-xs font-semibold no-underline shadow-sm whitespace-nowrap"
+                        <IconButton
+                            onClick={toggleColorMode}
+                            aria-label="Toggle dark or light mode"
+                            size="small"
+                            className="w-9 h-9 rounded-full shrink-0"
+                            sx={{
+                                border: isDark ? '1px solid rgba(255, 255, 255, 0.14)' : '1px solid #E2E8F0',
+                                bgcolor: isDark ? 'rgba(255, 255, 255, 0.05)' : '#F8FAFC',
+                                color: isDark ? '#FBBF24' : '#475569',
+                            }}
                         >
-                            Rent a Bike
-                        </Link>
+                            {isDark ? <LightModeIcon sx={{ fontSize: 18 }} /> : <DarkModeIcon sx={{ fontSize: 18 }} />}
+                        </IconButton>
                         <IconButton
                             onClick={handleToggleMobileDrawer}
                             aria-label="Open mobile navigation menu"
                             aria-expanded={mobileDrawerOpen}
                             size="small"
-                            className="w-9 h-9 rounded-full shrink-0"
+                            className="w-9 h-9 rounded-lg shrink-0"
                             sx={{
                                 border: isDark ? '1px solid rgba(255, 255, 255, 0.14)' : '1px solid #E2E8F0',
                                 color: isDark ? '#F8FAFC' : '#0F172A',
                             }}
                         >
-                            <MenuIcon sx={{ fontSize: 18 }} />
+                            <MenuIcon sx={{ fontSize: 20 }} />
                         </IconButton>
                     </Box>
                 </Box>
 
-                {/* Desktop Single-Row Header (lg and up): h-[72px] */}
-                <Box className="hidden lg:block w-full max-w-7xl mx-auto px-4 lg:px-8">
-                    <Toolbar disableGutters sx={{ justifyContent: 'space-between', height: 72, minHeight: '72px !important', gap: 2 }}>
-                        {/* Left: Full Horizontal Logo + Compact Branch Switcher Pill */}
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexShrink: 0 }}>
+                <Box className="hidden md:block" sx={SITE_CONTAINER_SX}>
+                    <Toolbar disableGutters sx={{ justifyContent: 'space-between', py: { xs: 0.4, md: 0.35 }, minHeight: { xs: 52, md: 58 }, gap: 1 }}>
+                        {/* Brand Logo Only */}
+                        <Box
+                            component={Link}
+                            href="/"
+                            aria-label="G.K. WhizWheel Home"
+                            sx={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                textDecoration: 'none',
+                                flexShrink: 0,
+                            }}
+                        >
                             <Box
-                                component={Link}
-                                href="/"
-                                aria-label="G.K. WhizWheel Home"
-                                sx={{ display: 'inline-flex', alignItems: 'center', textDecoration: 'none', flexShrink: 0 }}
-                            >
-                                <Box
-                                    component="img"
-                                    src="/images/whizwheel-logo.png"
-                                    alt="G.K. WhizWheel"
-                                    className="h-10 w-auto object-contain block"
-                                />
-                            </Box>
-
-                            {publicBranches.length > 0 && (
-                                <Button
-                                    size="small"
-                                    onClick={handleOpenBranchMenu}
-                                    aria-label="Select active coastal hub"
-                                    aria-controls={isBranchMenuOpen ? 'branch-menu-tier3' : undefined}
-                                    aria-haspopup="true"
-                                    aria-expanded={isBranchMenuOpen}
-                                    startIcon={<LocationOnIcon sx={{ color: '#F59E0B !important', fontSize: 15 }} />}
-                                    endIcon={<KeyboardArrowDownIcon sx={{ fontSize: 14, color: isDark ? '#94A3B8' : '#64748B' }} />}
-                                    sx={{
-                                        py: 0.5,
-                                        px: 1.4,
-                                        borderRadius: 9999,
-                                        bgcolor: isDark ? 'rgba(255, 255, 255, 0.06)' : '#F8FAFC',
-                                        border: isDark ? '1px solid rgba(255, 255, 255, 0.14)' : '1px solid #E2E8F0',
-                                        color: isDark ? '#F8FAFC' : '#0F172A',
-                                        fontSize: '0.76rem',
-                                        fontWeight: 700,
-                                        textTransform: 'none',
-                                        whiteSpace: 'nowrap',
-                                        '&:hover': {
-                                            bgcolor: isDark ? 'rgba(255, 255, 255, 0.12)' : '#F1F5F9',
-                                        },
-                                    }}
-                                >
-                                    {`${(activeBranch?.name || activeBranch?.city || 'Honnavar').replace(/\s*Hub$/i, '')} Hub`}
-                                </Button>
-                            )}
+                                component="img"
+                                src="/images/whizwheel-logo.png"
+                                alt="G.K. WhizWheel"
+                                sx={{
+                                    width: { xs: 130, sm: 180, md: 220 },
+                                    maxWidth: '100%',
+                                    height: 'auto',
+                                    display: 'block',
+                                    objectFit: 'contain',
+                                    filter: isDark ? 'drop-shadow(0 4px 10px rgba(0,0,0,0.45))' : 'drop-shadow(0 2px 6px rgba(0,0,0,0.08))',
+                                    transition: 'transform 0.2s ease',
+                                    '&:hover': { transform: 'scale(1.02)' },
+                                }}
+                            />
                         </Box>
 
-                        {/* Center: Clean 5-Link Horizontal Menu */}
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                        {/* Desktop Navigation Links & Action Buttons (md and up) */}
+                        <Box sx={{ display: { xs: 'none', md: 'flex' }, alignItems: 'center', gap: 1 }}>
                             <Button
                                 component={Link}
                                 href="/"
@@ -753,41 +898,26 @@ export default function AppLayout({ children, fullWidth = false, noFooterMargin 
                                 Contact
                             </Button>
 
-                            </Box>
-                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexShrink: 0 }}>
-                            <Tooltip title={`Call ${activeBranch?.name || 'Hub'} (${formatBranchPhone(activeBranch?.phone || primaryPhone)})`}>
-                                <IconButton
-                                    component="a"
-                                    href={`tel:${activeBranch?.phone || primaryPhone}`}
-                                    aria-label="Call Hub"
-                                    size="small"
-                                    className="w-9 h-9 rounded-full"
-                                    sx={{
-                                        border: isDark ? '1px solid rgba(255, 255, 255, 0.14)' : '1px solid #E2E8F0',
-                                        bgcolor: isDark ? 'rgba(255, 255, 255, 0.05)' : '#FFFFFF',
-                                        color: isDark ? '#FBBF24' : '#0F172A',
-                                        '&:hover': { bgcolor: isDark ? 'rgba(255, 255, 255, 0.12)' : '#F8FAFC' },
-                                    }}
-                                >
-                                    <PhoneIcon sx={{ fontSize: 18 }} />
-                                </IconButton>
-                            </Tooltip>
-
                             {/* Dark / Light Theme Toggle Switch */}
                             <Tooltip title={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}>
                                 <IconButton
                                     onClick={toggleColorMode}
                                     aria-label="Toggle dark or light theme"
                                     size="small"
-                                    className="w-9 h-9 rounded-full"
                                     sx={{
-                                        border: isDark ? '1px solid rgba(255, 255, 255, 0.14)' : '1px solid #E2E8F0',
-                                        bgcolor: isDark ? 'rgba(255, 255, 255, 0.05)' : '#FFFFFF',
-                                        color: isDark ? '#FBBF24' : '#475569',
-                                        '&:hover': { bgcolor: isDark ? 'rgba(255, 255, 255, 0.12)' : '#F8FAFC' },
+                                        p: 0.9,
+                                        borderRadius: 2,
+                                        border: isDark ? '1px solid rgba(255, 255, 255, 0.15)' : '1px solid #CBD5E1',
+                                        bgcolor: isDark ? 'rgba(255, 255, 255, 0.05)' : '#F1F5F9',
+                                        color: isDark ? '#FBBF24' : '#0F172A',
+                                        transition: 'all 0.2s ease',
+                                        '&:hover': {
+                                            bgcolor: isDark ? 'rgba(255, 255, 255, 0.12)' : '#E2E8F0',
+                                            transform: 'scale(1.06)',
+                                        },
                                     }}
                                 >
-                                    {isDark ? <LightModeIcon sx={{ fontSize: 18 }} /> : <DarkModeIcon sx={{ fontSize: 18 }} />}
+                                    {isDark ? <LightModeIcon sx={{ fontSize: 20 }} /> : <DarkModeIcon sx={{ fontSize: 20 }} />}
                                 </IconButton>
                             </Tooltip>
 
@@ -1050,14 +1180,28 @@ export default function AppLayout({ children, fullWidth = false, noFooterMargin 
                                     </Button>
                                 </Box>
                             ) : (
-                                <Stack direction="row" spacing={1} alignItems="center">
+                                <Stack direction="row" spacing={1.5} alignItems="center">
+                                    <Button
+                                        component="a"
+                                        href={`tel:${primaryPhone}`}
+                                        size="small"
+                                        startIcon={<PhoneIcon />}
+                                        sx={{
+                                            display: { xs: 'none', lg: 'inline-flex' },
+                                            color: isDark ? '#FBBF24' : '#D97706',
+                                            fontWeight: 700,
+                                            fontSize: '0.85rem',
+                                        }}
+                                    >
+                                        Call Now
+                                    </Button>
                                     <Button
                                         component={Link}
                                         href="/track-booking"
                                         size="small"
                                         startIcon={<QrCode2Icon sx={{ fontSize: 16, color: '#0F766E' }} />}
                                         sx={{
-                                            fontWeight: 600,
+                                            fontWeight: 700,
                                             fontSize: '0.84rem',
                                             textTransform: 'none',
                                             color: isDark ? '#E2E8F0' : '#1E293B',
@@ -1070,16 +1214,17 @@ export default function AppLayout({ children, fullWidth = false, noFooterMargin 
                                         component={Link}
                                         href="/login"
                                         variant="outlined"
-                                        size="small"
+                                        size="medium"
+                                        startIcon={<LoginIcon sx={{ fontSize: 18 }} />}
                                         sx={{
                                             color: isDark ? '#F1F5F9' : '#0F172A',
-                                            borderColor: isDark ? 'rgba(255, 255, 255, 0.2)' : '#E2E8F0',
-                                            fontWeight: 600,
-                                            fontSize: '0.84rem',
-                                            textTransform: 'none',
+                                            borderColor: isDark ? 'rgba(255, 255, 255, 0.2)' : '#CBD5E1',
+                                            fontWeight: 700,
+                                            fontSize: '0.85rem',
                                             px: 2,
-                                            py: 0.85,
-                                            borderRadius: 9999,
+                                            py: 0.8,
+                                            borderRadius: 2,
+                                            transition: 'all 0.2s ease',
                                             '&:hover': {
                                                 borderColor: '#F59E0B',
                                                 color: '#F59E0B',
@@ -1089,19 +1234,384 @@ export default function AppLayout({ children, fullWidth = false, noFooterMargin 
                                     >
                                         Sign In
                                     </Button>
-                                    <Link
+                                    <Button
+                                        variant="contained"
+                                        color="secondary"
+                                        size="medium"
+                                        component={Link}
                                         href={getServiceHref({ slug: 'bikes' })}
-                                        prefetch
-                                        cacheFor="30s"
-                                        className="inline-flex items-center justify-center rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 px-5 py-2 text-sm font-semibold shadow-sm no-underline whitespace-nowrap transition"
+                                        sx={{
+                                            fontWeight: 800,
+                                            px: 2.75,
+                                            py: 0.9,
+                                            boxShadow: '0 4px 14px 0 rgba(245, 158, 11, 0.39)',
+                                            borderRadius: 2,
+                                        }}
                                     >
                                         Rent a Bike
-                                    </Link>
+                                    </Button>
                                 </Stack>
                             )}
                         </Box>
+
+                        {/* Mobile Header Controls (Dedicated App Bar for Smartphones) */}
+                        <Box sx={{ display: { xs: 'flex', md: 'none' }, alignItems: 'center', gap: 0.75 }}>
+                            {/* Live Branch Switcher Pill on Mobile */}
+                            {publicBranches.length > 0 && (
+                                <Button
+                                    size="small"
+                                    onClick={handleOpenBranchMenu}
+                                    aria-label="Select active hub"
+                                    aria-controls={isBranchMenuOpen ? 'branch-menu-tier3' : undefined}
+                                    aria-haspopup="true"
+                                    aria-expanded={isBranchMenuOpen}
+                                    startIcon={<LocationOnIcon sx={{ color: '#F59E0B !important', fontSize: 15 }} />}
+                                    endIcon={<KeyboardArrowDownIcon sx={{ fontSize: 13, color: isDark ? '#94A3B8' : '#64748B' }} />}
+                                    sx={{
+                                        py: 0.4,
+                                        px: 1,
+                                        borderRadius: 3,
+                                        bgcolor: isDark ? 'rgba(245, 158, 11, 0.14)' : '#FEF3C7',
+                                        border: isDark ? '1px solid rgba(245, 158, 11, 0.32)' : '1px solid #FDE68A',
+                                        color: isDark ? '#FBBF24' : '#92400E',
+                                        fontSize: '0.72rem',
+                                        fontWeight: 800,
+                                        textTransform: 'none',
+                                        maxWidth: { xs: 110, sm: 150 },
+                                        whiteSpace: 'nowrap',
+                                        overflow: 'hidden',
+                                        textOverflow: 'ellipsis',
+                                    }}
+                                >
+                                    {activeBranch?.city || activeBranch?.name || 'Hub'}
+                                </Button>
+                            )}
+
+                            {/* Quick Dark/Light Switcher */}
+                            <IconButton
+                                onClick={toggleColorMode}
+                                aria-label="Toggle dark or light mode"
+                                size="small"
+                                sx={{
+                                    p: 0.65,
+                                    borderRadius: 2,
+                                    border: isDark ? '1px solid rgba(255, 255, 255, 0.12)' : '1px solid #CBD5E1',
+                                    bgcolor: isDark ? 'rgba(255, 255, 255, 0.05)' : 'rgba(15, 23, 42, 0.04)',
+                                    color: isDark ? '#FBBF24' : '#64748B',
+                                }}
+                            >
+                                {isDark ? <LightModeIcon sx={{ fontSize: 18 }} /> : <DarkModeIcon sx={{ fontSize: 18 }} />}
+                            </IconButton>
+
+                            <IconButton
+                                onClick={handleToggleMobileDrawer}
+                                aria-label="Open mobile navigation menu"
+                                aria-expanded={mobileDrawerOpen}
+                                sx={{
+                                    p: 0.65,
+                                    borderRadius: 2,
+                                    border: isDark ? '1px solid rgba(245, 158, 11, 0.4)' : '1px solid #CBD5E1',
+                                    bgcolor: isDark ? 'rgba(245, 158, 11, 0.12)' : 'rgba(245, 158, 11, 0.08)',
+                                    color: isDark ? '#FBBF24' : '#B45309',
+                                    '&:hover': {
+                                        bgcolor: isDark ? 'rgba(245, 158, 11, 0.22)' : 'rgba(245, 158, 11, 0.16)',
+                                    },
+                                    '&:focus-visible': { outline: '3px solid #F59E0B', outlineOffset: '2px' },
+                                }}
+                            >
+                                <MenuIcon sx={{ fontSize: 24 }} />
+                            </IconButton>
+                        </Box>
                     </Toolbar>
                 </Box>
+
+                {/* Tier 3: Service Bar below Navbar (hidden once page scrolls so sticky header stays compact) */}
+                <Collapse in={!isScrolled} timeout={200}>
+                    <Box
+                        component="nav"
+                        aria-label="Services navigation"
+                        className="hidden md:block"
+                        sx={{
+                            borderTop: isDark ? '1px solid rgba(255, 255, 255, 0.08)' : '1px solid #E2E8F0',
+                            bgcolor: isDark ? 'rgba(7, 13, 25, 0.65)' : '#F8FAFC',
+                        }}
+                    >
+                        <Box
+                            sx={{
+                                ...SITE_CONTAINER_SX,
+                                py: 0.75,
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: { xs: 'flex-start', lg: 'space-between' },
+                                gap: { xs: 0.75, lg: 1.5 },
+                                overflowX: 'auto',
+                                WebkitOverflowScrolling: 'touch',
+                                scrollbarWidth: 'none',
+                                '&::-webkit-scrollbar': { display: 'none' },
+                            }}
+                        >
+                            {/* Left: Branch Selector Dropdown & Dynamic Service Pills */}
+                            <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: { xs: 0.75, sm: 1 }, flexShrink: 0 }}>
+                                {publicBranches.length > 0 && (
+                                    <Box sx={{ display: 'inline-flex', alignItems: 'center', mr: 0.5, flexShrink: 0 }}>
+                                        <Button
+                                            size="small"
+                                            onClick={handleOpenBranchMenu}
+                                            aria-label="Select active branch"
+                                            aria-controls={isBranchMenuOpen ? 'branch-menu-tier3' : undefined}
+                                            aria-haspopup="true"
+                                            aria-expanded={isBranchMenuOpen}
+                                            startIcon={<LocationOnIcon sx={{ color: '#F59E0B !important', fontSize: 17 }} />}
+                                            endIcon={<KeyboardArrowDownIcon sx={{ fontSize: 16 }} />}
+                                            sx={{
+                                                bgcolor: isDark ? 'rgba(245, 158, 11, 0.14)' : '#FEF3C7',
+                                                color: isDark ? '#FBBF24' : '#92400E',
+                                                border: isDark ? '1px solid rgba(245, 158, 11, 0.35)' : '1px solid #FDE68A',
+                                                fontWeight: 800,
+                                                fontSize: '13px',
+                                                borderRadius: 9999,
+                                                px: 1.5,
+                                                py: '5px',
+                                                whiteSpace: 'nowrap',
+                                                textTransform: 'none',
+                                                flexShrink: 0,
+                                                '&:hover': {
+                                                    bgcolor: isDark ? 'rgba(245, 158, 11, 0.24)' : '#FDE68A',
+                                                },
+                                            }}
+                                        >
+                                            {activeBranch?.city || activeBranch?.name || 'Hub'} Hub
+                                        </Button>
+                                        <Menu
+                                            id="branch-menu-tier3"
+                                            anchorEl={branchMenuAnchor}
+                                            open={isBranchMenuOpen}
+                                            onClose={handleCloseBranchMenu}
+                                            PaperProps={{
+                                                sx: {
+                                                    mt: 1,
+                                                    minWidth: 230,
+                                                    borderRadius: 2.5,
+                                                    bgcolor: isDark ? '#0F172A' : '#FFFFFF',
+                                                    color: isDark ? '#F8FAFC' : '#0F172A',
+                                                    border: isDark ? '1px solid rgba(255, 255, 255, 0.12)' : '1px solid #E2E8F0',
+                                                    boxShadow: '0 10px 25px rgba(0,0,0,0.2)',
+                                                    p: 0.5,
+                                                },
+                                            }}
+                                        >
+                                            <Box sx={{ px: 2, py: 0.8, borderBottom: isDark ? '1px solid rgba(255,255,255,0.08)' : '1px solid #E2E8F0' }}>
+                                                <Typography variant="caption" sx={{ fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.05em', color: isDark ? '#94A3B8' : '#64748B' }}>
+                                                    Select Operating Hub
+                                                </Typography>
+                                            </Box>
+                                            {publicBranches.map((branch) => {
+                                                const isSelected = String(branch.id) === String(activeBranch?.id);
+                                                return (
+                                                    <MenuItem
+                                                        key={branch.id}
+                                                        onClick={() => handleSelectBranch(branch)}
+                                                        selected={isSelected}
+                                                        sx={{
+                                                            borderRadius: 1.5,
+                                                            my: 0.2,
+                                                            py: 0.9,
+                                                            px: 1.5,
+                                                            bgcolor: isSelected ? (isDark ? 'rgba(245, 158, 11, 0.15)' : '#FEF3C7') : 'transparent',
+                                                        }}
+                                                    >
+                                                        <ListItemIcon sx={{ minWidth: 28 }}>
+                                                            <LocationOnIcon sx={{ fontSize: 17, color: isSelected ? '#F59E0B' : (isDark ? '#64748B' : '#94A3B8') }} />
+                                                        </ListItemIcon>
+                                                        <ListItemText
+                                                            primary={
+                                                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                                                                    <Typography variant="body2" sx={{ fontWeight: isSelected ? 800 : 600 }}>
+                                                                        {branch.city || branch.name}
+                                                                    </Typography>
+                                                                    {isSelected && (
+                                                                        <Chip label="Active" size="small" sx={{ height: 16, fontSize: '0.62rem', fontWeight: 800, bgcolor: '#F59E0B', color: '#0F172A' }} />
+                                                                    )}
+                                                                </Box>
+                                                            }
+                                                            secondary={
+                                                                <Typography variant="caption" sx={{ color: isDark ? '#94A3B8' : '#64748B', display: 'block', fontSize: '0.7rem' }}>
+                                                                    {branch.name}
+                                                                </Typography>
+                                                            }
+                                                        />
+                                                    </MenuItem>
+                                                );
+                                            })}
+                                            {typeof navigator !== 'undefined' && 'geolocation' in navigator && (
+                                                <MenuItem
+                                                    onClick={handleUseMyLocation}
+                                                    disabled={geoBusy}
+                                                    sx={{
+                                                        borderRadius: 1.5,
+                                                        mt: 0.5,
+                                                        py: 0.8,
+                                                        px: 1.5,
+                                                        borderTop: isDark ? '1px solid rgba(255,255,255,0.08)' : '1px solid #E2E8F0',
+                                                    }}
+                                                >
+                                                    <ListItemIcon sx={{ minWidth: 28 }}>
+                                                        <MyLocationIcon sx={{ fontSize: 16, color: '#0284C7' }} />
+                                                    </ListItemIcon>
+                                                    <ListItemText
+                                                        primary={
+                                                            <Typography variant="caption" sx={{ fontWeight: 700, color: '#0284C7' }}>
+                                                                {geoBusy ? 'Detecting Nearest Hub...' : 'Use My Location'}
+                                                            </Typography>
+                                                        }
+                                                    />
+                                                </MenuItem>
+                                            )}
+                                        </Menu>
+                                    </Box>
+                                )}
+
+                                {visibleServicesList.map((svc) => {
+                                    const active = isServiceLinkActive(svc);
+                                    const serviceHref = getServiceHref(svc);
+                                    return (
+                                        <Link
+                                            key={svc.key || svc.slug}
+                                            href={serviceHref}
+                                            style={{
+                                                display: 'inline-flex',
+                                                alignItems: 'center',
+                                                gap: '6px',
+                                                padding: '6px 12px',
+                                                borderRadius: '9999px',
+                                                fontSize: '13px',
+                                                fontWeight: active ? 800 : 600,
+                                                whiteSpace: 'nowrap',
+                                                flexShrink: 0,
+                                                textDecoration: 'none',
+                                                color: active ? '#D97706' : (isDark ? '#CBD5E1' : '#334155'),
+                                                backgroundColor: active
+                                                    ? (isDark ? 'rgba(217, 119, 6, 0.16)' : '#FEF3C7')
+                                                    : 'transparent',
+                                                border: `1px solid ${active ? 'rgba(217, 119, 6, 0.45)' : 'transparent'}`,
+                                                transition: 'all 0.2s ease',
+                                            }}
+                                        >
+                                            <Box
+                                                component="span"
+                                                sx={{
+                                                    display: 'inline-flex',
+                                                    alignItems: 'center',
+                                                    color: active ? '#D97706' : (isDark ? '#94A3B8' : '#64748B'),
+                                                    '& svg': { fontSize: 17 },
+                                                }}
+                                            >
+                                                {renderServiceIcon(svc)}
+                                            </Box>
+                                            <span>{svc.label || svc.shortTitle}</span>
+                                        </Link>
+                                    );
+                                })}
+                            </Box>
+
+                            {/* Right: Active Branch Direct Contact Desk */}
+                            {activeBranch && (
+                                <Box
+                                    sx={{
+                                        display: { xs: 'none', md: 'inline-flex' },
+                                        alignItems: 'center',
+                                        gap: 1.25,
+                                        ml: 'auto',
+                                        pl: 2,
+                                        borderLeft: isDark ? '1px solid rgba(255, 255, 255, 0.1)' : '1px solid #E2E8F0',
+                                        flexShrink: 0,
+                                    }}
+                                >
+                                    <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75 }}>
+                                        <Box
+                                            sx={{
+                                                width: 7,
+                                                height: 7,
+                                                borderRadius: '50%',
+                                                bgcolor: '#10B981',
+                                                boxShadow: '0 0 0 2px rgba(16, 185, 129, 0.2)',
+                                            }}
+                                        />
+                                        <Typography
+                                            variant="caption"
+                                            sx={{
+                                                fontWeight: 800,
+                                                fontSize: '12px',
+                                                color: isDark ? '#E2E8F0' : '#1E293B',
+                                                whiteSpace: 'nowrap',
+                                            }}
+                                        >
+                                            {activeBranch.name || activeBranch.city} Desk
+                                        </Typography>
+                                    </Box>
+
+                                    <Box
+                                        component="a"
+                                        href={`tel:${activeBranch.phone || primaryPhone}`}
+                                        aria-label={`Call ${activeBranch.name || activeBranch.city || 'branch'} desk`}
+                                        sx={{
+                                            display: 'inline-flex',
+                                            alignItems: 'center',
+                                            gap: 0.5,
+                                            px: 1.25,
+                                            py: '4px',
+                                            borderRadius: 9999,
+                                            fontSize: '12px',
+                                            fontWeight: 700,
+                                            color: isDark ? '#FBBF24' : '#92400E',
+                                            bgcolor: isDark ? 'rgba(245, 158, 11, 0.12)' : '#FEF3C7',
+                                            border: isDark ? '1px solid rgba(245, 158, 11, 0.25)' : '1px solid #FDE68A',
+                                            textDecoration: 'none',
+                                            whiteSpace: 'nowrap',
+                                            transition: 'all 0.15s ease',
+                                            '&:hover': {
+                                                bgcolor: isDark ? 'rgba(245, 158, 11, 0.22)' : '#FDE68A',
+                                            },
+                                        }}
+                                    >
+                                        <PhoneIcon sx={{ fontSize: 13, color: '#F59E0B' }} />
+                                        <span>{formatBranchPhone(activeBranch.phone || primaryPhone)}</span>
+                                    </Box>
+
+                                    <Box
+                                        component="a"
+                                        href={`https://wa.me/${(activeBranch.whatsapp_number || activeBranch.whatsapp || activeBranch.phone || primaryWhatsappDigits).replace(/\D/g, '')}?text=${encodeURIComponent(`Hi GK WhizWheel ${(activeBranch.name || activeBranch.city || '').replace(/\s*Hub$/i, '')} Hub, I would like to enquire about your services.`)}`}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        aria-label={`WhatsApp ${activeBranch.city || 'branch'} desk`}
+                                        sx={{
+                                            display: 'inline-flex',
+                                            alignItems: 'center',
+                                            gap: 0.5,
+                                            px: 1.25,
+                                            py: '4px',
+                                            borderRadius: 9999,
+                                            fontSize: '12px',
+                                            fontWeight: 700,
+                                            color: isDark ? '#34D399' : '#047857',
+                                            bgcolor: isDark ? 'rgba(16, 185, 129, 0.12)' : '#ECFDF5',
+                                            border: isDark ? '1px solid rgba(16, 185, 129, 0.25)' : '1px solid #A7F3D0',
+                                            textDecoration: 'none',
+                                            whiteSpace: 'nowrap',
+                                            transition: 'all 0.15s ease',
+                                            '&:hover': {
+                                                bgcolor: isDark ? 'rgba(16, 185, 129, 0.22)' : '#D1FAE5',
+                                            },
+                                        }}
+                                    >
+                                        <WhatsAppIcon sx={{ fontSize: 14, color: '#10B981' }} />
+                                        <span>WhatsApp</span>
+                                    </Box>
+                                </Box>
+                            )}
+                        </Box>
+                    </Box>
+                </Collapse>
             </AppBar>
 
             {/* Desktop 3-Column Branch-Wise Services Mega Menu Popover */}
