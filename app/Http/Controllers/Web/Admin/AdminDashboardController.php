@@ -306,22 +306,50 @@ class AdminDashboardController extends Controller
             ->when(! $isSuperAdmin, fn ($q) => $q->where(fn ($sub) => $sub->whereNull('from_store_id')->orWhereIn('from_store_id', $authorizedStoreIds ?? [])))
             ->count();
 
-        $complianceAlertsCount = (clone $bikeQuery)
-            ->where(function ($q): void {
-                $cutoff = now()->addDays(30)->toDateString();
-                $q->whereHas('documents', fn ($docQ) => $docQ
-                    ->whereIn('document_type', [
-                        \App\Enums\BikeDocumentType::RC->value,
+        $complianceAlertsList = (clone $bikeQuery)
+            ->with('currentStore')
+            ->get()
+            ->map(function (Bike $bike): ?array {
+                $summary = $bike->complianceSummary();
+                if ($summary['status'] === 'valid') {
+                    return null;
+                }
+
+                return [
+                    'id' => $bike->id,
+                    'name' => trim("{$bike->brand} {$bike->model_name}"),
+                    'registration_number' => $bike->registration_number,
+                    'store_name' => $bike->currentStore?->name ?? 'Hub',
+                    'status' => $summary['status'],
+                    'badge' => $summary['badge'],
+                    'severity' => $summary['severity'],
+                    'issues' => $summary['issues'],
+                ];
+            })
+            ->filter()
+            ->values()
+            ->take(12)
+            ->all();
+
+        $complianceAlertsCount = max(
+            count($complianceAlertsList),
+            (clone $bikeQuery)
+                ->where(function ($q): void {
+                    $cutoff = now()->addDays(30)->toDateString();
+                    $q->whereHas('documents', fn ($docQ) => $docQ
+                        ->whereIn('document_type', [
+                            \App\Enums\BikeDocumentType::RC->value,
+                            \App\Enums\BikeDocumentType::INSURANCE->value,
+                            \App\Enums\BikeDocumentType::EMISSION_CERTIFICATE->value,
+                        ])
+                        ->where(fn ($sub) => $sub->whereNull('expiry_date')->orWhere('expiry_date', '<=', $cutoff))
+                    )->orWhereDoesntHave('documents', fn ($docQ) => $docQ->whereIn('document_type', [
                         \App\Enums\BikeDocumentType::INSURANCE->value,
                         \App\Enums\BikeDocumentType::EMISSION_CERTIFICATE->value,
-                    ])
-                    ->where(fn ($sub) => $sub->whereNull('expiry_date')->orWhere('expiry_date', '<=', $cutoff))
-                )->orWhereDoesntHave('documents', fn ($docQ) => $docQ->whereIn('document_type', [
-                    \App\Enums\BikeDocumentType::INSURANCE->value,
-                    \App\Enums\BikeDocumentType::EMISSION_CERTIFICATE->value,
-                ]));
-            })
-            ->count();
+                    ]));
+                })
+                ->count()
+        );
 
         return Inertia::render('Admin/Dashboard', [
             'metrics' => [
@@ -338,6 +366,7 @@ class AdminDashboardController extends Controller
                 'compliance_alerts' => $complianceAlertsCount,
             ],
             'branch_comparison' => $branchComparison,
+            'compliance_alerts_list' => $complianceAlertsList,
             'service_metrics' => array_values($serviceMetrics),
             'pending_relocations' => $pendingRelocations,
             'recent_service_bookings' => $recentServiceBookings,

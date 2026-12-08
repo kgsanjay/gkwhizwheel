@@ -358,6 +358,11 @@ class StaffQrScanController extends Controller
             'payment_reference' => ['nullable', 'string', 'max:120'],
             'notes' => ['nullable', 'string', 'max:500'],
             'odometer_reading' => ['nullable', 'integer', 'min:0'],
+            'pickup_odometer' => ['nullable', 'integer', 'min:0'],
+            'pickup_fuel_level' => ['nullable', 'string', 'in:Full,3/4,1/2,1/4,Reserve'],
+            'helmets_issued' => ['nullable', 'integer', 'min:0', 'max:4'],
+            'condition_photos' => ['nullable', 'array', 'max:4'],
+            'condition_photos.*' => ['file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
             'signature' => ['nullable', 'string'],
         ], [
             'physical_dl_verified.accepted' => 'Please confirm the original Driving Licence was physically verified at the desk.',
@@ -371,11 +376,27 @@ class StaffQrScanController extends Controller
         }
 
         $staff = $request->user();
-        $odometer = isset($validated['odometer_reading'])
-            ? (int) $validated['odometer_reading']
-            : (int) ($booking->bike?->odometer_reading ?? 0);
+        $odometer = isset($validated['pickup_odometer'])
+            ? (int) $validated['pickup_odometer']
+            : (isset($validated['odometer_reading'])
+                ? (int) $validated['odometer_reading']
+                : (int) ($booking->bike?->odometer_reading ?? 0));
+        $fuelLevel = $validated['pickup_fuel_level'] ?? 'Full';
+        $helmetsIssued = isset($validated['helmets_issued']) ? (int) $validated['helmets_issued'] : 1;
 
-        DB::transaction(function () use ($booking, $remainder, $validated, $staff, $bookingService, $odometer): void {
+        $handoverPhotos = [];
+        if ($request->hasFile('condition_photos')) {
+            foreach ($request->file('condition_photos') as $photoFile) {
+                if ($photoFile instanceof \Illuminate\Http\UploadedFile) {
+                    $storedPath = $photoFile->store("inspections/handover/{$booking->booking_reference}", 'public');
+                    if ($storedPath) {
+                        $handoverPhotos[] = '/storage/' . ltrim($storedPath, '/');
+                    }
+                }
+            }
+        }
+
+        DB::transaction(function () use ($booking, $remainder, $validated, $staff, $bookingService, $odometer, $fuelLevel, $helmetsIssued, $handoverPhotos): void {
             if ($remainder > 0) {
                 $rawMethod = (string) $validated['payment_method'];
                 $method = match ($rawMethod) {
@@ -410,7 +431,7 @@ class StaffQrScanController extends Controller
                 odometerReading: $odometer,
                 signaturePath: $signaturePath,
                 notes: $validated['notes'] ?? null,
-                photoPaths: [],
+                photoPaths: $handoverPhotos,
                 staffId: $staff->id
             );
 
@@ -418,6 +439,10 @@ class StaffQrScanController extends Controller
             $breakdown['payment_status'] = 'paid';
             $booking->update([
                 'physical_dl_verified_at' => $booking->physical_dl_verified_at ?? now(),
+                'handover_photos' => $handoverPhotos !== [] ? $handoverPhotos : ($booking->handover_photos ?? []),
+                'pickup_odometer' => $odometer,
+                'pickup_fuel_level' => $fuelLevel,
+                'helmets_issued' => $helmetsIssued,
                 'verified_by_user_id' => $booking->verified_by_user_id ?? $staff->id,
                 'price_breakdown_json' => $breakdown,
             ]);
@@ -473,23 +498,56 @@ class StaffQrScanController extends Controller
 
         $validated = $request->validate([
             'odometer_reading' => ['nullable', 'integer', 'min:0'],
+            'return_odometer' => ['nullable', 'integer', 'min:0'],
+            'return_fuel_level' => ['nullable', 'string', 'in:Full,3/4,1/2,1/4,Reserve'],
+            'late_fee' => ['nullable', 'numeric', 'min:0'],
+            'damage_fee' => ['nullable', 'numeric', 'min:0'],
+            'condition_photos' => ['nullable', 'array', 'max:4'],
+            'condition_photos.*' => ['file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
             'notes' => ['nullable', 'string', 'max:500'],
         ]);
 
-        $odometer = isset($validated['odometer_reading'])
-            ? (int) $validated['odometer_reading']
-            : (int) ($booking->bike?->odometer_reading ?? 0);
+        $odometer = isset($validated['return_odometer'])
+            ? (int) $validated['return_odometer']
+            : (isset($validated['odometer_reading'])
+                ? (int) $validated['odometer_reading']
+                : (int) ($booking->bike?->odometer_reading ?? 0));
+
+        $overdueHours = $booking->computeOverdueHours();
+        $hourlyLateRate = (float) (SiteSetting::get('late_return_fee_per_hour') ?: 100);
+        $lateFee = isset($validated['late_fee'])
+            ? (float) $validated['late_fee']
+            : ($overdueHours * $hourlyLateRate);
+        $damageFee = (float) ($validated['damage_fee'] ?? 0.0);
+
+        $returnPhotos = [];
+        if ($request->hasFile('condition_photos')) {
+            foreach ($request->file('condition_photos') as $photoFile) {
+                if ($photoFile instanceof \Illuminate\Http\UploadedFile) {
+                    $storedPath = $photoFile->store("inspections/return/{$booking->booking_reference}", 'public');
+                    if ($storedPath) {
+                        $returnPhotos[] = '/storage/' . ltrim($storedPath, '/');
+                    }
+                }
+            }
+        }
 
         $bookingService->markReturned(
             booking: $booking,
             odometerReading: $odometer,
-            lateFee: 0.0,
-            damageFee: 0.0,
+            lateFee: $lateFee,
+            damageFee: $damageFee,
             notes: $validated['notes'] ?? null,
-            photoPaths: [],
+            photoPaths: $returnPhotos,
             staffId: $request->user()->id,
             returnStoreId: $booking->return_store_id
         );
+
+        $booking->update([
+            'return_photos' => $returnPhotos !== [] ? $returnPhotos : ($booking->return_photos ?? []),
+            'return_odometer' => $odometer,
+            'return_fuel_level' => $validated['return_fuel_level'] ?? ($booking->pickup_fuel_level ?? 'Full'),
+        ]);
 
         ActivityLog::create([
             'user_id' => $request->user()->id,

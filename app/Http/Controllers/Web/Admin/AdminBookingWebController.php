@@ -795,6 +795,13 @@ class AdminBookingWebController extends Controller
             overrideReason: $overrideReason
         );
 
+        $booking->update([
+            'handover_photos' => $photoPaths !== [] ? $photoPaths : ($booking->handover_photos ?? []),
+            'pickup_odometer' => $odometerReading,
+            'pickup_fuel_level' => $validated['fuel_level'] ?? 'Full',
+            'helmets_issued' => (int) ($validated['helmets_issued'] ?? 1),
+        ]);
+
         ActivityLog::create([
             'user_id' => $request->user()->id,
             'store_id' => $booking->pickup_store_id,

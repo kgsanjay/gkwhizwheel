@@ -101,6 +101,13 @@ class Booking extends Model
         'completed_by',
         'agreement_signed_at',
         'agreement_signature_path',
+        'handover_photos',
+        'return_photos',
+        'pickup_odometer',
+        'return_odometer',
+        'pickup_fuel_level',
+        'return_fuel_level',
+        'helmets_issued',
         'physical_dl_verified_at',
         'verified_by_user_id',
         'idempotency_key',
@@ -136,8 +143,36 @@ class Booking extends Model
             'price_breakdown_json' => 'array',
             'held_until' => 'datetime',
             'agreement_signed_at' => 'datetime',
+            'handover_photos' => 'array',
+            'return_photos' => 'array',
+            'pickup_odometer' => 'integer',
+            'return_odometer' => 'integer',
+            'helmets_issued' => 'integer',
             'physical_dl_verified_at' => 'datetime',
         ];
+    }
+
+    /**
+     * Compute overdue hours past scheduled return date/time for active rentals.
+     */
+    public function computeOverdueHours(): int
+    {
+        if ($this->status !== BookingStatus::HANDED_OVER || ! $this->end_date) {
+            return 0;
+        }
+
+        $returnTime = (string) (($this->price_breakdown_json ?? [])['return_time'] ?? '08:00');
+        $scheduled = \Illuminate\Support\Carbon::parse(
+            $this->end_date->toDateString() . ' ' . $returnTime,
+            'Asia/Kolkata'
+        );
+        $now = now('Asia/Kolkata');
+
+        if ($now->lte($scheduled)) {
+            return 0;
+        }
+
+        return (int) max(1, (int) ceil($scheduled->diffInMinutes($now) / 60));
     }
 
     /**

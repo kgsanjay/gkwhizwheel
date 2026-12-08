@@ -8,6 +8,8 @@ import FlashlightOnRoundedIcon from '@mui/icons-material/FlashlightOnRounded';
 import FlashlightOffRoundedIcon from '@mui/icons-material/FlashlightOffRounded';
 import VoiceDictationButton from '@/Components/Common/VoiceDictationButton';
 import SignaturePad from '@/Components/Common/SignaturePad';
+import InspectionChecklistFields from '@/Components/Common/InspectionChecklistFields';
+import WalkInQuickBookModal from '@/Components/Admin/WalkInQuickBookModal';
 import {
     Alert,
     Box,
@@ -102,10 +104,25 @@ export default function ScanBooking({ booking = null, pendingPhonepe = null }) {
     const [cashConfirming, setCashConfirming] = useState(false);
     const [copiedLink, setCopiedLink] = useState(false);
 
+    // Handover & Return Inspection State
+    const [pickupOdometer, setPickupOdometer] = useState(
+        booking?.pickup_odometer != null
+            ? String(booking.pickup_odometer)
+            : booking?.bike?.odometer_reading != null
+                ? String(booking.bike.odometer_reading)
+                : ''
+    );
+    const [pickupFuelLevel, setPickupFuelLevel] = useState(booking?.pickup_fuel_level || 'Full');
+    const [helmetsIssued, setHelmetsIssued] = useState(booking?.helmets_issued ?? 1);
+    const [handoverPhotos, setHandoverPhotos] = useState([]);
+    const [walkInOpen, setWalkInOpen] = useState(false);
+
     // Return State
     const [returnOdometer, setReturnOdometer] = useState(
         booking?.bike?.odometer_reading != null ? String(booking.bike.odometer_reading) : ''
     );
+    const [returnFuelLevel, setReturnFuelLevel] = useState('Full');
+    const [returnPhotos, setReturnPhotos] = useState([]);
     const [returnNotes, setReturnNotes] = useState('');
 
     useEffect(() => {
@@ -121,7 +138,19 @@ export default function ScanBooking({ booking = null, pendingPhonepe = null }) {
         setLiveBalanceDue(b);
         setSettledViaLabel(null);
         setPhonepeSession(pendingPhonepe);
+        setPickupOdometer(
+            booking?.pickup_odometer != null
+                ? String(booking.pickup_odometer)
+                : booking?.bike?.odometer_reading != null
+                    ? String(booking.bike.odometer_reading)
+                    : ''
+        );
+        setPickupFuelLevel(booking?.pickup_fuel_level || 'Full');
+        setHelmetsIssued(booking?.helmets_issued ?? 1);
+        setHandoverPhotos([]);
         setReturnOdometer(booking?.bike?.odometer_reading != null ? String(booking.bike.odometer_reading) : '');
+        setReturnFuelLevel('Full');
+        setReturnPhotos([]);
         setReturnNotes('');
     }, [booking?.id]);
 
@@ -239,14 +268,22 @@ export default function ScanBooking({ booking = null, pendingPhonepe = null }) {
         }
 
         setSubmitting(true);
+        const formData = new FormData();
+        formData.append('physical_dl_verified', '1');
+        if (notes.trim()) formData.append('notes', notes.trim());
+        formData.append('signature', signatureDataUrl);
+        if (pickupOdometer !== '') formData.append('pickup_odometer', String(Number(pickupOdometer)));
+        if (pickupFuelLevel) formData.append('pickup_fuel_level', pickupFuelLevel);
+        formData.append('helmets_issued', String(Number(helmetsIssued || 1)));
+        handoverPhotos.forEach((p) => {
+            if (p?.file) formData.append('condition_photos[]', p.file);
+        });
+
         router.post(
             `/staff/scan/${booking.booking_reference}/handover`,
+            formData,
             {
-                physical_dl_verified: true,
-                notes: notes.trim() || null,
-                signature: signatureDataUrl,
-            },
-            {
+                forceFormData: true,
                 preserveScroll: true,
                 onSuccess: () => setSubmitting(false),
                 onError: (errors) => {
@@ -260,13 +297,19 @@ export default function ScanBooking({ booking = null, pendingPhonepe = null }) {
     const handleCompleteReturn = () => {
         setFormError('');
         setSubmitting(true);
+        const formData = new FormData();
+        if (returnOdometer !== '') formData.append('odometer_reading', String(Number(returnOdometer)));
+        if (returnFuelLevel) formData.append('return_fuel_level', returnFuelLevel);
+        if (returnNotes.trim()) formData.append('notes', returnNotes.trim());
+        returnPhotos.forEach((p) => {
+            if (p?.file) formData.append('condition_photos[]', p.file);
+        });
+
         router.post(
             `/staff/scan/${booking.booking_reference}/return`,
+            formData,
             {
-                odometer_reading: returnOdometer !== '' ? Number(returnOdometer) : null,
-                notes: returnNotes.trim() || null,
-            },
-            {
+                forceFormData: true,
                 preserveScroll: true,
                 onSuccess: () => setSubmitting(false),
                 onError: (errors) => {
@@ -322,15 +365,26 @@ export default function ScanBooking({ booking = null, pendingPhonepe = null }) {
                                 Scan / Lookup Booking QR
                             </Typography>
                         </div>
-                        <Button
-                            size="small"
-                            variant={cameraActive ? 'outlined' : 'contained'}
-                            color={cameraActive ? 'error' : 'warning'}
-                            onClick={cameraActive ? stopCamera : startCameraScan}
-                            sx={{ textTransform: 'none', fontWeight: 800, borderRadius: 2 }}
-                        >
-                            {cameraActive ? 'Stop Camera' : 'Camera Scan'}
-                        </Button>
+                        <div className="flex items-center gap-2">
+                            <Button
+                                size="small"
+                                variant="contained"
+                                color="success"
+                                onClick={() => setWalkInOpen(true)}
+                                sx={{ textTransform: 'none', fontWeight: 800, borderRadius: 2 }}
+                            >
+                                + Walk-In
+                            </Button>
+                            <Button
+                                size="small"
+                                variant={cameraActive ? 'outlined' : 'contained'}
+                                color={cameraActive ? 'error' : 'warning'}
+                                onClick={cameraActive ? stopCamera : startCameraScan}
+                                sx={{ textTransform: 'none', fontWeight: 800, borderRadius: 2 }}
+                            >
+                                {cameraActive ? 'Stop Camera' : 'Camera Scan'}
+                            </Button>
+                        </div>
                     </div>
 
                     {cameraStatus === 'requesting' && (
@@ -761,6 +815,18 @@ export default function ScanBooking({ booking = null, pendingPhonepe = null }) {
                                     )}
                                 </Box>
 
+                                <InspectionChecklistFields
+                                    mode="handover"
+                                    odometer={pickupOdometer}
+                                    onOdometerChange={setPickupOdometer}
+                                    fuelLevel={pickupFuelLevel}
+                                    onFuelLevelChange={setPickupFuelLevel}
+                                    helmetsIssued={helmetsIssued}
+                                    onHelmetsIssuedChange={setHelmetsIssued}
+                                    photos={handoverPhotos}
+                                    onPhotosChange={setHandoverPhotos}
+                                />
+
                                 <div>
                                     <div className="flex items-center justify-between mb-1">
                                         <Typography variant="caption" fontWeight={700} color="text.secondary">
@@ -812,13 +878,22 @@ export default function ScanBooking({ booking = null, pendingPhonepe = null }) {
                                     </div>
                                 )}
 
-                                <TextField
-                                    fullWidth
-                                    size="small"
-                                    type="number"
-                                    label="Return Odometer (km)"
-                                    value={returnOdometer}
-                                    onChange={(e) => setReturnOdometer(e.target.value)}
+                                <InspectionChecklistFields
+                                    mode="return"
+                                    odometer={returnOdometer}
+                                    onOdometerChange={setReturnOdometer}
+                                    fuelLevel={returnFuelLevel}
+                                    onFuelLevelChange={setReturnFuelLevel}
+                                    photos={returnPhotos}
+                                    onPhotosChange={setReturnPhotos}
+                                    pickupSummary={{
+                                        odometer: booking.pickup_odometer ?? booking.bike?.odometer_reading,
+                                        fuelLevel: booking.pickup_fuel_level,
+                                        helmetsIssued: booking.helmets_issued,
+                                        photos: booking.handover_photos,
+                                        overdueHours: booking.overdue_hours,
+                                        estimatedLateFee: booking.estimated_late_fee,
+                                    }}
                                 />
                                 <div>
                                     <div className="flex items-center justify-between mb-1">
@@ -866,6 +941,17 @@ export default function ScanBooking({ booking = null, pendingPhonepe = null }) {
                     </>
                 )}
             </Box>
+            <WalkInQuickBookModal
+                open={walkInOpen}
+                onClose={() => setWalkInOpen(false)}
+                optionsUrl="/staff/walk-in-options"
+                submitUrl="/staff/walk-in"
+                onCreated={(res) => {
+                    if (res?.booking_reference) {
+                        router.visit(`/staff/scan/${res.booking_reference}`);
+                    }
+                }}
+            />
         </AdminLayout>
     );
 }

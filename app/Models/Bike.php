@@ -41,6 +41,10 @@ class Bike extends Model
         'odometer_reading',
         'status',
         'next_service_due_date',
+        'insurance_expiry',
+        'puc_expiry',
+        'last_service_km',
+        'next_service_km',
         'primary_image_path',
     ];
 
@@ -61,7 +65,59 @@ class Bike extends Model
             'deposit_amount_override' => 'decimal:2',
             'odometer_reading' => 'integer',
             'next_service_due_date' => 'date',
+            'insurance_expiry' => 'date',
+            'puc_expiry' => 'date',
+            'last_service_km' => 'integer',
+            'next_service_km' => 'integer',
         ];
+    }
+
+    /**
+     * Evaluate insurance, PUC, and odometer service compliance status.
+     *
+     * @return array{status: string, badge: string, severity: string, issues: list<string>}
+     */
+    public function complianceSummary(): array
+    {
+        $today = now()->startOfDay();
+        $warnDate = $today->copy()->addDays(15);
+        $issues = [];
+        $hasExpired = false;
+        $hasWarning = false;
+
+        foreach (['insurance_expiry' => 'Insurance', 'puc_expiry' => 'PUC'] as $field => $label) {
+            $date = $this->{$field};
+            if (! $date) {
+                continue;
+            }
+            if ($date->lt($today)) {
+                $hasExpired = true;
+                $issues[] = "{$label} expired on {$date->toDateString()}";
+            } elseif ($date->lte($warnDate)) {
+                $hasWarning = true;
+                $issues[] = "{$label} expires on {$date->toDateString()}";
+            }
+        }
+
+        if ($this->next_service_km !== null && $this->odometer_reading !== null) {
+            $remainingKm = (int) $this->next_service_km - (int) $this->odometer_reading;
+            if ($remainingKm <= 0) {
+                $hasExpired = true;
+                $issues[] = 'Service overdue';
+            } elseif ($remainingKm <= 300) {
+                $hasWarning = true;
+                $issues[] = "Service due in {$remainingKm} km";
+            }
+        }
+
+        if ($hasExpired) {
+            return ['status' => 'expired', 'badge' => 'Expired', 'severity' => 'error', 'issues' => $issues];
+        }
+        if ($hasWarning) {
+            return ['status' => 'expiring', 'badge' => 'Expiring in ≤15 days', 'severity' => 'warning', 'issues' => $issues];
+        }
+
+        return ['status' => 'valid', 'badge' => 'Valid', 'severity' => 'success', 'issues' => []];
     }
 
     /**

@@ -357,6 +357,24 @@ export default function BikesIndex({
         }
     };
 
+    const renderComplianceSummary = (summary) => {
+        if (!summary) return null;
+        const map = {
+            expired: 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/50 dark:text-rose-300 dark:border-rose-800',
+            expiring: 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800',
+            valid: 'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800',
+        };
+        const cls = map[summary.status] || map.valid;
+        const title = Array.isArray(summary.issues) && summary.issues.length > 0 ? summary.issues.join(' · ') : summary.badge;
+        return (
+            <div className="flex flex-wrap items-center gap-1 mt-1">
+                <span title={title} className={`inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold border ${cls}`}>
+                    {summary.badge || 'Valid'}
+                </span>
+            </div>
+        );
+    };
+
     const renderDocumentStatus = (docs) => {
         const items = [
             { label: 'RC', doc: docs?.rc },
@@ -782,7 +800,10 @@ export default function BikesIndex({
                                                         </Box>
                                                         <Box sx={{ mt: 0.75, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1 }}>
                                                             {getStatusChip(bike.status)}
-                                                            <Box sx={{ minWidth: 0 }}>{renderDocumentStatus(bike.documents)}</Box>
+                                                            <Box sx={{ minWidth: 0 }}>
+                                                                {renderDocumentStatus(bike.documents)}
+                                                                {renderComplianceSummary(bike.compliance_summary)}
+                                                            </Box>
                                                         </Box>
                                                     </Box>
                                                 </Box>
@@ -1090,6 +1111,7 @@ export default function BikesIndex({
                                             </TableCell>
                                             <TableCell>
                                                 {renderDocumentStatus(bike.documents)}
+                                                {renderComplianceSummary(bike.compliance_summary)}
                                             </TableCell>
                                             <TableCell>
                                                 {getStatusChip(bike.status)}
@@ -1219,7 +1241,10 @@ export default function BikesIndex({
 
                                         <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 2 }}>
                                             <Typography variant="body2" sx={{ color: 'text.secondary' }}>Compliance Docs:</Typography>
-                                            {renderDocumentStatus(bike.documents)}
+                                            <Box sx={{ textAlign: 'right' }}>
+                                                {renderDocumentStatus(bike.documents)}
+                                                {renderComplianceSummary(bike.compliance_summary)}
+                                            </Box>
                                         </Box>
 
                                         {/* Mobile 2-Button Footer (< md) */}

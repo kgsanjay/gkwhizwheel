@@ -254,6 +254,8 @@ Route::middleware(['admin.timeout', 'admin.auth', 'auth:admin'])->prefix('staff'
     Route::post('/bookings/{booking}/initiate-phonepe-balance', [\App\Http\Controllers\Web\Admin\StaffQrScanController::class, 'initiatePhonepeBalance'])->name('staff.bookings.initiate-phonepe-balance');
     Route::get('/bookings/{booking}/payment-status', [\App\Http\Controllers\Web\Admin\StaffQrScanController::class, 'paymentStatus'])->name('staff.bookings.payment-status');
     Route::post('/bookings/{booking}/confirm-cash-balance', [\App\Http\Controllers\Web\Admin\StaffQrScanController::class, 'confirmCashBalance'])->name('staff.bookings.confirm-cash-balance');
+    Route::get('/walk-in-options', [\App\Http\Controllers\Web\Admin\WalkInBookingController::class, 'options'])->name('staff.walk-in.options');
+    Route::post('/walk-in', [\App\Http\Controllers\Web\Admin\WalkInBookingController::class, 'store'])->name('staff.walk-in.store');
 });
 
 // Admin & Staff Portal Shell
@@ -261,6 +263,8 @@ Route::middleware(['admin.timeout', 'admin.auth', 'auth:admin'])->prefix('admin'
     Route::get('/', [\App\Http\Controllers\Web\Admin\AdminDashboardController::class, 'index'])->name('admin.index');
     Route::get('/dashboard', [\App\Http\Controllers\Web\Admin\AdminDashboardController::class, 'index'])->name('admin.dashboard');
     Route::get('/scan', fn () => redirect()->route('staff.scan.index'))->name('admin.scan');
+    Route::get('/walk-in-options', [\App\Http\Controllers\Web\Admin\WalkInBookingController::class, 'options'])->name('admin.walk-in.options');
+    Route::post('/bookings/walk-in', [\App\Http\Controllers\Web\Admin\WalkInBookingController::class, 'store'])->name('admin.bookings.walk-in');
     Route::get('/relocations', function (\Illuminate\Http\Request $request) {
         if ($request->expectsJson()) {
             return app(\App\Http\Controllers\Web\Admin\BikeRelocationController::class)->index($request);

@@ -1,9 +1,48 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { router } from '@inertiajs/react';
 
+function playScanFeedback() {
+    try {
+        if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+            navigator.vibrate([100, 50, 100]);
+        }
+    } catch {
+        // ignore vibration restrictions
+    }
+
+    try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+
+        const playTone = (freq, startOffset, duration) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + startOffset);
+            gain.gain.setValueAtTime(0.001, now + startOffset);
+            gain.gain.exponentialRampToValueAtTime(0.14, now + startOffset + 0.01);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + startOffset + duration);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + startOffset);
+            osc.stop(now + startOffset + duration);
+        };
+
+        playTone(880, 0, 0.09);
+        playTone(1320, 0.09, 0.12);
+        setTimeout(() => ctx.close().catch(() => {}), 350);
+    } catch {
+        // ignore AudioContext autoplay restrictions
+    }
+}
+
 export function useQrCameraScanner(onDetected) {
     const [cameraStatus, setCameraStatus] = useState('requesting'); // requesting | active | prompt | denied | unsupported
     const [cameraError, setCameraError] = useState('');
+    const [torchSupported, setTorchSupported] = useState(false);
+    const [torchOn, setTorchOn] = useState(false);
     const videoRef = useRef(null);
     const streamRef = useRef(null);
     const rafRef = useRef(null);
@@ -22,8 +61,23 @@ export function useQrCameraScanner(onDetected) {
         if (videoRef.current) {
             videoRef.current.srcObject = null;
         }
+        setTorchOn(false);
+        setTorchSupported(false);
         setCameraStatus((prev) => (prev === 'active' ? 'prompt' : prev));
     }, []);
+
+    const toggleTorch = useCallback(async () => {
+        const track = streamRef.current?.getVideoTracks?.()[0];
+        if (!track) return;
+        const next = !torchOn;
+        try {
+            await track.applyConstraints({ advanced: [{ torch: next }] });
+            setTorchOn(next);
+        } catch {
+            setTorchSupported(false);
+            setTorchOn(false);
+        }
+    }, [torchOn]);
 
     const startCameraScan = useCallback(async () => {
         setCameraError('');
@@ -72,6 +126,10 @@ export function useQrCameraScanner(onDetected) {
                 streamRef.current.getTracks().forEach((t) => t.stop());
             }
             streamRef.current = stream;
+            const track = stream.getVideoTracks()[0];
+            const caps = track?.getCapabilities?.();
+            setTorchSupported(Boolean(caps?.torch));
+            setTorchOn(false);
             setCameraStatus('active');
         } catch (err) {
             const name = err?.name || '';
@@ -116,6 +174,7 @@ export function useQrCameraScanner(onDetected) {
             try {
                 const codes = await detector.detect(videoRef.current);
                 if (codes.length > 0 && codes[0].rawValue) {
+                    playScanFeedback();
                     stopCamera();
                     onDetectedRef.current?.(codes[0].rawValue);
                     return;
@@ -158,5 +217,8 @@ export function useQrCameraScanner(onDetected) {
         videoRef,
         startCameraScan,
         stopCamera,
+        torchSupported,
+        torchOn,
+        toggleTorch,
     };
 }

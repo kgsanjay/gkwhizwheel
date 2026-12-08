@@ -3,6 +3,7 @@ import { router } from '@inertiajs/react';
 import { useWakeLock } from '@/hooks/useWakeLock';
 import VoiceDictationButton from '@/Components/Common/VoiceDictationButton';
 import SignaturePad from '@/Components/Common/SignaturePad';
+import InspectionChecklistFields from '@/Components/Common/InspectionChecklistFields';
 import {
     Dialog,
     DialogTitle,
@@ -41,7 +42,8 @@ export default function HandoverWizardModal({ open, onClose, booking }) {
     const [odometerReading, setOdometerReading] = useState(
         booking.bike?.odometer_reading != null ? String(booking.bike.odometer_reading) : '0'
     );
-    const [fuelLevel, setFuelLevel] = useState('Full (100%)');
+    const [fuelLevel, setFuelLevel] = useState('Full');
+    const [photos, setPhotos] = useState([]);
     const [notes, setNotes] = useState('');
     const [signatureDataUrl, setSignatureDataUrl] = useState('');
     const [formError, setFormError] = useState('');
@@ -60,7 +62,8 @@ export default function HandoverWizardModal({ open, onClose, booking }) {
             setPaymentMethod('upi');
             setHelmetsIssued(1);
             setOdometerReading(booking.bike?.odometer_reading != null ? String(booking.bike.odometer_reading) : '0');
-            setFuelLevel('Full (100%)');
+            setFuelLevel('Full');
+            setPhotos([]);
             setNotes('');
             setSignatureDataUrl('');
             setFormError('');
@@ -96,6 +99,9 @@ export default function HandoverWizardModal({ open, onClose, booking }) {
         formData.append('helmets_issued', helmetsIssued);
         formData.append('fuel_level', fuelLevel);
         if (notes.trim()) formData.append('notes', notes.trim());
+        photos.forEach((p) => {
+            if (p?.file) formData.append('condition_photos[]', p.file);
+        });
         formData.append('signature', signatureDataUrl);
 
         router.post(`/admin/bookings/${booking.id}/handover`, formData, {
@@ -324,10 +330,11 @@ export default function HandoverWizardModal({ open, onClose, booking }) {
                             value={fuelLevel}
                             onChange={(e) => setFuelLevel(e.target.value)}
                         >
-                            <MenuItem value="Full (100%)">Full (100%)</MenuItem>
-                            <MenuItem value="3/4 Tank">3/4 Tank</MenuItem>
-                            <MenuItem value="1/2 Tank">1/2 Tank</MenuItem>
-                            <MenuItem value="1/4 Tank">1/4 Tank</MenuItem>
+                            <MenuItem value="Full">Full (100%)</MenuItem>
+                            <MenuItem value="3/4">3/4 Tank</MenuItem>
+                            <MenuItem value="1/2">1/2 Tank</MenuItem>
+                            <MenuItem value="1/4">1/4 Tank</MenuItem>
+                            <MenuItem value="Reserve">Reserve</MenuItem>
                         </TextField>
                     </Grid>
                     <Grid size={{ xs: 12, sm: 6 }}>
@@ -345,6 +352,15 @@ export default function HandoverWizardModal({ open, onClose, booking }) {
                             value={notes}
                             onChange={(e) => setNotes(e.target.value)}
                             placeholder="Scratch note, remarks..."
+                        />
+                    </Grid>
+                    <Grid size={{ xs: 12 }}>
+                        <InspectionChecklistFields
+                            mode="handover"
+                            showOdometer={false}
+                            showFuel={false}
+                            photos={photos}
+                            onPhotosChange={setPhotos}
                         />
                     </Grid>
                     <Grid size={{ xs: 12 }}>

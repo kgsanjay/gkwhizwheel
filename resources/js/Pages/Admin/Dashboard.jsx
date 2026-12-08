@@ -65,6 +65,7 @@ export default function AdminDashboard({
     current_store = null,
     stores = [],
     branch_comparison = [],
+    compliance_alerts_list = [],
 }) {
     const { auth } = usePage().props;
     const theme = useTheme();
@@ -272,7 +273,7 @@ export default function AdminDashboard({
                     justifyContent: 'space-between',
                     gap: 1.5,
                     p: 1.5,
-                    mb: 2.5,
+                    mb: compliance_alerts_list.length > 0 ? 1.5 : 2.5,
                     borderRadius: 2.5,
                     textDecoration: 'none',
                     border: '1px solid',
@@ -299,6 +300,44 @@ export default function AdminDashboard({
                     Review Fleet →
                 </Typography>
             </Box>
+
+            {compliance_alerts_list.length > 0 && (
+                <Card
+                    sx={{
+                        mb: 2.5,
+                        borderRadius: 2.5,
+                        border: '1px solid',
+                        borderColor: 'warning.main',
+                        bgcolor: 'background.paper',
+                    }}
+                >
+                    <CardContent sx={{ p: 2, '&:last-child': { pb: 2 } }}>
+                        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1.25 }}>
+                            <Typography variant="subtitle2" fontWeight={800}>
+                                Compliance & Service Alerts ({compliance_alerts_list.length})
+                            </Typography>
+                            <Button component={Link} href="/admin/bikes" size="small" sx={{ textTransform: 'none', fontWeight: 700 }}>
+                                Manage Fleet
+                            </Button>
+                        </Box>
+                        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+                            {compliance_alerts_list.map((item) => (
+                                <Chip
+                                    key={item.id}
+                                    component={Link}
+                                    href={`/admin/bikes/${item.id}/edit`}
+                                    clickable
+                                    size="small"
+                                    color={item.status === 'expired' ? 'error' : 'warning'}
+                                    variant="outlined"
+                                    label={`${item.name} (${item.registration_number}): ${(item.issues || []).join(' · ')}`}
+                                    sx={{ fontWeight: 700 }}
+                                />
+                            ))}
+                        </Box>
+                    </CardContent>
+                </Card>
+            )}
 
             {/* Ground Manager Action Queue (Front-and-Center for Staff / Ground Manager) */}
             {userRole === 'staff' && (

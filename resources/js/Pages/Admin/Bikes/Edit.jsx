@@ -59,6 +59,10 @@ export default function BikesEdit({
         gst_rate: bike.gst_rate || '18.00',
         transmission: bike.transmission || 'manual',
         odometer_reading: bike.odometer_reading || 0,
+        insurance_expiry: bike.insurance_expiry || '',
+        puc_expiry: bike.puc_expiry || '',
+        last_service_km: bike.last_service_km ?? '',
+        next_service_km: bike.next_service_km ?? '',
         base_daily_rate_override: bike.base_daily_rate_override ?? '',
         deposit_amount_override: bike.deposit_amount_override ?? '',
         status: bike.status || 'available',
@@ -391,6 +395,56 @@ export default function BikesEdit({
                                             <MenuItem key={s.value} value={s.value}>{s.label}</MenuItem>
                                         ))}
                                     </TextField>
+                                </Grid>
+                                <Grid size={{ xs: 12, sm: 3 }}>
+                                    <TextField
+                                        type="date"
+                                        fullWidth
+                                        size="small"
+                                        label="Insurance Expiry"
+                                        InputLabelProps={{ shrink: true }}
+                                        value={data.insurance_expiry}
+                                        onChange={(e) => setData('insurance_expiry', e.target.value)}
+                                        error={Boolean(errors.insurance_expiry)}
+                                        helperText={errors.insurance_expiry}
+                                    />
+                                </Grid>
+                                <Grid size={{ xs: 12, sm: 3 }}>
+                                    <TextField
+                                        type="date"
+                                        fullWidth
+                                        size="small"
+                                        label="PUC Expiry"
+                                        InputLabelProps={{ shrink: true }}
+                                        value={data.puc_expiry}
+                                        onChange={(e) => setData('puc_expiry', e.target.value)}
+                                        error={Boolean(errors.puc_expiry)}
+                                        helperText={errors.puc_expiry}
+                                    />
+                                </Grid>
+                                <Grid size={{ xs: 12, sm: 3 }}>
+                                    <TextField
+                                        type="number"
+                                        fullWidth
+                                        size="small"
+                                        label="Last Service (km)"
+                                        value={data.last_service_km}
+                                        onChange={(e) => setData('last_service_km', e.target.value)}
+                                        error={Boolean(errors.last_service_km)}
+                                        helperText={errors.last_service_km}
+                                    />
+                                </Grid>
+                                <Grid size={{ xs: 12, sm: 3 }}>
+                                    <TextField
+                                        type="number"
+                                        fullWidth
+                                        size="small"
+                                        label="Next Service Due (km)"
+                                        value={data.next_service_km}
+                                        onChange={(e) => setData('next_service_km', e.target.value)}
+                                        error={Boolean(errors.next_service_km)}
+                                        helperText={errors.next_service_km}
+                                    />
                                 </Grid>
                             </Grid>
                         </Paper>

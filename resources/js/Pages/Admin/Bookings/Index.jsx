@@ -69,6 +69,7 @@ import ReceiptLongIcon from '@mui/icons-material/ReceiptLong';
 import HandoverWizardModal from '../../../Components/BookingModals/HandoverWizardModal';
 import SendReviewLinkButton from '@/Components/Common/SendReviewLinkButton';
 import ReturnInspectionWizardModal from '../../../Components/BookingModals/ReturnInspectionWizardModal';
+import WalkInQuickBookModal from '@/Components/Admin/WalkInQuickBookModal';
 
 export default function BookingsIndex({
     bookings = { data: [], links: [], current_page: 1, last_page: 1, total: 0 },
@@ -129,6 +130,7 @@ export default function BookingsIndex({
     // Modal inspection wizards state
     const [handoverBooking, setHandoverBooking] = useState(null);
     const [returnBooking, setReturnBooking] = useState(null);
+    const [walkInOpen, setWalkInOpen] = useState(false);
     const [actionMenuState, setActionMenuState] = useState({ anchorEl: null, booking: null });
 
     useEffect(() => {
@@ -410,6 +412,20 @@ export default function BookingsIndex({
                         }}
                     >
                         Scan / Lookup Booking QR
+                    </Button>
+                    <Button
+                        onClick={() => setWalkInOpen(true)}
+                        variant="contained"
+                        color="success"
+                        startIcon={<AddIcon />}
+                        sx={{
+                            borderRadius: 2,
+                            textTransform: 'none',
+                            fontWeight: 700,
+                            px: 2,
+                        }}
+                    >
+                        + Walk-In Booking
                     </Button>
                     <Button
                         onClick={() => setCreateDrawerOpen(true)}
@@ -1877,6 +1893,13 @@ export default function BookingsIndex({
                 onClose={() => setReturnBooking(null)}
                 booking={returnBooking}
                 stores={stores}
+            />
+            <WalkInQuickBookModal
+                open={walkInOpen}
+                onClose={() => setWalkInOpen(false)}
+                optionsUrl="/admin/walk-in-options"
+                submitUrl="/admin/bookings/walk-in"
+                onCreated={() => router.reload({ preserveScroll: true })}
             />
 
             {/* Row Actions Dropdown Menu */}
