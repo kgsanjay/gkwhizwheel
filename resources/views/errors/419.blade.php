@@ -27,7 +27,7 @@
         <p>For your security, inactive forms expire automatically. This page will auto-refresh in a few seconds, or tap below to continue.</p>
         <div class="actions">
             <a href="/honnavar/services/bikes" class="btn btn-primary">Browse Bikes →</a>
-            <a href="https://wa.me/919731699125?text=Hi%20GK%20WhizWheel%2C%20my%20booking%20session%20expired." target="_blank" rel="noopener noreferrer" class="btn btn-wa">WhatsApp Help</a>
+            <a href="https://wa.me/918660989586?text=Hi%20GK%20WhizWheel%2C%20my%20booking%20session%20expired." target="_blank" rel="noopener noreferrer" class="btn btn-wa">WhatsApp Help</a>
         </div>
     </main>
 </body>

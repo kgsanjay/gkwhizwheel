@@ -256,6 +256,9 @@ class HandleInertiaRequests extends Middleware
     {
         $slug = \Illuminate\Support\Str::slug($store->city ?: $store->name);
         $whatsappDigits = preg_replace('/\D/', '', (string) ($store->whatsapp ?: $store->phone));
+        if (strlen($whatsappDigits) === 10) {
+            $whatsappDigits = '91' . $whatsappDigits;
+        }
         $enabledServices = self::resolveEnabledServicesForStore($store, $slug);
 
         return [
@@ -274,6 +277,7 @@ class HandleInertiaRequests extends Middleware
             'latitude' => $store->latitude,
             'longitude' => $store->longitude,
             'google_maps_url' => $store->google_maps_url,
+            'maps_url' => $store->google_maps_url,
             'slug' => $slug,
             'services' => is_array($store->services) ? $store->services : [],
             'enabled_services' => $enabledServices,

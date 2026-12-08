@@ -118,7 +118,7 @@ export default function Privacy() {
                     <p className="m-0"><strong>Grievance Officer:</strong> Operations &amp; Compliance Desk, G.K. WhizWheel</p>
                     <p className="m-0"><strong>Hubs:</strong> Sharavathi Circle (Honnavar) &amp; G.K. WhizWheel Store (Murudeshwar), Uttara Kannada, Karnataka</p>
                     <p className="m-0"><strong>Website:</strong> <a href="https://whizwheels.in" className="text-teal-700 dark:text-teal-300 font-semibold">whizwheels.in</a> · <strong>Email:</strong> support@whizwheels.in</p>
-                    <p className="m-0 tabular-nums"><strong>Phone / WhatsApp:</strong> +91 97316 99125 (Honnavar) · +91 78920 94155 (Murudeshwar)</p>
+                    <p className="m-0 tabular-nums"><strong>Phone / WhatsApp:</strong> +91 86609 89586 (Honnavar) · +91 78920 94155 (Murudeshwar)</p>
                     <p className="m-0"><strong>Response SLA:</strong> Acknowledgement within <strong>48 hours</strong>; full resolution within <strong>15 business days</strong>.</p>
                 </div>
             </LegalSection>

@@ -14,6 +14,12 @@ class Store extends Model
 {
     use HasFactory;
 
+    protected static function booted(): void
+    {
+        static::saved(fn () => \Illuminate\Support\Facades\Cache::forget('public_branches_v1'));
+        static::deleted(fn () => \Illuminate\Support\Facades\Cache::forget('public_branches_v1'));
+    }
+
     /**
      * The attributes that are mass assignable.
      *

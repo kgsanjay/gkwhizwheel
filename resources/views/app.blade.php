@@ -60,7 +60,7 @@
                         '@id' => 'https://whizwheels.in/#honnavar-hub',
                         'name' => 'G.K. WhizWheel — Honnavar Hub',
                         'url' => 'https://whizwheels.in/honnavar/services/bikes',
-                        'telephone' => '+91-9731699125',
+                        'telephone' => '+91-8660989586',
                         'priceRange' => '₹₹',
                         'address' => [
                             '@type' => 'PostalAddress',

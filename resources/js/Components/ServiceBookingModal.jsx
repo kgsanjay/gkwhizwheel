@@ -136,7 +136,7 @@ export default function ServiceBookingModal({ open, onClose, initialServiceId = 
     };
 
     const [selectedService, setSelectedService] = useState(normalizeServiceId(initialServiceId));
-    const { auth } = usePage().props;
+    const { auth, active_branch: activeBranch = null, site_settings: siteSettings = {} } = usePage().props;
     const [currentUser, setCurrentUser] = useState(auth?.user || null);
     const [authModalOpen, setAuthModalOpen] = useState(false);
     const [otpChallenge, setOtpChallenge] = useState(null);
@@ -529,7 +529,8 @@ ${specialNotes ? `\n*Special Notes:* ${specialNotes}` : ''}
 ---------------------------------------
 _Sent via whizwheels.in - Service pricing subject to official booking quote_`;
 
-        const whatsappUrl = `https://wa.me/918660989586?text=${encodeURIComponent(message)}`;
+        const waDigits = String(activeBranch?.whatsapp_number || activeBranch?.whatsapp || siteSettings?.whatsapp_number || '').replace(/\D/g, '') || '918660989586';
+        const whatsappUrl = `https://wa.me/${waDigits}?text=${encodeURIComponent(message)}`;
         window.open(whatsappUrl, '_blank');
         if (onClose) onClose();
     };

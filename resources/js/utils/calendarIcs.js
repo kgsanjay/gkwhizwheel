@@ -56,7 +56,7 @@ export function buildBookingIcsContent({
     const summary = `WhizWheel Pickup: ${vehicleOrServiceName} (${bookingReference})`;
     const description = [
         `Booking Ref: #${bookingReference}`,
-        `Helpline: 9731699125 / 7892094155`,
+        `Helpline: +91 86609 89586 / +91 78920 94155`,
         `Reminder: Please carry your original physical Driving Licence + Aadhaar Card for hub verification.`,
         `QR Ground Pass: ${resolvedPassUrl}`,
     ].join('\n');

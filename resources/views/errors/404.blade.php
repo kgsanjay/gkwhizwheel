@@ -26,7 +26,7 @@
         <p>We couldn&apos;t find the page you were looking for. Head back to our Honnavar &amp; Murudeshwar fleet or chat with our desk for help.</p>
         <div class="actions">
             <a href="/honnavar/services/bikes" class="btn btn-primary">Browse Bikes →</a>
-            <a href="https://wa.me/919731699125?text=Hi%20GK%20WhizWheel%2C%20I%20need%20help%20finding%20a%20page." target="_blank" rel="noopener noreferrer" class="btn btn-wa">WhatsApp Help</a>
+            <a href="https://wa.me/918660989586?text=Hi%20GK%20WhizWheel%2C%20I%20need%20help%20finding%20a%20page." target="_blank" rel="noopener noreferrer" class="btn btn-wa">WhatsApp Help</a>
         </div>
     </main>
 </body>

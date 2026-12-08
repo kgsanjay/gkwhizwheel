@@ -42,7 +42,7 @@ export default function RiderSafetyKyc() {
                     <div className="p-4 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-slate-900/70">
                         <p className="m-0 font-extrabold text-slate-900 dark:text-white">Honnavar Main Hub</p>
                         <p className="m-0 mt-1 text-xs text-slate-600 dark:text-slate-300">Sharavathi Circle, Honnavar, Karnataka</p>
-                        <p className="m-0 mt-1 text-xs font-bold text-teal-700 dark:text-teal-300 tabular-nums">+91 97316 99125</p>
+                        <p className="m-0 mt-1 text-xs font-bold text-teal-700 dark:text-teal-300 tabular-nums">+91 86609 89586</p>
                     </div>
                     <div className="p-4 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-slate-900/70">
                         <p className="m-0 font-extrabold text-slate-900 dark:text-white">Murudeshwar Main Hub</p>

@@ -1,14 +1,9 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { usePage } from '@inertiajs/react';
 import WhatsAppIcon from '@mui/icons-material/WhatsApp';
 import CloseIcon from '@mui/icons-material/Close';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import { trackWhatsAppClick } from '@/utils/analytics';
-
-const HUB_OPTIONS = [
-    { key: 'honnavar', label: 'Honnavar Hub', displayPhone: '+91 97316 99125', digits: '919731699125' },
-    { key: 'murudeshwar', label: 'Murudeshwar Hub', displayPhone: '+91 78920 94155', digits: '917892094155' },
-];
 
 const QUICK_QUESTIONS = [
     'Check Bike Availability',
@@ -17,16 +12,71 @@ const QUICK_QUESTIONS = [
     'Custom Pickup / Help',
 ];
 
+function normalizeWhatsappDigits(raw) {
+    const digits = String(raw || '').replace(/\D/g, '');
+    if (!digits) return '';
+    return digits.length === 10 ? `91${digits}` : digits;
+}
+
+function formatIndianPhone(digits) {
+    if (!digits) return '';
+    if (digits.length === 12 && digits.startsWith('91')) {
+        return `+91 ${digits.slice(2, 7)} ${digits.slice(7)}`;
+    }
+    if (digits.length === 10) {
+        return `+91 ${digits.slice(0, 5)} ${digits.slice(5)}`;
+    }
+    return `+${digits}`;
+}
+
 export default function FloatingWhatsAppWidget() {
-    const { active_branch: activeBranch = null } = usePage().props || {};
+    const {
+        public_branches: publicBranches = [],
+        active_branch: activeBranch = null,
+        site_settings: siteSettings = {},
+    } = usePage().props || {};
+
+    const hubOptions = useMemo(() => {
+        const list = Array.isArray(publicBranches) ? publicBranches : [];
+        const mapped = list
+            .map((branch) => {
+                const digits = normalizeWhatsappDigits(
+                    branch?.whatsapp_number || branch?.whatsapp || branch?.phone || siteSettings?.whatsapp_number
+                );
+                if (!digits) return null;
+                const city = (branch?.city || branch?.name || 'Hub').replace(/\s*Hub$/i, '');
+                return {
+                    key: branch?.slug || String(branch?.id || city.toLowerCase()),
+                    label: `${city} Hub`,
+                    displayPhone: formatIndianPhone(digits),
+                    digits,
+                };
+            })
+            .filter(Boolean);
+
+        if (mapped.length > 0) return mapped;
+
+        const fallbackDigits = normalizeWhatsappDigits(
+            activeBranch?.whatsapp_number || activeBranch?.whatsapp || activeBranch?.phone || siteSettings?.whatsapp_number || siteSettings?.primary_phone
+        );
+        if (!fallbackDigits) return [];
+
+        const city = (activeBranch?.city || activeBranch?.name || 'WhizWheel').replace(/\s*Hub$/i, '');
+        return [{
+            key: activeBranch?.slug || 'default',
+            label: `${city} Hub`,
+            displayPhone: formatIndianPhone(fallbackDigits),
+            digits: fallbackDigits,
+        }];
+    }, [publicBranches, activeBranch, siteSettings]);
+
     const [open, setOpen] = useState(false);
-    const defaultHub = String(activeBranch?.slug || activeBranch?.city || '').toLowerCase().includes('murudeshwar')
-        ? 'murudeshwar'
-        : 'honnavar';
-    const [selectedHubKey, setSelectedHubKey] = useState(defaultHub);
+    const defaultKey = activeBranch?.slug || hubOptions[0]?.key || '';
+    const [selectedHubKey, setSelectedHubKey] = useState(defaultKey);
     const [message, setMessage] = useState('Hi GK WhizWheel, I would like to check availability.');
 
-    const selectedHub = HUB_OPTIONS.find((h) => h.key === selectedHubKey) || HUB_OPTIONS[0];
+    const selectedHub = hubOptions.find((h) => h.key === selectedHubKey) || hubOptions[0] || null;
+    if (!selectedHub) return null;
 
     const handleStartChat = (e) => {
         e?.preventDefault();
@@ -51,7 +101,7 @@ export default function FloatingWhatsAppWidget() {
                                 <p className="m-0 text-xs font-extrabold leading-tight truncate">
                                     G.K. WhizWheel Quick Chat
                                 </p>
-                                <p className="m-0 text-[11px] text-emerald-100 leading-tight truncate">
+                                <p className="m-0 text-[11px] text-emerald-100 leading-tight truncate tabular-nums">
                                     {selectedHub.label} · {selectedHub.displayPhone}
                                 </p>
                             </div>
@@ -67,29 +117,29 @@ export default function FloatingWhatsAppWidget() {
                     </div>
 
                     <form onSubmit={handleStartChat} className="p-3.5 space-y-3">
-                        {/* Branch selector pill */}
-                        <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-slate-800/80">
-                            {HUB_OPTIONS.map((hub) => {
-                                const active = hub.key === selectedHubKey;
-                                return (
-                                    <button
-                                        key={hub.key}
-                                        type="button"
-                                        onClick={() => setSelectedHubKey(hub.key)}
-                                        className={`px-2 py-1.5 rounded-lg text-[11px] font-bold border-0 cursor-pointer transition ${
-                                            active
-                                                ? 'bg-white dark:bg-slate-700 text-emerald-700 dark:text-emerald-300 shadow-sm'
-                                                : 'bg-transparent text-slate-600 dark:text-slate-300'
-                                        }`}
-                                    >
-                                        <div>{hub.label}</div>
-                                        <div className="text-[10px] opacity-80 tabular-nums">{hub.displayPhone}</div>
-                                    </button>
-                                );
-                            })}
-                        </div>
+                        {hubOptions.length > 1 && (
+                            <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-slate-800/80">
+                                {hubOptions.map((hub) => {
+                                    const active = hub.key === selectedHub.key;
+                                    return (
+                                        <button
+                                            key={hub.key}
+                                            type="button"
+                                            onClick={() => setSelectedHubKey(hub.key)}
+                                            className={`px-2 py-1.5 rounded-lg text-[11px] font-bold border-0 cursor-pointer transition ${
+                                                active
+                                                    ? 'bg-white dark:bg-slate-700 text-emerald-700 dark:text-emerald-300 shadow-sm'
+                                                    : 'bg-transparent text-slate-600 dark:text-slate-300'
+                                            }`}
+                                        >
+                                            <div>{hub.label}</div>
+                                            <div className="text-[10px] opacity-80 tabular-nums">{hub.displayPhone}</div>
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        )}
 
-                        {/* 4 Instant 1-tap question chips */}
                         <div className="flex flex-wrap gap-1.5">
                             {QUICK_QUESTIONS.map((q) => (
                                 <button
@@ -103,7 +153,6 @@ export default function FloatingWhatsAppWidget() {
                             ))}
                         </div>
 
-                        {/* Custom message input */}
                         <textarea
                             rows={2}
                             value={message}

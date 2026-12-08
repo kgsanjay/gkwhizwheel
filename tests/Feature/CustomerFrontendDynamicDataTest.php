@@ -367,4 +367,28 @@ class CustomerFrontendDynamicDataTest extends TestCase
                 ->has('branches', 2)
             );
     }
+
+    public function test_inertia_shared_props_reflect_live_database_whatsapp_numbers_for_floating_widget(): void
+    {
+        $this->get('/')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('public_branches.0.slug', 'honnavar')
+                ->where('public_branches.0.whatsapp_number', '918660989586')
+                ->where('public_branches.1.slug', 'murudeshwar')
+                ->where('public_branches.1.whatsapp_number', '918660989587')
+            );
+
+        // Updating Honnavar store in DB must invalidate cache and update shared props immediately
+        $this->honnavarStore->update([
+            'phone' => '8660989599',
+            'whatsapp' => '8660989599',
+        ]);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('public_branches.0.whatsapp_number', '918660989599')
+            );
+    }
 }

@@ -26,7 +26,7 @@
         <p>Our team has been notified. Please retry in a moment, browse our bikes, or message our Honnavar &amp; Murudeshwar desk directly on WhatsApp.</p>
         <div class="actions">
             <a href="/honnavar/services/bikes" class="btn btn-primary">Browse Bikes →</a>
-            <a href="https://wa.me/919731699125?text=Hi%20GK%20WhizWheel%2C%20I%20encountered%20a%20server%20error%20on%20the%20site." target="_blank" rel="noopener noreferrer" class="btn btn-wa">WhatsApp Help</a>
+            <a href="https://wa.me/918660989586?text=Hi%20GK%20WhizWheel%2C%20I%20encountered%20a%20server%20error%20on%20the%20site." target="_blank" rel="noopener noreferrer" class="btn btn-wa">WhatsApp Help</a>
         </div>
     </main>
 </body>
