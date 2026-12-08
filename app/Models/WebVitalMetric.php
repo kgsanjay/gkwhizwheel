@@ -16,6 +16,7 @@ class WebVitalMetric extends Model
         'path',
         'device_type',
         'viewport',
+        'source',
         'connection_type',
         'lcp_ms',
         'inp_ms',

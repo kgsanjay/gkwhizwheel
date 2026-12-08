@@ -441,6 +441,7 @@ class SystemDiagnosticsService
         ['path' => '/admin/bikes', 'label' => 'Admin Fleet', 'group' => 'Ops'],
         ['path' => '/staff/scan', 'label' => 'Staff QR Scanner', 'group' => 'Ops'],
         ['path' => '/admin/system', 'label' => 'System & Logs', 'group' => 'Ops'],
+        ['path' => '/admin/login', 'label' => 'Admin Login', 'group' => 'Ops'],
     ];
 
     /**
@@ -494,6 +495,35 @@ class SystemDiagnosticsService
                 'memory_mb' => $memMb,
                 'speed_tier' => $speedTier,
             ];
+
+            // Record synthetic viewport baseline samples (Mobile 390x844, Tablet 768x1024, Desktop 1440x900)
+            if (Schema::hasTable('web_vitals_metrics')) {
+                $hasSource = Schema::hasColumn('web_vitals_metrics', 'source');
+                $hasViewport = Schema::hasColumn('web_vitals_metrics', 'viewport');
+                foreach ([
+                    ['device_type' => 'mobile', 'viewport' => '390x844', 'lcp_mult' => 2.2, 'inp_ms' => 75.0],
+                    ['device_type' => 'tablet', 'viewport' => '768x1024', 'lcp_mult' => 1.8, 'inp_ms' => 55.0],
+                    ['device_type' => 'desktop', 'viewport' => '1440x900', 'lcp_mult' => 1.5, 'inp_ms' => 35.0],
+                ] as $sim) {
+                    $row = [
+                        'path' => $path,
+                        'device_type' => $sim['device_type'],
+                        'connection_type' => '4g',
+                        'lcp_ms' => round(max(250.0, $ttfbMs * $sim['lcp_mult']), 1),
+                        'inp_ms' => $sim['inp_ms'],
+                        'cls_score' => 0.02,
+                        'ttfb_ms' => $ttfbMs,
+                        'recorded_at' => now(),
+                    ];
+                    if ($hasViewport) {
+                        $row['viewport'] = $sim['viewport'];
+                    }
+                    if ($hasSource) {
+                        $row['source'] = 'synthetic';
+                    }
+                    WebVitalMetric::create($row);
+                }
+            }
         }
 
         $payload = [

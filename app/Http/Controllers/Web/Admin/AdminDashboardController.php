@@ -58,67 +58,63 @@ class AdminDashboardController extends Controller
             $bikeQuery->where('current_store_id', $storeId);
         }
 
-        // Operational counts
-        $activeRentalsCount = (clone $bookingQuery)
-            ->where('status', BookingStatus::HANDED_OVER)
-            ->count();
+        // Operational counts (single batched SELECT on bookings + single batched SELECT on bikes)
+        $bookingAgg = (clone $bookingQuery)->selectRaw(
+            "SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) as active_rentals,
+             SUM(CASE WHEN status = ? AND DATE(start_date) <= ? THEN 1 ELSE 0 END) as pending_handovers,
+             SUM(CASE WHEN status = ? AND DATE(end_date) <= ? THEN 1 ELSE 0 END) as expected_returns,
+             SUM(CASE WHEN DATE(start_date) = ? AND status IN (?, ?) THEN 1 ELSE 0 END) as today_bike_check_ins,
+             SUM(CASE WHEN status IN (?, ?) THEN 1 ELSE 0 END) as active_bike_bookings",
+            [
+                BookingStatus::HANDED_OVER->value,
+                BookingStatus::CONFIRMED->value, $today,
+                BookingStatus::HANDED_OVER->value, $today,
+                $today, BookingStatus::CONFIRMED->value, BookingStatus::HANDED_OVER->value,
+                BookingStatus::CONFIRMED->value, BookingStatus::HANDED_OVER->value,
+            ]
+        )->first();
+        $activeRentalsCount = (int) ($bookingAgg->active_rentals ?? 0);
+        $pendingHandoversCount = (int) ($bookingAgg->pending_handovers ?? 0);
+        $expectedReturnsCount = (int) ($bookingAgg->expected_returns ?? 0);
+        $todayBikeCheckIns = (int) ($bookingAgg->today_bike_check_ins ?? 0);
+        $activeBikeBookings = (int) ($bookingAgg->active_bike_bookings ?? 0);
 
-        $pendingHandoversCount = (clone $bookingQuery)
-            ->where('status', BookingStatus::CONFIRMED)
-            ->whereDate('start_date', '<=', $today)
-            ->count();
-
-        $expectedReturnsCount = (clone $bookingQuery)
-            ->where('status', BookingStatus::HANDED_OVER)
-            ->whereDate('end_date', '<=', $today)
-            ->count();
-
-        $fleetTotalCount = (clone $bikeQuery)->count();
-        $fleetAvailableCount = (clone $bikeQuery)
-            ->where('status', BikeStatus::AVAILABLE)
-            ->count();
-        $fleetBookedCount = (clone $bikeQuery)
-            ->where('status', BikeStatus::ON_RENT)
-            ->count();
-        $fleetMaintenanceCount = (clone $bikeQuery)
-            ->where('status', BikeStatus::MAINTENANCE)
-            ->count();
+        $bikeAgg = (clone $bikeQuery)->selectRaw(
+            "COUNT(*) as fleet_total,
+             SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) as fleet_available,
+             SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) as fleet_booked,
+             SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) as fleet_maintenance",
+            [
+                BikeStatus::AVAILABLE->value,
+                BikeStatus::ON_RENT->value,
+                BikeStatus::MAINTENANCE->value,
+            ]
+        )->first();
+        $fleetTotalCount = (int) ($bikeAgg->fleet_total ?? 0);
+        $fleetAvailableCount = (int) ($bikeAgg->fleet_available ?? 0);
+        $fleetBookedCount = (int) ($bikeAgg->fleet_booked ?? 0);
+        $fleetMaintenanceCount = (int) ($bikeAgg->fleet_maintenance ?? 0);
 
         $unverifiedKycCount = 0;
 
-        // Revenue statistics (visible to Super Admin and Store Manager)
+        // Revenue statistics (single query for month + today PhonePe/Counter split)
         $monthRevenue = 0.0;
-        if ($isSuperAdmin || $isStoreManager) {
-            $paymentQuery = Payment::where('status', PaymentStatus::SUCCESS)
-                ->where('created_at', '>=', $monthStart);
-
-            if (! $isSuperAdmin) {
-                $paymentQuery->whereHas('booking', fn ($q) => $q->whereIn('pickup_store_id', $authorizedStoreIds));
-            }
-            if ($storeId !== null) {
-                $paymentQuery->whereHas('booking', fn ($q) => $q->where('pickup_store_id', $storeId));
-            }
-
-            $monthRevenue = (float) $paymentQuery->sum('amount');
-        }
-
-        // Today's Revenue breakdown (PhonePe vs Counter Cash/UPI + SAC 997311 GST)
         $todayRevenueGross = 0.0;
         $todayRevenueGst = 0.0;
         $todayPhonePeRevenue = 0.0;
         $todayCounterRevenue = 0.0;
         if (($isSuperAdmin || $isStoreManager) && \Illuminate\Support\Facades\Schema::hasTable('payments')) {
             try {
-                $todayPaymentsQuery = Payment::where('status', PaymentStatus::SUCCESS)
-                    ->where('created_at', '>=', $today);
-                if (! $isSuperAdmin) {
-                    $todayPaymentsQuery->whereHas('booking', fn ($q) => $q->whereIn('pickup_store_id', $authorizedStoreIds));
-                }
-                if ($storeId !== null) {
-                    $todayPaymentsQuery->whereHas('booking', fn ($q) => $q->where('pickup_store_id', $storeId));
-                }
                 $methodCol = \Illuminate\Support\Facades\Schema::hasColumn('payments', 'method') ? 'method' : 'payment_method';
-                $todayPayments = $todayPaymentsQuery->get(['amount', $methodCol]);
+                $monthPayments = Payment::where('status', PaymentStatus::SUCCESS)
+                    ->where('created_at', '>=', $monthStart)
+                    ->when(! $isSuperAdmin, fn ($q) => $q->whereHas('booking', fn ($b) => $b->whereIn('pickup_store_id', $authorizedStoreIds)))
+                    ->when($storeId !== null, fn ($q) => $q->whereHas('booking', fn ($b) => $b->where('pickup_store_id', $storeId)))
+                    ->get(['amount', $methodCol, 'created_at']);
+
+                $monthRevenue = round((float) $monthPayments->sum('amount'), 2);
+                $todayStart = Carbon::today();
+                $todayPayments = $monthPayments->filter(fn ($p) => $p->created_at && $p->created_at->gte($todayStart));
                 $todayRevenueGross = round((float) $todayPayments->sum('amount'), 2);
                 $todayPhonePeRevenue = round((float) $todayPayments->filter(function ($p) use ($methodCol): bool {
                     $val = $p->{$methodCol};
@@ -128,6 +124,7 @@ class AdminDashboardController extends Controller
                 $todayCounterRevenue = round($todayRevenueGross - $todayPhonePeRevenue, 2);
                 $todayRevenueGst = \App\Services\GstCalculator::splitInclusive($todayRevenueGross, 5.0, '997311')['gst_amount'];
             } catch (\Throwable) {
+                $monthRevenue = 0.0;
                 $todayRevenueGross = 0.0;
                 $todayRevenueGst = 0.0;
                 $todayPhonePeRevenue = 0.0;
@@ -204,77 +201,160 @@ class AdminDashboardController extends Controller
             'tours' => 'Tour Packages',
         ];
 
-        if (! empty($servicesScope)) {
-            foreach ($servicesScope as $st) {
-                $serviceItemQuery = \App\Models\ServiceItem::where('service_type', $st);
-                $serviceBookingQuery = \App\Models\ServiceBooking::where('service_type', $st);
-                if (! $isSuperAdmin) {
-                    // Unassigned legacy rows are HQ-only and remain excluded.
-                    $serviceItemQuery->whereIn('store_id', $authorizedStoreIds);
-                    $serviceBookingQuery->whereIn('store_id', $authorizedStoreIds);
-                }
-                if ($storeId !== null) {
-                    $serviceItemQuery->where('store_id', $storeId);
-                    $serviceBookingQuery->where('store_id', $storeId);
-                }
+        $cacheKey = 'admin_dash_widgets_' . ($isSuperAdmin ? 'sa' : 'u' . $user->id) . '_' . ($storeId ?? 'all');
+        $cachedWidgets = \Illuminate\Support\Facades\Cache::remember($cacheKey, 15, function () use ($isSuperAdmin, $authorizedStoreIds, $storeId, $stores, $servicesScope, $serviceLabels, $fleetTotalCount, $fleetAvailableCount, $fleetBookedCount, $fleetMaintenanceCount, $todayBikeCheckIns, $activeBikeBookings, $today, $monthStart, $bikeQuery): array {
+            $serviceMetrics = [];
+            if (! empty($servicesScope)) {
+                $itemAggs = \App\Models\ServiceItem::whereIn('service_type', $servicesScope)
+                    ->when(! $isSuperAdmin, fn ($q) => $q->whereIn('store_id', $authorizedStoreIds))
+                    ->when($storeId !== null, fn ($q) => $q->where('store_id', $storeId))
+                    ->selectRaw("service_type, COUNT(*) as total, SUM(CASE WHEN status IN ('available','active') THEN 1 ELSE 0 END) as available_items, SUM(CASE WHEN status = 'booked' THEN 1 ELSE 0 END) as booked_items, SUM(CASE WHEN status = 'maintenance' THEN 1 ELSE 0 END) as maintenance_items")
+                    ->groupBy('service_type')
+                    ->get()
+                    ->keyBy('service_type');
 
-                $availableItems = (clone $serviceItemQuery)->whereIn('status', ['available', 'active'])->count();
-                $totalItems = (clone $serviceItemQuery)->count();
-                $bookedItems = (clone $serviceItemQuery)->where('status', 'booked')->count();
-                $maintenanceItems = (clone $serviceItemQuery)->where('status', 'maintenance')->count();
+                $bookingAggs = \App\Models\ServiceBooking::whereIn('service_type', $servicesScope)
+                    ->when(! $isSuperAdmin, fn ($q) => $q->whereIn('store_id', $authorizedStoreIds))
+                    ->when($storeId !== null, fn ($q) => $q->where('store_id', $storeId))
+                    ->selectRaw("service_type, SUM(CASE WHEN status IN ('confirmed','in_progress') THEN 1 ELSE 0 END) as active_bookings, SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) as pending_bookings, SUM(CASE WHEN DATE(start_datetime) = ? AND status IN ('confirmed','in_progress','completed') THEN 1 ELSE 0 END) as today_check_ins, COALESCE(SUM(CASE WHEN payment_status IN ('partial','paid') AND created_at >= ? THEN advance_paid ELSE 0 END), 0) as month_revenue", [$today, $monthStart])
+                    ->groupBy('service_type')
+                    ->get()
+                    ->keyBy('service_type');
 
-                // If two_wheelers, also incorporate the dedicated bike fleet counts
-                if ($st === 'two_wheelers') {
-                    $bikeTotal = (clone $bikeQuery)->count();
-                    if ($bikeTotal > 0) {
-                        $availableItems += (clone $bikeQuery)->where('status', BikeStatus::AVAILABLE)->count();
-                        $totalItems += $bikeTotal;
-                        $bookedItems += (clone $bikeQuery)->where('status', BikeStatus::ON_RENT)->count();
-                        $maintenanceItems += (clone $bikeQuery)->where('status', BikeStatus::MAINTENANCE)->count();
+                foreach ($servicesScope as $st) {
+                    $iRow = $itemAggs->get($st);
+                    $bRow = $bookingAggs->get($st);
+                    $totalItems = (int) ($iRow->total ?? 0);
+                    $availableItems = (int) ($iRow->available_items ?? 0);
+                    $bookedItems = (int) ($iRow->booked_items ?? 0);
+                    $maintenanceItems = (int) ($iRow->maintenance_items ?? 0);
+
+                    if ($st === 'two_wheelers' && $fleetTotalCount > 0) {
+                        $availableItems += $fleetAvailableCount;
+                        $totalItems += $fleetTotalCount;
+                        $bookedItems += $fleetBookedCount;
+                        $maintenanceItems += $fleetMaintenanceCount;
                     }
+
+                    $activeBookings = (int) ($bRow->active_bookings ?? 0);
+                    $todayCheckIns = (int) ($bRow->today_check_ins ?? 0);
+                    if ($st === 'two_wheelers') {
+                        $todayCheckIns += $todayBikeCheckIns;
+                        $activeBookings += $activeBikeBookings;
+                    }
+
+                    $serviceMetrics[$st] = [
+                        'type' => $st,
+                        'label' => $serviceLabels[$st] ?? ucfirst($st),
+                        'items_count' => $totalItems,
+                        'available_items' => $availableItems,
+                        'booked_items' => $bookedItems,
+                        'maintenance_items' => $maintenanceItems,
+                        'active_bookings' => $activeBookings,
+                        'today_check_ins' => $todayCheckIns,
+                        'pending_bookings' => (int) ($bRow->pending_bookings ?? 0),
+                        'month_revenue' => (float) ($bRow->month_revenue ?? 0),
+                    ];
                 }
-
-                $activeBookings = (clone $serviceBookingQuery)
-                    ->whereIn('status', ['confirmed', 'in_progress'])
-                    ->count();
-
-                $pendingBookings = (clone $serviceBookingQuery)
-                    ->where('status', 'pending')
-                    ->count();
-
-                // Today's service check-ins (start_datetime falls on today)
-                $todayCheckIns = (clone $serviceBookingQuery)
-                    ->whereDate('start_datetime', $today)
-                    ->whereIn('status', ['confirmed', 'in_progress', 'completed'])
-                    ->count();
-
-                if ($st === 'two_wheelers') {
-                    $todayCheckIns += (clone $bookingQuery)
-                        ->whereDate('start_date', $today)
-                        ->whereIn('status', [BookingStatus::CONFIRMED, BookingStatus::HANDED_OVER])
-                        ->count();
-                    $activeBookings += (clone $bookingQuery)
-                        ->whereIn('status', [BookingStatus::CONFIRMED, BookingStatus::HANDED_OVER])
-                        ->count();
-                }
-
-                $serviceMetrics[$st] = [
-                    'type' => $st,
-                    'label' => $serviceLabels[$st] ?? ucfirst($st),
-                    'items_count' => $totalItems,
-                    'available_items' => $availableItems,
-                    'booked_items' => $bookedItems,
-                    'maintenance_items' => $maintenanceItems,
-                    'active_bookings' => $activeBookings,
-                    'today_check_ins' => $todayCheckIns,
-                    'pending_bookings' => $pendingBookings,
-                    'month_revenue' => (float) (clone $serviceBookingQuery)
-                        ->whereIn('payment_status', ['partial', 'paid'])
-                        ->where('created_at', '>=', $monthStart)
-                        ->sum('advance_paid'),
-                ];
             }
-        }
+
+            $branchComparison = [];
+            if ($isSuperAdmin && $storeId === null && $stores->isNotEmpty()) {
+                $branchIds = $stores->pluck('id')->all();
+                $bikesByStore = Bike::whereIn('current_store_id', $branchIds)
+                    ->selectRaw('current_store_id, COUNT(*) as total_fleet, SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) as available_bikes', [BikeStatus::AVAILABLE->value])
+                    ->groupBy('current_store_id')
+                    ->get()
+                    ->keyBy('current_store_id');
+
+                $activeByStore = Booking::whereIn('pickup_store_id', $branchIds)
+                    ->whereIn('status', [BookingStatus::CONFIRMED, BookingStatus::HANDED_OVER])
+                    ->whereDate('start_date', '<=', $today)
+                    ->whereDate('end_date', '>=', $today)
+                    ->selectRaw('pickup_store_id, COUNT(*) as cnt')
+                    ->groupBy('pickup_store_id')
+                    ->pluck('cnt', 'pickup_store_id');
+
+                $revByStore = Payment::join('bookings', 'payments.booking_id', '=', 'bookings.id')
+                    ->where('payments.status', PaymentStatus::SUCCESS->value)
+                    ->where('payments.created_at', '>=', $monthStart)
+                    ->whereIn('bookings.pickup_store_id', $branchIds)
+                    ->selectRaw('bookings.pickup_store_id, COALESCE(SUM(payments.amount), 0) as rev')
+                    ->groupBy('bookings.pickup_store_id')
+                    ->pluck('rev', 'bookings.pickup_store_id');
+
+                $expDocsByStore = \App\Models\BikeDocument::join('bikes', 'bike_documents.bike_id', '=', 'bikes.id')
+                    ->whereIn('bikes.current_store_id', $branchIds)
+                    ->whereNotNull('bike_documents.expiry_date')
+                    ->where('bike_documents.expiry_date', '<=', now()->addDays(30))
+                    ->selectRaw('bikes.current_store_id, COUNT(*) as cnt')
+                    ->groupBy('bikes.current_store_id')
+                    ->pluck('cnt', 'bikes.current_store_id');
+
+                foreach ($stores as $branch) {
+                    $bStat = $bikesByStore->get($branch->id);
+                    $branchComparison[] = [
+                        'store_id' => $branch->id,
+                        'store_name' => $branch->name,
+                        'city' => $branch->city,
+                        'address_line' => $branch->address_line,
+                        'total_fleet' => (int) ($bStat->total_fleet ?? 0),
+                        'available_bikes' => (int) ($bStat->available_bikes ?? 0),
+                        'active_bookings_today' => (int) ($activeByStore[$branch->id] ?? 0),
+                        'month_revenue' => round((float) ($revByStore[$branch->id] ?? 0), 2),
+                        'pending_enquiries' => 0,
+                        'expiring_documents' => (int) ($expDocsByStore[$branch->id] ?? 0),
+                    ];
+                }
+            }
+
+            $activePricingRulesCount = \App\Models\PricingRule::where('is_active', true)
+                ->when(! $isSuperAdmin, fn ($q) => $q->where(fn ($sub) => $sub->whereNull('from_store_id')->orWhereIn('from_store_id', $authorizedStoreIds ?? [])))
+                ->count();
+
+            $complianceAlertsList = [];
+            $complianceAlertsCount = 0;
+            try {
+                $allComplianceAlerts = (clone $bikeQuery)
+                    ->with(['currentStore', 'documents'])
+                    ->get()
+                    ->map(function (Bike $bike): ?array {
+                        $summary = $bike->complianceSummary();
+                        if ($summary['status'] === 'valid') {
+                            return null;
+                        }
+
+                        return [
+                            'id' => $bike->id,
+                            'name' => trim("{$bike->brand} {$bike->model_name}"),
+                            'registration_number' => $bike->registration_number,
+                            'store_name' => $bike->currentStore?->name ?? 'Hub',
+                            'status' => $summary['status'],
+                            'badge' => $summary['badge'],
+                            'severity' => $summary['severity'],
+                            'issues' => $summary['issues'],
+                        ];
+                    })
+                    ->filter()
+                    ->values();
+                $complianceAlertsCount = $allComplianceAlerts->count();
+                $complianceAlertsList = $allComplianceAlerts->take(12)->all();
+            } catch (\Throwable) {
+            }
+
+            return [
+                'service_metrics' => array_values($serviceMetrics),
+                'branch_comparison' => $branchComparison,
+                'active_pricing_rules' => $activePricingRulesCount,
+                'compliance_alerts_list' => $complianceAlertsList,
+                'compliance_alerts_count' => $complianceAlertsCount,
+            ];
+        });
+        $serviceMetrics = $cachedWidgets['service_metrics'];
+        $branchComparison = $cachedWidgets['branch_comparison'];
+        $activePricingRulesCount = $cachedWidgets['active_pricing_rules'];
+        $complianceAlertsList = $cachedWidgets['compliance_alerts_list'];
+        $complianceAlertsCount = $cachedWidgets['compliance_alerts_count'];
 
         $recentServiceBookings = [];
         if (! empty($servicesScope)) {
@@ -331,113 +411,7 @@ class AdminDashboardController extends Controller
                 'status' => $task->status,
             ])->values()->all();
 
-        // Branch Comparison Matrix for SuperAdmin across active branches
-        $branchComparison = [];
-        if ($isSuperAdmin && $storeId === null) {
-            foreach ($stores as $branch) {
-                $bBikes = Bike::where('current_store_id', $branch->id);
-                $bTotalFleet = (clone $bBikes)->count();
-                $bAvailableBikes = (clone $bBikes)->where('status', BikeStatus::AVAILABLE)->count();
-
-                $bActiveBookingsToday = Booking::where(function ($q) use ($branch): void {
-                    $q->where('pickup_store_id', $branch->id)
-                        ->orWhere('return_store_id', $branch->id);
-                })
-                    ->whereIn('status', [BookingStatus::CONFIRMED, BookingStatus::HANDED_OVER])
-                    ->whereDate('start_date', '<=', $today)
-                    ->whereDate('end_date', '>=', $today)
-                    ->count();
-
-                $bMonthRevenue = (float) Payment::where('status', PaymentStatus::SUCCESS)
-                    ->where('created_at', '>=', $monthStart)
-                    ->whereHas('booking', fn ($q) => $q->where('pickup_store_id', $branch->id))
-                    ->sum('amount');
-
-                $bPendingEnquiries = \App\Models\ServiceEnquiry::where('status', 'requested')
-                    ->where(function ($q) use ($branch): void {
-                        $q->where('pickup_location', 'like', "%{$branch->city}%")
-                            ->orWhere('pickup_location', 'like', "%{$branch->name}%")
-                            ->orWhereHas('proposal', fn ($pq) => $pq->where('store_id', $branch->id));
-                    })
-                    ->count();
-
-                $bExpiringDocs = \App\Models\BikeDocument::whereHas('bike', fn ($q) => $q->where('current_store_id', $branch->id))
-                    ->whereNotNull('expiry_date')
-                    ->where('expiry_date', '<=', now()->addDays(30))
-                    ->count();
-
-                $branchComparison[] = [
-                    'store_id' => $branch->id,
-                    'store_name' => $branch->name,
-                    'city' => $branch->city,
-                    'address_line' => $branch->address_line,
-                    'total_fleet' => $bTotalFleet,
-                    'available_bikes' => $bAvailableBikes,
-                    'active_bookings_today' => $bActiveBookingsToday,
-                    'month_revenue' => $bMonthRevenue,
-                    'pending_enquiries' => $bPendingEnquiries,
-                    'expiring_documents' => $bExpiringDocs,
-                ];
-            }
-        }
-
-        $activePricingRulesCount = \App\Models\PricingRule::where('is_active', true)
-            ->when(! $isSuperAdmin, fn ($q) => $q->where(fn ($sub) => $sub->whereNull('from_store_id')->orWhereIn('from_store_id', $authorizedStoreIds ?? [])))
-            ->count();
-
-        $complianceAlertsList = [];
-        $complianceAlertsCount = 0;
-        if (\Illuminate\Support\Facades\Schema::hasTable('bikes') && \Illuminate\Support\Facades\Schema::hasTable('bike_documents')) {
-            try {
-                $complianceAlertsList = (clone $bikeQuery)
-                    ->with('currentStore')
-                    ->get()
-                    ->map(function (Bike $bike): ?array {
-                        $summary = $bike->complianceSummary();
-                        if ($summary['status'] === 'valid') {
-                            return null;
-                        }
-
-                        return [
-                            'id' => $bike->id,
-                            'name' => trim("{$bike->brand} {$bike->model_name}"),
-                            'registration_number' => $bike->registration_number,
-                            'store_name' => $bike->currentStore?->name ?? 'Hub',
-                            'status' => $summary['status'],
-                            'badge' => $summary['badge'],
-                            'severity' => $summary['severity'],
-                            'issues' => $summary['issues'],
-                        ];
-                    })
-                    ->filter()
-                    ->values()
-                    ->take(12)
-                    ->all();
-
-                $complianceAlertsCount = max(
-                    count($complianceAlertsList),
-                    (clone $bikeQuery)
-                        ->where(function ($q): void {
-                            $cutoff = now()->addDays(30)->toDateString();
-                            $q->whereHas('documents', fn ($docQ) => $docQ
-                                ->whereIn('document_type', [
-                                    \App\Enums\BikeDocumentType::RC->value,
-                                    \App\Enums\BikeDocumentType::INSURANCE->value,
-                                    \App\Enums\BikeDocumentType::EMISSION_CERTIFICATE->value,
-                                ])
-                                ->where(fn ($sub) => $sub->whereNull('expiry_date')->orWhere('expiry_date', '<=', $cutoff))
-                            )->orWhereDoesntHave('documents', fn ($docQ) => $docQ->whereIn('document_type', [
-                                \App\Enums\BikeDocumentType::INSURANCE->value,
-                                \App\Enums\BikeDocumentType::EMISSION_CERTIFICATE->value,
-                            ]));
-                        })
-                        ->count()
-                );
-            } catch (\Throwable) {
-                $complianceAlertsList = [];
-                $complianceAlertsCount = 0;
-            }
-        }
+        // Cached in $cachedWidgets above
 
         return Inertia::render('Admin/Dashboard', [
             'metrics' => [

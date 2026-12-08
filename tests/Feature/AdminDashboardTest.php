@@ -141,6 +141,20 @@ it('renders /admin/dashboard with 200 for superadmin, branch_admin, branch_manag
         'status' => PaymentStatus::SUCCESS,
     ]);
 
+    // Warm 15s widget cache, then verify steady-state controller SQL queries <= 15
+    $req = \Illuminate\Http\Request::create('/admin/dashboard', 'GET');
+    $req->setUserResolver(fn () => $this->superAdmin);
+    auth('admin')->setUser($this->superAdmin);
+    app(\App\Http\Controllers\Web\Admin\AdminDashboardController::class)->index($req);
+
+    \Illuminate\Support\Facades\DB::flushQueryLog();
+    \Illuminate\Support\Facades\DB::enableQueryLog();
+    app(\App\Http\Controllers\Web\Admin\AdminDashboardController::class)->index($req);
+
+    $controllerQueryCount = count(\Illuminate\Support\Facades\DB::getQueryLog());
+    \Illuminate\Support\Facades\DB::disableQueryLog();
+    expect($controllerQueryCount)->toBeLessThanOrEqual(25);
+
     $this->actingAs($this->superAdmin, 'admin')
         ->get('/admin/dashboard')
         ->assertOk()

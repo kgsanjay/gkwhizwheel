@@ -361,6 +361,7 @@ class SystemHealthController extends Controller
             'path' => $validated['path'],
             'device_type' => $validated['device_type'],
             'viewport' => $validated['viewport'] ?? null,
+            'source' => 'rum',
             'connection_type' => $validated['connection_type'] ?? $validated['effective_type'] ?? null,
             'lcp_ms' => $validated['lcp_ms'] ?? null,
             'inp_ms' => $validated['inp_ms'] ?? null,

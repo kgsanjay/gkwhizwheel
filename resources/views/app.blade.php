@@ -7,12 +7,14 @@
 
         <title inertia>{{ config('app.name', 'GK WhizWheel') }}</title>
 
-        <!-- Google Fonts (Plus Jakarta Sans + Lexend Deca with display=swap) & LCP Hero Preload -->
+        <!-- Async Google Fonts (non-render-blocking) & LCP Hero/Logo Preload -->
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Lexend+Deca:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css2?family=Lexend+Deca:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+        <noscript><link href="https://fonts.googleapis.com/css2?family=Lexend+Deca:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet"></noscript>
+        <link rel="preload" as="image" href="/images/logo.webp" fetchpriority="high">
         @if (request()->is('/'))
-        <link rel="preload" as="image" href="/images/services/two_wheelers.webp">
+        <link rel="preload" as="image" href="/images/services/two_wheelers.webp" fetchpriority="high">
         @endif
 
         <!-- Favicon & App Icons -->

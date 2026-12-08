@@ -144,10 +144,10 @@ class HandleInertiaRequests extends Middleware
      */
     public static function resolveActiveBranch(Request $request): ?array
     {
-        $stores = \App\Models\Store::query()
+        $stores = \Illuminate\Support\Facades\Cache::remember('active_stores_v1', 60, fn () => \App\Models\Store::query()
             ->where('status', \App\Enums\StoreStatus::ACTIVE)
             ->orderBy('id')
-            ->get();
+            ->get());
 
         if ($stores->isEmpty()) {
             return null;
