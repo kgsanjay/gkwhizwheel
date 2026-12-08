@@ -15,6 +15,7 @@ class WebVitalMetric extends Model
     protected $fillable = [
         'path',
         'device_type',
+        'viewport',
         'connection_type',
         'lcp_ms',
         'inp_ms',

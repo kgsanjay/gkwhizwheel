@@ -253,3 +253,63 @@ test('disk threshold >= 10GB is ok, 1-click heal endpoints work for superadmin o
             ->has('upcoming_dispatch')
         );
 });
+
+it('aggregates per-route and per-viewport vitals (mobile, tablet, desktop) and persists multi-route benchmarks', function (): void {
+    $this->postJson('/api/v1/vitals', [
+        'path' => '/honnavar/services/bikes',
+        'device_type' => 'mobile',
+        'viewport' => '390x844',
+        'effective_type' => '4g',
+        'lcp_ms' => 2900,
+        'inp_ms' => 110,
+        'cls' => 0.04,
+        'ttfb_ms' => 420,
+    ])->assertCreated();
+
+    $this->postJson('/api/v1/vitals', [
+        'path' => '/honnavar/services/bikes',
+        'device_type' => 'tablet',
+        'viewport' => '820x1180',
+        'effective_type' => '4g',
+        'lcp_ms' => 1650,
+        'inp_ms' => 80,
+        'cls' => 0.02,
+        'ttfb_ms' => 280,
+    ])->assertCreated();
+
+    $this->postJson('/api/v1/vitals', [
+        'path' => '/admin/dashboard',
+        'device_type' => 'desktop',
+        'viewport' => '1440x900',
+        'effective_type' => '4g',
+        'lcp_ms' => 1200,
+        'inp_ms' => 45,
+        'cls' => 0.01,
+        'ttfb_ms' => 190,
+    ])->assertCreated();
+
+    $benchRes = $this->actingAs($this->superAdmin, 'admin')
+        ->postJson('/admin/system/benchmark')
+        ->assertOk()
+        ->assertJsonStructure([
+            'benchmarks',
+            'vitals_summary' => ['overall', 'mobile', 'tablet', 'desktop', 'page_matrix', 'slowest_alerts', 'benchmarked_at'],
+        ]);
+
+    $matrix = collect($benchRes->json('vitals_summary.page_matrix'));
+    $bikesRow = $matrix->firstWhere('path', '/honnavar/services/bikes');
+    expect($bikesRow['mobile']['samples'])->toBe(1)
+        ->and($bikesRow['tablet']['samples'])->toBe(1)
+        ->and($bikesRow['mobile']['p75_lcp_ms'])->toBe(2900)
+        ->and($benchRes->json('vitals_summary.slowest_alerts'))->not->toBeEmpty();
+
+    // Cached benchmarks persist on reload without clicking benchmark again
+    $this->actingAs($this->superAdmin, 'admin')
+        ->get('/admin/system')
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->has('benchmarks', 15)
+            ->has('vitals_summary.tablet')
+            ->has('vitals_summary.page_matrix', 15)
+        );
+});

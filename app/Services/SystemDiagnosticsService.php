@@ -425,25 +425,40 @@ class SystemDiagnosticsService
         return $checks;
     }
 
+    public const MONITORED_ROUTES = [
+        ['path' => '/', 'label' => 'Homepage', 'group' => 'Customer'],
+        ['path' => '/honnavar/services/bikes', 'label' => 'Honnavar Bikes', 'group' => 'Customer'],
+        ['path' => '/murudeshwar/services/bikes', 'label' => 'Murudeshwar Bikes', 'group' => 'Customer'],
+        ['path' => '/honnavar/services/cabs', 'label' => 'Honnavar Cabs', 'group' => 'Customer'],
+        ['path' => '/honnavar/services/homestays', 'label' => 'Honnavar Homestays', 'group' => 'Customer'],
+        ['path' => '/honnavar/services/boating', 'label' => 'Honnavar Boating', 'group' => 'Customer'],
+        ['path' => '/honnavar/services/guides', 'label' => 'Honnavar Guides', 'group' => 'Customer'],
+        ['path' => '/track-booking', 'label' => 'Track Booking', 'group' => 'Customer'],
+        ['path' => '/about', 'label' => 'About Us', 'group' => 'Customer'],
+        ['path' => '/contact', 'label' => 'Contact & Hubs', 'group' => 'Customer'],
+        ['path' => '/admin/dashboard', 'label' => 'Executive Dashboard', 'group' => 'Ops'],
+        ['path' => '/admin/bookings', 'label' => 'Admin Bookings', 'group' => 'Ops'],
+        ['path' => '/admin/bikes', 'label' => 'Admin Fleet', 'group' => 'Ops'],
+        ['path' => '/staff/scan', 'label' => 'Staff QR Scanner', 'group' => 'Ops'],
+        ['path' => '/admin/system', 'label' => 'System & Logs', 'group' => 'Ops'],
+    ];
+
     /**
-     * Benchmark key public URLs in-process for TTFB, SQL query count, and memory usage.
+     * Benchmark all monitored Customer & Ops routes in-process and persist results.
      *
      * @return list<array<string, mixed>>
      */
-    public function benchmarkUrls(): array
+    public function benchmarkUrls(?\App\Models\User $actingAs = null): array
     {
-        $paths = [
-            '/',
-            '/honnavar/services/bikes',
-            '/murudeshwar/services/bikes',
-            '/track-booking',
-            '/privacy-policy',
-        ];
+        $adminUser = $actingAs ?? (Schema::hasTable('users')
+            ? \App\Models\User::where('role', 'super_admin')->first()
+            : null);
 
         $results = [];
         $httpKernel = app(\Illuminate\Contracts\Http\Kernel::class);
 
-        foreach ($paths as $path) {
+        foreach (self::MONITORED_ROUTES as $routeMeta) {
+            $path = $routeMeta['path'];
             DB::flushQueryLog();
             DB::enableQueryLog();
             $memBefore = memory_get_usage(true);
@@ -452,6 +467,10 @@ class SystemDiagnosticsService
             $status = 500;
             try {
                 $subRequest = Request::create($path, 'GET');
+                if ($adminUser && (str_starts_with($path, '/admin') || str_starts_with($path, '/staff'))) {
+                    $subRequest->setUserResolver(static fn () => $adminUser);
+                    auth('admin')->setUser($adminUser);
+                }
                 $response = $httpKernel->handle($subRequest);
                 $status = $response->getStatusCode();
             } catch (\Throwable) {
@@ -463,35 +482,78 @@ class SystemDiagnosticsService
             DB::disableQueryLog();
             $memAfter = memory_get_usage(true);
             $memMb = round(max($memAfter, $memBefore) / 1048576, 2);
+            $speedTier = $ttfbMs < 300 ? 'fast' : ($ttfbMs <= 800 ? 'moderate' : 'slow');
 
             $results[] = [
                 'path' => $path,
+                'label' => $routeMeta['label'],
+                'group' => $routeMeta['group'],
                 'status' => $status,
                 'ttfb_ms' => $ttfbMs,
                 'sql_queries' => $queries,
                 'memory_mb' => $memMb,
+                'speed_tier' => $speedTier,
             ];
+        }
+
+        $payload = [
+            'benchmarks' => $results,
+            'benchmarked_at' => now()->toIso8601String(),
+        ];
+        Cache::forever('system:route_benchmarks', $payload);
+        if (Schema::hasTable('site_settings')) {
+            \App\Models\SiteSetting::updateOrCreate(
+                ['key' => 'system_route_benchmarks'],
+                ['value' => json_encode($payload), 'group' => 'system']
+            );
+            Cache::forget('site_settings_all');
         }
 
         return $results;
     }
 
     /**
-     * Compute P75 Core Web Vitals summary over the last 14 days.
+     * Retrieve the latest cached route benchmark snapshot (never blank on load after first run).
+     *
+     * @return array{benchmarks: list<array<string, mixed>>, benchmarked_at: ?string}
+     */
+    public function getCachedBenchmarks(): array
+    {
+        $cached = Cache::get('system:route_benchmarks');
+        if (is_array($cached) && isset($cached['benchmarks'])) {
+            return $cached;
+        }
+
+        if (Schema::hasTable('site_settings')) {
+            $raw = \App\Models\SiteSetting::where('key', 'system_route_benchmarks')->value('value');
+            if (is_string($raw) && $raw !== '') {
+                $decoded = json_decode($raw, true);
+                if (is_array($decoded) && isset($decoded['benchmarks'])) {
+                    Cache::forever('system:route_benchmarks', $decoded);
+
+                    return $decoded;
+                }
+            }
+        }
+
+        return ['benchmarks' => [], 'benchmarked_at' => null];
+    }
+
+    /**
+     * Compute P75 Core Web Vitals summary (overall, mobile, tablet, desktop) and per-page matrix.
      *
      * @return array<string, mixed>
      */
     public function getVitalsSummary(): array
     {
-        if (! Schema::hasTable('web_vitals_metrics')) {
-            $empty = ['samples' => 0, 'p75_lcp_ms' => null, 'p75_inp_ms' => null, 'p75_cls' => null, 'p75_ttfb_ms' => null];
+        $cachedBench = $this->getCachedBenchmarks();
+        $benchByPath = collect($cachedBench['benchmarks'] ?? [])->keyBy('path');
 
-            return ['overall' => $empty, 'mobile' => $empty, 'desktop' => $empty];
-        }
-
-        $rows = WebVitalMetric::query()
-            ->where('recorded_at', '>=', now()->subDays(14))
-            ->get(['device_type', 'connection_type', 'lcp_ms', 'inp_ms', 'cls_score', 'ttfb_ms']);
+        $rows = Schema::hasTable('web_vitals_metrics')
+            ? WebVitalMetric::query()
+                ->where('recorded_at', '>=', now()->subDays(14))
+                ->get(['path', 'device_type', 'connection_type', 'lcp_ms', 'inp_ms', 'cls_score', 'ttfb_ms'])
+            : collect();
 
         $calcP75 = static function ($values): ?float {
             $sorted = collect($values)->filter(fn ($v) => $v !== null)->sort()->values();
@@ -499,23 +561,96 @@ class SystemDiagnosticsService
                 return null;
             }
             $idx = (int) ceil(0.75 * $sorted->count()) - 1;
+
             return round((float) $sorted->get(max(0, $idx)), 2);
         };
 
-        $summarize = static function ($subset) use ($calcP75): array {
+        $computeScore = static function (?float $lcp, ?float $inp, ?float $cls, ?float $ttfb, int $samples): ?int {
+            if ($samples === 0) {
+                return null;
+            }
+            $score = 100;
+            if ($lcp !== null && $lcp > 2500) {
+                $score -= min(40, (int) round(($lcp - 2500) / 100));
+            }
+            if ($inp !== null && $inp > 200) {
+                $score -= min(25, (int) round(($inp - 200) / 20));
+            }
+            if ($cls !== null && $cls > 0.1) {
+                $score -= min(20, (int) round(($cls - 0.1) * 100));
+            }
+            if ($ttfb !== null && $ttfb > 800) {
+                $score -= min(20, (int) round(($ttfb - 800) / 100));
+            }
+
+            return max(0, min(100, $score));
+        };
+
+        $summarize = static function ($subset) use ($calcP75, $computeScore): array {
+            $samples = $subset->count();
+            $lcp = $calcP75($subset->pluck('lcp_ms'));
+            $inp = $calcP75($subset->pluck('inp_ms'));
+            $cls = $calcP75($subset->pluck('cls_score'));
+            $ttfb = $calcP75($subset->pluck('ttfb_ms'));
+
             return [
-                'samples' => $subset->count(),
-                'p75_lcp_ms' => $calcP75($subset->pluck('lcp_ms')),
-                'p75_inp_ms' => $calcP75($subset->pluck('inp_ms')),
-                'p75_cls' => $calcP75($subset->pluck('cls_score')),
-                'p75_ttfb_ms' => $calcP75($subset->pluck('ttfb_ms')),
+                'samples' => $samples,
+                'p75_lcp_ms' => $lcp,
+                'p75_inp_ms' => $inp,
+                'p75_cls' => $cls,
+                'p75_ttfb_ms' => $ttfb,
+                'score' => $computeScore($lcp, $inp, $cls, $ttfb, $samples),
             ];
         };
+
+        $monitoredMap = collect(self::MONITORED_ROUTES)->keyBy('path');
+        $allPaths = $monitoredMap->keys()->merge($rows->pluck('path')->unique())->unique()->values();
+
+        $pageMatrix = [];
+        $slowestAlerts = [];
+
+        foreach ($allPaths as $path) {
+            $meta = $monitoredMap->get($path) ?? [
+                'path' => $path,
+                'label' => $path === '/' ? 'Homepage' : ucwords(trim(str_replace(['/', '-', '_'], ' ', $path))),
+                'group' => str_starts_with($path, '/admin') || str_starts_with($path, '/staff') ? 'Ops' : 'Customer',
+            ];
+            $pathRows = $rows->where('path', $path);
+            $mobile = $summarize($pathRows->where('device_type', 'mobile'));
+            $tablet = $summarize($pathRows->where('device_type', 'tablet'));
+            $desktop = $summarize($pathRows->where('device_type', 'desktop'));
+            $bench = $benchByPath->get($path);
+
+            foreach (['mobile' => $mobile, 'tablet' => $tablet, 'desktop' => $desktop] as $vp => $vpStats) {
+                if (($vpStats['p75_lcp_ms'] ?? 0) > 2500) {
+                    $slowestAlerts[] = "{$meta['label']} ({$path}) [{$vp}]: LCP {$vpStats['p75_lcp_ms']} ms";
+                } elseif (($vpStats['p75_ttfb_ms'] ?? 0) > 800) {
+                    $slowestAlerts[] = "{$meta['label']} ({$path}) [{$vp}]: TTFB {$vpStats['p75_ttfb_ms']} ms";
+                }
+            }
+            if ($bench && ($bench['ttfb_ms'] ?? 0) > 800) {
+                $slowestAlerts[] = "{$meta['label']} ({$path}) [Server]: TTFB {$bench['ttfb_ms']} ms";
+            }
+
+            $pageMatrix[] = [
+                'path' => $path,
+                'label' => $meta['label'],
+                'group' => $meta['group'],
+                'mobile' => $mobile,
+                'tablet' => $tablet,
+                'desktop' => $desktop,
+                'benchmark' => $bench,
+            ];
+        }
 
         return [
             'overall' => $summarize($rows),
             'mobile' => $summarize($rows->where('device_type', 'mobile')),
+            'tablet' => $summarize($rows->where('device_type', 'tablet')),
             'desktop' => $summarize($rows->where('device_type', 'desktop')),
+            'page_matrix' => $pageMatrix,
+            'slowest_alerts' => array_slice(array_values(array_unique($slowestAlerts)), 0, 8),
+            'benchmarked_at' => $cachedBench['benchmarked_at'] ?? null,
         ];
     }
 

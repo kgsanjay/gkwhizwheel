@@ -82,9 +82,12 @@ class SystemHealthController extends Controller
                 ->all();
         }
 
+        $cachedBench = $this->diagnostics->getCachedBenchmarks();
+
         return Inertia::render('Admin/System/Index', [
             'health' => $this->diagnostics->runAllProbes(false),
             'vitals_summary' => $this->diagnostics->getVitalsSummary(),
+            'benchmarks' => $cachedBench['benchmarks'] ?? [],
             'log_files' => $logFiles,
             'selected_log_file' => $selectedFile,
             'log_entries' => $logEntries,
@@ -192,7 +195,7 @@ class SystemHealthController extends Controller
         $this->ensureSuperAdmin($request);
 
         return response()->json([
-            'benchmarks' => $this->diagnostics->benchmarkUrls(),
+            'benchmarks' => $this->diagnostics->benchmarkUrls($request->user()),
             'vitals_summary' => $this->diagnostics->getVitalsSummary(),
         ]);
     }
@@ -343,16 +346,26 @@ class SystemHealthController extends Controller
     {
         $validated = $request->validate([
             'path' => ['required', 'string', 'max:255'],
-            'device_type' => ['required', 'in:mobile,desktop'],
+            'device_type' => ['required', 'in:mobile,tablet,desktop'],
+            'viewport' => ['nullable', 'string', 'max:24'],
             'connection_type' => ['nullable', 'string', 'max:30'],
+            'effective_type' => ['nullable', 'string', 'max:30'],
             'lcp_ms' => ['nullable', 'numeric', 'min:0', 'max:120000'],
             'inp_ms' => ['nullable', 'numeric', 'min:0', 'max:60000'],
             'cls_score' => ['nullable', 'numeric', 'min:0', 'max:50'],
+            'cls' => ['nullable', 'numeric', 'min:0', 'max:50'],
             'ttfb_ms' => ['nullable', 'numeric', 'min:0', 'max:60000'],
         ]);
 
         WebVitalMetric::create([
-            ...$validated,
+            'path' => $validated['path'],
+            'device_type' => $validated['device_type'],
+            'viewport' => $validated['viewport'] ?? null,
+            'connection_type' => $validated['connection_type'] ?? $validated['effective_type'] ?? null,
+            'lcp_ms' => $validated['lcp_ms'] ?? null,
+            'inp_ms' => $validated['inp_ms'] ?? null,
+            'cls_score' => $validated['cls_score'] ?? $validated['cls'] ?? null,
+            'ttfb_ms' => $validated['ttfb_ms'] ?? null,
             'recorded_at' => now(),
         ]);
 

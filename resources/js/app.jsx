@@ -1,7 +1,7 @@
 import './bootstrap';
 import '../css/app.css';
 
-import { createInertiaApp } from '@inertiajs/react';
+import { createInertiaApp, router } from '@inertiajs/react';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { createRoot } from 'react-dom/client';
 import { QueryClientProvider } from '@tanstack/react-query';
@@ -88,6 +88,79 @@ if (typeof window !== 'undefined') {
         const msg = reason?.message || (typeof reason === 'string' ? reason : 'Unhandled promise rejection');
         reportClientError(msg, reason?.stack || null);
     });
+
+    // Global Real-User Web Vitals Beacon (Customer, Admin & Staff + Inertia SPA transitions)
+    if ('PerformanceObserver' in window) {
+        const normalizeVitalsPath = (rawPath) => {
+            let p = String(rawPath || '/').split('?')[0].replace(/\/+$/, '') || '/';
+            if (p.startsWith('/staff/scan/')) return '/staff/scan';
+            return p.slice(0, 255);
+        };
+        const getDeviceType = () => (window.innerWidth < 768 ? 'mobile' : window.innerWidth < 1024 ? 'tablet' : 'desktop');
+
+        let currentPath = normalizeVitalsPath(window.location.pathname);
+        let lcp = null;
+        let cls = 0;
+        let inp = null;
+        let ttfb = null;
+        let sent = false;
+        let navStartedAt = null;
+
+        try {
+            const nav = performance.getEntriesByType('navigation')[0];
+            if (nav && nav.responseStart > 0) ttfb = Math.round(nav.responseStart);
+        } catch {}
+
+        const observe = (type, cb, opts = {}) => {
+            try {
+                if (PerformanceObserver.supportedEntryTypes?.includes(type)) {
+                    const po = new PerformanceObserver((list) => list.getEntries().forEach(cb));
+                    po.observe({ type, buffered: true, ...opts });
+                }
+            } catch {}
+        };
+        observe('largest-contentful-paint', (e) => { lcp = Math.round(e.startTime); });
+        observe('layout-shift', (e) => { if (!e.hadRecentInput) cls = Math.round((cls + e.value) * 10000) / 10000; });
+        observe('event', (e) => { if (e.duration && (inp === null || e.duration > inp)) inp = Math.round(e.duration); }, { durationThreshold: 40 });
+
+        const flushVitals = () => {
+            if (sent || (lcp === null && ttfb === null)) return;
+            sent = true;
+            const payload = JSON.stringify({
+                path: currentPath,
+                device_type: getDeviceType(),
+                viewport: `${window.innerWidth}x${window.innerHeight}`,
+                effective_type: navigator.connection?.effectiveType || null,
+                lcp_ms: lcp,
+                inp_ms: inp,
+                cls,
+                ttfb_ms: ttfb,
+            });
+            try {
+                if (navigator.sendBeacon) {
+                    navigator.sendBeacon('/api/v1/vitals', new Blob([payload], { type: 'application/json' }));
+                } else {
+                    fetch('/api/v1/vitals', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: payload, keepalive: true }).catch(() => {});
+                }
+            } catch {}
+        };
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'hidden') flushVitals();
+        });
+        window.addEventListener('pagehide', flushVitals);
+        router.on('start', () => { navStartedAt = performance.now(); });
+        router.on('navigate', (event) => {
+            flushVitals();
+            currentPath = normalizeVitalsPath(event.detail?.page?.url || window.location.pathname);
+            lcp = null;
+            cls = 0;
+            inp = null;
+            ttfb = navStartedAt !== null ? Math.round(performance.now() - navStartedAt) : null;
+            sent = false;
+            navStartedAt = null;
+        });
+    }
 }
 
 if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {

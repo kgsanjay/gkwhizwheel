@@ -138,6 +138,7 @@ function ProbeCard({ title, items, onHeal, healingKey }) {
 export default function SystemHealthIndex({
     health: initialHealth,
     vitals_summary: initialVitals,
+    benchmarks: initialBenchmarks = [],
     log_files = [],
     selected_log_file = 'laravel.log',
     log_entries = [],
@@ -158,9 +159,10 @@ export default function SystemHealthIndex({
     const [pollIntervalSec, setPollIntervalSec] = useState(0);
     const [healingKey, setHealingKey] = useState(null);
 
-    const [benchmarks, setBenchmarks] = useState([]);
+    const [benchmarks, setBenchmarks] = useState(initialBenchmarks);
     const [vitalsSummary, setVitalsSummary] = useState(initialVitals);
     const [benchmarking, setBenchmarking] = useState(false);
+    const [viewportFilter, setViewportFilter] = useState('all');
 
     const [logFile, setLogFile] = useState(selected_log_file);
     const [logLevel, setLogLevel] = useState('ALL');
@@ -487,18 +489,30 @@ export default function SystemHealthIndex({
             {/* TAB 2: Page Speed & Web Vitals */}
             {tab === 1 && (
                 <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
+                    {vitalsSummary?.slowest_alerts?.length > 0 && (
+                        <Alert severity="warning" sx={{ borderRadius: 2.5 }}>
+                            <Typography variant="subtitle2" fontWeight={800}>
+                                Slowest Pages Bottleneck Alert
+                            </Typography>
+                            <Typography variant="caption" display="block">
+                                {vitalsSummary.slowest_alerts.join(' · ')}
+                            </Typography>
+                        </Alert>
+                    )}
+
                     <Grid container spacing={2} disableEqualOverflow>
                         {[
                             { key: 'overall', title: 'All Visitors (P75 · 14d)' },
-                            { key: 'mobile', title: 'Mobile (P75 · 14d)' },
-                            { key: 'desktop', title: 'Desktop (P75 · 14d)' },
+                            { key: 'mobile', title: 'Mobile (<768px)' },
+                            { key: 'tablet', title: 'Tablet (768–1023px)' },
+                            { key: 'desktop', title: 'Desktop (≥1024px)' },
                         ].map(({ key, title }) => {
                             const s = vitalsSummary?.[key] || {};
                             return (
-                                <Grid key={key} size={{ xs: 12, md: 4 }}>
-                                    <Card sx={{ borderRadius: 3, border: '1px solid', borderColor: 'divider' }}>
-                                        <CardContent sx={{ p: 2.5 }}>
-                                            <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1.5 }}>
+                                <Grid key={key} size={{ xs: 12, sm: 6, lg: 3 }}>
+                                    <Card sx={{ borderRadius: 3, border: '1px solid', borderColor: 'divider', height: '100%' }}>
+                                        <CardContent sx={{ p: 2.25 }}>
+                                            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1.5, gap: 1 }}>
                                                 <Typography variant="subtitle2" fontWeight={800}>
                                                     {title}
                                                 </Typography>
@@ -531,50 +545,115 @@ export default function SystemHealthIndex({
 
                     <Card sx={{ borderRadius: 3, border: '1px solid', borderColor: 'divider' }}>
                         <CardContent sx={{ p: 2.5 }}>
-                            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-                                <Typography variant="subtitle1" fontWeight={800}>
-                                    On-Demand Server TTFB & SQL Query Benchmark
-                                </Typography>
-                                <Button
-                                    variant="contained"
-                                    startIcon={benchmarking ? <CircularProgress size={16} color="inherit" /> : <SpeedIcon />}
-                                    disabled={benchmarking}
-                                    onClick={handleBenchmark}
-                                    sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2 }}
-                                >
-                                    {benchmarking ? 'Benchmarking…' : 'Benchmark Public Routes'}
-                                </Button>
+                            <Box sx={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 1.5, mb: 2 }}>
+                                <Box>
+                                    <Typography variant="subtitle1" fontWeight={800}>
+                                        All-Pages Speed &amp; Viewport Matrix
+                                    </Typography>
+                                    <Typography variant="caption" color="text.secondary">
+                                        {vitalsSummary?.benchmarked_at
+                                            ? `Last server benchmark: ${vitalsSummary.benchmarked_at}`
+                                            : 'Run Benchmark All Pages Now to populate server TTFB & SQL metrics'}
+                                    </Typography>
+                                </Box>
+                                <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 1.25 }}>
+                                    <ToggleButtonGroup
+                                        size="small"
+                                        exclusive
+                                        value={viewportFilter}
+                                        onChange={(_, v) => v && setViewportFilter(v)}
+                                    >
+                                        <ToggleButton value="all" sx={{ textTransform: 'none', fontWeight: 700 }}>All Views</ToggleButton>
+                                        <ToggleButton value="mobile" sx={{ textTransform: 'none', fontWeight: 700 }}>Mobile</ToggleButton>
+                                        <ToggleButton value="tablet" sx={{ textTransform: 'none', fontWeight: 700 }}>Tablet</ToggleButton>
+                                        <ToggleButton value="desktop" sx={{ textTransform: 'none', fontWeight: 700 }}>Desktop</ToggleButton>
+                                    </ToggleButtonGroup>
+                                    <Button
+                                        variant="contained"
+                                        startIcon={benchmarking ? <CircularProgress size={16} color="inherit" /> : <SpeedIcon />}
+                                        disabled={benchmarking}
+                                        onClick={handleBenchmark}
+                                        sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2 }}
+                                    >
+                                        {benchmarking ? 'Benchmarking…' : 'Benchmark All Pages Now'}
+                                    </Button>
+                                </Box>
                             </Box>
-                            {benchmarks.length === 0 ? (
-                                <Alert severity="info">Click "Benchmark Public Routes" to measure live TTFB, SQL query count, and memory usage.</Alert>
-                            ) : (
-                                <TableContainer>
-                                    <Table size="small">
-                                        <TableHead>
-                                            <TableRow>
-                                                <TableCell>Route</TableCell>
-                                                <TableCell>HTTP</TableCell>
-                                                <TableCell>TTFB (ms)</TableCell>
-                                                <TableCell>SQL Queries</TableCell>
-                                                <TableCell>Memory (MB)</TableCell>
-                                            </TableRow>
-                                        </TableHead>
-                                        <TableBody>
-                                            {benchmarks.map((row) => (
-                                                <TableRow key={row.path}>
-                                                    <TableCell sx={{ fontFamily: 'monospace', fontWeight: 600 }}>{row.path}</TableCell>
+
+                            <TableContainer sx={{ maxHeight: 560 }}>
+                                <Table size="small" stickyHeader>
+                                    <TableHead>
+                                        <TableRow>
+                                            <TableCell>Page &amp; Route</TableCell>
+                                            {(viewportFilter === 'all' || viewportFilter === 'mobile') && <TableCell>Mobile (&lt;768px)</TableCell>}
+                                            {(viewportFilter === 'all' || viewportFilter === 'tablet') && <TableCell>Tablet (768–1023px)</TableCell>}
+                                            {(viewportFilter === 'all' || viewportFilter === 'desktop') && <TableCell>Desktop (≥1024px)</TableCell>}
+                                            <TableCell>Server Benchmark</TableCell>
+                                        </TableRow>
+                                    </TableHead>
+                                    <TableBody>
+                                        {(vitalsSummary?.page_matrix || []).map((row) => {
+                                            const bench = row.benchmark || benchmarks.find((b) => b.path === row.path);
+                                            const renderViewportCell = (vp) => {
+                                                if (!vp || !vp.samples) {
+                                                    return <Typography variant="caption" color="text.secondary">No samples yet</Typography>;
+                                                }
+                                                const scoreColor = vp.score >= 85 ? 'success' : vp.score >= 60 ? 'warning' : 'error';
+                                                return (
+                                                    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.35 }}>
+                                                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+                                                            <Chip size="small" color={scoreColor} label={`${vp.score ?? '—'}/100`} sx={{ fontWeight: 800, height: 20, fontSize: '0.68rem' }} />
+                                                            <Typography variant="caption" color="text.secondary">{vp.samples}× hits</Typography>
+                                                        </Box>
+                                                        <Typography variant="caption" sx={{ fontFamily: 'monospace', fontSize: '0.68rem' }}>
+                                                            LCP {vp.p75_lcp_ms ?? '—'}ms · INP {vp.p75_inp_ms ?? '—'}ms · CLS {vp.p75_cls ?? '—'} · TTFB {vp.p75_ttfb_ms ?? '—'}ms
+                                                        </Typography>
+                                                    </Box>
+                                                );
+                                            };
+
+                                            const tier = bench?.speed_tier || (bench?.ttfb_ms < 300 ? 'fast' : bench?.ttfb_ms <= 800 ? 'moderate' : 'slow');
+                                            const tierColor = tier === 'fast' ? 'success' : tier === 'moderate' ? 'warning' : 'error';
+                                            const tierLabel = tier === 'fast' ? 'Fast <300ms' : tier === 'moderate' ? 'Moderate' : 'Slow >800ms';
+
+                                            return (
+                                                <TableRow key={row.path} hover>
                                                     <TableCell>
-                                                        <Chip size="small" label={row.status} color={row.status < 400 ? 'success' : 'error'} />
+                                                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+                                                            <Chip size="small" label={row.group} variant="outlined" sx={{ height: 18, fontSize: '0.62rem', fontWeight: 700 }} />
+                                                            <Typography variant="body2" fontWeight={700}>{row.label}</Typography>
+                                                        </Box>
+                                                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0.25 }}>
+                                                            <Typography variant="caption" sx={{ fontFamily: 'monospace' }} color="text.secondary">{row.path}</Typography>
+                                                            <a href={row.path} target="_blank" rel="noreferrer" className="text-[11px] font-semibold text-blue-600 hover:underline">
+                                                                Open ↗
+                                                            </a>
+                                                        </Box>
                                                     </TableCell>
-                                                    <TableCell>{row.ttfb_ms} ms</TableCell>
-                                                    <TableCell>{row.sql_queries}</TableCell>
-                                                    <TableCell>{row.memory_mb} MB</TableCell>
+                                                    {(viewportFilter === 'all' || viewportFilter === 'mobile') && <TableCell>{renderViewportCell(row.mobile)}</TableCell>}
+                                                    {(viewportFilter === 'all' || viewportFilter === 'tablet') && <TableCell>{renderViewportCell(row.tablet)}</TableCell>}
+                                                    {(viewportFilter === 'all' || viewportFilter === 'desktop') && <TableCell>{renderViewportCell(row.desktop)}</TableCell>}
+                                                    <TableCell>
+                                                        {bench ? (
+                                                            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.35 }}>
+                                                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+                                                                    <Chip size="small" color={bench.status < 400 ? 'success' : 'error'} label={`HTTP ${bench.status}`} sx={{ height: 18, fontSize: '0.62rem', fontWeight: 700 }} />
+                                                                    <Chip size="small" color={tierColor} label={tierLabel} sx={{ height: 18, fontSize: '0.62rem', fontWeight: 700 }} />
+                                                                </Box>
+                                                                <Typography variant="caption" sx={{ fontFamily: 'monospace', fontSize: '0.7rem' }}>
+                                                                    {bench.ttfb_ms} ms · {bench.sql_queries} SQL · {bench.memory_mb} MB
+                                                                </Typography>
+                                                            </Box>
+                                                        ) : (
+                                                            <Typography variant="caption" color="text.secondary">Pending</Typography>
+                                                        )}
+                                                    </TableCell>
                                                 </TableRow>
-                                            ))}
-                                        </TableBody>
-                                    </Table>
-                                </TableContainer>
-                            )}
+                                            );
+                                        })}
+                                    </TableBody>
+                                </Table>
+                            </TableContainer>
                         </CardContent>
                     </Card>
                 </Box>
