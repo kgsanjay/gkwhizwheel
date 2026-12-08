@@ -5,6 +5,37 @@ import WhatsAppIcon from '@mui/icons-material/WhatsApp';
 import PhoneIcon from '@mui/icons-material/Phone';
 import DirectionsIcon from '@mui/icons-material/Directions';
 import VerifiedUserIcon from '@mui/icons-material/VerifiedUser';
+import InstagramIcon from '@mui/icons-material/Instagram';
+import LocationOnOutlinedIcon from '@mui/icons-material/LocationOnOutlined';
+
+function formatIndianPhone(raw) {
+    const digits = String(raw || '').replace(/\D/g, '');
+    const ten = digits.length >= 10 ? digits.slice(-10) : digits;
+    if (ten.length === 10) {
+        return `+91 ${ten.slice(0, 5)} ${ten.slice(5)}`;
+    }
+    return raw || '';
+}
+
+function formatCleanAddress(branch) {
+    const line = String(branch?.address_line || '').trim();
+    const city = String(branch?.city || '').trim();
+    const state = String(branch?.state || '').trim();
+    const pincode = String(branch?.pincode || '').trim();
+
+    const parts = [line];
+    if (city && !line.toLowerCase().includes(city.toLowerCase())) {
+        parts.push(city);
+    }
+    if (state && !line.toLowerCase().includes(state.toLowerCase())) {
+        parts.push(state);
+    }
+    const joined = parts.filter(Boolean).join(', ');
+    if (pincode && !joined.includes(pincode)) {
+        return `${joined} ${pincode}`;
+    }
+    return joined;
+}
 
 export default function FooterDesktop({
     activeBranch = null,
@@ -19,38 +50,79 @@ export default function FooterDesktop({
     const currentBranch = activeBranch || branchList[0] || {};
     const branchLabel = currentBranch.city || currentBranch.name || 'Coastal Karnataka';
     const branchDisplayHub = `${(currentBranch.name || branchLabel).replace(/\s*Hub$/i, '')} Hub`;
-    const branchSlug = (currentBranch.slug || currentBranch.city || '').toLowerCase();
-    const enabledServices = Array.isArray(currentBranch.enabled_services) && currentBranch.enabled_services.length > 0
-        ? currentBranch.enabled_services
-        : [
-            { slug: 'bikes', label: 'Bike Rentals' },
-            { slug: 'cabs', label: 'Cabs & Taxis' },
-            { slug: 'boating', label: 'Backwater Boating' },
-        ];
+    const branchSlug = (currentBranch.slug || currentBranch.city || 'honnavar').toLowerCase();
+
+    const serviceLinks = [
+        { slug: 'bikes', label: 'Bike Rentals' },
+        { slug: 'cabs', label: 'Cabs & Taxis' },
+        { slug: 'homestays', label: 'Homestays' },
+        { slug: 'boating', label: 'Backwater Boating' },
+        { slug: 'guides', label: 'Local Guides' },
+    ];
+
+    const exploreLinks = [
+        { label: 'Home', href: '/' },
+        { label: 'About Us', href: '/about' },
+        { label: 'Travel Guides', href: '/explore' },
+        { label: 'My Pass / Track Booking', href: '/track-booking' },
+        { label: 'Contact Us', href: '/contact' },
+        { label: 'Staff OPS Portal', href: '/admin/login' },
+    ];
+
+    const legalLinks = [
+        { label: 'Privacy Policy (DPDP)', href: '/privacy-policy' },
+        { label: 'Terms & Conditions', href: '/terms-and-conditions' },
+        { label: 'Refund & Cancellation', href: '/refund-policy' },
+        { label: 'Rider Safety & KYC', href: '/rider-safety-kyc' },
+        { label: 'Cookie Policy', href: '/cookie-policy' },
+    ];
 
     const activeWhatsapp = (currentBranch.whatsapp_number || currentBranch.whatsapp || currentBranch.phone || primaryWhatsappDigits).replace(/\D/g, '');
+    const activePhoneRaw = currentBranch.phone || primaryPhone;
+    const activeMapsUrl = currentBranch.maps_url || currentBranch.google_maps_url || 'https://share.google/GoM4iOgiuUIa7ZfwV';
     const googleReviewsUrl = siteSettings.google_maps_reviews_url || 'https://share.google/GoM4iOgiuUIa7ZfwV';
+    const instagramUrl = siteSettings.instagram_url || 'https://www.instagram.com/gkwhizwheel/';
     const currentYear = new Date().getFullYear();
 
     return (
         <footer
-            className={`${compactMobileFooter ? 'hidden md:block' : 'block'} deferred-section bg-slate-950 text-slate-300 border-t border-white/10 w-full ${noFooterMargin ? 'mt-0' : 'mt-12'} pb-[calc(96px+env(safe-area-inset-bottom,16px))] md:pb-10 pt-10`}
+            className={`${compactMobileFooter ? 'hidden md:block' : 'block'} relative overflow-hidden deferred-section bg-[#090E1A] text-slate-300 border-t border-white/10 w-full ${noFooterMargin ? 'mt-0' : 'mt-12'} pt-12 pb-28 md:pb-8`}
         >
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                {/* Top Pre-Footer Conversion Banner */}
-                <div className="mb-10 rounded-2xl border border-amber-500/25 bg-gradient-to-r from-slate-900 via-slate-900/95 to-teal-950/60 p-5 md:p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-                    <div>
-                        <p className="m-0 text-xs font-extrabold uppercase tracking-wider text-amber-400">
-                            Ready to Ride &amp; Explore?
+            {/* Subtle Coastal Teal / Amber Ambient Glow */}
+            <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -top-24 left-1/4 w-[520px] h-[260px] rounded-full bg-teal-500/10 blur-[120px]"
+            />
+            <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -top-16 right-1/5 w-[420px] h-[220px] rounded-full bg-amber-500/10 blur-[120px]"
+            />
+
+            <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                {/* Elevated Pre-Footer Conversion Card */}
+                <div className="mb-12 rounded-2xl bg-gradient-to-r from-slate-900/95 via-slate-900/90 to-slate-800/90 border border-white/10 backdrop-blur-md p-6 md:p-8 shadow-2xl flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+                    <div className="space-y-2.5">
+                        <p className="m-0 text-[11px] font-extrabold uppercase tracking-[0.16em] text-amber-400">
+                            READY TO RIDE &amp; EXPLORE?
                         </p>
-                        <p className="m-0 mt-1 text-base md:text-lg font-extrabold text-white">
+                        <h2
+                            className="m-0 text-xl md:text-2xl font-extrabold text-white tracking-tight max-w-2xl"
+                            style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
+                        >
                             Planning a Coastal Karnataka Trip? Reserve your ride or activity in 30 seconds.
-                        </p>
+                        </h2>
+                        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-xs font-medium text-slate-300">
+                            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                            <span>Open 24/7 · Instant QR Pass · ₹0 Security Deposit</span>
+                        </div>
                     </div>
+
                     <div className="flex flex-wrap items-center gap-3 shrink-0">
                         <Link
                             href={`/${branchSlug}/services/bikes`}
-                            className="inline-flex items-center px-5 py-2.5 rounded-xl text-xs font-extrabold bg-amber-500 text-slate-950 no-underline hover:bg-amber-400 transition whitespace-nowrap"
+                            prefetch
+                            cacheFor="30s"
+                            className="inline-flex items-center justify-center px-6 py-3 rounded-full text-sm font-semibold bg-amber-400 hover:bg-amber-300 text-slate-950 no-underline shadow-lg shadow-amber-500/20 active:scale-[0.97] transition-all whitespace-nowrap"
                         >
                             Book in {branchDisplayHub} →
                         </Link>
@@ -58,168 +130,162 @@ export default function FooterDesktop({
                             href={`https://wa.me/${activeWhatsapp}?text=${encodeURIComponent(`Hi GK WhizWheel ${branchDisplayHub}, I would like to book a ride or coastal experience.`)}`}
                             target="_blank"
                             rel="noreferrer"
-                            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 text-white no-underline hover:bg-emerald-500 transition whitespace-nowrap"
+                            className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full text-sm font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25 no-underline active:scale-[0.97] transition-all whitespace-nowrap"
                         >
-                            <WhatsAppIcon sx={{ fontSize: 16 }} />
+                            <WhatsAppIcon sx={{ fontSize: 18 }} />
                             <span>Chat on WhatsApp</span>
                         </a>
                     </div>
                 </div>
 
-                {/* Main 4-Column Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 pb-10 border-b border-white/10">
-                    {/* Col 1: Brand & Trust */}
+                {/* Balanced 12-Column Editorial Grid (4 : 2 : 2 : 4) */}
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 pb-10 border-b border-white/10">
+                    {/* Col 1 (4 cols): Brand Identity & Verified Trust */}
                     <div className="lg:col-span-4 space-y-4">
-                        <Link href="/" aria-label="G.K. WhizWheel Home" className="inline-block no-underline">
+                        <Link href="/" prefetch cacheFor="30s" aria-label="G.K. WhizWheel Home" className="inline-flex items-center gap-3 no-underline">
                             <img
                                 src="/images/whizwheel-logo.png"
                                 alt="G.K. WhizWheel"
-                                className="h-20 w-auto object-contain block"
+                                className="h-14 w-auto object-contain block"
                             />
                         </Link>
                         <p className="m-0 text-sm text-slate-400 leading-relaxed max-w-sm">
-                            Coastal Karnataka’s trusted mobility &amp; travel desk for self-drive scooters, AC cabs, Sharavathi backwater boating, Netrani scuba diving, and riverfront homestays.
+                            Coastal Karnataka&apos;s trusted mobility &amp; travel desk for self-drive scooters, AC cabs, Sharavathi backwater boating, Netrani scuba diving, and riverfront homestays.
                         </p>
-                        <a
-                            href={googleReviewsUrl}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/25 text-amber-300 text-xs font-bold no-underline hover:bg-amber-500/20 transition"
-                        >
-                            <StarIcon sx={{ fontSize: 15, color: '#F59E0B' }} />
-                            <span>4.9 ★ Google Rated (250+ Reviews)</span>
-                        </a>
+                        <div>
+                            <a
+                                href={googleReviewsUrl}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/5 border border-white/10 backdrop-blur-sm text-amber-300 text-xs font-semibold no-underline hover:bg-white/10 transition"
+                            >
+                                <StarIcon sx={{ fontSize: 15, color: '#FBBF24' }} />
+                                <span>★ 4.9 · Google Verified (250+ Reviews)</span>
+                            </a>
+                        </div>
                         <div className="flex items-center gap-2.5 pt-1">
                             <a
                                 href={`https://wa.me/${activeWhatsapp}`}
                                 target="_blank"
                                 rel="noreferrer"
                                 aria-label="WhatsApp"
-                                className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/25 no-underline hover:bg-emerald-500/25 transition"
+                                className="inline-flex items-center justify-center w-11 h-11 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/25 no-underline hover:bg-emerald-500/25 active:scale-[0.97] transition"
                             >
-                                <WhatsAppIcon sx={{ fontSize: 18 }} />
+                                <WhatsAppIcon sx={{ fontSize: 20 }} />
                             </a>
                             <a
-                                href={`tel:${(currentBranch.phone || primaryPhone).replace(/\s+/g, '')}`}
+                                href={`tel:${String(activePhoneRaw).replace(/\s+/g, '')}`}
                                 aria-label="Call Hub"
-                                className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-white/5 text-slate-200 border border-white/10 no-underline hover:bg-white/10 transition"
+                                className="inline-flex items-center justify-center w-11 h-11 rounded-full bg-white/5 text-slate-200 border border-white/10 no-underline hover:bg-white/15 active:scale-[0.97] transition"
                             >
-                                <PhoneIcon sx={{ fontSize: 18 }} />
+                                <PhoneIcon sx={{ fontSize: 20 }} />
+                            </a>
+                            <a
+                                href={instagramUrl}
+                                target="_blank"
+                                rel="noreferrer"
+                                aria-label="Instagram"
+                                className="inline-flex items-center justify-center w-11 h-11 rounded-full bg-white/5 text-slate-200 border border-white/10 no-underline hover:bg-white/15 active:scale-[0.97] transition"
+                            >
+                                <InstagramIcon sx={{ fontSize: 20 }} />
+                            </a>
+                            <a
+                                href={activeMapsUrl}
+                                target="_blank"
+                                rel="noreferrer"
+                                aria-label="Google Maps"
+                                className="inline-flex items-center justify-center w-11 h-11 rounded-full bg-white/5 text-slate-200 border border-white/10 no-underline hover:bg-white/15 active:scale-[0.97] transition"
+                            >
+                                <LocationOnOutlinedIcon sx={{ fontSize: 20 }} />
                             </a>
                         </div>
                     </div>
 
-                    {/* Col 2: Services at Active Branch */}
-                    <div className="lg:col-span-2 space-y-3">
-                        <h3 className="m-0 text-xs font-extrabold uppercase tracking-wider text-white">
-                            Services at {branchDisplayHub}
-                        </h3>
-                        <ul className="m-0 p-0 list-none space-y-2.5">
-                            {enabledServices.map((svc) => (
-                                <li key={svc.slug}>
-                                    <Link
-                                        href={`/${branchSlug}/services/${svc.slug}`}
-                                        className="text-sm text-slate-400 hover:text-amber-400 no-underline transition"
-                                    >
-                                        {svc.label}
-                                    </Link>
-                                </li>
-                            ))}
-                        </ul>
+                    {/* Col 2 & 3 (2 + 2 cols on desktop, 2-col grid on mobile) */}
+                    <div className="lg:col-span-4 grid grid-cols-2 gap-8">
+                        <div className="space-y-3.5">
+                            <h3 className="m-0 text-xs font-extrabold uppercase tracking-[0.14em] text-white">
+                                SERVICES
+                            </h3>
+                            <ul className="m-0 p-0 list-none space-y-2.5">
+                                {serviceLinks.map((svc) => (
+                                    <li key={svc.slug}>
+                                        <Link
+                                            href={`/${branchSlug}/services/${svc.slug}`}
+                                            prefetch
+                                            cacheFor="30s"
+                                            className="inline-block text-sm text-slate-400 hover:text-white hover:translate-x-0.5 no-underline transition-all"
+                                        >
+                                            {svc.label}
+                                        </Link>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+
+                        <div className="space-y-3.5">
+                            <h3 className="m-0 text-xs font-extrabold uppercase tracking-[0.14em] text-white">
+                                EXPLORE
+                            </h3>
+                            <ul className="m-0 p-0 list-none space-y-2.5">
+                                {exploreLinks.map((item) => (
+                                    <li key={item.href}>
+                                        <Link
+                                            href={item.href}
+                                            prefetch
+                                            cacheFor="30s"
+                                            className="inline-block text-sm text-slate-400 hover:text-white hover:translate-x-0.5 no-underline transition-all"
+                                        >
+                                            {item.label}
+                                        </Link>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
                     </div>
 
-                    {/* Col 3: Quick Links & Legal */}
-                    <div className="lg:col-span-2 space-y-5">
+                    {/* Col 4 (4 cols): Interactive Coastal Hub Cards */}
+                    <div className="lg:col-span-4 space-y-3.5">
+                        <h3 className="m-0 text-xs font-extrabold uppercase tracking-[0.14em] text-white">
+                            OUR COASTAL HUBS
+                        </h3>
                         <div className="space-y-3">
-                            <h3 className="m-0 text-xs font-extrabold uppercase tracking-wider text-white">
-                                Quick Links
-                            </h3>
-                            <ul className="m-0 p-0 list-none space-y-2">
-                                {[
-                                    { label: 'Home', href: '/' },
-                                    { label: 'About Us', href: '/about' },
-                                    { label: 'Travel Guides', href: '/explore' },
-                                    { label: 'My Bookings', href: '/account' },
-                                    { label: 'Contact Us', href: '/contact' },
-                                    { label: 'Staff Portal', href: '/staff/login' },
-                                ].map((item) => (
-                                    <li key={item.href}>
-                                        <Link
-                                            href={item.href}
-                                            className="text-sm text-slate-400 hover:text-amber-400 no-underline transition"
-                                        >
-                                            {item.label}
-                                        </Link>
-                                    </li>
-                                ))}
-                            </ul>
-                        </div>
-
-                        <div className="space-y-2.5 pt-2 border-t border-white/10">
-                            <h3 className="m-0 text-xs font-extrabold uppercase tracking-wider text-white">
-                                Legal &amp; Rider Policies
-                            </h3>
-                            <ul className="m-0 p-0 list-none space-y-2">
-                                {[
-                                    { label: 'Privacy Policy (DPDP)', href: '/privacy-policy' },
-                                    { label: 'Terms & Conditions', href: '/terms-and-conditions' },
-                                    { label: 'Refund & Cancellation', href: '/refund-policy' },
-                                    { label: 'Rider Safety & KYC', href: '/rider-safety-kyc' },
-                                    { label: 'Cookie Policy', href: '/cookie-policy' },
-                                ].map((item) => (
-                                    <li key={item.href}>
-                                        <Link
-                                            href={item.href}
-                                            className="text-xs text-slate-400 hover:text-amber-400 no-underline transition"
-                                        >
-                                            {item.label}
-                                        </Link>
-                                    </li>
-                                ))}
-                            </ul>
-                        </div>
-                    </div>
-
-                    {/* Col 4: Our Hubs (Dynamic branches.map) */}
-                    <div className="lg:col-span-4 space-y-3">
-                        <h3 className="m-0 text-xs font-extrabold uppercase tracking-wider text-white">
-                            Our Coastal Hubs
-                        </h3>
-                        <div className="space-y-2.5">
                             {branchList.map((b) => {
                                 const hubName = `${(b.name || b.city || '').replace(/\s*Hub$/i, '')} Hub`;
-                                const hubAddress = [b.address_line, b.city, b.pincode].filter(Boolean).join(', ');
-                                const hubPhone = b.phone || primaryPhone;
-                                const hubMap = b.google_maps_url
+                                const hubAddress = formatCleanAddress(b);
+                                const hubPhoneRaw = b.phone || primaryPhone;
+                                const hubPhoneFormatted = formatIndianPhone(hubPhoneRaw);
+                                const hubMap = b.maps_url || b.google_maps_url
                                     || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${hubName} ${hubAddress}`)}`;
+
                                 return (
                                     <div
                                         key={b.id || b.slug}
-                                        className="p-3 rounded-xl bg-slate-900/90 border border-white/10"
+                                        className="p-3.5 rounded-xl bg-white/[0.04] border border-white/10 backdrop-blur-sm hover:border-white/20 transition"
                                     >
                                         <div className="flex items-center justify-between gap-2">
-                                            <span className="text-xs font-extrabold text-white">{hubName}</span>
+                                            <span className="text-sm font-bold text-white">{hubName}</span>
                                             <a
                                                 href={hubMap}
                                                 target="_blank"
                                                 rel="noreferrer"
-                                                className="inline-flex items-center gap-0.5 text-[11px] font-bold text-sky-400 no-underline hover:underline"
+                                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-sky-500/15 border border-sky-400/25 text-[11px] font-semibold text-sky-300 no-underline hover:bg-sky-500/25 transition shrink-0"
                                             >
                                                 <DirectionsIcon sx={{ fontSize: 13 }} />
                                                 <span>Directions ↗</span>
                                             </a>
                                         </div>
                                         {hubAddress && (
-                                            <p className="m-0 mt-1 text-[11px] text-slate-400 line-clamp-1">
+                                            <p className="m-0 mt-1.5 text-xs text-slate-400 leading-relaxed">
                                                 {hubAddress}
                                             </p>
                                         )}
                                         <a
-                                            href={`tel:${String(hubPhone).replace(/\s+/g, '')}`}
-                                            className="inline-flex items-center gap-1 mt-1.5 text-xs font-bold text-emerald-400 no-underline hover:underline"
+                                            href={`tel:${String(hubPhoneRaw).replace(/\s+/g, '')}`}
+                                            className="inline-flex items-center gap-1.5 mt-2 text-xs font-semibold text-emerald-400 no-underline hover:text-emerald-300 tabular-nums"
                                         >
                                             <PhoneIcon sx={{ fontSize: 13 }} />
-                                            <span>{hubPhone}</span>
+                                            <span>{hubPhoneFormatted}</span>
                                         </a>
                                     </div>
                                 );
@@ -228,38 +294,45 @@ export default function FooterDesktop({
                     </div>
                 </div>
 
-                {/* Bottom Legal & Payment Trust Bar */}
-                <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
-                    <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-4 gap-y-2">
-                        <span>© {currentYear} G.K. WhizWheel. All rights reserved.</span>
-                        <Link href="/terms-and-conditions" className="text-slate-400 hover:text-amber-400 no-underline">
-                            Terms &amp; Conditions
-                        </Link>
-                        <Link href="/privacy-policy" className="text-slate-400 hover:text-amber-400 no-underline">
-                            Privacy Policy
-                        </Link>
-                        <Link href="/refund-policy" className="text-slate-400 hover:text-amber-400 no-underline">
-                            Refund Policy
-                        </Link>
-                        <Link href="/rider-safety-kyc" className="text-slate-400 hover:text-amber-400 no-underline">
-                            Rider KYC &amp; Safety
-                        </Link>
-                        <Link href="/cookie-policy" className="text-slate-400 hover:text-amber-400 no-underline">
-                            Cookie Policy
-                        </Link>
+                {/* Single Clean Legal & Payment Sub-Footer Bar */}
+                <div className="pt-6 flex flex-col lg:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+                    <div className="flex flex-wrap items-center justify-center lg:justify-start gap-x-4 gap-y-2">
+                        <span className="text-slate-300 font-medium">© {currentYear} G.K. WhizWheel. All rights reserved.</span>
+                        {legalLinks.map((item) => (
+                            <Link
+                                key={item.href}
+                                href={item.href}
+                                className="text-slate-400 hover:text-white no-underline transition"
+                            >
+                                {item.label}
+                            </Link>
+                        ))}
                         <button
                             type="button"
                             onClick={() => window.dispatchEvent(new CustomEvent('ww:open-cookie-settings'))}
-                            className="text-slate-400 hover:text-amber-400 bg-transparent border-0 p-0 cursor-pointer text-xs"
+                            className="text-slate-400 hover:text-white bg-transparent border-0 p-0 cursor-pointer text-xs transition"
                         >
                             Cookie Settings
                         </button>
                     </div>
-                    <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-emerald-400 font-bold text-[11px]">
+                    <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/[0.04] border border-white/10 text-emerald-300 font-semibold text-[11px] shrink-0">
                         <VerifiedUserIcon sx={{ fontSize: 14 }} />
-                        <span>100% Secure UPI &amp; Card Payments</span>
+                        <span>100% Secure UPI &amp; Card Payments · SAC 997311 GST</span>
                     </div>
                 </div>
+            </div>
+
+            {/* Subtle Architectural Wordmark Watermark */}
+            <div
+                aria-hidden="true"
+                className="pointer-events-none select-none w-full overflow-hidden text-center leading-none mt-4 -mb-6"
+            >
+                <span
+                    className="block text-[11vw] md:text-[8.5vw] font-black tracking-tighter text-white opacity-[0.03] whitespace-nowrap"
+                    style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
+                >
+                    G.K. WHIZWHEEL
+                </span>
             </div>
         </footer>
     );
