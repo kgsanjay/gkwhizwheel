@@ -1,6 +1,6 @@
 import React, { useState, useEffect, Component } from 'react';
 import { usePage, Link, router } from '@inertiajs/react';
-import AdminInstallBadge from '@/Components/AdminInstallBadge';
+import SidebarInstallOpsButton from '@/Components/Admin/SidebarInstallOpsButton';
 import StaffPushToggle from '@/Components/Admin/StaffPushToggle';
 
 class AdminErrorBoundary extends Component {
@@ -966,6 +966,11 @@ export default function AdminLayout({ children, title, currentStore }) {
                 })}
             </Box>
 
+            {/* Sidebar OPS PWA Install Trigger */}
+            <Box sx={{ px: sidebarCollapsed ? 1 : 1.5, pb: 1.25, display: 'flex', justifyContent: 'center' }}>
+                <SidebarInstallOpsButton collapsed={sidebarCollapsed} />
+            </Box>
+
             {/* Sidebar User Footer */}
             <Divider sx={{ borderColor: sidebarBorder }} />
             <Box
@@ -1888,6 +1893,10 @@ export default function AdminLayout({ children, title, currentStore }) {
 
                 <StaffPushToggle variant="menu" />
 
+                <Box sx={{ mb: 1.5 }}>
+                    <SidebarInstallOpsButton fullWidth />
+                </Box>
+
                 <Button
                     component={Link}
                     href="/"
@@ -2086,8 +2095,6 @@ export default function AdminLayout({ children, title, currentStore }) {
                     </List>
                 </DialogContent>
             </Dialog>
-
-            <AdminInstallBadge />
         </Box>
     );
 }
