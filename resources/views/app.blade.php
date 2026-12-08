@@ -23,14 +23,23 @@
         <meta name="msapplication-TileColor" content="#2563eb">
         <meta name="msapplication-config" content="/images/favicon/browserconfig.xml">
 
-        <!-- PWA & Mobile App Support -->
-        <link rel="manifest" href="/manifest.webmanifest">
+        <!-- PWA & Mobile App Support (OPS Manifest strictly on Admin/Staff routes or sessions) -->
+        @php
+            $opsAdminUser = auth('admin')->user();
+            $opsWebUser = auth('web')->user();
+            $isOpsAuthenticated = ($opsAdminUser && method_exists($opsAdminUser, 'isStaffOrAdmin') && $opsAdminUser->isStaffOrAdmin())
+                || ($opsWebUser && method_exists($opsWebUser, 'isStaffOrAdmin') && $opsWebUser->isStaffOrAdmin());
+            $shouldLoadOpsManifest = request()->is('admin', 'admin/*', 'staff', 'staff/*') || $isOpsAuthenticated;
+        @endphp
+        @if ($shouldLoadOpsManifest)
+            <link rel="manifest" href="/manifest.webmanifest?v=3">
+            <meta name="mobile-web-app-capable" content="yes">
+            <meta name="apple-mobile-web-app-capable" content="yes">
+            <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+            <meta name="apple-mobile-web-app-title" content="WhizWheel OPS">
+        @endif
         <meta name="theme-color" media="(prefers-color-scheme: light)" content="#2563eb">
         <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0B0F19">
-        <meta name="mobile-web-app-capable" content="yes">
-        <meta name="apple-mobile-web-app-capable" content="yes">
-        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-        <meta name="apple-mobile-web-app-title" content="WhizWheel">
 
         <!-- Pre-paint Theme Sync (CSP Nonced) -->
         <script nonce="{{ app()->bound('csp-nonce') ? app('csp-nonce') : '' }}">

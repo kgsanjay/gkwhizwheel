@@ -1,8 +1,9 @@
 {
-  "name": "G.K. WhizWheel OPS — Fleet & Bookings",
+  "name": "G.K. WhizWheel OPS",
   "short_name": "WhizWheel OPS",
   "description": "G.K. WhizWheel Admin & Staff Operations Console for Honnavar & Murudeshwar hubs.",
-  "start_url": "/admin/dashboard",
+  "start_url": "/admin/login?source=pwa",
+  "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#FFFDF8",
@@ -42,8 +43,8 @@
       ]
     },
     {
-      "name": "Admin Bookings",
-      "short_name": "Admin Bookings",
+      "name": "Bookings",
+      "short_name": "Bookings",
       "description": "Manage live rentals, handovers, and returns",
       "url": "/admin/bookings",
       "icons": [

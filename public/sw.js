@@ -1,4 +1,4 @@
-const STATIC_CACHE = 'whizwheel-static-v2';
+const STATIC_CACHE = 'whizwheel-static-v3';
 const PASS_CACHE = 'whizwheel-passes-v1';
 const ALLOWED_CACHES = new Set([STATIC_CACHE, PASS_CACHE]);
 
@@ -7,7 +7,7 @@ const PRECACHE_ASSETS = [
     '/favicon-32x32.png?v=2',
     '/favicon-16x16.png?v=2',
     '/apple-touch-icon.png?v=2',
-    '/manifest.webmanifest',
+    '/manifest.webmanifest?v=3',
     '/icons/icon-192x192.png',
     '/icons/icon-512x512.png',
     '/icons/icon-maskable-512x512.png',
@@ -106,8 +106,8 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
-    // Never cache admin, staff, API, auth, PhonePe callback routes, or Inertia XHR navigations outside passes
-    if (isNeverCachePath(url.pathname) || (request.headers.get('X-Inertia') === 'true' && !isPassOrBookingPath(url.pathname))) {
+    // Never intercept Inertia XHR requests or admin, staff, API, auth, PhonePe callback routes
+    if (request.headers.get('X-Inertia') === 'true' || isNeverCachePath(url.pathname)) {
         return;
     }
 

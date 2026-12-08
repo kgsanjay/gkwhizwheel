@@ -35,8 +35,13 @@ class AdminAuthController extends Controller
         $isAdminRoute = $request->is('admin/*') || $request->routeIs('admin.*');
 
         if ($isAdminRoute) {
-            $adminUser = Auth::guard('admin')->user();
+            $adminUser = Auth::guard('admin')->user() ?: Auth::guard('web')->user();
             if ($adminUser !== null && $adminUser->isStaffOrAdmin()) {
+                $roleVal = $adminUser->role instanceof UserRole ? $adminUser->role->value : (string) $adminUser->role;
+                if ($roleVal === UserRole::STAFF->value) {
+                    return redirect()->route('staff.scan.index');
+                }
+
                 return redirect()->route('admin.dashboard');
             }
         } else {

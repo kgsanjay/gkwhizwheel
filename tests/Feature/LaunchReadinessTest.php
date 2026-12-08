@@ -130,4 +130,21 @@ test('home page injects LocalBusiness and FAQPage JSON-LD structured data', func
     $response->assertSee('Sharavathi Circle', false);
     $response->assertSee('G.K. WhizWheel Store, Murudeshwar', false);
     $response->assertSee('FAQPage', false);
+    $response->assertDontSee('/manifest.webmanifest?v=3', false);
+});
+
+test('OPS manifest loads strictly on admin/staff routes and /admin/login redirects signed-in ops users', function (): void {
+    $this->get('/admin/login')
+        ->assertOk()
+        ->assertSee('/manifest.webmanifest?v=3', false);
+
+    $admin = User::factory()->create(['role' => \App\Enums\UserRole::ADMIN]);
+    $this->actingAs($admin, 'admin')
+        ->get('/admin/login')
+        ->assertRedirect('/admin/dashboard');
+
+    $staff = User::factory()->create(['role' => \App\Enums\UserRole::STAFF]);
+    $this->actingAs($staff, 'admin')
+        ->get('/admin/login')
+        ->assertRedirect('/staff/scan');
 });
