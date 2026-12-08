@@ -1,12 +1,16 @@
-const STATIC_CACHE = 'whizwheel-static-v1';
+const STATIC_CACHE = 'whizwheel-static-v2';
 const PASS_CACHE = 'whizwheel-passes-v1';
 const ALLOWED_CACHES = new Set([STATIC_CACHE, PASS_CACHE]);
 
 const PRECACHE_ASSETS = [
-    '/favicon.ico',
+    '/favicon.ico?v=2',
+    '/favicon-32x32.png?v=2',
+    '/favicon-16x16.png?v=2',
+    '/apple-touch-icon.png?v=2',
     '/manifest.webmanifest',
-    '/images/icons/icon-192x192.png',
-    '/images/icons/icon-512x512.png',
+    '/icons/icon-192x192.png',
+    '/icons/icon-512x512.png',
+    '/icons/icon-maskable-512x512.png',
 ];
 
 const NEVER_CACHE_PREFIXES = [
@@ -40,7 +44,11 @@ function isStaticAssetPath(pathname) {
     return (
         pathname.startsWith('/build/') ||
         pathname.startsWith('/images/') ||
+        pathname.startsWith('/icons/') ||
         pathname === '/favicon.ico' ||
+        pathname === '/favicon-16x16.png' ||
+        pathname === '/favicon-32x32.png' ||
+        pathname === '/apple-touch-icon.png' ||
         pathname === '/manifest.webmanifest' ||
         /\.(?:js|css|woff2?|ttf|png|jpe?g|webp|svg|ico)$/i.test(pathname)
     );
