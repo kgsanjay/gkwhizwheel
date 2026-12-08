@@ -340,6 +340,26 @@ class SystemHealthController extends Controller
     }
 
     /**
+     * Token-protected HTTP cron trigger for shared hosting / UptimeRobot.
+     */
+    public function cronTick(Request $request): JsonResponse
+    {
+        $expectedToken = (string) config('app.cron_token', '');
+        $providedToken = (string) ($request->query('token') ?: $request->header('X-Cron-Token', ''));
+
+        if ($expectedToken === '' || $providedToken === '' || ! hash_equals($expectedToken, $providedToken)) {
+            return response()->json(['status' => 'error', 'message' => 'Unauthorized'], 401);
+        }
+
+        Artisan::call('schedule:run');
+
+        return response()->json([
+            'status' => 'ok',
+            'ran_at' => now()->toIso8601String(),
+        ]);
+    }
+
+    /**
      * Public anonymous Core Web Vitals beacon ingestion.
      */
     public function recordVitals(Request $request): JsonResponse

@@ -248,13 +248,17 @@ class SystemDiagnosticsService
         $humanBeat = $heartbeatAt
             ? ($ageSeconds < 60 ? 'Just now' : $heartbeatAt->diffForHumans()) . ' (' . $heartbeatIso . ')'
             : null;
+        $cronToken = (string) config('app.cron_token', '');
+        $cronUrl = rtrim((string) config('app.url', 'https://staging.whizwheels.in'), '/')
+            . '/api/v1/system/cron-tick?token='
+            . ($cronToken !== '' ? $cronToken : '<CRON_TICK_TOKEN>');
         $checks[] = [
             'key' => 'scheduler',
             'label' => 'Scheduler Cron Heartbeat',
             'status' => $heartbeatFresh ? 'ok' : 'warning',
             'latency_ms' => $this->elapsedMs($t0),
             'detail' => $humanBeat ? 'Last beat: ' . $humanBeat : 'No heartbeat recorded yet',
-            'hint' => $heartbeatFresh ? null : 'Ensure `* * * * * php artisan schedule:run` cron is active on the server.',
+            'hint' => $heartbeatFresh ? null : 'Schedule in StackCP/UptimeRobot: curl -fsS "' . $cronUrl . '" > /dev/null 2>&1',
             'heal_action' => $heartbeatFresh ? null : 'heartbeat',
         ];
 

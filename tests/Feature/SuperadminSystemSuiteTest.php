@@ -313,3 +313,15 @@ it('aggregates per-route and per-viewport vitals (mobile, tablet, desktop) and p
             ->has('vitals_summary.page_matrix', 16)
         );
 });
+
+it('gates /api/v1/system/cron-tick behind CRON_TICK_TOKEN and runs schedule:run on valid token', function (): void {
+    config(['app.cron_token' => 'test-cron-secret-123']);
+
+    $this->getJson('/api/v1/system/cron-tick')->assertUnauthorized();
+    $this->getJson('/api/v1/system/cron-tick?token=wrong')->assertUnauthorized();
+
+    $this->getJson('/api/v1/system/cron-tick?token=test-cron-secret-123')
+        ->assertOk()
+        ->assertJsonStructure(['status', 'ran_at'])
+        ->assertJsonPath('status', 'ok');
+});

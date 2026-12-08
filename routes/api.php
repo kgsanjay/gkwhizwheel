@@ -43,6 +43,8 @@ Route::prefix('v1')->group(function (): void {
     Route::match(['get', 'post'], '/bikes/{id}/price-quote', [\App\Http\Controllers\Api\V1\Public\BikeController::class, 'priceQuote'])
         ->middleware('throttle:coupons');
     Route::get('/system/health', [\App\Http\Controllers\Admin\SystemHealthController::class, 'apiHealth']);
+    Route::get('/system/cron-tick', [\App\Http\Controllers\Admin\SystemHealthController::class, 'cronTick'])
+        ->middleware('throttle:vitals');
     Route::post('/vitals', [\App\Http\Controllers\Admin\SystemHealthController::class, 'recordVitals'])
         ->middleware('throttle:vitals');
     Route::post('/system/client-errors', [\App\Http\Controllers\Admin\SystemHealthController::class, 'recordClientError'])
