@@ -128,6 +128,19 @@ class SystemHealthController extends Controller
 
         $timestamp = now()->toIso8601String();
         Cache::put('system:scheduler_heartbeat', $timestamp, now()->addHours(24));
+        if (Schema::hasTable('site_settings')) {
+            \App\Models\SiteSetting::updateOrCreate(
+                ['key' => 'scheduler_last_heartbeat_at'],
+                ['value' => $timestamp, 'group' => 'system']
+            );
+            Cache::forget('site_settings_all');
+        }
+        ScheduledTaskRun::record(
+            command: 'system:scheduler-heartbeat',
+            status: 'success',
+            output: 'Manual heartbeat ping from /admin/system',
+            durationMs: 0
+        );
 
         AdminAuditLog::record(
             action: 'system.heal_heartbeat',

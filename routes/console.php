@@ -20,7 +20,15 @@ Schedule::command('backup:run --only-db')->dailyAt('01:30');
 
 Schedule::call(function (): void {
     $startedAt = microtime(true);
-    \Illuminate\Support\Facades\Cache::put('system:scheduler_heartbeat', now()->toIso8601String(), now()->addHours(24));
+    $timestamp = now()->toIso8601String();
+    \Illuminate\Support\Facades\Cache::put('system:scheduler_heartbeat', $timestamp, now()->addHours(24));
+    if (\Illuminate\Support\Facades\Schema::hasTable('site_settings')) {
+        \App\Models\SiteSetting::updateOrCreate(
+            ['key' => 'scheduler_last_heartbeat_at'],
+            ['value' => $timestamp, 'group' => 'system']
+        );
+        \Illuminate\Support\Facades\Cache::forget('site_settings_all');
+    }
     if (\Illuminate\Support\Facades\Schema::hasTable('web_vitals_metrics')) {
         \App\Models\WebVitalMetric::where('recorded_at', '<', now()->subDays(14))->delete();
     }

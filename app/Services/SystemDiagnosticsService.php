@@ -236,16 +236,24 @@ class SystemDiagnosticsService
             'hint' => $failedCount > 0 ? 'Use "Retry Failed Jobs" in Tab 4 or inspect storage/logs/laravel.log.' : null,
         ];
 
-        // 6. Scheduler Cron Heartbeat
+        // 6. Scheduler Cron Heartbeat (< 2 minutes old = OK; persisted in SiteSetting across cache clears)
         $t0 = microtime(true);
         $heartbeatIso = Cache::get('system:scheduler_heartbeat');
-        $heartbeatFresh = $heartbeatIso && now()->diffInMinutes(\Illuminate\Support\Carbon::parse($heartbeatIso)) <= 5;
+        if (! $heartbeatIso && Schema::hasTable('site_settings')) {
+            $heartbeatIso = \App\Models\SiteSetting::where('key', 'scheduler_last_heartbeat_at')->value('value');
+        }
+        $heartbeatAt = $heartbeatIso ? \Illuminate\Support\Carbon::parse((string) $heartbeatIso) : null;
+        $ageSeconds = $heartbeatAt ? max(0, (int) $heartbeatAt->diffInSeconds(now())) : null;
+        $heartbeatFresh = $ageSeconds !== null && $ageSeconds <= 120;
+        $humanBeat = $heartbeatAt
+            ? ($ageSeconds < 60 ? 'Just now' : $heartbeatAt->diffForHumans()) . ' (' . $heartbeatIso . ')'
+            : null;
         $checks[] = [
             'key' => 'scheduler',
             'label' => 'Scheduler Cron Heartbeat',
             'status' => $heartbeatFresh ? 'ok' : 'warning',
             'latency_ms' => $this->elapsedMs($t0),
-            'detail' => $heartbeatIso ? 'Last beat: ' . $heartbeatIso : 'No heartbeat recorded yet',
+            'detail' => $humanBeat ? 'Last beat: ' . $humanBeat : 'No heartbeat recorded yet',
             'hint' => $heartbeatFresh ? null : 'Ensure `* * * * * php artisan schedule:run` cron is active on the server.',
             'heal_action' => $heartbeatFresh ? null : 'heartbeat',
         ];
