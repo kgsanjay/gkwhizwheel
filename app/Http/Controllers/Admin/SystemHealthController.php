@@ -14,6 +14,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Schema;
 use Inertia\Inertia;
 use Inertia\Response;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -46,8 +47,12 @@ class SystemHealthController extends Controller
             'log_files' => $logFiles,
             'selected_log_file' => $selectedFile,
             'log_entries' => $logEntries,
-            'audit_logs' => AdminAuditLog::query()->latest('created_at')->limit(100)->get(),
-            'branches' => Store::orderBy('id')->get(['id', 'name', 'city', 'status', 'accepting_online_bookings', 'booking_pause_notice']),
+            'audit_logs' => Schema::hasTable('admin_audit_logs')
+                ? AdminAuditLog::query()->latest('created_at')->limit(100)->get()
+                : [],
+            'branches' => Schema::hasTable('stores')
+                ? Store::orderBy('id')->get(['id', 'name', 'city', 'status', 'accepting_online_bookings', 'booking_pause_notice'])
+                : [],
             'backups' => $this->diagnostics->listBackups(),
         ]);
     }

@@ -78,7 +78,7 @@ class AppServiceProvider extends ServiceProvider
         };
 
         $registerAudit(\App\Models\Bike::class, 'bike.pricing_or_status', ['base_daily_rate_override', 'deposit_amount_override', 'gst_rate', 'status']);
-        $registerAudit(\App\Models\ServiceItem::class, 'service_item.rate_or_status', ['base_price', 'weekend_price', 'is_active']);
+        $registerAudit(\App\Models\ServiceItem::class, 'service_item.rate_or_status', ['price_base', 'price_unit', 'status']);
         $registerAudit(\App\Models\Booking::class, 'booking.lifecycle', ['status', 'total_amount', 'refund_amount']);
         $registerAudit(\App\Models\ServiceBooking::class, 'service_booking.lifecycle', ['status', 'total_amount', 'advance_paid']);
         $registerAudit(\App\Models\Store::class, 'branch.status_or_pause', ['status', 'accepting_online_bookings', 'booking_pause_notice']);

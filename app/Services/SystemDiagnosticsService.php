@@ -13,6 +13,7 @@ use App\Models\WebVitalMetric;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
@@ -51,85 +52,79 @@ class SystemDiagnosticsService
         $checks = [];
 
         // 1. Honnavar & Murudeshwar Branches
-        $t0 = microtime(true);
-        $stores = Store::where('status', StoreStatus::ACTIVE)->get(['id', 'name', 'city', 'accepting_online_bookings']);
-        $hasHonnavar = $stores->contains(fn ($s) => str_contains(strtolower("{$s->name} {$s->city}"), 'honnavar'));
-        $hasMurudeshwar = $stores->contains(fn ($s) => str_contains(strtolower("{$s->name} {$s->city}"), 'murudeshwar'));
-        $checks[] = [
-            'key' => 'branches',
-            'label' => 'Honnavar & Murudeshwar Branches',
-            'status' => ($hasHonnavar && $hasMurudeshwar) ? 'ok' : ($stores->isNotEmpty() ? 'warning' : 'error'),
-            'latency_ms' => $this->elapsedMs($t0),
-            'detail' => $stores->map(fn ($s) => $s->name . ($s->accepting_online_bookings ? '' : ' (Paused)'))->implode(', ') ?: 'No active branches',
-            'hint' => ($hasHonnavar && $hasMurudeshwar) ? null : 'Seed or activate both Honnavar and Murudeshwar store hubs in Branches & Settings.',
-        ];
+        $checks[] = $this->safeProbe('branches', 'Honnavar & Murudeshwar Branches', function () {
+            if (! Schema::hasTable('stores')) {
+                return ['status' => 'warning', 'detail' => 'stores table not migrated yet', 'hint' => 'Run php artisan migrate --force.'];
+            }
+            $stores = Store::where('status', StoreStatus::ACTIVE)->get(['id', 'name', 'city', 'accepting_online_bookings']);
+            $hasHonnavar = $stores->contains(fn ($s) => str_contains(strtolower("{$s->name} {$s->city}"), 'honnavar'));
+            $hasMurudeshwar = $stores->contains(fn ($s) => str_contains(strtolower("{$s->name} {$s->city}"), 'murudeshwar'));
+            return [
+                'status' => ($hasHonnavar && $hasMurudeshwar) ? 'ok' : ($stores->isNotEmpty() ? 'warning' : 'error'),
+                'detail' => $stores->map(fn ($s) => $s->name . ($s->accepting_online_bookings ? '' : ' (Paused)'))->implode(', ') ?: 'No active branches',
+                'hint' => ($hasHonnavar && $hasMurudeshwar) ? null : 'Seed or activate both Honnavar and Murudeshwar store hubs in Branches & Settings.',
+            ];
+        });
 
         // 2. Fleet Inventory
-        $t0 = microtime(true);
-        $totalBikes = Bike::count();
-        $availBikes = Bike::where('status', BikeStatus::AVAILABLE)->count();
-        $checks[] = [
-            'key' => 'fleet',
-            'label' => 'Fleet Inventory Availability',
-            'status' => $availBikes > 0 ? 'ok' : ($totalBikes > 0 ? 'warning' : 'error'),
-            'latency_ms' => $this->elapsedMs($t0),
-            'detail' => "{$availBikes} available / {$totalBikes} total bikes",
-            'hint' => $totalBikes === 0 ? 'Add bikes in Bike Fleet or run fleet seeder.' : null,
-        ];
+        $checks[] = $this->safeProbe('fleet', 'Fleet Inventory Availability', function () {
+            if (! Schema::hasTable('bikes')) {
+                return ['status' => 'warning', 'detail' => 'bikes table not migrated yet', 'hint' => 'Run php artisan migrate --force.'];
+            }
+            $totalBikes = Bike::count();
+            $availBikes = Bike::where('status', BikeStatus::AVAILABLE)->count();
+            return [
+                'status' => $availBikes > 0 ? 'ok' : ($totalBikes > 0 ? 'warning' : 'error'),
+                'detail' => "{$availBikes} available / {$totalBikes} total bikes",
+                'hint' => $totalBikes === 0 ? 'Add bikes in Bike Fleet or run fleet seeder.' : null,
+            ];
+        });
 
         // 3. SAC 997311 GST Calculator (18%, 40%, 5%)
-        $t0 = microtime(true);
-        $gstValid = true;
-        foreach ([18.0, 40.0, 5.0] as $rate) {
-            $split = GstCalculator::splitInclusive(1000.0, $rate, '997311');
-            if (
-                round($split['taxable_amount'] + $split['gst_amount'], 2) !== 1000.0 ||
-                round($split['cgst_amount'] + $split['sgst_amount'], 2) !== round($split['gst_amount'], 2)
-            ) {
-                $gstValid = false;
+        $checks[] = $this->safeProbe('gst_calculator', 'SAC 997311 GST Calculator (18% / 40% / 5%)', function () {
+            $gstValid = true;
+            foreach ([18.0, 40.0, 5.0] as $rate) {
+                $split = GstCalculator::splitInclusive(1000.0, $rate, '997311');
+                if (
+                    round($split['taxable_amount'] + $split['gst_amount'], 2) !== 1000.0 ||
+                    round($split['cgst_amount'] + $split['sgst_amount'], 2) !== round($split['gst_amount'], 2)
+                ) {
+                    $gstValid = false;
+                }
             }
-        }
-        $checks[] = [
-            'key' => 'gst_calculator',
-            'label' => 'SAC 997311 GST Calculator (18% / 40% / 5%)',
-            'status' => $gstValid ? 'ok' : 'error',
-            'latency_ms' => $this->elapsedMs($t0),
-            'detail' => $gstValid ? 'Inclusive CGST+SGST split verified for 18%, 40%, and 5% slabs' : 'GST split mismatch detected',
-            'hint' => $gstValid ? null : 'Inspect App\\Services\\GstCalculator::splitInclusive.',
-        ];
+            return [
+                'status' => $gstValid ? 'ok' : 'error',
+                'detail' => $gstValid ? 'Inclusive CGST+SGST split verified for 18%, 40%, and 5% slabs' : 'GST split mismatch detected',
+                'hint' => $gstValid ? null : 'Inspect App\\Services\\GstCalculator::splitInclusive.',
+            ];
+        });
 
         // 4. Multi-Vertical Catalog (Homestays, Cabs, Boating ₹1,500/person)
-        $t0 = microtime(true);
-        $homestayCount = ServiceItem::where('service_type', 'homestay')->where('is_active', true)->count();
-        $cabCount = ServiceItem::where('service_type', 'taxi')->where('is_active', true)->count();
-        $boatingItems = ServiceItem::where('service_type', 'boating')->where('is_active', true)->get(['id', 'base_price']);
-        $boatingRateOk = $boatingItems->contains(fn ($i) => (float) $i->base_price === 1500.0);
-        $checks[] = [
-            'key' => 'services_catalog',
-            'label' => 'Homestays, Cabs & Boating (₹1,500/person)',
-            'status' => ($homestayCount > 0 && $cabCount > 0 && $boatingItems->isNotEmpty()) ? 'ok' : 'warning',
-            'latency_ms' => $this->elapsedMs($t0),
-            'detail' => "Homestays: {$homestayCount}, Cabs: {$cabCount}, Boating: {$boatingItems->count()}" . ($boatingRateOk ? ' (₹1,500/person active)' : ''),
-            'hint' => ($homestayCount === 0 || $cabCount === 0 || $boatingItems->isEmpty()) ? 'Verify active service items in Stays & Experiences Hub.' : null,
-        ];
+        $checks[] = $this->safeProbe('services_catalog', 'Homestays, Cabs & Boating (₹1,500/person)', function () {
+            if (! Schema::hasTable('service_items')) {
+                return ['status' => 'warning', 'detail' => 'service_items table not migrated yet', 'hint' => 'Run php artisan migrate --force.'];
+            }
+            $homestayCount = ServiceItem::where('service_type', 'homestay')->where('status', 'active')->count();
+            $cabCount = ServiceItem::where('service_type', 'taxi')->where('status', 'active')->count();
+            $boatingItems = ServiceItem::where('service_type', 'boating')->where('status', 'active')->get(['id', 'price_base']);
+            $boatingRateOk = $boatingItems->contains(fn ($i) => (float) $i->price_base === 1500.0);
+            return [
+                'status' => ($homestayCount > 0 && $cabCount > 0 && $boatingItems->isNotEmpty()) ? 'ok' : 'warning',
+                'detail' => "Homestays: {$homestayCount}, Cabs: {$cabCount}, Boating: {$boatingItems->count()}" . ($boatingRateOk ? ' (₹1,500/person active)' : ''),
+                'hint' => ($homestayCount === 0 || $cabCount === 0 || $boatingItems->isEmpty()) ? 'Verify active service items in Stays & Experiences Hub.' : null,
+            ];
+        });
 
         // 5. QR Ground Pass Generator
-        $t0 = microtime(true);
-        $qrOk = false;
-        try {
+        $checks[] = $this->safeProbe('qr_generator', 'QR Ground Pass Generator', function () {
             $qrUri = app(QrCodeService::class)->generateDataUri('WW-HEALTH-PROBE');
             $qrOk = str_starts_with($qrUri, 'data:image/');
-        } catch (\Throwable) {
-            $qrOk = false;
-        }
-        $checks[] = [
-            'key' => 'qr_generator',
-            'label' => 'QR Ground Pass Generator',
-            'status' => $qrOk ? 'ok' : 'error',
-            'latency_ms' => $this->elapsedMs($t0),
-            'detail' => $qrOk ? 'SVG/PNG QR Data URI generated cleanly' : 'QR generation failed',
-            'hint' => $qrOk ? null : 'Check bacon/bacon-qr-code & QrCodeService dependencies.',
-        ];
+            return [
+                'status' => $qrOk ? 'ok' : 'error',
+                'detail' => $qrOk ? 'SVG/PNG QR Data URI generated cleanly' : 'QR generation failed',
+                'hint' => $qrOk ? null : 'Check bacon/bacon-qr-code & QrCodeService dependencies.',
+            ];
+        });
 
         return $checks;
     }
@@ -375,6 +370,12 @@ class SystemDiagnosticsService
      */
     public function getVitalsSummary(): array
     {
+        if (! Schema::hasTable('web_vitals_metrics')) {
+            $empty = ['samples' => 0, 'p75_lcp_ms' => null, 'p75_inp_ms' => null, 'p75_cls' => null, 'p75_ttfb_ms' => null];
+
+            return ['overall' => $empty, 'mobile' => $empty, 'desktop' => $empty];
+        }
+
         $rows = WebVitalMetric::query()
             ->where('recorded_at', '>=', now()->subDays(14))
             ->get(['device_type', 'connection_type', 'lcp_ms', 'inp_ms', 'cls_score', 'ttfb_ms']);
@@ -412,8 +413,12 @@ class SystemDiagnosticsService
      */
     public function listLogFiles(): array
     {
-        $logDir = realpath(storage_path('logs'));
-        if (! $logDir || ! is_dir($logDir)) {
+        $logsPath = storage_path('logs');
+        if (! File::isDirectory($logsPath)) {
+            return [];
+        }
+        $logDir = realpath($logsPath);
+        if (! $logDir || ! is_readable($logDir)) {
             return [];
         }
 
@@ -447,20 +452,40 @@ class SystemDiagnosticsService
     }
 
     /**
-     * Parse Laravel log entries with optional level & search filters.
+     * Parse Laravel log entries (tailing last 512 KB via fseek) with optional level & search filters.
      *
      * @return list<array<string, string>>
      */
-    public function parseLogFile(string $safePath, ?string $level = null, ?string $search = null, int $limit = 150): array
+    public function parseLogFile(string $safePath, ?string $level = null, ?string $search = null, int $limit = 300): array
     {
-        $content = @file_get_contents($safePath);
-        if ($content === false || $content === '') {
+        if (! is_file($safePath) || ! is_readable($safePath)) {
             return [];
         }
 
-        // Keep tail if file is very large (> 1.5MB) so parsing stays instant
-        if (strlen($content) > 1500000) {
-            $content = substr($content, -1500000);
+        try {
+            $size = @filesize($safePath);
+            if ($size === false || $size === 0) {
+                return [];
+            }
+
+            $maxBytes = 524288; // 512 KB tail
+            $fh = @fopen($safePath, 'rb');
+            if (! $fh) {
+                return [];
+            }
+
+            $readBytes = min($size, $maxBytes);
+            if ($size > $maxBytes) {
+                @fseek($fh, -$readBytes, SEEK_END);
+            }
+            $content = (string) @fread($fh, $readBytes);
+            @fclose($fh);
+
+            if ($content === '') {
+                return [];
+            }
+        } catch (\Throwable) {
+            return [];
         }
 
         $pattern = '/^\[(\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}[^\]]*)\]\s+[a-zA-Z0-9_-]+\.([A-Z]+):\s+(.*)$/m';
@@ -589,6 +614,38 @@ class SystemDiagnosticsService
         }
 
         return basename($targetGz);
+    }
+
+    /**
+     * Execute a single probe safely so one failing check never crashes /admin/system.
+     *
+     * @param  callable(): array{status: string, detail: string, hint?: ?string}  $fn
+     * @return array<string, mixed>
+     */
+    private function safeProbe(string $key, string $label, callable $fn): array
+    {
+        $t0 = microtime(true);
+        try {
+            $res = $fn();
+
+            return [
+                'key' => $key,
+                'label' => $label,
+                'status' => $res['status'] ?? 'ok',
+                'latency_ms' => $this->elapsedMs($t0),
+                'detail' => $res['detail'] ?? '',
+                'hint' => $res['hint'] ?? null,
+            ];
+        } catch (\Throwable $e) {
+            return [
+                'key' => $key,
+                'label' => $label,
+                'status' => 'warning',
+                'latency_ms' => $this->elapsedMs($t0),
+                'detail' => 'Probe warning: ' . Str::limit($e->getMessage(), 90),
+                'hint' => 'Check database schema or configuration for this module.',
+            ];
+        }
     }
 
     private function elapsedMs(float $t0): float

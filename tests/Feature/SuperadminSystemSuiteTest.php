@@ -196,3 +196,24 @@ test('branch booking pause toggle and critical mutations record admin audit logs
     expect(AdminAuditLog::where('action', 'branch.online_booking_toggled')->exists())->toBeTrue()
         ->and(AdminAuditLog::where('action', 'bike.pricing_or_status.updated')->exists())->toBeTrue();
 });
+
+test('admin system returns 200 even with multi-megabyte log tail or missing diagnostic tables', function (): void {
+    $largeLog = storage_path('logs/test-large-system-suite.log');
+    file_put_contents($largeLog, str_repeat("[2026-12-08 10:00:00] testing.INFO: Probe entry\n", 15000));
+
+    \Illuminate\Support\Facades\Schema::dropIfExists('web_vitals_metrics');
+    \Illuminate\Support\Facades\Schema::dropIfExists('admin_audit_logs');
+
+    try {
+        $this->actingAs($this->superAdmin)
+            ->get('/admin/system?log_file=test-large-system-suite.log')
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('Admin/System/Index')
+                ->has('health.modules')
+                ->where('vitals_summary.overall.samples', 0)
+            );
+    } finally {
+        @unlink($largeLog);
+    }
+});
