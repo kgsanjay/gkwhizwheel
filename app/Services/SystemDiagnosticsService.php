@@ -34,10 +34,26 @@ class SystemDiagnosticsService
         $allChecks = array_merge($modules, $infrastructure, $integrations);
         $hasFailure = collect($allChecks)->contains(fn (array $c): bool => $c['status'] === 'error');
         $hasWarning = collect($allChecks)->contains(fn (array $c): bool => $c['status'] === 'warning');
+        $passingChecks = collect($allChecks)->filter(fn (array $c): bool => $c['status'] === 'ok')->count();
+        $totalChecks = count($allChecks);
+
+        $latencyKeys = ['database', 'cache', 'qr_generator', 'osm_geocoding'];
+        $latencyItems = collect($allChecks)->whereIn('key', $latencyKeys);
+        $avgLatencyMs = $latencyItems->isNotEmpty()
+            ? round((float) $latencyItems->avg('latency_ms'), 2)
+            : 0.0;
+
+        $diskCheck = collect($infrastructure)->firstWhere('key', 'disk_space');
+        $phpCheck = collect($infrastructure)->firstWhere('key', 'php_opcache');
 
         return [
             'overall_status' => $hasFailure ? 'degraded' : ($hasWarning ? 'warning' : 'healthy'),
             'checked_at' => now()->toIso8601String(),
+            'passing_checks' => $passingChecks,
+            'total_checks' => $totalChecks,
+            'avg_probe_latency_ms' => $avgLatencyMs,
+            'disk_free_gb' => $diskCheck['meta']['free_gb'] ?? null,
+            'php_summary' => $phpCheck['detail'] ?? ('PHP ' . PHP_VERSION),
             'modules' => $modules,
             'infrastructure' => $infrastructure,
             'integrations' => $integrations,
@@ -108,10 +124,12 @@ class SystemDiagnosticsService
             $cabCount = ServiceItem::where('service_type', 'taxi')->where('status', 'active')->count();
             $boatingItems = ServiceItem::where('service_type', 'boating')->where('status', 'active')->get(['id', 'price_base']);
             $boatingRateOk = $boatingItems->contains(fn ($i) => (float) $i->price_base === 1500.0);
+            $status = ($homestayCount > 0 && $cabCount > 0 && $boatingItems->isNotEmpty()) ? 'ok' : 'warning';
             return [
-                'status' => ($homestayCount > 0 && $cabCount > 0 && $boatingItems->isNotEmpty()) ? 'ok' : 'warning',
+                'status' => $status,
                 'detail' => "Homestays: {$homestayCount}, Cabs: {$cabCount}, Boating: {$boatingItems->count()}" . ($boatingRateOk ? ' (₹1,500/person active)' : ''),
-                'hint' => ($homestayCount === 0 || $cabCount === 0 || $boatingItems->isEmpty()) ? 'Verify active service items in Stays & Experiences Hub.' : null,
+                'hint' => $status !== 'ok' ? 'Click "Seed Live Services" or verify active service items in Stays & Experiences Hub.' : null,
+                'heal_action' => $status !== 'ok' ? 'catalog' : null,
             ];
         });
 
@@ -177,19 +195,21 @@ class SystemDiagnosticsService
             'hint' => $cacheOk ? null : 'Check storage/framework/cache permissions or Redis connection.',
         ];
 
-        // 3. Storage Disk Space
+        // 3. Storage Disk Space (>= 10 GB OK, < 10 GB Warning, < 2 GB Error)
         $t0 = microtime(true);
         $freeBytes = @disk_free_space(storage_path()) ?: 0;
         $totalBytes = @disk_total_space(storage_path()) ?: 1;
         $freePct = round(($freeBytes / $totalBytes) * 100, 1);
         $freeGb = round($freeBytes / 1073741824, 2);
+        $diskStatus = $freeGb < 2.0 ? 'error' : ($freeGb < 10.0 ? 'warning' : 'ok');
         $checks[] = [
             'key' => 'disk_space',
             'label' => 'Storage Disk Free Space',
-            'status' => $freePct < 10 ? 'error' : ($freePct < 20 ? 'warning' : 'ok'),
+            'status' => $diskStatus,
             'latency_ms' => $this->elapsedMs($t0),
             'detail' => "{$freeGb} GB free ({$freePct}%)",
-            'hint' => $freePct < 20 ? 'Prune old logs or backups to reclaim disk space.' : null,
+            'hint' => $diskStatus !== 'ok' ? 'Free disk space is below 10 GB — prune old logs or backups.' : null,
+            'meta' => ['free_gb' => $freeGb, 'free_pct' => $freePct],
         ];
 
         // 4. PHP Version & OPcache
@@ -227,6 +247,7 @@ class SystemDiagnosticsService
             'latency_ms' => $this->elapsedMs($t0),
             'detail' => $heartbeatIso ? 'Last beat: ' . $heartbeatIso : 'No heartbeat recorded yet',
             'hint' => $heartbeatFresh ? null : 'Ensure `* * * * * php artisan schedule:run` cron is active on the server.',
+            'heal_action' => $heartbeatFresh ? null : 'heartbeat',
         ];
 
         return $checks;
@@ -635,6 +656,7 @@ class SystemDiagnosticsService
                 'latency_ms' => $this->elapsedMs($t0),
                 'detail' => $res['detail'] ?? '',
                 'hint' => $res['hint'] ?? null,
+                'heal_action' => $res['heal_action'] ?? null,
             ];
         } catch (\Throwable $e) {
             return [

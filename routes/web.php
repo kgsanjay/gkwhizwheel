@@ -433,6 +433,8 @@ Route::middleware(['admin.timeout', 'admin.auth', 'auth:admin'])->prefix('admin'
 
         Route::get('/system', [\App\Http\Controllers\Admin\SystemHealthController::class, 'index'])->name('admin.system.index');
         Route::post('/system/probes', [\App\Http\Controllers\Admin\SystemHealthController::class, 'runProbes'])->name('admin.system.probes');
+        Route::post('/system/heal/heartbeat', [\App\Http\Controllers\Admin\SystemHealthController::class, 'healHeartbeat'])->name('admin.system.heal.heartbeat');
+        Route::post('/system/heal/catalog', [\App\Http\Controllers\Admin\SystemHealthController::class, 'healCatalog'])->name('admin.system.heal.catalog');
         Route::post('/system/benchmark', [\App\Http\Controllers\Admin\SystemHealthController::class, 'benchmarkSpeed'])->name('admin.system.benchmark');
         Route::get('/system/logs/download', [\App\Http\Controllers\Admin\SystemHealthController::class, 'downloadLog'])->name('admin.system.logs.download');
         Route::post('/system/logs/clear', [\App\Http\Controllers\Admin\SystemHealthController::class, 'clearLog'])->name('admin.system.logs.clear');

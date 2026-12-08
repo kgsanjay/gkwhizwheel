@@ -67,6 +67,7 @@ export default function AdminDashboard({
     stores = [],
     branch_comparison = [],
     compliance_alerts_list = [],
+    upcoming_dispatch = [],
 }) {
     const { auth } = usePage().props;
     const theme = useTheme();
@@ -551,6 +552,206 @@ export default function AdminDashboard({
                     </CardContent>
                 </Card>
             )}
+
+            {/* Executive Operations Command Center */}
+            <Grid container spacing={2} disableEqualOverflow sx={{ mb: 3 }}>
+                <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
+                    <Card sx={{ borderRadius: 3, border: '1px solid', borderColor: 'divider', height: '100%' }}>
+                        <CardContent sx={{ p: 2.25 }}>
+                            <Typography variant="caption" color="text.secondary" fontWeight={700} sx={{ textTransform: 'uppercase' }}>
+                                Today&apos;s Revenue
+                            </Typography>
+                            <Typography variant="h5" fontWeight={900} sx={{ mt: 0.5, fontVariantNumeric: 'tabular-nums' }}>
+                                ₹{Number(metrics.today_revenue_gross || 0).toLocaleString('en-IN', { maximumFractionDigits: 0 })}
+                            </Typography>
+                            <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 0.5, fontVariantNumeric: 'tabular-nums' }}>
+                                SAC 997311 GST: ₹{Number(metrics.today_revenue_gst || 0).toLocaleString('en-IN', { maximumFractionDigits: 0 })}
+                            </Typography>
+                            <Typography variant="caption" color="success.main" fontWeight={700} display="block" sx={{ fontVariantNumeric: 'tabular-nums' }}>
+                                PhonePe ₹{Number(metrics.today_phonepe_revenue || 0).toLocaleString('en-IN', { maximumFractionDigits: 0 })} · Counter ₹{Number(metrics.today_counter_revenue || 0).toLocaleString('en-IN', { maximumFractionDigits: 0 })}
+                            </Typography>
+                        </CardContent>
+                    </Card>
+                </Grid>
+
+                <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
+                    <Card sx={{ borderRadius: 3, border: '1px solid', borderColor: 'divider', height: '100%' }}>
+                        <CardContent sx={{ p: 2.25 }}>
+                            <Typography variant="caption" color="text.secondary" fontWeight={700} sx={{ textTransform: 'uppercase' }}>
+                                Live Fleet Utilization
+                            </Typography>
+                            <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 1, mt: 0.5 }}>
+                                <Typography variant="h5" fontWeight={900} sx={{ fontVariantNumeric: 'tabular-nums' }}>
+                                    {metrics.active_rentals ?? 0}
+                                </Typography>
+                                <Typography variant="body2" color="text.secondary" fontWeight={700} sx={{ fontVariantNumeric: 'tabular-nums' }}>
+                                    / {metrics.fleet_total ?? 0} Bikes
+                                </Typography>
+                            </Box>
+                            <LinearProgress
+                                variant="determinate"
+                                value={Number(metrics.fleet_total || 0) > 0 ? Math.min(100, Math.round((Number(metrics.active_rentals || 0) / Number(metrics.fleet_total || 1)) * 100)) : 0}
+                                sx={{ mt: 1, mb: 0.75, height: 6, borderRadius: 3 }}
+                            />
+                            <Typography variant="caption" color="text.secondary" display="block">
+                                {branch_comparison.map((b) => `${(b.name || '').replace(/\s*Hub$/i, '')}: ${b.available_bikes ?? 0} free`).join(' · ') || 'Multi-branch live fleet'}
+                            </Typography>
+                        </CardContent>
+                    </Card>
+                </Grid>
+
+                <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
+                    <Card sx={{ borderRadius: 3, border: '1px solid', borderColor: 'divider', height: '100%' }}>
+                        <CardContent sx={{ p: 2.25 }}>
+                            <Typography variant="caption" color="text.secondary" fontWeight={700} sx={{ textTransform: 'uppercase' }}>
+                                Today&apos;s Handovers &amp; Returns
+                            </Typography>
+                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mt: 0.75 }}>
+                                <Box>
+                                    <Typography variant="h5" fontWeight={900} sx={{ fontVariantNumeric: 'tabular-nums' }}>
+                                        {metrics.pending_handovers ?? 0}
+                                    </Typography>
+                                    <Typography variant="caption" color="text.secondary">Pickups</Typography>
+                                </Box>
+                                <Divider orientation="vertical" flexItem />
+                                <Box>
+                                    <Typography variant="h5" fontWeight={900} sx={{ fontVariantNumeric: 'tabular-nums' }}>
+                                        {metrics.expected_returns ?? 0}
+                                    </Typography>
+                                    <Typography variant="caption" color="text.secondary">Returns</Typography>
+                                </Box>
+                                <Chip
+                                    size="small"
+                                    color={Number(metrics.overdue_returns_count || 0) > 0 ? 'error' : 'default'}
+                                    label={`${metrics.overdue_returns_count ?? 0} Overdue`}
+                                    sx={{ fontWeight: 800, ml: 'auto' }}
+                                />
+                            </Box>
+                        </CardContent>
+                    </Card>
+                </Grid>
+
+                <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
+                    <Card sx={{ borderRadius: 3, border: '1px solid', borderColor: 'divider', height: '100%' }}>
+                        <CardContent sx={{ p: 2.25 }}>
+                            <Typography variant="caption" color="text.secondary" fontWeight={700} sx={{ textTransform: 'uppercase' }}>
+                                Compliance &amp; Alerts
+                            </Typography>
+                            <Typography variant="h5" fontWeight={900} color={Number(metrics.compliance_alerts || 0) > 0 ? 'warning.main' : 'success.main'} sx={{ mt: 0.5, fontVariantNumeric: 'tabular-nums' }}>
+                                {metrics.compliance_alerts ?? 0}
+                            </Typography>
+                            <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 0.5 }}>
+                                Insurance / PUC / Service ≤15d · {metrics.unread_notifications_count ?? 0} unread alerts
+                            </Typography>
+                        </CardContent>
+                    </Card>
+                </Grid>
+            </Grid>
+
+            {/* Live Dispatch Queue & Branch Comparison Split View */}
+            <Grid container spacing={2} disableEqualOverflow sx={{ mb: 3 }}>
+                <Grid size={{ xs: 12, lg: 7 }}>
+                    <Card sx={{ borderRadius: 3, border: '1px solid', borderColor: 'divider', height: '100%' }}>
+                        <CardContent sx={{ p: 2.25 }}>
+                            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1.5 }}>
+                                <Typography variant="subtitle2" fontWeight={800}>
+                                    Today&apos;s Live Dispatch Queue ({upcoming_dispatch.length})
+                                </Typography>
+                                <Button component={Link} href="/staff/scan" size="small" sx={{ textTransform: 'none', fontWeight: 700 }}>
+                                    Open Scanner →
+                                </Button>
+                            </Box>
+                            {upcoming_dispatch.length === 0 ? (
+                                <Typography variant="caption" color="text.secondary">
+                                    No pending pickups or returns scheduled right now.
+                                </Typography>
+                            ) : (
+                                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+                                    {upcoming_dispatch.slice(0, 5).map((item) => (
+                                        <Box
+                                            key={item.id}
+                                            sx={{
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                                justifyContent: 'space-between',
+                                                gap: 1.5,
+                                                p: 1.25,
+                                                borderRadius: 2,
+                                                border: '1px solid',
+                                                borderColor: item.overdue ? 'error.main' : 'divider',
+                                                bgcolor: 'action.hover',
+                                            }}
+                                        >
+                                            <Box sx={{ minWidth: 0 }}>
+                                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, flexWrap: 'wrap' }}>
+                                                    <Chip
+                                                        size="small"
+                                                        label={item.type === 'pickup' ? 'PICKUP' : 'RETURN'}
+                                                        color={item.type === 'pickup' ? 'warning' : 'info'}
+                                                        sx={{ height: 18, fontSize: '0.62rem', fontWeight: 800 }}
+                                                    />
+                                                    {item.overdue && (
+                                                        <Chip size="small" label="OVERDUE" color="error" sx={{ height: 18, fontSize: '0.62rem', fontWeight: 800 }} />
+                                                    )}
+                                                    <Typography variant="caption" fontWeight={800} sx={{ fontFamily: 'monospace' }}>
+                                                        {item.booking_reference}
+                                                    </Typography>
+                                                </Box>
+                                                <Typography variant="caption" color="text.secondary" noWrap display="block" sx={{ mt: 0.3 }}>
+                                                    {item.customer_name} · {item.bike_name} · {item.store_name}
+                                                </Typography>
+                                            </Box>
+                                            <Button
+                                                component={Link}
+                                                href={item.scan_url}
+                                                size="small"
+                                                variant="outlined"
+                                                sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2, flexShrink: 0 }}
+                                            >
+                                                Scan / Handover →
+                                            </Button>
+                                        </Box>
+                                    ))}
+                                </Box>
+                            )}
+                        </CardContent>
+                    </Card>
+                </Grid>
+
+                <Grid size={{ xs: 12, lg: 5 }}>
+                    <Card sx={{ borderRadius: 3, border: '1px solid', borderColor: 'divider', height: '100%' }}>
+                        <CardContent sx={{ p: 2.25 }}>
+                            <Typography variant="subtitle2" fontWeight={800} sx={{ mb: 1.5 }}>
+                                Branch Comparison (Live Fleet &amp; Month Revenue)
+                            </Typography>
+                            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.25 }}>
+                                {branch_comparison.map((b) => (
+                                    <Box
+                                        key={b.id}
+                                        sx={{
+                                            p: 1.5,
+                                            borderRadius: 2,
+                                            border: '1px solid',
+                                            borderColor: 'divider',
+                                            bgcolor: 'action.hover',
+                                        }}
+                                    >
+                                        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                            <Typography variant="body2" fontWeight={800}>{b.name}</Typography>
+                                            <Typography variant="body2" fontWeight={900} color="success.main" sx={{ fontVariantNumeric: 'tabular-nums' }}>
+                                                ₹{Number(b.month_revenue || 0).toLocaleString('en-IN', { maximumFractionDigits: 0 })}
+                                            </Typography>
+                                        </Box>
+                                        <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 0.4, fontVariantNumeric: 'tabular-nums' }}>
+                                            Available: {b.available_bikes ?? 0} / {b.total_bikes ?? 0} · Active Rides: {b.active_rentals ?? 0} · Today Pickups: {b.today_pickups ?? 0}
+                                        </Typography>
+                                    </Box>
+                                ))}
+                            </Box>
+                        </CardContent>
+                    </Card>
+                </Grid>
+            </Grid>
 
             {/* Mobile 2x2 Compact KPI Grid (< md) */}
             <div className="md:hidden mb-5 space-y-2.5">

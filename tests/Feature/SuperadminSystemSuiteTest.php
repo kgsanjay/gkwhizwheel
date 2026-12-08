@@ -217,3 +217,39 @@ test('admin system returns 200 even with multi-megabyte log tail or missing diag
         @unlink($largeLog);
     }
 });
+
+test('disk threshold >= 10GB is ok, 1-click heal endpoints work for superadmin only, and dashboard returns executive metrics', function (): void {
+    $this->actingAs($this->branchAdmin)->post('/admin/system/heal/heartbeat')->assertForbidden();
+    $this->actingAs($this->branchAdmin)->post('/admin/system/heal/catalog')->assertForbidden();
+
+    $this->actingAs($this->superAdmin)
+        ->post('/admin/system/heal/heartbeat')
+        ->assertRedirect();
+
+    $probeRes = $this->actingAs($this->superAdmin)
+        ->postJson('/admin/system/probes')
+        ->assertOk()
+        ->assertJsonStructure(['passing_checks', 'total_checks', 'avg_probe_latency_ms', 'disk_free_gb']);
+
+    $diskProbe = collect($probeRes->json('infrastructure'))->firstWhere('key', 'disk_space');
+    if (($diskProbe['meta']['free_gb'] ?? 0) >= 10.0) {
+        expect($diskProbe['status'])->toBe('ok');
+    }
+
+    $schedulerProbe = collect($probeRes->json('infrastructure'))->firstWhere('key', 'scheduler');
+    expect($schedulerProbe['status'])->toBe('ok');
+
+    $this->actingAs($this->superAdmin)
+        ->post('/admin/system/heal/catalog')
+        ->assertRedirect();
+
+    $this->actingAs($this->superAdmin)
+        ->get('/admin/dashboard')
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->has('metrics.today_revenue_gross')
+            ->has('metrics.today_revenue_gst')
+            ->has('metrics.overdue_returns_count')
+            ->has('upcoming_dispatch')
+        );
+});

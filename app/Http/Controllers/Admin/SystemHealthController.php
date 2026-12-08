@@ -64,6 +64,39 @@ class SystemHealthController extends Controller
         return response()->json($this->diagnostics->runAllProbes(true));
     }
 
+    public function healHeartbeat(Request $request): RedirectResponse
+    {
+        $this->ensureSuperAdmin($request);
+
+        $timestamp = now()->toIso8601String();
+        Cache::put('system:scheduler_heartbeat', $timestamp, now()->addHours(24));
+
+        AdminAuditLog::record(
+            action: 'system.heal_heartbeat',
+            after: ['heartbeat' => $timestamp]
+        );
+
+        return back()->with('success', 'Scheduler heartbeat pinged successfully.');
+    }
+
+    public function healCatalog(Request $request): RedirectResponse
+    {
+        $this->ensureSuperAdmin($request);
+
+        Artisan::call('db:seed', [
+            '--class' => \Database\Seeders\ServiceItemSeeder::class,
+            '--force' => true,
+        ]);
+        Cache::forget('public_branches_v1');
+
+        AdminAuditLog::record(
+            action: 'system.heal_catalog',
+            after: ['seeder' => 'ServiceItemSeeder']
+        );
+
+        return back()->with('success', 'Live Honnavar & Murudeshwar services seeded.');
+    }
+
     public function benchmarkSpeed(Request $request): JsonResponse
     {
         $this->ensureSuperAdmin($request);
