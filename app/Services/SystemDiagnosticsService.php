@@ -381,8 +381,8 @@ class SystemDiagnosticsService
 
         // 3. Web Push VAPID Keys
         $t0 = microtime(true);
-        $vapidPub = (string) (config('webpush.vapid.public_key') ?? env('VAPID_PUBLIC_KEY', ''));
-        $vapidPriv = (string) (config('webpush.vapid.private_key') ?? env('VAPID_PRIVATE_KEY', ''));
+        $vapidPub = (string) (config('services.webpush.public_key') ?: config('webpush.vapid.public_key') ?: env('VAPID_PUBLIC_KEY', ''));
+        $vapidPriv = (string) (config('services.webpush.private_key') ?: config('webpush.vapid.private_key') ?: env('VAPID_PRIVATE_KEY', ''));
         $vapidOk = $vapidPub !== '' && $vapidPriv !== '';
         $checks[] = [
             'key' => 'vapid',
@@ -390,7 +390,8 @@ class SystemDiagnosticsService
             'status' => $vapidOk ? 'ok' : 'warning',
             'latency_ms' => $this->elapsedMs($t0),
             'detail' => $vapidOk ? 'Public & Private VAPID keys configured' : 'VAPID keys missing',
-            'hint' => $vapidOk ? null : 'Run `php artisan webpush:vapid` to generate push notification keys.',
+            'hint' => $vapidOk ? null : 'Run `php artisan whizwheel:vapid-keys` or click Generate Keys Now.',
+            'heal_action' => $vapidOk ? null : 'vapid',
         ];
 
         // 4. OpenStreetMap Reverse-Geocoding Reachability

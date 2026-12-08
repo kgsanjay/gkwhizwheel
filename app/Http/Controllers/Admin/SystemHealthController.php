@@ -168,6 +168,25 @@ class SystemHealthController extends Controller
         return back()->with('success', 'Live Honnavar & Murudeshwar services seeded.');
     }
 
+    public function healVapid(Request $request): RedirectResponse
+    {
+        $this->ensureSuperAdmin($request);
+
+        $exitCode = Artisan::call('whizwheel:vapid-keys');
+        if ($exitCode !== 0) {
+            return back()->with('error', 'Unable to generate VAPID keys: ' . trim(Artisan::output()));
+        }
+
+        Artisan::call('config:clear');
+
+        AdminAuditLog::record(
+            action: 'system.heal_vapid',
+            after: ['command' => 'whizwheel:vapid-keys']
+        );
+
+        return back()->with('success', 'Web Push VAPID keys generated and saved to .env.');
+    }
+
     public function benchmarkSpeed(Request $request): JsonResponse
     {
         $this->ensureSuperAdmin($request);

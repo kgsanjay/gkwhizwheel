@@ -119,7 +119,11 @@ function ProbeCard({ title, items, onHeal, healingKey }) {
                                         onClick={() => onHeal(item.heal_action)}
                                         sx={{ textTransform: 'none', fontWeight: 700, fontSize: '0.72rem', borderRadius: 2 }}
                                     >
-                                        {item.heal_action === 'heartbeat' ? 'Ping Heartbeat Now' : 'Seed Live Services'}
+                                        {item.heal_action === 'heartbeat'
+                                            ? 'Ping Heartbeat Now'
+                                            : item.heal_action === 'vapid'
+                                                ? 'Generate Keys Now'
+                                                : 'Seed Live Services'}
                                     </Button>
                                 </Box>
                             )}
@@ -198,7 +202,7 @@ export default function SystemHealthIndex({
     }, [pollIntervalSec]);
 
     const handleHeal = (healAction) => {
-        const url = healAction === 'heartbeat' ? '/admin/system/heal/heartbeat' : '/admin/system/heal/catalog';
+        const url = `/admin/system/heal/${healAction}`;
         setHealingKey(healAction);
         router.post(url, {}, {
             preserveScroll: true,
