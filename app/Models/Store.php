@@ -44,6 +44,8 @@ class Store extends Model
         'operating_hours_label',
         'services',
         'status',
+        'accepting_online_bookings',
+        'booking_pause_notice',
     ];
 
     /**
@@ -61,6 +63,7 @@ class Store extends Model
             'operating_hours' => 'array',
             'services' => 'array',
             'status' => StoreStatus::class,
+            'accepting_online_bookings' => 'boolean',
         ];
     }
 

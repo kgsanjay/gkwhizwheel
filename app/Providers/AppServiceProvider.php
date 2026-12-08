@@ -50,6 +50,39 @@ class AppServiceProvider extends ServiceProvider
             return \Illuminate\Cache\RateLimiting\Limit::perMinute(5)->by($request->ip() ?: 'global');
         });
 
+        \Illuminate\Support\Facades\RateLimiter::for('vitals', function (\Illuminate\Http\Request $request) {
+            return \Illuminate\Cache\RateLimiting\Limit::perMinute(60)->by($request->ip() ?: 'global');
+        });
+
+        // Automatic Admin Audit Trail for critical pricing, status, refund, and branch changes
+        $registerAudit = function (string $modelClass, string $actionPrefix, array $watchedFields): void {
+            $modelClass::updated(function ($model) use ($actionPrefix, $watchedFields): void {
+                if (! request()->user()?->isStaffOrAdmin()) {
+                    return;
+                }
+                $dirty = array_intersect_key($model->getChanges(), array_flip($watchedFields));
+                if ($dirty === []) {
+                    return;
+                }
+                $before = [];
+                foreach (array_keys($dirty) as $key) {
+                    $before[$key] = $model->getOriginal($key);
+                }
+                \App\Models\AdminAuditLog::record(
+                    action: "{$actionPrefix}.updated",
+                    subject: $model,
+                    before: $before,
+                    after: $dirty
+                );
+            });
+        };
+
+        $registerAudit(\App\Models\Bike::class, 'bike.pricing_or_status', ['base_daily_rate_override', 'deposit_amount_override', 'gst_rate', 'status']);
+        $registerAudit(\App\Models\ServiceItem::class, 'service_item.rate_or_status', ['base_price', 'weekend_price', 'is_active']);
+        $registerAudit(\App\Models\Booking::class, 'booking.lifecycle', ['status', 'total_amount', 'refund_amount']);
+        $registerAudit(\App\Models\ServiceBooking::class, 'service_booking.lifecycle', ['status', 'total_amount', 'advance_paid']);
+        $registerAudit(\App\Models\Store::class, 'branch.status_or_pause', ['status', 'accepting_online_bookings', 'booking_pause_notice']);
+
         \Illuminate\Support\Facades\RateLimiter::for('coupons', function (\Illuminate\Http\Request $request) {
             return \Illuminate\Cache\RateLimiting\Limit::perMinute(20)->by($request->user()?->id ? (string) $request->user()->id : ($request->ip() ?: 'global'));
         });

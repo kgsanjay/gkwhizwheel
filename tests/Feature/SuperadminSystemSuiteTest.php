@@ -1,0 +1,198 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Enums\BikeStatus;
+use App\Enums\FuelType;
+use App\Enums\StoreStatus;
+use App\Enums\Transmission;
+use App\Enums\UserRole;
+use App\Enums\UserStatus;
+use App\Models\AdminAuditLog;
+use App\Models\Bike;
+use App\Models\BikeCategory;
+use App\Models\Store;
+use App\Models\User;
+use App\Models\WebVitalMetric;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+
+uses(RefreshDatabase::class);
+
+beforeEach(function (): void {
+    $this->store = Store::create([
+        'name' => 'Honnavar Hub',
+        'address_line' => 'NH 66, Honnavar',
+        'city' => 'Honnavar',
+        'state' => 'Karnataka',
+        'pincode' => '581334',
+        'latitude' => 14.2797,
+        'longitude' => 74.4439,
+        'phone' => '8660989586',
+        'whatsapp' => '918660989586',
+        'status' => StoreStatus::ACTIVE,
+        'accepting_online_bookings' => true,
+    ]);
+
+    $this->superAdmin = User::create([
+        'name' => 'Super Admin',
+        'email' => 'super@whizwheels.in',
+        'phone' => '9000000001',
+        'password' => 'Secret@1234',
+        'role' => UserRole::SUPER_ADMIN,
+        'status' => UserStatus::ACTIVE,
+    ]);
+
+    $this->branchAdmin = User::create([
+        'name' => 'Branch Admin',
+        'email' => 'admin@whizwheels.in',
+        'phone' => '9000000002',
+        'password' => 'Secret@1234',
+        'role' => UserRole::ADMIN,
+        'status' => UserStatus::ACTIVE,
+    ]);
+
+    $this->storeManager = User::create([
+        'name' => 'Branch Manager',
+        'email' => 'manager@whizwheels.in',
+        'phone' => '9000000003',
+        'password' => 'Secret@1234',
+        'role' => UserRole::STORE_MANAGER,
+        'status' => UserStatus::ACTIVE,
+    ]);
+
+    $this->staff = User::create([
+        'name' => 'Counter Staff',
+        'email' => 'staff@whizwheels.in',
+        'phone' => '9000000004',
+        'password' => 'Secret@1234',
+        'role' => UserRole::STAFF,
+        'status' => UserStatus::ACTIVE,
+    ]);
+
+    $this->customer = User::create([
+        'name' => 'Customer',
+        'email' => 'customer@example.com',
+        'phone' => '9000000005',
+        'password' => 'Secret@1234',
+        'role' => UserRole::CUSTOMER,
+        'status' => UserStatus::ACTIVE,
+    ]);
+});
+
+test('non-superadmin roles receive 403 forbidden on all admin system routes', function (): void {
+    foreach ([$this->branchAdmin, $this->storeManager, $this->staff, $this->customer] as $user) {
+        $this->actingAs($user)->get('/admin/system')->assertForbidden();
+        $this->actingAs($user)->postJson('/admin/system/probes')->assertForbidden();
+        $this->actingAs($user)->postJson('/admin/system/benchmark')->assertForbidden();
+        $this->actingAs($user)->post('/admin/system/maintenance', ['action' => 'clear_cache'])->assertForbidden();
+        $this->actingAs($user)->post("/admin/system/branches/{$this->store->id}/toggle-booking", [
+            'accepting_online_bookings' => false,
+        ])->assertForbidden();
+        $this->actingAs($user)->post('/admin/system/backups')->assertForbidden();
+    }
+});
+
+test('superadmin can view system suite, run module probes, and hit api health endpoint', function (): void {
+    $this->getJson('/api/v1/system/health')->assertUnauthorized();
+
+    $category = BikeCategory::create([
+        'name' => 'Scooter',
+        'base_daily_rate' => 500,
+        'default_deposit_amount' => 1000,
+    ]);
+    Bike::create([
+        'category_id' => $category->id,
+        'home_store_id' => $this->store->id,
+        'current_store_id' => $this->store->id,
+        'brand' => 'Honda',
+        'model_name' => 'Activa',
+        'registration_number' => 'KA47A0001',
+        'fuel_type' => FuelType::PETROL,
+        'transmission' => Transmission::AUTOMATIC,
+        'odometer_reading' => 100,
+        'status' => BikeStatus::AVAILABLE,
+    ]);
+
+    $this->actingAs($this->superAdmin)
+        ->get('/admin/system')
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('Admin/System/Index')
+            ->has('health.modules')
+            ->has('health.infrastructure')
+            ->has('health.integrations')
+        );
+
+    $this->actingAs($this->superAdmin)
+        ->postJson('/admin/system/probes')
+        ->assertOk()
+        ->assertJsonStructure(['overall_status', 'checked_at', 'modules', 'infrastructure', 'integrations']);
+
+    $this->actingAs($this->superAdmin)
+        ->getJson('/api/v1/system/health')
+        ->assertSuccessful()
+        ->assertJsonStructure(['overall_status', 'modules', 'infrastructure', 'integrations']);
+});
+
+test('log viewer strictly blocks path traversal attempts', function (): void {
+    $this->actingAs($this->superAdmin)
+        ->get('/admin/system/logs/download?file=../../.env')
+        ->assertNotFound();
+
+    $this->actingAs($this->superAdmin)
+        ->post('/admin/system/logs/clear', ['file' => '../.env'])
+        ->assertNotFound();
+});
+
+test('web vitals beacon ingests mobile and desktop metrics', function (): void {
+    $this->postJson('/api/v1/vitals', [
+        'path' => '/honnavar/services/bikes',
+        'device_type' => 'mobile',
+        'connection_type' => '4g',
+        'lcp_ms' => 1450,
+        'inp_ms' => 45,
+        'cls_score' => 0.02,
+        'ttfb_ms' => 180,
+    ])->assertCreated();
+
+    expect(WebVitalMetric::count())->toBe(1)
+        ->and(WebVitalMetric::first()->device_type)->toBe('mobile')
+        ->and(WebVitalMetric::first()->lcp_ms)->toBe(1450.0);
+});
+
+test('branch booking pause toggle and critical mutations record admin audit logs', function (): void {
+    $this->actingAs($this->superAdmin)
+        ->post("/admin/system/branches/{$this->store->id}/toggle-booking", [
+            'accepting_online_bookings' => false,
+            'booking_pause_notice' => 'Heavy coastal rain — desk walk-ins only',
+        ])
+        ->assertRedirect();
+
+    $this->store->refresh();
+    expect($this->store->accepting_online_bookings)->toBeFalse()
+        ->and($this->store->booking_pause_notice)->toBe('Heavy coastal rain — desk walk-ins only');
+
+    $category = BikeCategory::create([
+        'name' => 'Scooter',
+        'base_daily_rate' => 500,
+        'default_deposit_amount' => 1000,
+    ]);
+    $bike = Bike::create([
+        'category_id' => $category->id,
+        'home_store_id' => $this->store->id,
+        'current_store_id' => $this->store->id,
+        'brand' => 'Honda',
+        'model_name' => 'Activa',
+        'registration_number' => 'KA47Z9999',
+        'fuel_type' => FuelType::PETROL,
+        'transmission' => Transmission::AUTOMATIC,
+        'odometer_reading' => 500,
+        'status' => BikeStatus::AVAILABLE,
+    ]);
+
+    $this->actingAs($this->superAdmin);
+    $bike->update(['base_daily_rate_override' => 650]);
+
+    expect(AdminAuditLog::where('action', 'branch.online_booking_toggled')->exists())->toBeTrue()
+        ->and(AdminAuditLog::where('action', 'bike.pricing_or_status.updated')->exists())->toBeTrue();
+});

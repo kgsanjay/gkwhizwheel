@@ -425,11 +425,21 @@ Route::middleware(['admin.timeout', 'admin.auth', 'auth:admin'])->prefix('admin'
         Route::post('/logs/notifications/{id}/resend', [\App\Http\Controllers\Web\Admin\AdminLogWebController::class, 'resendNotification'])->name('admin.logs.notifications.resend');
     });
 
-    // Global Platform Settings mutations (Super Admin only)
+    // Global Platform Settings & Superadmin System Suite (Super Admin only)
     Route::middleware('role:super_admin')->group(function (): void {
         Route::post('/settings', [\App\Http\Controllers\Web\Admin\AdminSettingsWebController::class, 'update'])->name('admin.settings.update');
         Route::post('/settings/maintenance', [\App\Http\Controllers\Web\Admin\AdminSettingsWebController::class, 'maintenanceAction'])->name('admin.settings.maintenance');
         Route::post('/settings/test-whatsapp', [\App\Http\Controllers\Web\Admin\AdminSettingsWebController::class, 'testWhatsApp'])->name('admin.settings.test-whatsapp');
+
+        Route::get('/system', [\App\Http\Controllers\Admin\SystemHealthController::class, 'index'])->name('admin.system.index');
+        Route::post('/system/probes', [\App\Http\Controllers\Admin\SystemHealthController::class, 'runProbes'])->name('admin.system.probes');
+        Route::post('/system/benchmark', [\App\Http\Controllers\Admin\SystemHealthController::class, 'benchmarkSpeed'])->name('admin.system.benchmark');
+        Route::get('/system/logs/download', [\App\Http\Controllers\Admin\SystemHealthController::class, 'downloadLog'])->name('admin.system.logs.download');
+        Route::post('/system/logs/clear', [\App\Http\Controllers\Admin\SystemHealthController::class, 'clearLog'])->name('admin.system.logs.clear');
+        Route::post('/system/maintenance', [\App\Http\Controllers\Admin\SystemHealthController::class, 'maintenanceAction'])->name('admin.system.maintenance');
+        Route::post('/system/branches/{store}/toggle-booking', [\App\Http\Controllers\Admin\SystemHealthController::class, 'toggleBranchBooking'])->name('admin.system.branches.toggle-booking');
+        Route::post('/system/backups', [\App\Http\Controllers\Admin\SystemHealthController::class, 'createBackup'])->name('admin.system.backups.create');
+        Route::get('/system/backups/download', [\App\Http\Controllers\Admin\SystemHealthController::class, 'downloadBackup'])->name('admin.system.backups.download');
     });
 
     // Staff/Admin Self-Service Quick-Unlock (4-Digit MPIN & WebAuthn Biometrics)

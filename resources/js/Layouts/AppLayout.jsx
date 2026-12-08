@@ -348,6 +348,92 @@ export default function AppLayout({ children, fullWidth = false, noFooterMargin 
 
     useEffect(() => () => clearServicesCloseTimer(), []);
 
+    // Anonymous Core Web Vitals Beacon (LCP, INP, CLS, TTFB)
+    useEffect(() => {
+        if (typeof window === 'undefined' || !('PerformanceObserver' in window)) return;
+
+        let lcp = null;
+        let cls = 0;
+        let inp = null;
+        let ttfb = null;
+        let sent = false;
+
+        try {
+            const nav = performance.getEntriesByType('navigation')[0];
+            if (nav && nav.responseStart > 0) {
+                ttfb = Math.round(nav.responseStart);
+            }
+        } catch {
+            // ignore
+        }
+
+        const observers = [];
+        const observe = (type, cb, opts = {}) => {
+            try {
+                if (PerformanceObserver.supportedEntryTypes?.includes(type)) {
+                    const po = new PerformanceObserver((list) => list.getEntries().forEach(cb));
+                    po.observe({ type, buffered: true, ...opts });
+                    observers.push(po);
+                }
+            } catch {
+                // ignore unsupported observer types
+            }
+        };
+
+        observe('largest-contentful-paint', (entry) => {
+            lcp = Math.round(entry.startTime);
+        });
+        observe('layout-shift', (entry) => {
+            if (!entry.hadRecentInput) cls = Math.round((cls + entry.value) * 10000) / 10000;
+        });
+        observe('event', (entry) => {
+            if (entry.duration && (inp === null || entry.duration > inp)) {
+                inp = Math.round(entry.duration);
+            }
+        }, { durationThreshold: 40 });
+
+        const flushVitals = () => {
+            if (sent || (lcp === null && ttfb === null)) return;
+            sent = true;
+            const payload = JSON.stringify({
+                path: window.location.pathname.slice(0, 255),
+                device_type: window.innerWidth < 768 ? 'mobile' : 'desktop',
+                connection_type: navigator.connection?.effectiveType || null,
+                lcp_ms: lcp,
+                inp_ms: inp,
+                cls_score: cls,
+                ttfb_ms: ttfb,
+            });
+            try {
+                if (navigator.sendBeacon) {
+                    const blob = new Blob([payload], { type: 'application/json' });
+                    navigator.sendBeacon('/api/v1/vitals', blob);
+                } else {
+                    fetch('/api/v1/vitals', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: payload,
+                        keepalive: true,
+                    }).catch(() => {});
+                }
+            } catch {
+                // ignore beacon errors
+            }
+        };
+
+        const onVis = () => {
+            if (document.visibilityState === 'hidden') flushVitals();
+        };
+        document.addEventListener('visibilitychange', onVis);
+        window.addEventListener('pagehide', flushVitals);
+
+        return () => {
+            document.removeEventListener('visibilitychange', onVis);
+            window.removeEventListener('pagehide', flushVitals);
+            observers.forEach((po) => po.disconnect());
+        };
+    }, []);
+
     const handleOpenUserMenu = (event) => {
         setUserMenuAnchor(event.currentTarget);
     };
@@ -2481,6 +2567,14 @@ export default function AppLayout({ children, fullWidth = false, noFooterMargin 
                 <Box sx={{ maxWidth: '1440px', mx: 'auto', px: { xs: 2, sm: 3, md: 4 }, mt: 2, width: '100%' }}>
                     <Alert severity="error" sx={{ borderRadius: 2 }}>
                         {flash.error}
+                    </Alert>
+                </Box>
+            )}
+
+            {activeBranch && activeBranch.accepting_online_bookings === false && (
+                <Box sx={{ maxWidth: '1440px', mx: 'auto', px: { xs: 2, sm: 3, md: 4 }, mt: 2, width: '100%' }}>
+                    <Alert severity="warning" sx={{ borderRadius: 2, fontWeight: 600 }}>
+                        {activeBranch.booking_pause_notice || `${activeBranch.name} online bookings are temporarily paused. Please contact our desk on WhatsApp for assistance.`}
                     </Alert>
                 </Box>
             )}

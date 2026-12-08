@@ -636,9 +636,9 @@
     "semantic_hash": ""
   },
   "app/Http/Middleware/HandleInertiaRequests.php": {
-    "mtime": 1796695940.9643724,
-    "seen": 1796696018.266635,
-    "ast_hash": "d6768a7c80ef6eee2bd3d47244161e51",
+    "mtime": 1796738577.3846426,
+    "seen": 1796738718.088616,
+    "ast_hash": "7cc568a324a03429293175822f18bb88",
     "semantic_hash": ""
   },
   "app/Http/Middleware/SecurityHeaders.php": {
@@ -1200,9 +1200,9 @@
     "semantic_hash": ""
   },
   "app/Models/Store.php": {
-    "mtime": 1796695940.9460294,
-    "seen": 1796696018.2666938,
-    "ast_hash": "d1eb148bcef2faa03b24017c722dbd47",
+    "mtime": 1796738547.2633736,
+    "seen": 1796738718.088675,
+    "ast_hash": "5e42ade61bd3dce7a94c6363778b4e3d",
     "semantic_hash": ""
   },
   "app/Models/User.php": {
@@ -1338,9 +1338,9 @@
     "semantic_hash": ""
   },
   "app/Providers/AppServiceProvider.php": {
-    "mtime": 1795011826.9023983,
-    "seen": 1795012461.226958,
-    "ast_hash": "c01cc9cb4f723440a1858f32086b1438",
+    "mtime": 1796738577.3978858,
+    "seen": 1796738718.0886898,
+    "ast_hash": "67348cb92e4762d0f5c9a2a049c21884",
     "semantic_hash": ""
   },
   "app/Services/AvailabilityService.php": {
@@ -2334,15 +2334,15 @@
     "semantic_hash": ""
   },
   "resources/js/Layouts/AdminLayout.jsx": {
-    "mtime": 1796697261.2419975,
-    "seen": 1796697306.003903,
-    "ast_hash": "58e642b825b5fc80d98148e4572a9fcf",
+    "mtime": 1796738640.644131,
+    "seen": 1796738718.088832,
+    "ast_hash": "5333b7f710d2bb53849e9fc4582c4bfd",
     "semantic_hash": ""
   },
   "resources/js/Layouts/AppLayout.jsx": {
-    "mtime": 1796696691.222949,
-    "seen": 1796696763.403929,
-    "ast_hash": "0ba4cc46c9325dad555ba7381e02f21d",
+    "mtime": 1796738640.666105,
+    "seen": 1796738718.088833,
+    "ast_hash": "39424fef0c0c2033bd1b7a036a59fdde",
     "semantic_hash": ""
   },
   "resources/js/Pages/About.jsx": {
@@ -2814,21 +2814,21 @@
     "semantic_hash": ""
   },
   "routes/api.php": {
-    "mtime": 1796655958.5576077,
-    "seen": 1796656229.75775,
-    "ast_hash": "7db00f18262ef69546a6f727f3e1a2d0",
+    "mtime": 1796738640.629364,
+    "seen": 1796738718.088925,
+    "ast_hash": "1608ae087816f4f83352cb231d6e6a2e",
     "semantic_hash": ""
   },
   "routes/console.php": {
-    "mtime": 1796610620.6971953,
-    "seen": 1796654433.397297,
-    "ast_hash": "730d9ca302fb6e047e861d934f04648f",
+    "mtime": 1796738547.2724104,
+    "seen": 1796738718.0889258,
+    "ast_hash": "360313851d49054d6f7595d0e5ac0e85",
     "semantic_hash": ""
   },
   "routes/web.php": {
-    "mtime": 1796699422.99391,
-    "seen": 1796738416.949973,
-    "ast_hash": "8b5355747610320c8659b7efbe89a871",
+    "mtime": 1796738640.613053,
+    "seen": 1796738718.0889258,
+    "ast_hash": "5e7d4cfb4a55624d2b0e5017f9449872",
     "semantic_hash": ""
   },
   "tailwind.config.js": {
@@ -5763,6 +5763,48 @@
     "mtime": 1796699777.5757482,
     "seen": 1796738416.950018,
     "ast_hash": "f7ebe18328213465a0af5164b8f662f6",
+    "semantic_hash": ""
+  },
+  "app/Http/Controllers/Admin/SystemHealthController.php": {
+    "mtime": 1796738617.4764407,
+    "seen": 1796738718.088563,
+    "ast_hash": "d97bce43c20680923e4dbdd7a561c22b",
+    "semantic_hash": ""
+  },
+  "app/Models/AdminAuditLog.php": {
+    "mtime": 1796738547.2531939,
+    "seen": 1796738718.088646,
+    "ast_hash": "761515e476224cb0f3687fb5aea051c2",
+    "semantic_hash": ""
+  },
+  "app/Models/WebVitalMetric.php": {
+    "mtime": 1796738696.2807062,
+    "seen": 1796738718.0886772,
+    "ast_hash": "90fc77f0513375f4773e81af7ec453a2",
+    "semantic_hash": ""
+  },
+  "app/Services/SystemDiagnosticsService.php": {
+    "mtime": 1796738617.4653063,
+    "seen": 1796738718.088712,
+    "ast_hash": "b2dd4362b6c1e883defd3e5419a251e4",
+    "semantic_hash": ""
+  },
+  "database/migrations/2026_12_08_000003_create_system_diagnostics_and_audit_tables.php": {
+    "mtime": 1796738547.231339,
+    "seen": 1796738718.088782,
+    "ast_hash": "be1c9a7bbb3b9836cc71707edad22970",
+    "semantic_hash": ""
+  },
+  "resources/js/Pages/Admin/System/Index.jsx": {
+    "mtime": 1796738668.5490494,
+    "seen": 1796738718.0888598,
+    "ast_hash": "d59457be32fce7fa77c9c3e870346984",
+    "semantic_hash": ""
+  },
+  "tests/Feature/SuperadminSystemSuiteTest.php": {
+    "mtime": 1796738704.6537714,
+    "seen": 1796738718.089037,
+    "ast_hash": "cc9a44cca3d2f934862c32e5f599ed34",
     "semantic_hash": ""
   },
   "package-lock.json": {

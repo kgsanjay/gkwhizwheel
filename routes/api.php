@@ -42,6 +42,9 @@ Route::prefix('v1')->group(function (): void {
     Route::get('/bikes/{id}/availability', [\App\Http\Controllers\Api\V1\Public\BikeController::class, 'availability']);
     Route::match(['get', 'post'], '/bikes/{id}/price-quote', [\App\Http\Controllers\Api\V1\Public\BikeController::class, 'priceQuote'])
         ->middleware('throttle:coupons');
+    Route::get('/system/health', [\App\Http\Controllers\Admin\SystemHealthController::class, 'apiHealth']);
+    Route::post('/vitals', [\App\Http\Controllers\Admin\SystemHealthController::class, 'recordVitals'])
+        ->middleware('throttle:vitals');
     Route::get('/pickup-points', function (\Illuminate\Http\Request $request) {
         $request->validate(['store_id' => ['required', 'integer', 'exists:stores,id']]);
         $store = \App\Models\Store::where('status', \App\Enums\StoreStatus::ACTIVE)

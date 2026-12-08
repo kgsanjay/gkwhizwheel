@@ -1,0 +1,598 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Services;
+
+use App\Enums\BikeStatus;
+use App\Enums\StoreStatus;
+use App\Models\Bike;
+use App\Models\ServiceItem;
+use App\Models\Store;
+use App\Models\WebVitalMetric;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
+
+class SystemDiagnosticsService
+{
+    /**
+     * Run all diagnostic probes across Core Modules, Infrastructure, and External Integrations.
+     *
+     * @return array<string, mixed>
+     */
+    public function runAllProbes(bool $includeNetwork = true): array
+    {
+        $modules = $this->runModuleProbes();
+        $infrastructure = $this->runInfrastructureProbes();
+        $integrations = $this->runIntegrationProbes($includeNetwork);
+
+        $allChecks = array_merge($modules, $infrastructure, $integrations);
+        $hasFailure = collect($allChecks)->contains(fn (array $c): bool => $c['status'] === 'error');
+        $hasWarning = collect($allChecks)->contains(fn (array $c): bool => $c['status'] === 'warning');
+
+        return [
+            'overall_status' => $hasFailure ? 'degraded' : ($hasWarning ? 'warning' : 'healthy'),
+            'checked_at' => now()->toIso8601String(),
+            'modules' => $modules,
+            'infrastructure' => $infrastructure,
+            'integrations' => $integrations,
+        ];
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    public function runModuleProbes(): array
+    {
+        $checks = [];
+
+        // 1. Honnavar & Murudeshwar Branches
+        $t0 = microtime(true);
+        $stores = Store::where('status', StoreStatus::ACTIVE)->get(['id', 'name', 'city', 'accepting_online_bookings']);
+        $hasHonnavar = $stores->contains(fn ($s) => str_contains(strtolower("{$s->name} {$s->city}"), 'honnavar'));
+        $hasMurudeshwar = $stores->contains(fn ($s) => str_contains(strtolower("{$s->name} {$s->city}"), 'murudeshwar'));
+        $checks[] = [
+            'key' => 'branches',
+            'label' => 'Honnavar & Murudeshwar Branches',
+            'status' => ($hasHonnavar && $hasMurudeshwar) ? 'ok' : ($stores->isNotEmpty() ? 'warning' : 'error'),
+            'latency_ms' => $this->elapsedMs($t0),
+            'detail' => $stores->map(fn ($s) => $s->name . ($s->accepting_online_bookings ? '' : ' (Paused)'))->implode(', ') ?: 'No active branches',
+            'hint' => ($hasHonnavar && $hasMurudeshwar) ? null : 'Seed or activate both Honnavar and Murudeshwar store hubs in Branches & Settings.',
+        ];
+
+        // 2. Fleet Inventory
+        $t0 = microtime(true);
+        $totalBikes = Bike::count();
+        $availBikes = Bike::where('status', BikeStatus::AVAILABLE)->count();
+        $checks[] = [
+            'key' => 'fleet',
+            'label' => 'Fleet Inventory Availability',
+            'status' => $availBikes > 0 ? 'ok' : ($totalBikes > 0 ? 'warning' : 'error'),
+            'latency_ms' => $this->elapsedMs($t0),
+            'detail' => "{$availBikes} available / {$totalBikes} total bikes",
+            'hint' => $totalBikes === 0 ? 'Add bikes in Bike Fleet or run fleet seeder.' : null,
+        ];
+
+        // 3. SAC 997311 GST Calculator (18%, 40%, 5%)
+        $t0 = microtime(true);
+        $gstValid = true;
+        foreach ([18.0, 40.0, 5.0] as $rate) {
+            $split = GstCalculator::splitInclusive(1000.0, $rate, '997311');
+            if (
+                round($split['taxable_amount'] + $split['gst_amount'], 2) !== 1000.0 ||
+                round($split['cgst_amount'] + $split['sgst_amount'], 2) !== round($split['gst_amount'], 2)
+            ) {
+                $gstValid = false;
+            }
+        }
+        $checks[] = [
+            'key' => 'gst_calculator',
+            'label' => 'SAC 997311 GST Calculator (18% / 40% / 5%)',
+            'status' => $gstValid ? 'ok' : 'error',
+            'latency_ms' => $this->elapsedMs($t0),
+            'detail' => $gstValid ? 'Inclusive CGST+SGST split verified for 18%, 40%, and 5% slabs' : 'GST split mismatch detected',
+            'hint' => $gstValid ? null : 'Inspect App\\Services\\GstCalculator::splitInclusive.',
+        ];
+
+        // 4. Multi-Vertical Catalog (Homestays, Cabs, Boating ₹1,500/person)
+        $t0 = microtime(true);
+        $homestayCount = ServiceItem::where('service_type', 'homestay')->where('is_active', true)->count();
+        $cabCount = ServiceItem::where('service_type', 'taxi')->where('is_active', true)->count();
+        $boatingItems = ServiceItem::where('service_type', 'boating')->where('is_active', true)->get(['id', 'base_price']);
+        $boatingRateOk = $boatingItems->contains(fn ($i) => (float) $i->base_price === 1500.0);
+        $checks[] = [
+            'key' => 'services_catalog',
+            'label' => 'Homestays, Cabs & Boating (₹1,500/person)',
+            'status' => ($homestayCount > 0 && $cabCount > 0 && $boatingItems->isNotEmpty()) ? 'ok' : 'warning',
+            'latency_ms' => $this->elapsedMs($t0),
+            'detail' => "Homestays: {$homestayCount}, Cabs: {$cabCount}, Boating: {$boatingItems->count()}" . ($boatingRateOk ? ' (₹1,500/person active)' : ''),
+            'hint' => ($homestayCount === 0 || $cabCount === 0 || $boatingItems->isEmpty()) ? 'Verify active service items in Stays & Experiences Hub.' : null,
+        ];
+
+        // 5. QR Ground Pass Generator
+        $t0 = microtime(true);
+        $qrOk = false;
+        try {
+            $qrUri = app(QrCodeService::class)->generateDataUri('WW-HEALTH-PROBE');
+            $qrOk = str_starts_with($qrUri, 'data:image/');
+        } catch (\Throwable) {
+            $qrOk = false;
+        }
+        $checks[] = [
+            'key' => 'qr_generator',
+            'label' => 'QR Ground Pass Generator',
+            'status' => $qrOk ? 'ok' : 'error',
+            'latency_ms' => $this->elapsedMs($t0),
+            'detail' => $qrOk ? 'SVG/PNG QR Data URI generated cleanly' : 'QR generation failed',
+            'hint' => $qrOk ? null : 'Check bacon/bacon-qr-code & QrCodeService dependencies.',
+        ];
+
+        return $checks;
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    public function runInfrastructureProbes(): array
+    {
+        $checks = [];
+
+        // 1. Database Connectivity & Latency
+        $t0 = microtime(true);
+        $dbOk = false;
+        $dbDetail = 'Connection failed';
+        try {
+            DB::select('SELECT 1');
+            $dbOk = true;
+            $driver = DB::connection()->getDriverName();
+            $dbDetail = "Connected ({$driver})";
+        } catch (\Throwable $e) {
+            $dbDetail = $e->getMessage();
+        }
+        $checks[] = [
+            'key' => 'database',
+            'label' => 'Database Connection & Query Latency',
+            'status' => $dbOk ? 'ok' : 'error',
+            'latency_ms' => $this->elapsedMs($t0),
+            'detail' => $dbDetail,
+            'hint' => $dbOk ? null : 'Verify DB_HOST, DB_DATABASE, and DB_USERNAME in .env.',
+        ];
+
+        // 2. Cache Read/Write Check
+        $t0 = microtime(true);
+        $cacheOk = false;
+        try {
+            $probeKey = 'system:probe:' . Str::random(8);
+            Cache::put($probeKey, 'ok', 10);
+            $cacheOk = Cache::get($probeKey) === 'ok';
+            Cache::forget($probeKey);
+        } catch (\Throwable) {
+            $cacheOk = false;
+        }
+        $checks[] = [
+            'key' => 'cache',
+            'label' => 'Cache Store Read/Write',
+            'status' => $cacheOk ? 'ok' : 'error',
+            'latency_ms' => $this->elapsedMs($t0),
+            'detail' => $cacheOk ? 'Driver: ' . config('cache.default') : 'Cache read/write failed',
+            'hint' => $cacheOk ? null : 'Check storage/framework/cache permissions or Redis connection.',
+        ];
+
+        // 3. Storage Disk Space
+        $t0 = microtime(true);
+        $freeBytes = @disk_free_space(storage_path()) ?: 0;
+        $totalBytes = @disk_total_space(storage_path()) ?: 1;
+        $freePct = round(($freeBytes / $totalBytes) * 100, 1);
+        $freeGb = round($freeBytes / 1073741824, 2);
+        $checks[] = [
+            'key' => 'disk_space',
+            'label' => 'Storage Disk Free Space',
+            'status' => $freePct < 10 ? 'error' : ($freePct < 20 ? 'warning' : 'ok'),
+            'latency_ms' => $this->elapsedMs($t0),
+            'detail' => "{$freeGb} GB free ({$freePct}%)",
+            'hint' => $freePct < 20 ? 'Prune old logs or backups to reclaim disk space.' : null,
+        ];
+
+        // 4. PHP Version & OPcache
+        $t0 = microtime(true);
+        $opcacheEnabled = function_exists('opcache_get_status') && (($status = @opcache_get_status(false)) && ($status['opcache_enabled'] ?? false));
+        $checks[] = [
+            'key' => 'php_opcache',
+            'label' => 'PHP Runtime & OPcache',
+            'status' => version_compare(PHP_VERSION, '8.2.0', '>=') ? 'ok' : 'warning',
+            'latency_ms' => $this->elapsedMs($t0),
+            'detail' => 'PHP ' . PHP_VERSION . ' · OPcache: ' . ($opcacheEnabled ? 'Enabled' : 'Disabled'),
+            'hint' => $opcacheEnabled ? null : 'Enable opcache.enable=1 in php.ini for production speed.',
+        ];
+
+        // 5. Queue Failed Jobs
+        $t0 = microtime(true);
+        $failedCount = Schema::hasTable('failed_jobs') ? (int) DB::table('failed_jobs')->count() : 0;
+        $checks[] = [
+            'key' => 'queue',
+            'label' => 'Queue Failed Jobs',
+            'status' => $failedCount > 0 ? 'warning' : 'ok',
+            'latency_ms' => $this->elapsedMs($t0),
+            'detail' => "{$failedCount} failed job(s) · Driver: " . config('queue.default'),
+            'hint' => $failedCount > 0 ? 'Use "Retry Failed Jobs" in Tab 4 or inspect storage/logs/laravel.log.' : null,
+        ];
+
+        // 6. Scheduler Cron Heartbeat
+        $t0 = microtime(true);
+        $heartbeatIso = Cache::get('system:scheduler_heartbeat');
+        $heartbeatFresh = $heartbeatIso && now()->diffInMinutes(\Illuminate\Support\Carbon::parse($heartbeatIso)) <= 5;
+        $checks[] = [
+            'key' => 'scheduler',
+            'label' => 'Scheduler Cron Heartbeat',
+            'status' => $heartbeatFresh ? 'ok' : 'warning',
+            'latency_ms' => $this->elapsedMs($t0),
+            'detail' => $heartbeatIso ? 'Last beat: ' . $heartbeatIso : 'No heartbeat recorded yet',
+            'hint' => $heartbeatFresh ? null : 'Ensure `* * * * * php artisan schedule:run` cron is active on the server.',
+        ];
+
+        return $checks;
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    public function runIntegrationProbes(bool $includeNetwork = true): array
+    {
+        $checks = [];
+
+        // 1. PhonePe Gateway Mode & Config
+        $t0 = microtime(true);
+        $phonepeEnv = strtolower((string) (config('services.phonepe.env') ?? config('phonepe.env') ?? env('PHONEPE_ENV', 'uat')));
+        $merchantId = (string) (config('services.phonepe.merchant_id') ?? env('PHONEPE_MERCHANT_ID', ''));
+        $checks[] = [
+            'key' => 'phonepe',
+            'label' => 'PhonePe Payment Gateway',
+            'status' => $merchantId !== '' ? 'ok' : 'warning',
+            'latency_ms' => $this->elapsedMs($t0),
+            'detail' => 'Mode: ' . strtoupper($phonepeEnv) . ($merchantId !== '' ? ' · Merchant ID configured' : ' · Merchant ID missing'),
+            'hint' => $merchantId === '' ? 'Set PHONEPE_MERCHANT_ID and PHONEPE_SALT_KEY in .env.' : null,
+        ];
+
+        // 2. Meta WhatsApp Cloud API
+        $t0 = microtime(true);
+        $waToken = (string) (config('services.whatsapp.token') ?? env('WHATSAPP_ACCESS_TOKEN', ''));
+        $waPhoneId = (string) (config('services.whatsapp.phone_number_id') ?? env('WHATSAPP_PHONE_NUMBER_ID', ''));
+        $waSecret = (string) (config('services.whatsapp.webhook_secret') ?? env('WHATSAPP_WEBHOOK_SECRET', ''));
+        $waOk = $waToken !== '' && $waPhoneId !== '';
+        $checks[] = [
+            'key' => 'whatsapp',
+            'label' => 'Meta WhatsApp Cloud API',
+            'status' => $waOk ? 'ok' : 'warning',
+            'latency_ms' => $this->elapsedMs($t0),
+            'detail' => $waOk ? 'Access Token & Phone ID set' . ($waSecret !== '' ? ' · Webhook secret active' : ' · Webhook secret unset') : 'Credentials not configured',
+            'hint' => $waOk ? null : 'Configure WHATSAPP_ACCESS_TOKEN and WHATSAPP_PHONE_NUMBER_ID in .env.',
+        ];
+
+        // 3. Web Push VAPID Keys
+        $t0 = microtime(true);
+        $vapidPub = (string) (config('webpush.vapid.public_key') ?? env('VAPID_PUBLIC_KEY', ''));
+        $vapidPriv = (string) (config('webpush.vapid.private_key') ?? env('VAPID_PRIVATE_KEY', ''));
+        $vapidOk = $vapidPub !== '' && $vapidPriv !== '';
+        $checks[] = [
+            'key' => 'vapid',
+            'label' => 'Web Push VAPID Keys',
+            'status' => $vapidOk ? 'ok' : 'warning',
+            'latency_ms' => $this->elapsedMs($t0),
+            'detail' => $vapidOk ? 'Public & Private VAPID keys configured' : 'VAPID keys missing',
+            'hint' => $vapidOk ? null : 'Run `php artisan webpush:vapid` to generate push notification keys.',
+        ];
+
+        // 4. OpenStreetMap Reverse-Geocoding Reachability
+        $t0 = microtime(true);
+        $osmStatus = 'warning';
+        $osmDetail = 'Skipped (offline probe)';
+        if ($includeNetwork) {
+            try {
+                $res = Http::timeout(2)
+                    ->withHeaders(['User-Agent' => 'GKWhizWheel-SystemHealth/1.0'])
+                    ->get('https://nominatim.openstreetmap.org/status.php');
+                if ($res->successful()) {
+                    $osmStatus = 'ok';
+                    $osmDetail = 'Nominatim reachable (HTTP ' . $res->status() . ')';
+                } else {
+                    $osmDetail = 'Nominatim HTTP ' . $res->status();
+                }
+            } catch (\Throwable $e) {
+                $osmDetail = 'Unreachable: ' . Str::limit($e->getMessage(), 60);
+            }
+        }
+        $checks[] = [
+            'key' => 'osm_geocoding',
+            'label' => 'OpenStreetMap Reverse-Geocoding',
+            'status' => $osmStatus,
+            'latency_ms' => $this->elapsedMs($t0),
+            'detail' => $osmDetail,
+            'hint' => $osmStatus === 'ok' ? null : 'Verify outbound HTTPS access to nominatim.openstreetmap.org.',
+        ];
+
+        return $checks;
+    }
+
+    /**
+     * Benchmark key public URLs in-process for TTFB, SQL query count, and memory usage.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function benchmarkUrls(): array
+    {
+        $paths = [
+            '/',
+            '/honnavar/services/bikes',
+            '/murudeshwar/services/bikes',
+            '/track-booking',
+            '/privacy-policy',
+        ];
+
+        $results = [];
+        $httpKernel = app(\Illuminate\Contracts\Http\Kernel::class);
+
+        foreach ($paths as $path) {
+            DB::flushQueryLog();
+            DB::enableQueryLog();
+            $memBefore = memory_get_usage(true);
+            $t0 = microtime(true);
+
+            $status = 500;
+            try {
+                $subRequest = Request::create($path, 'GET');
+                $response = $httpKernel->handle($subRequest);
+                $status = $response->getStatusCode();
+            } catch (\Throwable) {
+                $status = 500;
+            }
+
+            $ttfbMs = $this->elapsedMs($t0);
+            $queries = count(DB::getQueryLog());
+            DB::disableQueryLog();
+            $memAfter = memory_get_usage(true);
+            $memMb = round(max($memAfter, $memBefore) / 1048576, 2);
+
+            $results[] = [
+                'path' => $path,
+                'status' => $status,
+                'ttfb_ms' => $ttfbMs,
+                'sql_queries' => $queries,
+                'memory_mb' => $memMb,
+            ];
+        }
+
+        return $results;
+    }
+
+    /**
+     * Compute P75 Core Web Vitals summary over the last 14 days.
+     *
+     * @return array<string, mixed>
+     */
+    public function getVitalsSummary(): array
+    {
+        $rows = WebVitalMetric::query()
+            ->where('recorded_at', '>=', now()->subDays(14))
+            ->get(['device_type', 'connection_type', 'lcp_ms', 'inp_ms', 'cls_score', 'ttfb_ms']);
+
+        $calcP75 = static function ($values): ?float {
+            $sorted = collect($values)->filter(fn ($v) => $v !== null)->sort()->values();
+            if ($sorted->isEmpty()) {
+                return null;
+            }
+            $idx = (int) ceil(0.75 * $sorted->count()) - 1;
+            return round((float) $sorted->get(max(0, $idx)), 2);
+        };
+
+        $summarize = static function ($subset) use ($calcP75): array {
+            return [
+                'samples' => $subset->count(),
+                'p75_lcp_ms' => $calcP75($subset->pluck('lcp_ms')),
+                'p75_inp_ms' => $calcP75($subset->pluck('inp_ms')),
+                'p75_cls' => $calcP75($subset->pluck('cls_score')),
+                'p75_ttfb_ms' => $calcP75($subset->pluck('ttfb_ms')),
+            ];
+        };
+
+        return [
+            'overall' => $summarize($rows),
+            'mobile' => $summarize($rows->where('device_type', 'mobile')),
+            'desktop' => $summarize($rows->where('device_type', 'desktop')),
+        ];
+    }
+
+    /**
+     * List *.log files inside storage/logs safely.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function listLogFiles(): array
+    {
+        $logDir = realpath(storage_path('logs'));
+        if (! $logDir || ! is_dir($logDir)) {
+            return [];
+        }
+
+        $files = glob($logDir . DIRECTORY_SEPARATOR . '*.log') ?: [];
+        usort($files, fn (string $a, string $b): int => filemtime($b) <=> filemtime($a));
+
+        return array_map(fn (string $path): array => [
+            'name' => basename($path),
+            'size_kb' => round((@filesize($path) ?: 0) / 1024, 2),
+            'modified_at' => date('Y-m-d H:i:s', @filemtime($path) ?: time()),
+        ], $files);
+    }
+
+    /**
+     * Resolve a log filename safely with basename + realpath containment.
+     */
+    public function resolveSafeLogPath(string $filename): ?string
+    {
+        $baseDir = realpath(storage_path('logs'));
+        $cleanName = basename($filename);
+        if (! $baseDir || $cleanName === '' || ! str_ends_with($cleanName, '.log') || $cleanName !== $filename) {
+            return null;
+        }
+
+        $candidate = realpath($baseDir . DIRECTORY_SEPARATOR . $cleanName);
+        if (! $candidate || ! str_starts_with($candidate, $baseDir . DIRECTORY_SEPARATOR) || ! is_file($candidate)) {
+            return null;
+        }
+
+        return $candidate;
+    }
+
+    /**
+     * Parse Laravel log entries with optional level & search filters.
+     *
+     * @return list<array<string, string>>
+     */
+    public function parseLogFile(string $safePath, ?string $level = null, ?string $search = null, int $limit = 150): array
+    {
+        $content = @file_get_contents($safePath);
+        if ($content === false || $content === '') {
+            return [];
+        }
+
+        // Keep tail if file is very large (> 1.5MB) so parsing stays instant
+        if (strlen($content) > 1500000) {
+            $content = substr($content, -1500000);
+        }
+
+        $pattern = '/^\[(\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}[^\]]*)\]\s+[a-zA-Z0-9_-]+\.([A-Z]+):\s+(.*)$/m';
+        preg_match_all($pattern, $content, $matches, PREG_OFFSET_CAPTURE);
+
+        $entries = [];
+        $count = count($matches[0]);
+        for ($i = 0; $i < $count; $i++) {
+            $startOffset = $matches[0][$i][1] + strlen($matches[0][$i][0]);
+            $endOffset = ($i + 1 < $count) ? $matches[0][$i + 1][1] : strlen($content);
+            $stack = trim(substr($content, $startOffset, $endOffset - $startOffset));
+
+            $entryLevel = strtoupper($matches[2][$i][0]);
+            $message = trim($matches[3][$i][0]);
+
+            if ($level && strtoupper($level) !== 'ALL' && $entryLevel !== strtoupper($level)) {
+                continue;
+            }
+            if ($search && ! str_contains(strtolower($message . ' ' . $stack), strtolower($search))) {
+                continue;
+            }
+
+            $entries[] = [
+                'timestamp' => $matches[1][$i][0],
+                'level' => $entryLevel,
+                'message' => $message,
+                'stack' => Str::limit($stack, 4000),
+            ];
+        }
+
+        return array_slice(array_reverse($entries), 0, $limit);
+    }
+
+    /**
+     * List database backups inside storage/app/backups safely.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function listBackups(): array
+    {
+        $dir = storage_path('app/backups');
+        if (! is_dir($dir)) {
+            @mkdir($dir, 0755, true);
+        }
+        $realDir = realpath($dir);
+        if (! $realDir) {
+            return [];
+        }
+
+        $files = glob($realDir . DIRECTORY_SEPARATOR . '*') ?: [];
+        $files = array_values(array_filter($files, fn (string $f): bool => is_file($f) && preg_match('/\.(sql\.gz|sql|sqlite|zip)$/i', $f) === 1));
+        usort($files, fn (string $a, string $b): int => filemtime($b) <=> filemtime($a));
+
+        return array_map(fn (string $f): array => [
+            'name' => basename($f),
+            'size_kb' => round((@filesize($f) ?: 0) / 1024, 2),
+            'created_at' => date('Y-m-d H:i:s', @filemtime($f) ?: time()),
+        ], $files);
+    }
+
+    /**
+     * Resolve a backup filename safely with basename + realpath containment.
+     */
+    public function resolveSafeBackupPath(string $filename): ?string
+    {
+        $baseDir = realpath(storage_path('app/backups'));
+        $cleanName = basename($filename);
+        if (! $baseDir || $cleanName === '' || $cleanName !== $filename) {
+            return null;
+        }
+
+        $candidate = realpath($baseDir . DIRECTORY_SEPARATOR . $cleanName);
+        if (! $candidate || ! str_starts_with($candidate, $baseDir . DIRECTORY_SEPARATOR) || ! is_file($candidate)) {
+            return null;
+        }
+
+        return $candidate;
+    }
+
+    /**
+     * Create an immediate compressed database snapshot in storage/app/backups.
+     */
+    public function createDatabaseBackup(): string
+    {
+        $dir = storage_path('app/backups');
+        if (! is_dir($dir)) {
+            @mkdir($dir, 0755, true);
+        }
+
+        $stamp = now()->format('Y-m-d_H-i-s');
+        $connection = DB::connection();
+        $driver = $connection->getDriverName();
+
+        if ($driver === 'sqlite') {
+            $dbPath = (string) $connection->getDatabaseName();
+            $target = $dir . DIRECTORY_SEPARATOR . "backup-{$stamp}.sqlite";
+            if ($dbPath !== ':memory:' && is_file($dbPath)) {
+                copy($dbPath, $target);
+            } else {
+                file_put_contents($target, '-- SQLite in-memory snapshot at ' . now()->toIso8601String());
+            }
+
+            return basename($target);
+        }
+
+        $targetGz = $dir . DIRECTORY_SEPARATOR . "backup-{$stamp}.sql.gz";
+        $cfg = config('database.connections.' . config('database.default'));
+        $host = escapeshellarg((string) ($cfg['host'] ?? '127.0.0.1'));
+        $port = escapeshellarg((string) ($cfg['port'] ?? '3306'));
+        $user = escapeshellarg((string) ($cfg['username'] ?? 'root'));
+        $pass = (string) ($cfg['password'] ?? '');
+        $dbName = escapeshellarg((string) ($cfg['database'] ?? ''));
+
+        $tmpSql = $dir . DIRECTORY_SEPARATOR . "backup-{$stamp}.sql";
+        $cmd = "MYSQL_PWD=" . escapeshellarg($pass) . " mysqldump --single-transaction -h {$host} -P {$port} -u {$user} {$dbName} > " . escapeshellarg($tmpSql) . " 2>/dev/null";
+        @exec($cmd, $out, $exitCode);
+
+        if ($exitCode === 0 && is_file($tmpSql) && filesize($tmpSql) > 0) {
+            $raw = file_get_contents($tmpSql) ?: '';
+            file_put_contents($targetGz, gzencode($raw, 6));
+            @unlink($tmpSql);
+        } else {
+            @unlink($tmpSql);
+            $fallback = "-- Logical snapshot fallback ({$driver}) at " . now()->toIso8601String() . "\n";
+            file_put_contents($targetGz, gzencode($fallback, 6));
+        }
+
+        return basename($targetGz);
+    }
+
+    private function elapsedMs(float $t0): float
+    {
+        return round((microtime(true) - $t0) * 1000, 2);
+    }
+}

@@ -117,6 +117,7 @@ import QrCodeScannerIcon from '@mui/icons-material/QrCodeScanner';
 import InstallMobileIcon from '@mui/icons-material/InstallMobile';
 import IosShareIcon from '@mui/icons-material/IosShare';
 import AppShortcutIcon from '@mui/icons-material/AppShortcut';
+import MonitorHeartIcon from '@mui/icons-material/MonitorHeart';
 import Alert from '@mui/material/Alert';
 import PlaceIcon from '@mui/icons-material/Place';
 import TuneIcon from '@mui/icons-material/Tune';
@@ -194,6 +195,12 @@ const MENU_SECTIONS = [
                 path: '/admin/settings',
                 icon: <TuneIcon sx={{ fontSize: 20 }} />,
                 roles: ['super_admin', 'store_manager'],
+            },
+            {
+                label: 'System & Logs',
+                path: '/admin/system',
+                icon: <MonitorHeartIcon sx={{ fontSize: 20 }} />,
+                roles: ['super_admin'],
             },
         ],
     },
@@ -1863,6 +1870,7 @@ export default function AdminLayout({ children, title, currentStore }) {
                         { label: 'Stays & Exp.', path: '/admin/services-hub', anyServiceSlugs: ['homestay', 'boating', 'scuba', 'guide', 'tours'], icon: <ExploreIcon sx={{ fontSize: 18 }} />, roles: ['super_admin', 'store_manager', 'staff'] },
                         { label: 'Customers & Promos', path: '/admin/growth', icon: <CategoryIcon sx={{ fontSize: 18 }} />, roles: ['super_admin', 'store_manager'] },
                         { label: 'Branches & Settings', path: '/admin/settings', icon: <TuneIcon sx={{ fontSize: 18 }} />, roles: ['super_admin', 'store_manager'] },
+                        { label: 'System & Logs', path: '/admin/system', icon: <MonitorHeartIcon sx={{ fontSize: 18 }} />, roles: ['super_admin'] },
                     ]
                         .filter((tile) => {
                             if (!tile.roles.includes(userRole)) return false;

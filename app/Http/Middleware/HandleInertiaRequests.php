@@ -279,6 +279,8 @@ class HandleInertiaRequests extends Middleware
             'google_maps_url' => $store->google_maps_url,
             'maps_url' => $store->google_maps_url,
             'slug' => $slug,
+            'accepting_online_bookings' => $store->accepting_online_bookings ?? true,
+            'booking_pause_notice' => $store->booking_pause_notice,
             'services' => is_array($store->services) ? $store->services : [],
             'enabled_services' => $enabledServices,
         ];
