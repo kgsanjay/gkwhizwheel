@@ -7,6 +7,7 @@ import BackToTopButton from '../Components/BackToTopButton';
 import FloatingWhatsAppWidget from '../Components/FloatingWhatsAppWidget';
 import InstallAppButton from '@/Components/InstallAppButton';
 import MyLocationIcon from '@mui/icons-material/MyLocation';
+import QrCode2Icon from '@mui/icons-material/QrCode2';
 import { withViewTransition } from '../utils/viewTransition';
 import { getBranchCityName } from '../utils/branchAddress';
 import { findNearestHub } from '@/utils/hubDistance';
@@ -1112,6 +1113,21 @@ export default function AppLayout({ children, fullWidth = false, noFooterMargin 
                                     </Button>
                                     <Button
                                         component={Link}
+                                        href="/track-booking"
+                                        size="small"
+                                        startIcon={<QrCode2Icon sx={{ fontSize: 16, color: '#0F766E' }} />}
+                                        sx={{
+                                            fontWeight: 700,
+                                            fontSize: '0.84rem',
+                                            textTransform: 'none',
+                                            color: isDark ? '#E2E8F0' : '#1E293B',
+                                            '&:hover': { color: '#F59E0B' },
+                                        }}
+                                    >
+                                        My Pass
+                                    </Button>
+                                    <Button
+                                        component={Link}
                                         href="/login"
                                         variant="outlined"
                                         size="medium"
@@ -1896,6 +1912,23 @@ export default function AppLayout({ children, fullWidth = false, noFooterMargin 
                                     }}
                                 >
                                     My Bookings
+                                </Button>
+                                <Button
+                                    component={Link}
+                                    href="/track-booking"
+                                    onClick={handleCloseMobileDrawer}
+                                    variant="outlined"
+                                    size="small"
+                                    startIcon={<QrCode2Icon sx={{ color: '#0F766E' }} />}
+                                    fullWidth
+                                    sx={{
+                                        justifyContent: 'flex-start',
+                                        borderColor: isDark ? 'rgba(255,255,255,0.15)' : '#CBD5E1',
+                                        color: isDark ? '#E2E8F0' : '#1E293B',
+                                        fontWeight: 700,
+                                    }}
+                                >
+                                    My Pass (Track Booking)
                                 </Button>
                                 <Button
                                     component={Link}

@@ -28,6 +28,10 @@ class WhizWheelCspPreset implements Preset
                 'https://*.gstatic.com',
                 'https://challenges.cloudflare.com',
                 'https://static.cloudflareinsights.com',
+                'https://www.googletagmanager.com',
+                'https://www.google-analytics.com',
+                'https://www.googleadservices.com',
+                'https://googleads.g.doubleclick.net',
             ])
             ->addNonce(Directive::SCRIPT)
 
@@ -58,6 +62,10 @@ class WhizWheelCspPreset implements Preset
                 'https://*.google.com',
                 'https://*.googleusercontent.com',
                 '*.google.com',
+                'https://www.google-analytics.com',
+                'https://www.googletagmanager.com',
+                'https://www.googleadservices.com',
+                'https://googleads.g.doubleclick.net',
             ])
 
             // Network connections: self, PhonePe APIs, map tiles, geocoder, and Cloudflare telemetry/Turnstile
@@ -72,6 +80,12 @@ class WhizWheelCspPreset implements Preset
                 'https://nominatim.openstreetmap.org',
                 'https://challenges.cloudflare.com',
                 'https://cloudflareinsights.com',
+                'https://www.google-analytics.com',
+                'https://*.google-analytics.com',
+                'https://analytics.google.com',
+                'https://www.googletagmanager.com',
+                'https://www.googleadservices.com',
+                'https://googleads.g.doubleclick.net',
             ])
 
             // Frames & iframes: self, PhonePe checkout, Google, and Cloudflare Turnstile CAPTCHA challenge

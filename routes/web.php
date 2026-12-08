@@ -187,6 +187,11 @@ Route::get('/refund', fn () => Inertia::render('Legal/RefundPolicy'));
 Route::get('/rider-safety-kyc', fn () => Inertia::render('Legal/RiderSafetyKyc'))->name('rider-safety-kyc');
 Route::get('/cookie-policy', fn () => Inertia::render('Legal/CookiePolicy'))->name('cookie-policy');
 
+Route::get('/track-booking', [\App\Http\Controllers\Web\TrackBookingController::class, 'index'])->name('track-booking');
+Route::post('/track-booking', [\App\Http\Controllers\Web\TrackBookingController::class, 'lookup'])
+    ->middleware('throttle:10,1')
+    ->name('track-booking.lookup');
+
 Route::get('/bookings/{id}/confirmation', [\App\Http\Controllers\Web\BookingWebController::class, 'confirmation'])->name('bookings.confirmation');
 Route::get('/bookings/{id}', fn (int $id) => redirect()->route('bookings.confirmation', $id))->whereNumber('id');
 Route::get('/bookings/{id}/voucher', [\App\Http\Controllers\Web\BookingWebController::class, 'downloadVoucher'])->name('bookings.voucher');

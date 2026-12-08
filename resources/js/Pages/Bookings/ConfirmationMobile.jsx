@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Head, Link } from '@inertiajs/react';
+import { trackPurchaseConversion } from '@/utils/analytics';
 import SharePassButton from '@/Components/Common/SharePassButton';
 import AddToCalendarButton from '@/Components/Common/AddToCalendarButton';
 import InstallAppButton from '@/Components/InstallAppButton';
@@ -81,6 +82,15 @@ export default function BookingConfirmation({ booking, qrDataUri }) {
 
     const totalAmount = Number(booking.total_amount || 0);
     const paidAmount = Number(booking.paid_amount || 0);
+
+    useEffect(() => {
+        if (isConfirmed) {
+            trackPurchaseConversion({
+                reference: booking.booking_reference || booking.reference || booking.id,
+                value: paidAmount || booking.advance_paid || 100,
+            });
+        }
+    }, [isConfirmed, booking.booking_reference, booking.reference, booking.id, paidAmount, booking.advance_paid]);
     const balanceDue = Number(booking.balance_due ?? Math.max(0, totalAmount - paidAmount));
     const depositAmount = Number(booking.deposit_amount || 0);
     const hasConfiguredGst = gst?.status === 'configured';

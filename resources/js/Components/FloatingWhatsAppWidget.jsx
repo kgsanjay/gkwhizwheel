@@ -3,6 +3,7 @@ import { usePage } from '@inertiajs/react';
 import WhatsAppIcon from '@mui/icons-material/WhatsApp';
 import CloseIcon from '@mui/icons-material/Close';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
+import { trackWhatsAppClick } from '@/utils/analytics';
 
 const HUB_OPTIONS = [
     { key: 'honnavar', label: 'Honnavar Hub', displayPhone: '+91 97316 99125', digits: '919731699125' },
@@ -29,6 +30,7 @@ export default function FloatingWhatsAppWidget() {
 
     const handleStartChat = (e) => {
         e?.preventDefault();
+        trackWhatsAppClick({ hub: selectedHub.key });
         const text = String(message || '').trim() || `Hi GK WhizWheel ${selectedHub.label}, I need assistance.`;
         const url = `https://wa.me/${selectedHub.digits}?text=${encodeURIComponent(text)}`;
         window.open(url, '_blank', 'noopener,noreferrer');

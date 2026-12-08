@@ -47,6 +47,96 @@
         </script>
 
         <!-- Scripts and Styles -->
+        @php
+            $gaMeasurementId = env('VITE_GA_MEASUREMENT_ID');
+            $googleAdsId = env('VITE_GOOGLE_ADS_ID');
+            $primaryGtagId = $gaMeasurementId ?: $googleAdsId;
+            $cspNonce = app()->bound('csp-nonce') ? app('csp-nonce') : '';
+            $localBusinessGraph = [
+                '@context' => 'https://schema.org',
+                '@graph' => array_values(array_filter([
+                    [
+                        '@type' => ['AutoRental', 'LodgingBusiness'],
+                        '@id' => 'https://whizwheels.in/#honnavar-hub',
+                        'name' => 'G.K. WhizWheel — Honnavar Hub',
+                        'url' => 'https://whizwheels.in/honnavar/services/bikes',
+                        'telephone' => '+91-9731699125',
+                        'priceRange' => '₹₹',
+                        'address' => [
+                            '@type' => 'PostalAddress',
+                            'streetAddress' => 'Sharavathi Circle',
+                            'addressLocality' => 'Honnavar',
+                            'addressRegion' => 'Karnataka',
+                            'postalCode' => '581334',
+                            'addressCountry' => 'IN',
+                        ],
+                    ],
+                    [
+                        '@type' => ['AutoRental', 'LodgingBusiness'],
+                        '@id' => 'https://whizwheels.in/#murudeshwar-hub',
+                        'name' => 'G.K. WhizWheel — Murudeshwar Hub',
+                        'url' => 'https://whizwheels.in/murudeshwar/services/bikes',
+                        'telephone' => '+91-7892094155',
+                        'priceRange' => '₹₹',
+                        'address' => [
+                            '@type' => 'PostalAddress',
+                            'streetAddress' => 'G.K. WhizWheel Store, Murudeshwar',
+                            'addressLocality' => 'Murudeshwar',
+                            'addressRegion' => 'Karnataka',
+                            'postalCode' => '581350',
+                            'addressCountry' => 'IN',
+                        ],
+                    ],
+                    request()->is('/', 'honnavar', 'murudeshwar') ? [
+                        '@type' => 'FAQPage',
+                        'mainEntity' => [
+                            [
+                                '@type' => 'Question',
+                                'name' => 'Is there any security deposit for renting a scooter or bike at G.K. WhizWheel?',
+                                'acceptedAnswer' => [
+                                    '@type' => 'Answer',
+                                    'text' => 'No. G.K. WhizWheel offers ₹0 security deposit with 1 complimentary ISI helmet included. You lock your ride online with a ₹100 advance.',
+                                ],
+                            ],
+                            [
+                                '@type' => 'Question',
+                                'name' => 'What documents are required at pickup in Honnavar or Murudeshwar?',
+                                'acceptedAnswer' => [
+                                    '@type' => 'Answer',
+                                    'text' => 'Riders must present an original valid Driving Licence (MCWG/MCWOG or IDP) and a valid Government Photo ID along with their QR Ground Pass.',
+                                ],
+                            ],
+                            [
+                                '@type' => 'Question',
+                                'name' => 'Are listed prices inclusive of GST?',
+                                'acceptedAnswer' => [
+                                    '@type' => 'Answer',
+                                    'text' => 'Yes. All displayed vehicle and service tariffs are inclusive of GST (SAC 997311) with zero hidden surcharges.',
+                                ],
+                            ],
+                        ],
+                    ] : null,
+                ])),
+            ];
+        @endphp
+
+        @if ($primaryGtagId)
+            <script async src="https://www.googletagmanager.com/gtag/js?id={{ $primaryGtagId }}" nonce="{{ $cspNonce }}"></script>
+            <script nonce="{{ $cspNonce }}">
+                window.dataLayer = window.dataLayer || [];
+                function gtag(){dataLayer.push(arguments);}
+                gtag('js', new Date());
+                @if ($gaMeasurementId)
+                    gtag('config', @json($gaMeasurementId));
+                @endif
+                @if ($googleAdsId)
+                    gtag('config', @json($googleAdsId));
+                @endif
+            </script>
+        @endif
+
+        <script type="application/ld+json" nonce="{{ $cspNonce }}">{!! json_encode($localBusinessGraph, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+
         @viteReactRefresh
         @vite(['resources/css/app.css', 'resources/js/app.jsx'])
         @inertiaHead
