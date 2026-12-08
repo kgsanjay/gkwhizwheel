@@ -56,6 +56,34 @@ if (typeof window !== 'undefined') {
         window.dispatchEvent(new CustomEvent('ww-pwa-installed'));
     });
 
+    // Capture Google Ads & UTM attribution into sessionStorage for checkout persistence
+    try {
+        const params = new URLSearchParams(window.location.search);
+        const utm = {};
+        ['utm_source', 'utm_medium', 'utm_campaign', 'gclid'].forEach((k) => {
+            const v = params.get(k);
+            if (v) utm[k] = v.slice(0, 150);
+        });
+        if (Object.keys(utm).length > 0) {
+            window.sessionStorage.setItem('ww_attribution', JSON.stringify(utm));
+        }
+        window.__getWhizAttribution = () => {
+            try {
+                return JSON.parse(window.sessionStorage.getItem('ww_attribution') || '{}');
+            } catch {
+                return {};
+            }
+        };
+        if (window.axios) {
+            window.axios.interceptors.request.use((config) => {
+                if (config.method === 'post' && typeof config.url === 'string' && config.url.includes('bookings') && config.data && typeof config.data === 'object' && !(config.data instanceof FormData)) {
+                    config.data = { ...window.__getWhizAttribution(), ...config.data };
+                }
+                return config;
+            });
+        }
+    } catch {}
+
     // Global JS & PWA Crash Collector (rate-limited & deduplicated)
     const reportedErrors = new Set();
     let errorReportCount = 0;

@@ -334,11 +334,18 @@ class PricingService
             }
         }
 
-        // 7. Aggregate Totals & Optional Branch Multi-Day Discount (>= 3 days)
+        // 7. Aggregate Totals & Optional Branch Multi-Day Discount Tiers (>= 7 days or >= 3 days)
         $baseAmount = round($totalBaseAmount, 2);
         $adjustmentsAmount = round($totalAdjustments, 2);
-        $multiDayDiscountPercent = (float) ($pickupStoreModel->multi_day_discount_percent ?? 0);
-        $multiDayDiscountAmount = ($billedDays >= 3 && $multiDayDiscountPercent > 0)
+        $tier3Pct = (float) ($pickupStoreModel->multi_day_discount_percent ?? 0);
+        $tier7Pct = (float) ($pickupStoreModel->multi_day_7plus_discount_percent ?? 0);
+        $multiDayDiscountPercent = 0.0;
+        if ($billedDays >= 7 && $tier7Pct > 0) {
+            $multiDayDiscountPercent = $tier7Pct;
+        } elseif ($billedDays >= 3 && $tier3Pct > 0) {
+            $multiDayDiscountPercent = $tier3Pct;
+        }
+        $multiDayDiscountAmount = $multiDayDiscountPercent > 0
             ? round(max(0.0, $baseAmount + $adjustmentsAmount) * ($multiDayDiscountPercent / 100), 2)
             : 0.0;
 

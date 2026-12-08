@@ -70,7 +70,11 @@ class DocumentComplianceService
                     if ($hardBlock && ! $dryRun) {
                         if ($bike->status === BikeStatus::AVAILABLE) {
                             $oldStatus = $bike->status;
-                            $bike->update(['status' => BikeStatus::MAINTENANCE]);
+                            $updateData = ['status' => BikeStatus::MAINTENANCE];
+                            if (\Illuminate\Support\Facades\Schema::hasColumn('bikes', 'compliance_hold')) {
+                                $updateData['compliance_hold'] = true;
+                            }
+                            $bike->update($updateData);
 
                             ActivityLog::create([
                                 'user_id' => null,

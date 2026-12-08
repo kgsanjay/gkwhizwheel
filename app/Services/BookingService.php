@@ -298,6 +298,44 @@ class BookingService
         // Preserve the established caller contract: successful operations
         // update the original Eloquent instance used by staff controllers.
         $booking->refresh();
+
+        // Post-Return Google Review + ₹50 Repeat-Rider Promo Loop for clean rides
+        if ($lateFee <= 0 && $damageFee <= 0) {
+            try {
+                $updated->loadMissing(['user', 'pickupStore']);
+                $phone = (string) ($updated->user?->phone ?? '');
+                if ($phone !== '') {
+                    $promoCode = 'WHIZ50-' . strtoupper(Str::random(6));
+                    \App\Models\Coupon::create([
+                        'code' => $promoCode,
+                        'store_id' => $updated->pickup_store_id,
+                        'discount_type' => \App\Enums\DiscountType::FIXED,
+                        'value' => 50,
+                        'max_uses_total' => 1,
+                        'max_uses_per_user' => 1,
+                        'valid_from' => now(),
+                        'valid_until' => now()->addDays(60),
+                        'is_active' => true,
+                    ]);
+
+                    $reviewUrl = (string) ($updated->pickupStore?->google_review_url ?: 'https://maps.app.goo.gl/y94Ap38BbZGWGSDdA');
+                    $msg = \App\Notifications\Messages\WhatsAppMessage::create('post_return_review_promo')
+                        ->withParameters([
+                            $updated->user?->name ?? 'Rider',
+                            $updated->booking_reference,
+                            $promoCode,
+                            $reviewUrl,
+                        ]);
+                    app(\App\Services\WhatsAppService::class)->sendMessage($phone, $msg);
+                }
+            } catch (\Throwable $e) {
+                \Illuminate\Support\Facades\Log::warning('Post-return review promo dispatch failed', [
+                    'booking_id' => $updated->id,
+                    'error' => $e->getMessage(),
+                ]);
+            }
+        }
+
         return $updated;
     }
 
@@ -418,6 +456,44 @@ class BookingService
         // Preserve the established caller contract: successful operations
         // update the original Eloquent instance used by staff controllers.
         $booking->refresh();
+
+        // Post-Return Google Review + ₹50 Repeat-Rider Promo Loop for clean rides
+        if ($lateFee <= 0 && $damageFee <= 0) {
+            try {
+                $updated->loadMissing(['user', 'pickupStore']);
+                $phone = (string) ($updated->user?->phone ?? '');
+                if ($phone !== '') {
+                    $promoCode = 'WHIZ50-' . strtoupper(Str::random(6));
+                    \App\Models\Coupon::create([
+                        'code' => $promoCode,
+                        'store_id' => $updated->pickup_store_id,
+                        'discount_type' => \App\Enums\DiscountType::FIXED,
+                        'value' => 50,
+                        'max_uses_total' => 1,
+                        'max_uses_per_user' => 1,
+                        'valid_from' => now(),
+                        'valid_until' => now()->addDays(60),
+                        'is_active' => true,
+                    ]);
+
+                    $reviewUrl = (string) ($updated->pickupStore?->google_review_url ?: 'https://maps.app.goo.gl/y94Ap38BbZGWGSDdA');
+                    $msg = \App\Notifications\Messages\WhatsAppMessage::create('post_return_review_promo')
+                        ->withParameters([
+                            $updated->user?->name ?? 'Rider',
+                            $updated->booking_reference,
+                            $promoCode,
+                            $reviewUrl,
+                        ]);
+                    app(\App\Services\WhatsAppService::class)->sendMessage($phone, $msg);
+                }
+            } catch (\Throwable $e) {
+                \Illuminate\Support\Facades\Log::warning('Post-return review promo dispatch failed', [
+                    'booking_id' => $updated->id,
+                    'error' => $e->getMessage(),
+                ]);
+            }
+        }
+
         return $updated;
     }
 

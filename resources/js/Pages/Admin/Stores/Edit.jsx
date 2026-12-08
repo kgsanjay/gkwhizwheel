@@ -38,6 +38,7 @@ export default function StoresEdit({
         google_maps_url: store.google_maps_url || '',
         google_review_url: store.google_review_url || '',
         multi_day_discount_percent: store.multi_day_discount_percent ?? 0,
+        multi_day_7plus_discount_percent: store.multi_day_7plus_discount_percent ?? 0,
         weekend_surge_percent: store.weekend_surge_percent ?? 0,
         status: store.status || 'active',
     });
@@ -191,8 +192,13 @@ export default function StoresEdit({
                                 <Grid size={{ xs: 12, sm: 6 }}><TextField fullWidth type="number" label="Multi-Day Discount % (>= 3 days)" value={data.multi_day_discount_percent}
                                     onChange={(e) => setData('multi_day_discount_percent', e.target.value)}
                                     inputProps={{ min: 0, max: 50, step: 0.5 }}
-                                    helperText={errors.multi_day_discount_percent || 'Optional % off for 3+ day rentals (0% = disabled).'}
+                                    helperText={errors.multi_day_discount_percent || 'Optional % off for 3–6 day rentals (0% = disabled).'}
                                     error={Boolean(errors.multi_day_discount_percent)} /></Grid>
+                                <Grid size={{ xs: 12, sm: 6 }}><TextField fullWidth type="number" label="Extended Multi-Day % (>= 7 days)" value={data.multi_day_7plus_discount_percent}
+                                    onChange={(e) => setData('multi_day_7plus_discount_percent', e.target.value)}
+                                    inputProps={{ min: 0, max: 50, step: 0.5 }}
+                                    helperText={errors.multi_day_7plus_discount_percent || 'Optional % off for 7+ day rentals (e.g. 18%).'}
+                                    error={Boolean(errors.multi_day_7plus_discount_percent)} /></Grid>
                                 <Grid size={{ xs: 12, sm: 6 }}><TextField fullWidth type="number" label="Peak Weekend Surge % (Fri–Sun)" value={data.weekend_surge_percent}
                                     onChange={(e) => setData('weekend_surge_percent', e.target.value)}
                                     inputProps={{ min: 0, max: 50, step: 0.5 }}

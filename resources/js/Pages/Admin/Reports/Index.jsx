@@ -369,6 +369,81 @@ export default function ReportsIndex({
                             </Card>
                         </Grid>
                     </Grid>
+
+                    {/* SAC 997311 GST Slab Breakdown & 1-Click CSV Export + Google Ads Campaign ROI */}
+                    <Grid container spacing={3} disableEqualOverflow>
+                        <Grid size={{ xs: 12, lg: 6 }}>
+                            <Card sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 3, bgcolor: 'background.paper', p: 2.5, height: '100%' }}>
+                                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2, gap: 1, flexWrap: 'wrap' }}>
+                                    <Typography variant="subtitle1" fontWeight={700}>
+                                        SAC 997311 GST Slab Summary
+                                    </Typography>
+                                    <Button
+                                        size="small"
+                                        variant="contained"
+                                        href={`/admin/reports/gst-csv?timeframe=${encodeURIComponent(filters.timeframe || '30d')}${filters.store_id ? `&store_id=${encodeURIComponent(filters.store_id)}` : ''}`}
+                                        sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2 }}
+                                    >
+                                        Export GST CSV
+                                    </Button>
+                                </Box>
+                                <TableContainer>
+                                    <Table size="small">
+                                        <TableHead>
+                                            <TableRow>
+                                                <TableCell>Slab</TableCell>
+                                                <TableCell align="right">Bookings</TableCell>
+                                                <TableCell align="right">Taxable</TableCell>
+                                                <TableCell align="right">CGST</TableCell>
+                                                <TableCell align="right">SGST</TableCell>
+                                            </TableRow>
+                                        </TableHead>
+                                        <TableBody>
+                                            {(revenue_stats.gst_slabs || []).map((slab) => (
+                                                <TableRow key={slab.gst_rate}>
+                                                    <TableCell sx={{ fontWeight: 700 }}>{slab.gst_rate}% (SAC {slab.sac_code})</TableCell>
+                                                    <TableCell align="right">{slab.bookings_count}</TableCell>
+                                                    <TableCell align="right">{formatCurrency(slab.taxable_amount)}</TableCell>
+                                                    <TableCell align="right">{formatCurrency(slab.cgst_amount)}</TableCell>
+                                                    <TableCell align="right">{formatCurrency(slab.sgst_amount)}</TableCell>
+                                                </TableRow>
+                                            ))}
+                                        </TableBody>
+                                    </Table>
+                                </TableContainer>
+                            </Card>
+                        </Grid>
+
+                        <Grid size={{ xs: 12, lg: 6 }}>
+                            <Card sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 3, bgcolor: 'background.paper', p: 2.5, height: '100%' }}>
+                                <Typography variant="subtitle1" fontWeight={700} sx={{ mb: 2 }}>
+                                    Google Ads &amp; UTM Campaign ROI
+                                </Typography>
+                                <TableContainer>
+                                    <Table size="small">
+                                        <TableHead>
+                                            <TableRow>
+                                                <TableCell>Campaign</TableCell>
+                                                <TableCell>Source</TableCell>
+                                                <TableCell align="right">Bookings</TableCell>
+                                                <TableCell align="right">Revenue</TableCell>
+                                            </TableRow>
+                                        </TableHead>
+                                        <TableBody>
+                                            {(revenue_stats.campaign_roi || []).map((row, idx) => (
+                                                <TableRow key={idx}>
+                                                    <TableCell sx={{ fontFamily: 'monospace', fontSize: '0.78rem' }}>{row.campaign}</TableCell>
+                                                    <TableCell sx={{ fontSize: '0.78rem' }}>{row.source}</TableCell>
+                                                    <TableCell align="right">{row.bookings_count}</TableCell>
+                                                    <TableCell align="right" sx={{ fontWeight: 700 }}>{formatCurrency(row.revenue)}</TableCell>
+                                                </TableRow>
+                                            ))}
+                                        </TableBody>
+                                    </Table>
+                                </TableContainer>
+                            </Card>
+                        </Grid>
+                    </Grid>
                 </Stack>
             )}
 

@@ -402,6 +402,7 @@ Route::middleware(['admin.timeout', 'admin.auth', 'auth:admin'])->prefix('admin'
 
         // Reports & Analytics Dashboards
         Route::get('/reports', [\App\Http\Controllers\Web\Admin\AdminReportWebController::class, 'index'])->name('admin.reports.index');
+        Route::get('/reports/gst-csv', [\App\Http\Controllers\Web\Admin\AdminReportWebController::class, 'exportGstCsv'])->name('admin.reports.gst-csv');
         Route::get('/compliance-audit', fn () => redirect()->route('admin.logs.index', ['action' => 'handover.compliance_override']))->name('admin.compliance-audit.index');
     });
 

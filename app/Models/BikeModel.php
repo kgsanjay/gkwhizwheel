@@ -15,7 +15,7 @@ class BikeModel extends Model
     protected $fillable = [
         'category_id', 'brand', 'name', 'fuel_type', 'transmission',
         'engine_cc', 'gst_rate', 'sac_code',
-        'description', 'primary_image_path', 'is_active', 'free_helmets',
+        'description', 'primary_image_path', 'model_3d_url', 'is_active', 'free_helmets',
     ];
 
     protected function casts(): array

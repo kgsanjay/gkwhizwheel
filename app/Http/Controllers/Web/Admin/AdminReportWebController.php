@@ -357,6 +357,38 @@ class AdminReportWebController extends Controller
         $cgstCollected = round((float) (clone $gstQuery)->sum('cgst_amount'), 2);
         $sgstCollected = round((float) (clone $gstQuery)->sum('sgst_amount'), 2);
 
+        $gstSlabs = collect([18.0, 40.0, 5.0])->map(function (float $slab) use ($gstQuery): array {
+            $slabQuery = (clone $gstQuery)->where('gst_rate', $slab);
+
+            return [
+                'gst_rate' => $slab,
+                'sac_code' => '997311',
+                'bookings_count' => (int) (clone $slabQuery)->count(),
+                'taxable_amount' => round((float) (clone $slabQuery)->sum('taxable_amount'), 2),
+                'cgst_amount' => round((float) (clone $slabQuery)->sum('cgst_amount'), 2),
+                'sgst_amount' => round((float) (clone $slabQuery)->sum('sgst_amount'), 2),
+                'total_gst' => round((float) (clone $slabQuery)->sum('tax_amount'), 2),
+                'gross_total' => round((float) (clone $slabQuery)->sum('total_amount'), 2),
+            ];
+        })->values()->all();
+
+        $campaignRoi = [];
+        if (\Illuminate\Support\Facades\Schema::hasColumn('bookings', 'utm_campaign')) {
+            $campaignRoi = (clone $gstQuery)
+                ->selectRaw("COALESCE(NULLIF(utm_campaign, ''), 'direct / organic') as campaign, COALESCE(NULLIF(utm_source, ''), 'direct') as source, COUNT(*) as bookings_count, COALESCE(SUM(total_amount), 0) as revenue")
+                ->groupBy('campaign', 'source')
+                ->orderByDesc('revenue')
+                ->limit(25)
+                ->get()
+                ->map(static fn ($r): array => [
+                    'campaign' => (string) $r->campaign,
+                    'source' => (string) $r->source,
+                    'bookings_count' => (int) $r->bookings_count,
+                    'revenue' => round((float) $r->revenue, 2),
+                ])
+                ->all();
+        }
+
         return Inertia::render('Admin/Reports/Index', [
             'revenue_stats' => [
                 'gross_revenue' => $grossRevenue,
@@ -368,6 +400,8 @@ class AdminReportWebController extends Controller
                 'gst_collected' => $gstCollected,
                 'cgst_collected' => $cgstCollected,
                 'sgst_collected' => $sgstCollected,
+                'gst_slabs' => $gstSlabs,
+                'campaign_roi' => $campaignRoi,
                 'timeline' => $revenueTimeline,
                 'category_breakdown' => $categoryRevenue,
                 'store_breakdown' => $storeRevenue,
@@ -389,5 +423,61 @@ class AdminReportWebController extends Controller
                 'to' => $endDate->toDateString(),
             ],
         ]);
+    }
+
+    /**
+     * Export SAC 997311 GST Tax CSV grouped by 18%, 40%, and 5% slabs with CGST/SGST totals.
+     */
+    public function exportGstCsv(Request $request): \Symfony\Component\HttpFoundation\StreamedResponse
+    {
+        $this->authorizeReportAccess($request);
+
+        $user = $request->user();
+        $isSuperAdmin = $user->isSuperAdmin();
+        $accessible = $user->accessibleStoreIds();
+        $storeId = $request->query('store_id') ? (int) $request->query('store_id') : null;
+        if (! $isSuperAdmin) {
+            abort_if($accessible === [], 403, 'No assigned branches for report access.');
+            if ($storeId === null || ! in_array($storeId, $accessible, true)) {
+                $storeId = $accessible[0];
+            }
+        }
+
+        $timeframe = (string) $request->query('timeframe', '30d');
+        $now = Carbon::now();
+        [$startDate, $endDate] = match ($timeframe) {
+            '7d' => [$now->copy()->subDays(6)->startOfDay(), $endDate = $now->copy()->endOfDay()],
+            '90d' => [$now->copy()->subDays(89)->startOfDay(), $now->copy()->endOfDay()],
+            'month' => [$now->copy()->startOfMonth(), $now->copy()->endOfDay()],
+            default => [$now->copy()->subDays(29)->startOfDay(), $now->copy()->endOfDay()],
+        };
+
+        $gstQuery = Booking::query()
+            ->whereBetween('created_at', [$startDate, $endDate])
+            ->whereNotIn('status', [BookingStatus::CANCELLED->value, BookingStatus::EXPIRED->value]);
+        if ($storeId !== null) {
+            $gstQuery->where('pickup_store_id', $storeId);
+        }
+
+        $filename = 'sac-997311-gst-report-' . $startDate->toDateString() . '-to-' . $endDate->toDateString() . '.csv';
+
+        return response()->streamDownload(function () use ($gstQuery): void {
+            $out = fopen('php://output', 'w');
+            fputcsv($out, ['SAC Code', 'GST Slab (%)', 'Bookings Count', 'Taxable Value (INR)', 'CGST (INR)', 'SGST (INR)', 'Total GST (INR)', 'Gross Total (INR)']);
+            foreach ([18.0, 40.0, 5.0] as $slab) {
+                $q = (clone $gstQuery)->where('gst_rate', $slab);
+                fputcsv($out, [
+                    '997311',
+                    number_format($slab, 2, '.', ''),
+                    (int) (clone $q)->count(),
+                    number_format((float) (clone $q)->sum('taxable_amount'), 2, '.', ''),
+                    number_format((float) (clone $q)->sum('cgst_amount'), 2, '.', ''),
+                    number_format((float) (clone $q)->sum('sgst_amount'), 2, '.', ''),
+                    number_format((float) (clone $q)->sum('tax_amount'), 2, '.', ''),
+                    number_format((float) (clone $q)->sum('total_amount'), 2, '.', ''),
+                ]);
+            }
+            fclose($out);
+        }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 }

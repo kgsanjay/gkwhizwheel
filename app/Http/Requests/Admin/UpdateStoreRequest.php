@@ -41,6 +41,7 @@ class UpdateStoreRequest extends FormRequest
             'google_maps_url' => ['nullable', 'url:http,https', 'max:500'],
             'google_review_url' => ['nullable', 'url:http,https', 'max:500'],
             'multi_day_discount_percent' => ['nullable', 'numeric', 'min:0', 'max:50'],
+            'multi_day_7plus_discount_percent' => ['nullable', 'numeric', 'min:0', 'max:50'],
             'weekend_surge_percent' => ['nullable', 'numeric', 'min:0', 'max:50'],
             'operating_hours' => ['nullable', 'array'],
             'status' => ['sometimes', new Enum(StoreStatus::class)],

@@ -209,7 +209,7 @@ class AvailabilityService
 
             // A vehicle cannot be picked up from another branch, nor rented
             // while physically unavailable or under maintenance.
-            if ($bike->status !== \App\Enums\BikeStatus::AVAILABLE) {
+            if ($bike->status !== \App\Enums\BikeStatus::AVAILABLE || ($bike->compliance_hold ?? false)) {
                 throw new BikeNotAvailableException('The selected bike is not available for pickup at this branch.');
             }
 
@@ -379,6 +379,10 @@ class AvailabilityService
                 'held_until' => now()->addMinutes(10),
                 'created_by' => $createdBy,
                 'idempotency_key' => $idempotencyKey,
+                'utm_source' => $params['utm_source'] ?? request()?->input('utm_source'),
+                'utm_medium' => $params['utm_medium'] ?? request()?->input('utm_medium'),
+                'utm_campaign' => $params['utm_campaign'] ?? request()?->input('utm_campaign'),
+                'gclid' => $params['gclid'] ?? request()?->input('gclid'),
             ]);
 
             if ($lockedCoupon !== null) {
@@ -450,6 +454,7 @@ class AvailabilityService
             $candidates = Bike::query()
                 ->where('bike_model_id', $modelId)
                 ->where('status', BikeStatus::AVAILABLE)
+                ->when(\Illuminate\Support\Facades\Schema::hasColumn('bikes', 'compliance_hold'), fn ($q) => $q->where('compliance_hold', false))
                 ->orderBy('id')
                 ->get();
 
@@ -563,6 +568,7 @@ class AvailabilityService
                 $candidates = Bike::query()
                     ->where('bike_model_id', $modelId)
                     ->where('status', BikeStatus::AVAILABLE)
+                ->when(\Illuminate\Support\Facades\Schema::hasColumn('bikes', 'compliance_hold'), fn ($q) => $q->where('compliance_hold', false))
                     ->orderByRaw('CASE WHEN current_store_id = ? THEN 0 ELSE 1 END', [$pickupId])
                     ->orderBy('id')
                     ->get();
@@ -573,7 +579,7 @@ class AvailabilityService
                         break;
                     }
                     $lockedBike = Bike::whereKey($candidate->id)->lockForUpdate()->first();
-                    if (! $lockedBike || $lockedBike->status !== BikeStatus::AVAILABLE) {
+                    if (! $lockedBike || $lockedBike->status !== BikeStatus::AVAILABLE || ($lockedBike->compliance_hold ?? false)) {
                         continue;
                     }
                     if (! $this->checkAvailability($lockedBike, $start, $end, null, $pickupId, $returnId)) {
@@ -724,6 +730,10 @@ class AvailabilityService
                 'price_breakdown_json' => $combinedBreakdown,
                 'held_until' => now()->addMinutes(10),
                 'idempotency_key' => $key,
+                'utm_source' => $params['utm_source'] ?? request()?->input('utm_source'),
+                'utm_medium' => $params['utm_medium'] ?? request()?->input('utm_medium'),
+                'utm_campaign' => $params['utm_campaign'] ?? request()?->input('utm_campaign'),
+                'gclid' => $params['gclid'] ?? request()?->input('gclid'),
             ]);
 
             foreach ($allocatedUnits as $unit) {

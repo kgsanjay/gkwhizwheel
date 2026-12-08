@@ -111,6 +111,10 @@ class Booking extends Model
         'physical_dl_verified_at',
         'verified_by_user_id',
         'idempotency_key',
+        'utm_source',
+        'utm_medium',
+        'utm_campaign',
+        'gclid',
     ];
 
     /**

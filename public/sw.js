@@ -189,7 +189,14 @@ self.addEventListener('push', (event) => {
         },
     };
 
-    event.waitUntil(self.registration.showNotification(title, options));
+    event.waitUntil(
+        Promise.all([
+            self.registration.showNotification(title, options),
+            typeof navigator !== 'undefined' && typeof navigator.setAppBadge === 'function'
+                ? navigator.setAppBadge(Number(data.badge_count || 1)).catch(() => {})
+                : Promise.resolve(),
+        ])
+    );
 });
 
 self.addEventListener('notificationclick', (event) => {

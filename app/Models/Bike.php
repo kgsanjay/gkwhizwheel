@@ -40,12 +40,14 @@ class Bike extends Model
         'deposit_amount_override',
         'odometer_reading',
         'status',
+        'compliance_hold',
         'next_service_due_date',
         'insurance_expiry',
         'puc_expiry',
         'last_service_km',
         'next_service_km',
         'primary_image_path',
+        'model_3d_url',
     ];
 
     /**
@@ -60,6 +62,7 @@ class Bike extends Model
             'gst_rate' => 'decimal:2',
             'transmission' => Transmission::class,
             'status' => BikeStatus::class,
+            'compliance_hold' => 'boolean',
             'base_daily_rate_override' => 'decimal:2',
             'weekend_daily_rate_override' => 'decimal:2',
             'deposit_amount_override' => 'decimal:2',
