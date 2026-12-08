@@ -23,11 +23,12 @@ function formatCleanAddress(branch) {
     const state = String(branch?.state || '').trim();
     const pincode = String(branch?.pincode || '').trim();
 
+    const norm = (s) => s.toLowerCase().replace(/murdeshwar/g, 'murudeshwar');
     const parts = [line];
-    if (city && !line.toLowerCase().includes(city.toLowerCase())) {
+    if (city && !norm(line).includes(norm(city))) {
         parts.push(city);
     }
-    if (state && !line.toLowerCase().includes(state.toLowerCase())) {
+    if (state && !norm(line).includes(norm(state))) {
         parts.push(state);
     }
     const joined = parts.filter(Boolean).join(', ');
@@ -70,11 +71,11 @@ export default function FooterDesktop({
     ];
 
     const legalLinks = [
-        { label: 'Privacy Policy (DPDP)', href: '/privacy-policy' },
-        { label: 'Terms & Conditions', href: '/terms-and-conditions' },
-        { label: 'Refund & Cancellation', href: '/refund-policy' },
-        { label: 'Rider Safety & KYC', href: '/rider-safety-kyc' },
-        { label: 'Cookie Policy', href: '/cookie-policy' },
+        { label: 'Privacy', href: '/privacy-policy' },
+        { label: 'Terms', href: '/terms-and-conditions' },
+        { label: 'Refunds', href: '/refund-policy' },
+        { label: 'Rider KYC', href: '/rider-safety-kyc' },
+        { label: 'Cookies', href: '/cookie-policy' },
     ];
 
     const activeWhatsapp = (currentBranch.whatsapp_number || currentBranch.whatsapp || currentBranch.phone || primaryWhatsappDigits).replace(/\D/g, '');
@@ -86,7 +87,7 @@ export default function FooterDesktop({
 
     return (
         <footer
-            className={`${compactMobileFooter ? 'hidden md:block' : 'block'} relative overflow-hidden deferred-section bg-[#090E1A] text-slate-300 border-t border-white/10 w-full ${noFooterMargin ? 'mt-0' : 'mt-12'} pt-12 pb-28 md:pb-8`}
+            className={`${compactMobileFooter ? 'hidden md:block' : 'block'} relative overflow-hidden deferred-section bg-[#090E1A] text-slate-300 border-t border-white/10 w-full ${noFooterMargin ? 'mt-0' : 'mt-12'} pt-12 pb-24 md:pb-0`}
         >
             {/* Subtle Coastal Teal / Amber Ambient Glow */}
             <div
@@ -144,10 +145,21 @@ export default function FooterDesktop({
                     <div className="lg:col-span-4 space-y-4">
                         <Link href="/" prefetch cacheFor="30s" aria-label="G.K. WhizWheel Home" className="inline-flex items-center gap-3 no-underline">
                             <img
-                                src="/images/whizwheel-logo.png"
+                                src="/images/icons/icon-192x192.webp"
                                 alt="G.K. WhizWheel"
-                                className="h-14 w-auto object-contain block"
+                                className="w-9 h-9 rounded-full object-contain shrink-0"
                             />
+                            <div className="flex flex-col leading-tight">
+                                <span
+                                    className="text-lg font-extrabold text-white tracking-tight"
+                                    style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
+                                >
+                                    G.K. WhizWheel
+                                </span>
+                                <span className="text-[11px] font-medium text-[#94A3B8]">
+                                    Coastal Mobility &amp; Stays
+                                </span>
+                            </div>
                         </Link>
                         <p className="m-0 text-sm text-slate-400 leading-relaxed max-w-sm">
                             Coastal Karnataka&apos;s trusted mobility &amp; travel desk for self-drive scooters, AC cabs, Sharavathi backwater boating, Netrani scuba diving, and riverfront homestays.
@@ -294,41 +306,46 @@ export default function FooterDesktop({
                     </div>
                 </div>
 
-                {/* Single Clean Legal & Payment Sub-Footer Bar */}
-                <div className="pt-6 flex flex-col lg:flex-row items-center justify-between gap-4 text-xs text-slate-400">
-                    <div className="flex flex-wrap items-center justify-center lg:justify-start gap-x-4 gap-y-2">
-                        <span className="text-slate-300 font-medium">© {currentYear} G.K. WhizWheel. All rights reserved.</span>
-                        {legalLinks.map((item) => (
-                            <Link
-                                key={item.href}
-                                href={item.href}
-                                className="text-slate-400 hover:text-white no-underline transition"
-                            >
-                                {item.label}
-                            </Link>
+                {/* Single-Line Legal & Payment Sub-Footer Bar */}
+                <div className="pt-5 pb-4 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-400 md:pr-16">
+                    <span className="text-slate-300 font-medium whitespace-nowrap">© {currentYear} G.K. WhizWheel</span>
+
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                        {legalLinks.map((item, idx) => (
+                            <React.Fragment key={item.href}>
+                                {idx > 0 && <span aria-hidden="true" className="text-slate-600">·</span>}
+                                <Link
+                                    href={item.href}
+                                    className="text-slate-400 hover:text-white no-underline transition whitespace-nowrap"
+                                >
+                                    {item.label}
+                                </Link>
+                            </React.Fragment>
                         ))}
+                        <span aria-hidden="true" className="text-slate-600">·</span>
                         <button
                             type="button"
                             onClick={() => window.dispatchEvent(new CustomEvent('ww:open-cookie-settings'))}
-                            className="text-slate-400 hover:text-white bg-transparent border-0 p-0 cursor-pointer text-xs transition"
+                            className="text-slate-400 hover:text-white bg-transparent border-0 p-0 cursor-pointer text-xs transition whitespace-nowrap"
                         >
                             Cookie Settings
                         </button>
                     </div>
-                    <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/[0.04] border border-white/10 text-emerald-300 font-semibold text-[11px] shrink-0">
-                        <VerifiedUserIcon sx={{ fontSize: 14 }} />
-                        <span>100% Secure UPI &amp; Card Payments · SAC 997311 GST</span>
+
+                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/[0.04] border border-white/10 text-emerald-300 font-semibold text-[11px] shrink-0 whitespace-nowrap">
+                        <VerifiedUserIcon sx={{ fontSize: 13 }} />
+                        <span>UPI &amp; Card Secured · GST SAC 997311</span>
                     </div>
                 </div>
             </div>
 
-            {/* Subtle Architectural Wordmark Watermark */}
+            {/* Subtle Architectural Wordmark Watermark (top 65% peeking at bottom edge) */}
             <div
                 aria-hidden="true"
-                className="pointer-events-none select-none w-full overflow-hidden text-center leading-none mt-4 -mb-6"
+                className="pointer-events-none select-none w-full overflow-hidden text-center -mb-4"
             >
                 <span
-                    className="block text-[11vw] md:text-[8.5vw] font-black tracking-tighter text-white opacity-[0.03] whitespace-nowrap"
+                    className="block text-[clamp(3.5rem,9.5vw,8.5rem)] font-extrabold tracking-tight leading-none text-white/[0.025] whitespace-nowrap"
                     style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
                 >
                     G.K. WHIZWHEEL
