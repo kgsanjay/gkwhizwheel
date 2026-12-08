@@ -107,56 +107,79 @@ class AdminDashboardController extends Controller
         $todayRevenueGst = 0.0;
         $todayPhonePeRevenue = 0.0;
         $todayCounterRevenue = 0.0;
-        if ($isSuperAdmin || $isStoreManager) {
-            $todayPaymentsQuery = Payment::where('status', PaymentStatus::SUCCESS)
-                ->where('created_at', '>=', $today);
-            if (! $isSuperAdmin) {
-                $todayPaymentsQuery->whereHas('booking', fn ($q) => $q->whereIn('pickup_store_id', $authorizedStoreIds));
+        if (($isSuperAdmin || $isStoreManager) && \Illuminate\Support\Facades\Schema::hasTable('payments')) {
+            try {
+                $todayPaymentsQuery = Payment::where('status', PaymentStatus::SUCCESS)
+                    ->where('created_at', '>=', $today);
+                if (! $isSuperAdmin) {
+                    $todayPaymentsQuery->whereHas('booking', fn ($q) => $q->whereIn('pickup_store_id', $authorizedStoreIds));
+                }
+                if ($storeId !== null) {
+                    $todayPaymentsQuery->whereHas('booking', fn ($q) => $q->where('pickup_store_id', $storeId));
+                }
+                $methodCol = \Illuminate\Support\Facades\Schema::hasColumn('payments', 'method') ? 'method' : 'payment_method';
+                $todayPayments = $todayPaymentsQuery->get(['amount', $methodCol]);
+                $todayRevenueGross = round((float) $todayPayments->sum('amount'), 2);
+                $todayPhonePeRevenue = round((float) $todayPayments->filter(function ($p) use ($methodCol): bool {
+                    $val = $p->{$methodCol};
+
+                    return ($val instanceof \BackedEnum ? $val->value : (string) $val) === 'phonepe';
+                })->sum('amount'), 2);
+                $todayCounterRevenue = round($todayRevenueGross - $todayPhonePeRevenue, 2);
+                $todayRevenueGst = \App\Services\GstCalculator::splitInclusive($todayRevenueGross, 5.0, '997311')['gst_amount'];
+            } catch (\Throwable) {
+                $todayRevenueGross = 0.0;
+                $todayRevenueGst = 0.0;
+                $todayPhonePeRevenue = 0.0;
+                $todayCounterRevenue = 0.0;
             }
-            if ($storeId !== null) {
-                $todayPaymentsQuery->whereHas('booking', fn ($q) => $q->where('pickup_store_id', $storeId));
-            }
-            $todayPayments = $todayPaymentsQuery->get(['amount', 'payment_method']);
-            $todayRevenueGross = round((float) $todayPayments->sum('amount'), 2);
-            $todayPhonePeRevenue = round((float) $todayPayments->filter(fn ($p) => ($p->payment_method?->value ?? (string) $p->payment_method) === 'phonepe')->sum('amount'), 2);
-            $todayCounterRevenue = round($todayRevenueGross - $todayPhonePeRevenue, 2);
-            $todayRevenueGst = \App\Services\GstCalculator::splitInclusive($todayRevenueGross, 5.0, '997311')['gst_amount'];
         }
 
-        $overdueReturnsCount = (clone $bookingQuery)
-            ->where('status', BookingStatus::HANDED_OVER)
-            ->get(['id', 'status', 'end_date', 'price_breakdown_json'])
-            ->filter(fn (Booking $b): bool => $b->computeOverdueHours() > 0)
-            ->count();
+        $overdueReturnsCount = 0;
+        try {
+            $overdueReturnsCount = (clone $bookingQuery)
+                ->where('status', BookingStatus::HANDED_OVER)
+                ->get(['id', 'status', 'end_date', 'price_breakdown_json'])
+                ->filter(fn (Booking $b): bool => $b->computeOverdueHours() > 0)
+                ->count();
+        } catch (\Throwable) {
+            $overdueReturnsCount = 0;
+        }
 
         $unreadNotificationsCount = \Illuminate\Support\Facades\Schema::hasTable('notifications')
             ? (int) $user->unreadNotifications()->count()
             : 0;
 
-        $upcomingDispatch = (clone $bookingQuery)
-            ->with(['user', 'bike', 'pickupStore'])
-            ->where(function ($q) use ($today): void {
-                $q->where(fn ($sub) => $sub->where('status', BookingStatus::CONFIRMED)->whereDate('start_date', '<=', $today))
-                    ->orWhere(fn ($sub) => $sub->where('status', BookingStatus::HANDED_OVER)->whereDate('end_date', '<=', $today));
-            })
-            ->orderBy('start_date')
-            ->limit(8)
-            ->get()
-            ->map(function (Booking $b): array {
-                $isReturn = $b->status === BookingStatus::HANDED_OVER;
-                return [
-                    'id' => $b->id,
-                    'booking_reference' => $b->booking_reference,
-                    'type' => $isReturn ? 'return' : 'pickup',
-                    'customer_name' => $b->user?->name ?? 'Customer',
-                    'bike_name' => $b->bike ? trim("{$b->bike->brand} {$b->bike->model_name}") : 'Bike',
-                    'store_name' => $b->pickupStore?->name ?? 'Hub',
-                    'overdue' => $isReturn && $b->computeOverdueHours() > 0,
-                    'scan_url' => "/staff/scan/{$b->booking_reference}",
-                ];
-            })
-            ->values()
-            ->all();
+        $upcomingDispatch = [];
+        try {
+            $upcomingDispatch = (clone $bookingQuery)
+                ->with(['user', 'bike', 'pickupStore'])
+                ->where(function ($q) use ($today): void {
+                    $q->where(fn ($sub) => $sub->where('status', BookingStatus::CONFIRMED)->whereDate('start_date', '<=', $today))
+                        ->orWhere(fn ($sub) => $sub->where('status', BookingStatus::HANDED_OVER)->whereDate('end_date', '<=', $today));
+                })
+                ->orderBy('start_date')
+                ->limit(8)
+                ->get()
+                ->map(function (Booking $b): array {
+                    $isReturn = $b->status === BookingStatus::HANDED_OVER;
+
+                    return [
+                        'id' => $b->id,
+                        'booking_reference' => $b->booking_reference,
+                        'type' => $isReturn ? 'return' : 'pickup',
+                        'customer_name' => $b->user?->name ?? 'Customer',
+                        'bike_name' => $b->bike ? trim("{$b->bike->brand} {$b->bike->model_name}") : 'Bike',
+                        'store_name' => $b->pickupStore?->name ?? 'Hub',
+                        'overdue' => $isReturn && $b->computeOverdueHours() > 0,
+                        'scan_url' => "/staff/scan/{$b->booking_reference}",
+                    ];
+                })
+                ->values()
+                ->all();
+        } catch (\Throwable) {
+            $upcomingDispatch = [];
+        }
 
         // Recent bookings table
         $recentBookings = (clone $bookingQuery)
@@ -362,50 +385,59 @@ class AdminDashboardController extends Controller
             ->when(! $isSuperAdmin, fn ($q) => $q->where(fn ($sub) => $sub->whereNull('from_store_id')->orWhereIn('from_store_id', $authorizedStoreIds ?? [])))
             ->count();
 
-        $complianceAlertsList = (clone $bikeQuery)
-            ->with('currentStore')
-            ->get()
-            ->map(function (Bike $bike): ?array {
-                $summary = $bike->complianceSummary();
-                if ($summary['status'] === 'valid') {
-                    return null;
-                }
+        $complianceAlertsList = [];
+        $complianceAlertsCount = 0;
+        if (\Illuminate\Support\Facades\Schema::hasTable('bikes') && \Illuminate\Support\Facades\Schema::hasTable('bike_documents')) {
+            try {
+                $complianceAlertsList = (clone $bikeQuery)
+                    ->with('currentStore')
+                    ->get()
+                    ->map(function (Bike $bike): ?array {
+                        $summary = $bike->complianceSummary();
+                        if ($summary['status'] === 'valid') {
+                            return null;
+                        }
 
-                return [
-                    'id' => $bike->id,
-                    'name' => trim("{$bike->brand} {$bike->model_name}"),
-                    'registration_number' => $bike->registration_number,
-                    'store_name' => $bike->currentStore?->name ?? 'Hub',
-                    'status' => $summary['status'],
-                    'badge' => $summary['badge'],
-                    'severity' => $summary['severity'],
-                    'issues' => $summary['issues'],
-                ];
-            })
-            ->filter()
-            ->values()
-            ->take(12)
-            ->all();
+                        return [
+                            'id' => $bike->id,
+                            'name' => trim("{$bike->brand} {$bike->model_name}"),
+                            'registration_number' => $bike->registration_number,
+                            'store_name' => $bike->currentStore?->name ?? 'Hub',
+                            'status' => $summary['status'],
+                            'badge' => $summary['badge'],
+                            'severity' => $summary['severity'],
+                            'issues' => $summary['issues'],
+                        ];
+                    })
+                    ->filter()
+                    ->values()
+                    ->take(12)
+                    ->all();
 
-        $complianceAlertsCount = max(
-            count($complianceAlertsList),
-            (clone $bikeQuery)
-                ->where(function ($q): void {
-                    $cutoff = now()->addDays(30)->toDateString();
-                    $q->whereHas('documents', fn ($docQ) => $docQ
-                        ->whereIn('document_type', [
-                            \App\Enums\BikeDocumentType::RC->value,
-                            \App\Enums\BikeDocumentType::INSURANCE->value,
-                            \App\Enums\BikeDocumentType::EMISSION_CERTIFICATE->value,
-                        ])
-                        ->where(fn ($sub) => $sub->whereNull('expiry_date')->orWhere('expiry_date', '<=', $cutoff))
-                    )->orWhereDoesntHave('documents', fn ($docQ) => $docQ->whereIn('document_type', [
-                        \App\Enums\BikeDocumentType::INSURANCE->value,
-                        \App\Enums\BikeDocumentType::EMISSION_CERTIFICATE->value,
-                    ]));
-                })
-                ->count()
-        );
+                $complianceAlertsCount = max(
+                    count($complianceAlertsList),
+                    (clone $bikeQuery)
+                        ->where(function ($q): void {
+                            $cutoff = now()->addDays(30)->toDateString();
+                            $q->whereHas('documents', fn ($docQ) => $docQ
+                                ->whereIn('document_type', [
+                                    \App\Enums\BikeDocumentType::RC->value,
+                                    \App\Enums\BikeDocumentType::INSURANCE->value,
+                                    \App\Enums\BikeDocumentType::EMISSION_CERTIFICATE->value,
+                                ])
+                                ->where(fn ($sub) => $sub->whereNull('expiry_date')->orWhere('expiry_date', '<=', $cutoff))
+                            )->orWhereDoesntHave('documents', fn ($docQ) => $docQ->whereIn('document_type', [
+                                \App\Enums\BikeDocumentType::INSURANCE->value,
+                                \App\Enums\BikeDocumentType::EMISSION_CERTIFICATE->value,
+                            ]));
+                        })
+                        ->count()
+                );
+            } catch (\Throwable) {
+                $complianceAlertsList = [];
+                $complianceAlertsCount = 0;
+            }
+        }
 
         return Inertia::render('Admin/Dashboard', [
             'metrics' => [

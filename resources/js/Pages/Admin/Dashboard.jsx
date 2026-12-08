@@ -594,7 +594,7 @@ export default function AdminDashboard({
                                 sx={{ mt: 1, mb: 0.75, height: 6, borderRadius: 3 }}
                             />
                             <Typography variant="caption" color="text.secondary" display="block">
-                                {branch_comparison.map((b) => `${(b.name || '').replace(/\s*Hub$/i, '')}: ${b.available_bikes ?? 0} free`).join(' · ') || 'Multi-branch live fleet'}
+                                {(branch_comparison || []).map((b) => `${(b.store_name || b.name || '').replace(/\s*Hub$/i, '')}: ${b.available_bikes ?? 0} free`).join(' · ') || 'Multi-branch live fleet'}
                             </Typography>
                         </CardContent>
                     </Card>
