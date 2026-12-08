@@ -109,12 +109,21 @@ class AdminQuickAuthController extends Controller
 
         if (! Hash::check($validated['mpin'], $user->mpin_hash)) {
             $attempts = (int) $user->mpin_attempts + 1;
+            $roleVal = $user->role instanceof UserRole ? $user->role->value : (string) $user->role;
             if ($attempts >= self::MAX_MPIN_ATTEMPTS) {
                 $lockedUntil = now()->addMinutes(self::MPIN_LOCKOUT_MINUTES);
                 $user->forceFill([
                     'mpin_attempts' => 0,
                     'mpin_locked_until' => $lockedUntil,
                 ])->save();
+
+                \App\Models\SecurityLog::record(
+                    eventType: 'mpin_lockout',
+                    userId: $user->id,
+                    identifier: $user->email,
+                    role: $roleVal,
+                    details: ['locked_until' => $lockedUntil->toIso8601String(), 'attempts' => $attempts]
+                );
 
                 return response()->json([
                     'message' => 'Too many incorrect MPIN attempts. Quick unlock locked for 15 minutes.',
@@ -125,6 +134,14 @@ class AdminQuickAuthController extends Controller
 
             $user->forceFill(['mpin_attempts' => $attempts])->save();
             $remaining = self::MAX_MPIN_ATTEMPTS - $attempts;
+
+            \App\Models\SecurityLog::record(
+                eventType: 'mpin_failed',
+                userId: $user->id,
+                identifier: $user->email,
+                role: $roleVal,
+                details: ['attempts' => $attempts, 'attempts_remaining' => $remaining]
+            );
 
             return response()->json([
                 'message' => "Incorrect 4-digit MPIN. {$remaining} attempt(s) remaining.",

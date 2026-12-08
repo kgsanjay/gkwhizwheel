@@ -42,8 +42,22 @@ class AppServiceProvider extends ServiceProvider
 
         \Illuminate\Support\Facades\RateLimiter::for('otp', function (\Illuminate\Http\Request $request) {
             $email = strtolower(trim((string) $request->input('email', '')));
+            $key = $email !== '' ? $email : ($request->ip() ?: 'global');
 
-            return \Illuminate\Cache\RateLimiting\Limit::perMinute(10)->by($email !== '' ? $email : ($request->ip() ?: 'global'));
+            return \Illuminate\Cache\RateLimiting\Limit::perMinute(10)
+                ->by($key)
+                ->response(function (\Illuminate\Http\Request $req, array $headers) use ($email) {
+                    \App\Models\SecurityLog::record(
+                        eventType: 'otp_rate_limit',
+                        identifier: $email !== '' ? $email : $req->ip(),
+                        details: ['path' => $req->path()]
+                    );
+
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Too many OTP requests. Please wait a minute and try again.',
+                    ], 429, $headers);
+                });
         });
 
         \Illuminate\Support\Facades\RateLimiter::for('contact', function (\Illuminate\Http\Request $request) {
@@ -53,6 +67,36 @@ class AppServiceProvider extends ServiceProvider
         \Illuminate\Support\Facades\RateLimiter::for('vitals', function (\Illuminate\Http\Request $request) {
             return \Illuminate\Cache\RateLimiting\Limit::perMinute(60)->by($request->ip() ?: 'global');
         });
+
+        // Slow SQL Query Profiler (> 150ms) active in production/staging (or when explicitly enabled)
+        if ($this->app->environment(['production', 'staging']) || config('app.log_slow_queries', false)) {
+            \Illuminate\Support\Facades\DB::listen(function (\Illuminate\Database\Events\QueryExecuted $query): void {
+                if ($query->time <= 150 || str_contains($query->sql, 'slow_query_logs')) {
+                    return;
+                }
+
+                static $hasTable = null;
+                try {
+                    $hasTable ??= \Illuminate\Support\Facades\Schema::hasTable('slow_query_logs');
+                    if (! $hasTable) {
+                        return;
+                    }
+
+                    $route = app()->runningInConsole()
+                        ? 'console'
+                        : (request()->route()?->getName() ?: request()->path());
+
+                    \App\Models\SlowQueryLog::create([
+                        'sql' => mb_substr($query->sql, 0, 2000),
+                        'time_ms' => round($query->time, 2),
+                        'route' => mb_substr((string) $route, 0, 255),
+                        'created_at' => now(),
+                    ]);
+                } catch (\Throwable) {
+                    // Never break application queries if slow query logging fails
+                }
+            });
+        }
 
         // Automatic Admin Audit Trail for critical pricing, status, refund, and branch changes
         $registerAudit = function (string $modelClass, string $actionPrefix, array $watchedFields): void {

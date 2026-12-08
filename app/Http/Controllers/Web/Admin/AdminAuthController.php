@@ -122,6 +122,11 @@ class AdminAuthController extends Controller
 
         if (RateLimiter::tooManyAttempts($throttleKey, $maxAttempts)) {
             $seconds = RateLimiter::availableIn($throttleKey);
+            \App\Models\SecurityLog::record(
+                eventType: 'failed_login',
+                identifier: $validated['login'],
+                details: ['reason' => 'rate_limit_lockout', 'retry_after_seconds' => $seconds]
+            );
 
             return back()->withErrors([
                 'login' => "Too many login attempts. This account is temporarily locked. Please try again in {$seconds} seconds.",
@@ -139,6 +144,13 @@ class AdminAuthController extends Controller
 
         if (! Auth::guard('admin')->attempt($credentials, $remember)) {
             RateLimiter::hit($throttleKey, $lockoutSeconds);
+            \App\Models\SecurityLog::record(
+                eventType: 'failed_login',
+                userId: $user?->id,
+                identifier: $identifier,
+                role: $user?->role instanceof UserRole ? $user->role->value : ($user ? (string) $user->role : null),
+                details: ['reason' => 'invalid_credentials']
+            );
 
             return back()->withErrors([
                 'login' => 'Invalid email/phone or password.',
@@ -241,6 +253,11 @@ class AdminAuthController extends Controller
 
         if (RateLimiter::tooManyAttempts($throttleKey, $maxAttempts)) {
             $seconds = RateLimiter::availableIn($throttleKey);
+            \App\Models\SecurityLog::record(
+                eventType: 'failed_login',
+                identifier: $validated['login'],
+                details: ['reason' => 'rate_limit_lockout', 'retry_after_seconds' => $seconds]
+            );
 
             return back()->withErrors([
                 'login' => "Too many login attempts. This account is temporarily locked. Please try again in {$seconds} seconds.",

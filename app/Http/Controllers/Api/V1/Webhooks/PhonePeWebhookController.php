@@ -45,6 +45,15 @@ class PhonePeWebhookController extends Controller
         $base64Response = (string) $request->input('response');
 
         if (! $phonePeService->verifyWebhookSignature($base64Response, $signature)) {
+            \App\Models\IntegrationLog::record(
+                channel: 'phonepe',
+                direction: 'inbound',
+                status: 'failed',
+                endpoint: '/webhooks/phonepe',
+                httpStatus: 400,
+                errorMessage: 'Invalid webhook signature.'
+            );
+
             return response()->json([
                 'success' => false,
                 'data' => null,
@@ -55,6 +64,15 @@ class PhonePeWebhookController extends Controller
 
         $payload = $phonePeService->decodeWebhookResponse($base64Response);
         if ($payload === null) {
+            \App\Models\IntegrationLog::record(
+                channel: 'phonepe',
+                direction: 'inbound',
+                status: 'failed',
+                endpoint: '/webhooks/phonepe',
+                httpStatus: 400,
+                errorMessage: 'Invalid webhook payload encoding.'
+            );
+
             return response()->json([
                 'success' => false,
                 'data' => null,
@@ -64,6 +82,17 @@ class PhonePeWebhookController extends Controller
         }
 
         $code = (string) ($payload['code'] ?? '');
+        $merchantTxnRef = (string) ($payload['data']['merchantTransactionId'] ?? '');
+        \App\Models\IntegrationLog::record(
+            channel: 'phonepe',
+            direction: 'inbound',
+            status: $code === 'PAYMENT_SUCCESS' ? 'success' : 'failed',
+            referenceId: $merchantTxnRef !== '' ? $merchantTxnRef : null,
+            endpoint: '/webhooks/phonepe',
+            httpStatus: 200,
+            payload: is_array($payload) ? $payload : null,
+            errorMessage: $code === 'PAYMENT_SUCCESS' ? null : "Webhook code: {$code}"
+        );
         if ($code !== 'PAYMENT_SUCCESS') {
             return response()->json([
                 'success' => true,

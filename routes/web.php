@@ -442,6 +442,11 @@ Route::middleware(['admin.timeout', 'admin.auth', 'auth:admin'])->prefix('admin'
         Route::post('/system/branches/{store}/toggle-booking', [\App\Http\Controllers\Admin\SystemHealthController::class, 'toggleBranchBooking'])->name('admin.system.branches.toggle-booking');
         Route::post('/system/backups', [\App\Http\Controllers\Admin\SystemHealthController::class, 'createBackup'])->name('admin.system.backups.create');
         Route::get('/system/backups/download', [\App\Http\Controllers\Admin\SystemHealthController::class, 'downloadBackup'])->name('admin.system.backups.download');
+        Route::post('/system/integrations/{log}/reverify-phonepe', [\App\Http\Controllers\Admin\SystemHealthController::class, 'reverifyPhonePe'])->name('admin.system.integrations.reverify-phonepe');
+        Route::post('/system/integrations/{log}/retry-whatsapp', [\App\Http\Controllers\Admin\SystemHealthController::class, 'retryWhatsApp'])->name('admin.system.integrations.retry-whatsapp');
+        Route::post('/system/sessions/{sessionId}/revoke', [\App\Http\Controllers\Admin\SystemHealthController::class, 'revokeSession'])->name('admin.system.sessions.revoke');
+        Route::post('/system/security/{log}/clear-lockout', [\App\Http\Controllers\Admin\SystemHealthController::class, 'clearLockout'])->name('admin.system.security.clear-lockout');
+        Route::post('/system/logs/resolve', [\App\Http\Controllers\Admin\SystemHealthController::class, 'resolveLogSignature'])->name('admin.system.logs.resolve');
     });
 
     // Staff/Admin Self-Service Quick-Unlock (4-Digit MPIN & WebAuthn Biometrics)

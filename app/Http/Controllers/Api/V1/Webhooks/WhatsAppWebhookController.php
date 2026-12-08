@@ -40,6 +40,15 @@ class WhatsAppWebhookController extends Controller
         $rawPayload = (string) $request->getContent();
 
         if (! $whatsAppService->verifyWebhookSignature($rawPayload, $signature)) {
+            \App\Models\IntegrationLog::record(
+                channel: 'whatsapp',
+                direction: 'inbound',
+                status: 'failed',
+                endpoint: '/webhooks/whatsapp',
+                httpStatus: 400,
+                errorMessage: 'Invalid webhook signature.'
+            );
+
             return response()->json([
                 'success' => false,
                 'data' => null,
@@ -61,6 +70,15 @@ class WhatsAppWebhookController extends Controller
                 }
             }
         }
+
+        \App\Models\IntegrationLog::record(
+            channel: 'whatsapp',
+            direction: 'inbound',
+            status: 'success',
+            endpoint: '/webhooks/whatsapp',
+            httpStatus: 200,
+            payload: ['processed_statuses_count' => $processedCount, 'entry' => $entries]
+        );
 
         return response()->json([
             'success' => true,

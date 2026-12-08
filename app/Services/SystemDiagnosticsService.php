@@ -250,7 +250,90 @@ class SystemDiagnosticsService
             'heal_action' => $heartbeatFresh ? null : 'heartbeat',
         ];
 
+        // 7. SSL Certificate Expiry (whizwheels.in)
+        $checks[] = $this->checkSslCertificate('whizwheels.in');
+
         return $checks;
+    }
+
+    /**
+     * Inspect SSL certificate expiry for the production domain.
+     *
+     * @return array<string, mixed>
+     */
+    protected function checkSslCertificate(string $domain): array
+    {
+        $t0 = microtime(true);
+        if (app()->environment('testing')) {
+            return [
+                'key' => 'ssl_certificate',
+                'label' => "SSL Certificate ({$domain})",
+                'status' => 'ok',
+                'latency_ms' => $this->elapsedMs($t0),
+                'detail' => 'Skipped external TLS handshake in testing environment',
+                'hint' => null,
+            ];
+        }
+
+        try {
+            $ctx = stream_context_create([
+                'ssl' => [
+                    'capture_peer_cert' => true,
+                    'verify_peer' => false,
+                    'verify_peer_name' => false,
+                ],
+            ]);
+            $client = @stream_socket_client("ssl://{$domain}:443", $errno, $errstr, 3.0, STREAM_CLIENT_CONNECT, $ctx);
+            if (! $client) {
+                return [
+                    'key' => 'ssl_certificate',
+                    'label' => "SSL Certificate ({$domain})",
+                    'status' => 'warning',
+                    'latency_ms' => $this->elapsedMs($t0),
+                    'detail' => 'Unable to reach TLS port 443: ' . ($errstr ?: "errno {$errno}"),
+                    'hint' => 'Verify DNS/firewall or outbound port 443 access from server.',
+                ];
+            }
+
+            $params = stream_context_get_params($client);
+            fclose($client);
+            $cert = $params['options']['ssl']['peer_certificate'] ?? null;
+            $parsed = $cert ? @openssl_x509_parse($cert) : null;
+            $validTo = isset($parsed['validTo_time_t']) ? (int) $parsed['validTo_time_t'] : 0;
+
+            if ($validTo <= 0) {
+                return [
+                    'key' => 'ssl_certificate',
+                    'label' => "SSL Certificate ({$domain})",
+                    'status' => 'warning',
+                    'latency_ms' => $this->elapsedMs($t0),
+                    'detail' => 'Certificate expiry timestamp unavailable',
+                    'hint' => 'Check OpenSSL certificate chain on Nginx/Cloudflare.',
+                ];
+            }
+
+            $daysLeft = (int) floor(($validTo - time()) / 86400);
+            $expiryDate = date('Y-m-d', $validTo);
+            $status = $daysLeft < 3 ? 'error' : ($daysLeft < 14 ? 'warning' : 'ok');
+
+            return [
+                'key' => 'ssl_certificate',
+                'label' => "SSL Certificate ({$domain})",
+                'status' => $status,
+                'latency_ms' => $this->elapsedMs($t0),
+                'detail' => "Expires {$expiryDate} ({$daysLeft} days remaining)",
+                'hint' => $status !== 'ok' ? 'Renew SSL certificate via Certbot / Cloudflare immediately.' : null,
+            ];
+        } catch (\Throwable $e) {
+            return [
+                'key' => 'ssl_certificate',
+                'label' => "SSL Certificate ({$domain})",
+                'status' => 'warning',
+                'latency_ms' => $this->elapsedMs($t0),
+                'detail' => 'SSL check failed: ' . $e->getMessage(),
+                'hint' => 'Verify OpenSSL extension and outbound TLS connectivity.',
+            ];
+        }
     }
 
     /**
@@ -512,7 +595,8 @@ class SystemDiagnosticsService
         $pattern = '/^\[(\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}[^\]]*)\]\s+[a-zA-Z0-9_-]+\.([A-Z]+):\s+(.*)$/m';
         preg_match_all($pattern, $content, $matches, PREG_OFFSET_CAPTURE);
 
-        $entries = [];
+        $resolvedSignatures = array_flip((array) Cache::get('system:resolved_log_signatures', []));
+        $grouped = [];
         $count = count($matches[0]);
         for ($i = 0; $i < $count; $i++) {
             $startOffset = $matches[0][$i][1] + strlen($matches[0][$i][0]);
@@ -521,6 +605,7 @@ class SystemDiagnosticsService
 
             $entryLevel = strtoupper($matches[2][$i][0]);
             $message = trim($matches[3][$i][0]);
+            $timestamp = $matches[1][$i][0];
 
             if ($level && strtoupper($level) !== 'ALL' && $entryLevel !== strtoupper($level)) {
                 continue;
@@ -529,15 +614,78 @@ class SystemDiagnosticsService
                 continue;
             }
 
-            $entries[] = [
-                'timestamp' => $matches[1][$i][0],
-                'level' => $entryLevel,
-                'message' => $message,
-                'stack' => Str::limit($stack, 4000),
-            ];
+            // Normalize variable IDs/timestamps inside message for clean deduplication
+            $normalizedMsg = preg_replace('/\b\d{4,}\b/', '#ID', $message) ?? $message;
+            $signature = md5($entryLevel . '|' . $normalizedMsg);
+
+            if (! isset($grouped[$signature])) {
+                $grouped[$signature] = [
+                    'signature' => $signature,
+                    'timestamp' => $timestamp,
+                    'first_seen' => $timestamp,
+                    'last_seen' => $timestamp,
+                    'occurrences' => 1,
+                    'resolved' => isset($resolvedSignatures[$signature]),
+                    'level' => $entryLevel,
+                    'message' => $message,
+                    'stack' => Str::limit($stack, 4000),
+                ];
+            } else {
+                $grouped[$signature]['occurrences']++;
+                $grouped[$signature]['last_seen'] = $timestamp;
+                $grouped[$signature]['timestamp'] = $timestamp;
+            }
         }
 
-        return array_slice(array_reverse($entries), 0, $limit);
+        return array_slice(array_reverse(array_values($grouped)), 0, $limit);
+    }
+
+    /**
+     * Inspect live database table row counts and disk sizes (MB).
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function getDatabaseTableStats(): array
+    {
+        try {
+            $driver = DB::getDriverName();
+            if ($driver === 'mysql' || $driver === 'mariadb') {
+                $dbName = DB::getDatabaseName();
+                $rows = DB::select(
+                    'SELECT TABLE_NAME as table_name, COALESCE(TABLE_ROWS, 0) as row_count, ROUND(COALESCE(DATA_LENGTH + INDEX_LENGTH, 0) / 1048576, 2) as size_mb
+                     FROM information_schema.TABLES
+                     WHERE TABLE_SCHEMA = ?
+                     ORDER BY (DATA_LENGTH + INDEX_LENGTH) DESC, TABLE_ROWS DESC
+                     LIMIT 30',
+                    [$dbName]
+                );
+
+                return array_map(static fn ($r): array => [
+                    'table_name' => (string) $r->table_name,
+                    'row_count' => (int) $r->row_count,
+                    'size_mb' => (float) $r->size_mb,
+                ], $rows);
+            }
+
+            if ($driver === 'sqlite') {
+                $tables = DB::select("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name LIMIT 30");
+                $stats = [];
+                foreach ($tables as $t) {
+                    $name = (string) $t->name;
+                    $stats[] = [
+                        'table_name' => $name,
+                        'row_count' => (int) DB::table($name)->count(),
+                        'size_mb' => 0.0,
+                    ];
+                }
+
+                return $stats;
+            }
+        } catch (\Throwable) {
+            return [];
+        }
+
+        return [];
     }
 
     /**

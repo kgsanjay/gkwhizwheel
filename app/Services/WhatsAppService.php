@@ -91,14 +91,31 @@ class WhatsAppService
             ],
         ];
 
+        $startedAt = microtime(true);
         try {
             $response = Http::withToken($token)
                 ->timeout(5)
                 ->post($url, $payload);
 
+            $durationMs = (int) round((microtime(true) - $startedAt) * 1000);
             if ($response->successful()) {
                 /** @var array<string, mixed> $data */
                 $data = $response->json();
+                \App\Models\IntegrationLog::record(
+                    channel: 'whatsapp',
+                    direction: 'outbound',
+                    status: 'success',
+                    referenceId: $data['messages'][0]['id'] ?? $normalizedPhone,
+                    endpoint: "/{$apiVersion}/{$phoneNumberId}/messages",
+                    httpStatus: $response->status(),
+                    payload: [
+                        'to' => $normalizedPhone,
+                        'template' => $message->template,
+                        'parameters' => $message->parameters,
+                        'response' => $data,
+                    ],
+                    durationMs: $durationMs
+                );
                 Log::channel('daily')->info('WhatsApp message dispatched.', [
                     'template' => $message->template,
                     'to' => substr($normalizedPhone, 0, 4).'****'.substr($normalizedPhone, -2),
@@ -108,12 +125,43 @@ class WhatsAppService
                 return $data;
             }
 
+            \App\Models\IntegrationLog::record(
+                channel: 'whatsapp',
+                direction: 'outbound',
+                status: 'failed',
+                referenceId: $normalizedPhone,
+                endpoint: "/{$apiVersion}/{$phoneNumberId}/messages",
+                httpStatus: $response->status(),
+                payload: [
+                    'to' => $normalizedPhone,
+                    'template' => $message->template,
+                    'parameters' => $message->parameters,
+                    'response' => $response->json() ?? ['raw' => $response->body()],
+                ],
+                errorMessage: 'HTTP '.$response->status().': '.$response->body(),
+                durationMs: $durationMs
+            );
+
             Log::channel('daily')->warning('WhatsApp Meta Cloud API non-2xx response.', [
                 'template' => $message->template,
                 'status' => $response->status(),
                 'body' => $response->body(),
             ]);
         } catch (\Throwable $e) {
+            \App\Models\IntegrationLog::record(
+                channel: 'whatsapp',
+                direction: 'outbound',
+                status: 'failed',
+                referenceId: $normalizedPhone,
+                endpoint: "/{$apiVersion}/{$phoneNumberId}/messages",
+                payload: [
+                    'to' => $normalizedPhone,
+                    'template' => $message->template,
+                    'parameters' => $message->parameters,
+                ],
+                errorMessage: $e->getMessage(),
+                durationMs: (int) round((microtime(true) - $startedAt) * 1000)
+            );
             Log::channel('daily')->warning('WhatsApp Meta Cloud API exception.', [
                 'template' => $message->template,
                 'error' => $e->getMessage(),

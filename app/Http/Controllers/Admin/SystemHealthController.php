@@ -6,14 +6,24 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\AdminAuditLog;
+use App\Models\ClientErrorLog;
+use App\Models\IntegrationLog;
+use App\Models\ScheduledTaskRun;
+use App\Models\SecurityLog;
+use App\Models\SlowQueryLog;
 use App\Models\Store;
 use App\Models\WebVitalMetric;
+use App\Notifications\Messages\WhatsAppMessage;
+use App\Services\PhonePeService;
 use App\Services\SystemDiagnosticsService;
+use App\Services\WhatsAppService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Schema;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -41,6 +51,37 @@ class SystemHealthController extends Controller
             )
             : [];
 
+        $activeSessions = [];
+        if (Schema::hasTable('sessions')) {
+            $activeSessions = DB::table('sessions')
+                ->leftJoin('users', 'sessions.user_id', '=', 'users.id')
+                ->select([
+                    'sessions.id',
+                    'sessions.user_id',
+                    'sessions.ip_address',
+                    'sessions.user_agent',
+                    'sessions.last_activity',
+                    'users.name as user_name',
+                    'users.email as user_email',
+                    'users.role as user_role',
+                ])
+                ->orderByDesc('sessions.last_activity')
+                ->limit(50)
+                ->get()
+                ->map(static fn ($s): array => [
+                    'id' => (string) $s->id,
+                    'user_id' => $s->user_id ? (int) $s->user_id : null,
+                    'user_name' => $s->user_name ?: 'Guest Session',
+                    'user_email' => $s->user_email,
+                    'role' => $s->user_role ?: 'guest',
+                    'ip_address' => $s->ip_address,
+                    'user_agent' => $s->user_agent,
+                    'last_activity_iso' => date('c', (int) $s->last_activity),
+                    'is_current' => (string) $s->id === $request->session()->getId(),
+                ])
+                ->all();
+        }
+
         return Inertia::render('Admin/System/Index', [
             'health' => $this->diagnostics->runAllProbes(false),
             'vitals_summary' => $this->diagnostics->getVitalsSummary(),
@@ -49,6 +90,23 @@ class SystemHealthController extends Controller
             'log_entries' => $logEntries,
             'audit_logs' => Schema::hasTable('admin_audit_logs')
                 ? AdminAuditLog::query()->latest('created_at')->limit(100)->get()
+                : [],
+            'integration_logs' => Schema::hasTable('integration_logs')
+                ? IntegrationLog::query()->latest('created_at')->limit(100)->get()
+                : [],
+            'security_logs' => Schema::hasTable('security_logs')
+                ? SecurityLog::query()->latest('created_at')->limit(100)->get()
+                : [],
+            'active_sessions' => $activeSessions,
+            'slow_queries' => Schema::hasTable('slow_query_logs')
+                ? SlowQueryLog::query()->latest('created_at')->limit(100)->get()
+                : [],
+            'table_stats' => $this->diagnostics->getDatabaseTableStats(),
+            'client_errors' => Schema::hasTable('client_error_logs')
+                ? ClientErrorLog::query()->orderByDesc('last_seen_at')->limit(100)->get()
+                : [],
+            'scheduled_task_runs' => Schema::hasTable('scheduled_task_runs')
+                ? ScheduledTaskRun::query()->latest('ran_at')->limit(30)->get()
                 : [],
             'branches' => Schema::hasTable('stores')
                 ? Store::orderBy('id')->get(['id', 'name', 'city', 'status', 'accepting_online_bookings', 'booking_pause_notice'])
@@ -265,6 +323,167 @@ class SystemHealthController extends Controller
             ...$validated,
             'recorded_at' => now(),
         ]);
+
+        return response()->json(['ok' => true], 201);
+    }
+
+    /**
+     * Re-verify a PhonePe transaction status from an integration log row.
+     */
+    public function reverifyPhonePe(Request $request, IntegrationLog $log, PhonePeService $phonePeService): RedirectResponse
+    {
+        $this->ensureSuperAdmin($request);
+
+        if (! $log->reference_id) {
+            return back()->with('error', 'No transaction reference ID on this log entry.');
+        }
+
+        $result = $phonePeService->checkPaymentStatus($log->reference_id);
+        AdminAuditLog::record(
+            action: 'system.phonepe_reverify',
+            after: ['reference_id' => $log->reference_id, 'state' => $result['state'] ?? 'UNKNOWN', 'verified' => $result['verified'] ?? false]
+        );
+
+        return back()->with('success', "PhonePe status for {$log->reference_id}: " . ($result['state'] ?? 'UNKNOWN'));
+    }
+
+    /**
+     * Retry a failed WhatsApp template dispatch from an integration log row.
+     */
+    public function retryWhatsApp(Request $request, IntegrationLog $log, WhatsAppService $whatsAppService): RedirectResponse
+    {
+        $this->ensureSuperAdmin($request);
+
+        $payload = is_array($log->payload) ? $log->payload : [];
+        $phone = (string) ($payload['to'] ?? $log->reference_id ?? '');
+        $template = (string) ($payload['template'] ?? '');
+        $parameters = is_array($payload['parameters'] ?? null) ? $payload['parameters'] : [];
+
+        if ($phone === '' || $template === '') {
+            return back()->with('error', 'Missing recipient phone or template in log payload to retry.');
+        }
+
+        try {
+            $msg = WhatsAppMessage::create($template)->withParameters($parameters);
+            $whatsAppService->sendMessage($phone, $msg);
+
+            AdminAuditLog::record(
+                action: 'system.whatsapp_retry',
+                after: ['phone' => $phone, 'template' => $template]
+            );
+
+            return back()->with('success', "WhatsApp template '{$template}' retried to {$phone}.");
+        } catch (\Throwable $e) {
+            return back()->with('error', 'WhatsApp retry failed: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Revoke an active database session.
+     */
+    public function revokeSession(Request $request, string $sessionId): RedirectResponse
+    {
+        $this->ensureSuperAdmin($request);
+
+        if ($sessionId === $request->session()->getId()) {
+            return back()->with('error', 'Cannot revoke your own active session.');
+        }
+
+        if (Schema::hasTable('sessions')) {
+            DB::table('sessions')->where('id', $sessionId)->delete();
+        }
+
+        SecurityLog::record(
+            eventType: 'session_revoked',
+            userId: $request->user()?->id,
+            identifier: $sessionId,
+            details: ['revoked_by' => $request->user()?->email]
+        );
+        AdminAuditLog::record(action: 'system.session_revoked', after: ['session_id' => $sessionId]);
+
+        return back()->with('success', 'Session revoked.');
+    }
+
+    /**
+     * Clear MPIN / login lockout for a security log entry.
+     */
+    public function clearLockout(Request $request, SecurityLog $log): RedirectResponse
+    {
+        $this->ensureSuperAdmin($request);
+
+        if ($log->user_id) {
+            \App\Models\User::where('id', $log->user_id)->update([
+                'mpin_attempts' => 0,
+                'mpin_locked_until' => null,
+            ]);
+        }
+        if ($log->identifier) {
+            RateLimiter::clear('login.account:' . \Illuminate\Support\Str::transliterate(\Illuminate\Support\Str::lower($log->identifier)));
+        }
+
+        $log->forceFill(['resolved_at' => now()])->save();
+        AdminAuditLog::record(action: 'system.lockout_cleared', after: ['security_log_id' => $log->id, 'identifier' => $log->identifier]);
+
+        return back()->with('success', 'Lockout cleared.');
+    }
+
+    /**
+     * Mark a grouped Laravel log signature as resolved.
+     */
+    public function resolveLogSignature(Request $request): RedirectResponse
+    {
+        $this->ensureSuperAdmin($request);
+
+        $validated = $request->validate([
+            'signature' => ['required', 'string', 'max:64'],
+        ]);
+
+        $resolved = (array) Cache::get('system:resolved_log_signatures', []);
+        if (! in_array($validated['signature'], $resolved, true)) {
+            $resolved[] = $validated['signature'];
+            Cache::put('system:resolved_log_signatures', array_slice($resolved, -500), now()->addDays(30));
+        }
+
+        return back()->with('success', 'Log group marked as resolved.');
+    }
+
+    /**
+     * Public frontend JS & PWA crash collector (rate-limited & deduplicated).
+     */
+    public function recordClientError(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'message' => ['required', 'string', 'max:500'],
+            'stack' => ['nullable', 'string', 'max:5000'],
+            'url' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        if (! Schema::hasTable('client_error_logs')) {
+            return response()->json(['ok' => true], 202);
+        }
+
+        $existing = ClientErrorLog::query()
+            ->where('message', $validated['message'])
+            ->where('url', $validated['url'] ?? null)
+            ->where('last_seen_at', '>=', now()->subDay())
+            ->first();
+
+        if ($existing) {
+            $existing->increment('occurrences');
+            $existing->forceFill(['last_seen_at' => now()])->save();
+        } else {
+            ClientErrorLog::create([
+                'message' => $validated['message'],
+                'stack' => $validated['stack'] ?? null,
+                'url' => $validated['url'] ?? null,
+                'user_agent' => $request->userAgent() ? mb_substr((string) $request->userAgent(), 0, 500) : null,
+                'user_id' => $request->user()?->id,
+                'ip_address' => $request->ip(),
+                'occurrences' => 1,
+                'last_seen_at' => now(),
+                'created_at' => now(),
+            ]);
+        }
 
         return response()->json(['ok' => true], 201);
     }

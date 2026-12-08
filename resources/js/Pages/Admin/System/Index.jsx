@@ -41,6 +41,10 @@ import MonitorHeartIcon from '@mui/icons-material/MonitorHeart';
 import HistoryIcon from '@mui/icons-material/History';
 import WarningAmberIcon from '@mui/icons-material/WarningAmber';
 import AutoFixHighIcon from '@mui/icons-material/AutoFixHigh';
+import HubIcon from '@mui/icons-material/Hub';
+import SecurityIcon from '@mui/icons-material/Security';
+import StorageIcon from '@mui/icons-material/Storage';
+import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 
 const statusColor = (status) => {
     if (status === 'ok' || status === 'healthy') return 'success';
@@ -134,6 +138,13 @@ export default function SystemHealthIndex({
     selected_log_file = 'laravel.log',
     log_entries = [],
     audit_logs = [],
+    integration_logs = [],
+    security_logs = [],
+    active_sessions = [],
+    slow_queries = [],
+    table_stats = [],
+    client_errors = [],
+    scheduled_task_runs = [],
     branches = [],
     backups = [],
 }) {
@@ -150,7 +161,11 @@ export default function SystemHealthIndex({
     const [logFile, setLogFile] = useState(selected_log_file);
     const [logLevel, setLogLevel] = useState('ALL');
     const [logSearch, setLogSearch] = useState('');
+    const [hideResolvedLogs, setHideResolvedLogs] = useState(true);
     const [expandedLogIdx, setExpandedLogIdx] = useState(null);
+
+    const [integrationFilter, setIntegrationFilter] = useState('all');
+    const [expandedIntegrationId, setExpandedIntegrationId] = useState(null);
 
     const [branchDrafts, setBranchDrafts] = useState(() =>
         Object.fromEntries(
@@ -270,6 +285,9 @@ export default function SystemHealthIndex({
                 <Tab icon={<SpeedIcon fontSize="small" />} iconPosition="start" label="Page Speed & Web Vitals" />
                 <Tab icon={<HistoryIcon fontSize="small" />} iconPosition="start" label="Logs & Audit Trail" />
                 <Tab icon={<BuildIcon fontSize="small" />} iconPosition="start" label="Maintenance, Pause & Backups" />
+                <Tab icon={<HubIcon fontSize="small" />} iconPosition="start" label={`Integrations (${integration_logs.length})`} />
+                <Tab icon={<SecurityIcon fontSize="small" />} iconPosition="start" label={`Security & Sessions (${active_sessions.length})`} />
+                <Tab icon={<StorageIcon fontSize="small" />} iconPosition="start" label={`SQL & Client Errors (${slow_queries.length + client_errors.length})`} />
             </Tabs>
 
             {/* God-Mode Telemetry Header Bar */}
@@ -420,6 +438,45 @@ export default function SystemHealthIndex({
                             <ProbeCard title="External Integrations" items={health?.integrations} onHeal={handleHeal} healingKey={healingKey} />
                         </Grid>
                     </Grid>
+
+                    {/* Scheduled Cron Run History */}
+                    <Card sx={{ borderRadius: 3, border: '1px solid', borderColor: 'divider' }}>
+                        <CardContent sx={{ p: 2.5 }}>
+                            <Typography variant="subtitle1" fontWeight={800} sx={{ mb: 1.5 }}>
+                                Scheduled Cron Run History
+                            </Typography>
+                            {scheduled_task_runs.length === 0 ? (
+                                <Typography variant="body2" color="text.secondary">No scheduled task runs recorded yet.</Typography>
+                            ) : (
+                                <TableContainer sx={{ maxHeight: 260 }}>
+                                    <Table size="small" stickyHeader>
+                                        <TableHead>
+                                            <TableRow>
+                                                <TableCell>Ran At</TableCell>
+                                                <TableCell>Command</TableCell>
+                                                <TableCell>Status</TableCell>
+                                                <TableCell>Duration</TableCell>
+                                                <TableCell>Output</TableCell>
+                                            </TableRow>
+                                        </TableHead>
+                                        <TableBody>
+                                            {scheduled_task_runs.map((run) => (
+                                                <TableRow key={run.id}>
+                                                    <TableCell sx={{ fontSize: '0.75rem', whiteSpace: 'nowrap' }}>{run.ran_at}</TableCell>
+                                                    <TableCell sx={{ fontFamily: 'monospace', fontSize: '0.75rem' }}>{run.command}</TableCell>
+                                                    <TableCell>
+                                                        <Chip size="small" label={String(run.status).toUpperCase()} color={run.status === 'success' ? 'success' : 'error'} sx={{ fontWeight: 700, height: 20, fontSize: '0.65rem' }} />
+                                                    </TableCell>
+                                                    <TableCell sx={{ fontFamily: 'monospace', fontSize: '0.75rem' }}>{run.duration_ms ?? 0} ms</TableCell>
+                                                    <TableCell sx={{ fontSize: '0.75rem' }}>{run.output || '—'}</TableCell>
+                                                </TableRow>
+                                            ))}
+                                        </TableBody>
+                                    </Table>
+                                </TableContainer>
+                            )}
+                        </CardContent>
+                    </Card>
                 </Box>
             )}
 
@@ -572,38 +629,78 @@ export default function SystemHealthIndex({
                                 >
                                     Clear Log
                                 </Button>
+                                <Button
+                                    variant={hideResolvedLogs ? 'contained' : 'outlined'}
+                                    color="secondary"
+                                    size="small"
+                                    onClick={() => setHideResolvedLogs((prev) => !prev)}
+                                    sx={{ textTransform: 'none', fontWeight: 700 }}
+                                >
+                                    {hideResolvedLogs ? 'Showing Unresolved Only' : 'Showing All (incl. Resolved)'}
+                                </Button>
                             </Box>
 
                             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, maxHeight: 420, overflowY: 'auto' }}>
-                                {log_entries.length === 0 ? (
+                                {log_entries.filter((e) => !hideResolvedLogs || !e.resolved).length === 0 ? (
                                     <Typography variant="body2" color="text.secondary">No matching log entries.</Typography>
                                 ) : (
-                                    log_entries.map((entry, idx) => (
+                                    log_entries
+                                        .filter((e) => !hideResolvedLogs || !e.resolved)
+                                        .map((entry, idx) => (
                                         <Box
-                                            key={idx}
+                                            key={entry.signature || idx}
                                             sx={{
                                                 p: 1.25,
                                                 borderRadius: 2,
                                                 border: '1px solid',
                                                 borderColor: 'divider',
+                                                opacity: entry.resolved ? 0.6 : 1,
                                                 cursor: entry.stack ? 'pointer' : 'default',
                                             }}
                                             onClick={() => entry.stack && setExpandedLogIdx(expandedLogIdx === idx ? null : idx)}
                                         >
-                                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
-                                                <Chip
-                                                    size="small"
-                                                    label={entry.level}
-                                                    color={entry.level === 'ERROR' || entry.level === 'CRITICAL' ? 'error' : entry.level === 'WARNING' ? 'warning' : 'default'}
-                                                    sx={{ fontWeight: 800, height: 20, fontSize: '0.65rem' }}
-                                                />
-                                                <Typography variant="caption" sx={{ fontFamily: 'monospace' }} color="text.secondary">
-                                                    {entry.timestamp}
-                                                </Typography>
-                                                <Typography variant="body2" sx={{ fontFamily: 'monospace', fontSize: '0.78rem', wordBreak: 'break-word' }}>
-                                                    {entry.message}
-                                                </Typography>
+                                            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1, flexWrap: 'wrap' }}>
+                                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
+                                                    <Chip
+                                                        size="small"
+                                                        label={entry.level}
+                                                        color={entry.level === 'ERROR' || entry.level === 'CRITICAL' ? 'error' : entry.level === 'WARNING' ? 'warning' : 'default'}
+                                                        sx={{ fontWeight: 800, height: 20, fontSize: '0.65rem' }}
+                                                    />
+                                                    {(entry.occurrences || 1) > 1 && (
+                                                        <Chip
+                                                            size="small"
+                                                            label={`${entry.occurrences}x Occurrences`}
+                                                            color="primary"
+                                                            variant="outlined"
+                                                            sx={{ fontWeight: 800, height: 20, fontSize: '0.65rem' }}
+                                                        />
+                                                    )}
+                                                    <Typography variant="caption" sx={{ fontFamily: 'monospace' }} color="text.secondary">
+                                                        {entry.first_seen && entry.first_seen !== entry.last_seen
+                                                            ? `First: ${entry.first_seen} · Last: ${entry.last_seen}`
+                                                            : entry.timestamp}
+                                                    </Typography>
+                                                </Box>
+                                                {entry.signature && !entry.resolved && (
+                                                    <Button
+                                                        size="small"
+                                                        variant="text"
+                                                        color="success"
+                                                        startIcon={<CheckCircleIcon sx={{ fontSize: 14 }} />}
+                                                        onClick={(ev) => {
+                                                            ev.stopPropagation();
+                                                            router.post('/admin/system/logs/resolve', { signature: entry.signature }, { preserveScroll: true });
+                                                        }}
+                                                        sx={{ textTransform: 'none', fontWeight: 700, fontSize: '0.7rem', py: 0 }}
+                                                    >
+                                                        Mark Resolved
+                                                    </Button>
+                                                )}
                                             </Box>
+                                            <Typography variant="body2" sx={{ fontFamily: 'monospace', fontSize: '0.78rem', wordBreak: 'break-word', mt: 0.5 }}>
+                                                {entry.message}
+                                            </Typography>
                                             <Collapse in={expandedLogIdx === idx}>
                                                 <Box
                                                     component="pre"
@@ -793,6 +890,330 @@ export default function SystemHealthIndex({
                         </Card>
                     </Grid>
                 </Grid>
+            )}
+
+            {/* TAB 5: Integrations & Webhooks */}
+            {tab === 4 && (
+                <Card sx={{ borderRadius: 3, border: '1px solid', borderColor: 'divider' }}>
+                    <CardContent sx={{ p: 2.5 }}>
+                        <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 1.5, mb: 2 }}>
+                            <Typography variant="subtitle1" fontWeight={800}>
+                                PhonePe & Meta WhatsApp Webhook / Delivery Logs
+                            </Typography>
+                            <ToggleButtonGroup
+                                size="small"
+                                exclusive
+                                value={integrationFilter}
+                                onChange={(_, v) => v && setIntegrationFilter(v)}
+                            >
+                                <ToggleButton value="all" sx={{ textTransform: 'none', fontWeight: 700 }}>All</ToggleButton>
+                                <ToggleButton value="phonepe" sx={{ textTransform: 'none', fontWeight: 700 }}>PhonePe</ToggleButton>
+                                <ToggleButton value="whatsapp" sx={{ textTransform: 'none', fontWeight: 700 }}>WhatsApp</ToggleButton>
+                                <ToggleButton value="failed" sx={{ textTransform: 'none', fontWeight: 700 }}>Failed Only</ToggleButton>
+                            </ToggleButtonGroup>
+                        </Box>
+                        <TableContainer sx={{ maxHeight: 520 }}>
+                            <Table size="small" stickyHeader>
+                                <TableHead>
+                                    <TableRow>
+                                        <TableCell>Time</TableCell>
+                                        <TableCell>Channel</TableCell>
+                                        <TableCell>Direction</TableCell>
+                                        <TableCell>Reference</TableCell>
+                                        <TableCell>Endpoint</TableCell>
+                                        <TableCell>Status</TableCell>
+                                        <TableCell>Duration</TableCell>
+                                        <TableCell align="right">Actions</TableCell>
+                                    </TableRow>
+                                </TableHead>
+                                <TableBody>
+                                    {integration_logs
+                                        .filter((l) => {
+                                            if (integrationFilter === 'failed') return l.status === 'failed';
+                                            if (integrationFilter !== 'all') return l.channel === integrationFilter;
+                                            return true;
+                                        })
+                                        .map((log) => (
+                                            <React.Fragment key={log.id}>
+                                                <TableRow hover>
+                                                    <TableCell sx={{ fontSize: '0.73rem', whiteSpace: 'nowrap' }}>{log.created_at}</TableCell>
+                                                    <TableCell><Chip size="small" label={String(log.channel).toUpperCase()} sx={{ fontWeight: 700, height: 20, fontSize: '0.65rem' }} /></TableCell>
+                                                    <TableCell sx={{ fontSize: '0.75rem' }}>{log.direction}</TableCell>
+                                                    <TableCell sx={{ fontFamily: 'monospace', fontSize: '0.73rem' }}>{log.reference_id || '—'}</TableCell>
+                                                    <TableCell sx={{ fontFamily: 'monospace', fontSize: '0.73rem', maxWidth: 200, wordBreak: 'break-word' }}>{log.endpoint || '—'}</TableCell>
+                                                    <TableCell>
+                                                        <Chip
+                                                            size="small"
+                                                            label={`${String(log.status).toUpperCase()}${log.http_status ? ` (${log.http_status})` : ''}`}
+                                                            color={log.status === 'success' ? 'success' : 'error'}
+                                                            sx={{ fontWeight: 700, height: 20, fontSize: '0.65rem' }}
+                                                        />
+                                                    </TableCell>
+                                                    <TableCell sx={{ fontFamily: 'monospace', fontSize: '0.73rem' }}>{log.duration_ms != null ? `${log.duration_ms} ms` : '—'}</TableCell>
+                                                    <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
+                                                        <Button
+                                                            size="small"
+                                                            onClick={() => setExpandedIntegrationId(expandedIntegrationId === log.id ? null : log.id)}
+                                                            sx={{ textTransform: 'none', fontWeight: 700, fontSize: '0.72rem' }}
+                                                        >
+                                                            {expandedIntegrationId === log.id ? 'Hide JSON' : 'Payload'}
+                                                        </Button>
+                                                        {log.status === 'failed' && log.channel === 'phonepe' && log.reference_id && (
+                                                            <Button
+                                                                size="small"
+                                                                color="warning"
+                                                                onClick={() => router.post(`/admin/system/integrations/${log.id}/reverify-phonepe`, {}, { preserveScroll: true })}
+                                                                sx={{ textTransform: 'none', fontWeight: 700, fontSize: '0.72rem' }}
+                                                            >
+                                                                Re-Verify PhonePe
+                                                            </Button>
+                                                        )}
+                                                        {log.status === 'failed' && log.channel === 'whatsapp' && (
+                                                            <Button
+                                                                size="small"
+                                                                color="warning"
+                                                                onClick={() => router.post(`/admin/system/integrations/${log.id}/retry-whatsapp`, {}, { preserveScroll: true })}
+                                                                sx={{ textTransform: 'none', fontWeight: 700, fontSize: '0.72rem' }}
+                                                            >
+                                                                Retry WhatsApp
+                                                            </Button>
+                                                        )}
+                                                    </TableCell>
+                                                </TableRow>
+                                                {expandedIntegrationId === log.id && (
+                                                    <TableRow>
+                                                        <TableCell colSpan={8} sx={{ bgcolor: 'action.hover', p: 1.5 }}>
+                                                            {log.error_message && (
+                                                                <Typography variant="caption" color="error" display="block" fontWeight={700} sx={{ mb: 0.75 }}>
+                                                                    Error: {log.error_message}
+                                                                </Typography>
+                                                            )}
+                                                            <Box component="pre" sx={{ m: 0, fontSize: '0.72rem', overflowX: 'auto' }}>
+                                                                {JSON.stringify(log.payload || {}, null, 2)}
+                                                            </Box>
+                                                        </TableCell>
+                                                    </TableRow>
+                                                )}
+                                            </React.Fragment>
+                                        ))}
+                                </TableBody>
+                            </Table>
+                        </TableContainer>
+                    </CardContent>
+                </Card>
+            )}
+
+            {/* TAB 6: Security & Active Sessions */}
+            {tab === 5 && (
+                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
+                    <Card sx={{ borderRadius: 3, border: '1px solid', borderColor: 'divider' }}>
+                        <CardContent sx={{ p: 2.5 }}>
+                            <Typography variant="subtitle1" fontWeight={800} sx={{ mb: 1.5 }}>
+                                Active Authenticated & Guest Sessions
+                            </Typography>
+                            <TableContainer sx={{ maxHeight: 340 }}>
+                                <Table size="small" stickyHeader>
+                                    <TableHead>
+                                        <TableRow>
+                                            <TableCell>User</TableCell>
+                                            <TableCell>Role</TableCell>
+                                            <TableCell>IP Address</TableCell>
+                                            <TableCell>User Agent</TableCell>
+                                            <TableCell>Last Activity</TableCell>
+                                            <TableCell align="right">Action</TableCell>
+                                        </TableRow>
+                                    </TableHead>
+                                    <TableBody>
+                                        {active_sessions.map((sess) => (
+                                            <TableRow key={sess.id}>
+                                                <TableCell sx={{ fontSize: '0.75rem' }}>
+                                                    <strong>{sess.user_name}</strong>
+                                                    {sess.user_email && <Typography variant="caption" display="block" color="text.secondary">{sess.user_email}</Typography>}
+                                                </TableCell>
+                                                <TableCell><Chip size="small" label={String(sess.role).toUpperCase()} sx={{ fontWeight: 700, height: 20, fontSize: '0.65rem' }} /></TableCell>
+                                                <TableCell sx={{ fontFamily: 'monospace', fontSize: '0.73rem' }}>{sess.ip_address || '—'}</TableCell>
+                                                <TableCell sx={{ fontSize: '0.72rem', maxWidth: 260, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{sess.user_agent || '—'}</TableCell>
+                                                <TableCell sx={{ fontSize: '0.73rem', whiteSpace: 'nowrap' }}>{sess.last_activity_iso}</TableCell>
+                                                <TableCell align="right">
+                                                    {sess.is_current ? (
+                                                        <Chip size="small" color="success" label="Current" sx={{ fontWeight: 700 }} />
+                                                    ) : (
+                                                        <Button
+                                                            size="small"
+                                                            color="error"
+                                                            variant="outlined"
+                                                            onClick={() => router.post(`/admin/system/sessions/${encodeURIComponent(sess.id)}/revoke`, {}, { preserveScroll: true })}
+                                                            sx={{ textTransform: 'none', fontWeight: 700, fontSize: '0.72rem' }}
+                                                        >
+                                                            Revoke Session
+                                                        </Button>
+                                                    )}
+                                                </TableCell>
+                                            </TableRow>
+                                        ))}
+                                    </TableBody>
+                                </Table>
+                            </TableContainer>
+                        </CardContent>
+                    </Card>
+
+                    <Card sx={{ borderRadius: 3, border: '1px solid', borderColor: 'divider' }}>
+                        <CardContent sx={{ p: 2.5 }}>
+                            <Typography variant="subtitle1" fontWeight={800} sx={{ mb: 1.5 }}>
+                                Failed Auth, MPIN Lockouts & OTP Rate-Limit Events
+                            </Typography>
+                            <TableContainer sx={{ maxHeight: 360 }}>
+                                <Table size="small" stickyHeader>
+                                    <TableHead>
+                                        <TableRow>
+                                            <TableCell>Time</TableCell>
+                                            <TableCell>Event</TableCell>
+                                            <TableCell>Identifier</TableCell>
+                                            <TableCell>IP</TableCell>
+                                            <TableCell>Details</TableCell>
+                                            <TableCell align="right">Action</TableCell>
+                                        </TableRow>
+                                    </TableHead>
+                                    <TableBody>
+                                        {security_logs.map((slog) => (
+                                            <TableRow key={slog.id}>
+                                                <TableCell sx={{ fontSize: '0.73rem', whiteSpace: 'nowrap' }}>{slog.created_at}</TableCell>
+                                                <TableCell>
+                                                    <Chip size="small" color={slog.event_type.includes('lockout') ? 'error' : 'warning'} label={slog.event_type} sx={{ fontWeight: 700, height: 20, fontSize: '0.65rem' }} />
+                                                </TableCell>
+                                                <TableCell sx={{ fontFamily: 'monospace', fontSize: '0.73rem' }}>{slog.identifier || '—'}</TableCell>
+                                                <TableCell sx={{ fontFamily: 'monospace', fontSize: '0.73rem' }}>{slog.ip_address || '—'}</TableCell>
+                                                <TableCell sx={{ fontFamily: 'monospace', fontSize: '0.7rem', maxWidth: 240, wordBreak: 'break-word' }}>{JSON.stringify(slog.details || {})}</TableCell>
+                                                <TableCell align="right">
+                                                    {slog.resolved_at ? (
+                                                        <Chip size="small" color="success" label="Cleared" sx={{ fontWeight: 700 }} />
+                                                    ) : (
+                                                        <Button
+                                                            size="small"
+                                                            variant="outlined"
+                                                            color="warning"
+                                                            onClick={() => router.post(`/admin/system/security/${slog.id}/clear-lockout`, {}, { preserveScroll: true })}
+                                                            sx={{ textTransform: 'none', fontWeight: 700, fontSize: '0.72rem' }}
+                                                        >
+                                                            Clear Lockout
+                                                        </Button>
+                                                    )}
+                                                </TableCell>
+                                            </TableRow>
+                                        ))}
+                                    </TableBody>
+                                </Table>
+                            </TableContainer>
+                        </CardContent>
+                    </Card>
+                </Box>
+            )}
+
+            {/* TAB 7: Slow SQL Profiler, DB Table Sizes & Client JS Errors */}
+            {tab === 6 && (
+                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
+                    <Grid container spacing={2.5} disableEqualOverflow>
+                        <Grid size={{ xs: 12, lg: 7 }}>
+                            <Card sx={{ borderRadius: 3, border: '1px solid', borderColor: 'divider', height: '100%' }}>
+                                <CardContent sx={{ p: 2.5 }}>
+                                    <Typography variant="subtitle1" fontWeight={800} sx={{ mb: 1.5 }}>
+                                        Slow SQL Query Profiler (&gt; 150ms · 7d Retention)
+                                    </Typography>
+                                    {slow_queries.length === 0 ? (
+                                        <Typography variant="body2" color="text.secondary">No slow SQL queries recorded.</Typography>
+                                    ) : (
+                                        <TableContainer sx={{ maxHeight: 360 }}>
+                                            <Table size="small" stickyHeader>
+                                                <TableHead>
+                                                    <TableRow>
+                                                        <TableCell>Time</TableCell>
+                                                        <TableCell>Duration</TableCell>
+                                                        <TableCell>Route</TableCell>
+                                                        <TableCell>SQL</TableCell>
+                                                    </TableRow>
+                                                </TableHead>
+                                                <TableBody>
+                                                    {slow_queries.map((q) => (
+                                                        <TableRow key={q.id}>
+                                                            <TableCell sx={{ fontSize: '0.72rem', whiteSpace: 'nowrap' }}>{q.created_at}</TableCell>
+                                                            <TableCell><Chip size="small" color="warning" label={`${q.time_ms} ms`} sx={{ fontWeight: 700, fontFamily: 'monospace' }} /></TableCell>
+                                                            <TableCell sx={{ fontFamily: 'monospace', fontSize: '0.72rem' }}>{q.route || '—'}</TableCell>
+                                                            <TableCell sx={{ fontFamily: 'monospace', fontSize: '0.7rem', maxWidth: 320, wordBreak: 'break-word' }}>{q.sql}</TableCell>
+                                                        </TableRow>
+                                                    ))}
+                                                </TableBody>
+                                            </Table>
+                                        </TableContainer>
+                                    )}
+                                </CardContent>
+                            </Card>
+                        </Grid>
+
+                        <Grid size={{ xs: 12, lg: 5 }}>
+                            <Card sx={{ borderRadius: 3, border: '1px solid', borderColor: 'divider', height: '100%' }}>
+                                <CardContent sx={{ p: 2.5 }}>
+                                    <Typography variant="subtitle1" fontWeight={800} sx={{ mb: 1.5 }}>
+                                        Database Table Size Inspector
+                                    </Typography>
+                                    <TableContainer sx={{ maxHeight: 360 }}>
+                                        <Table size="small" stickyHeader>
+                                            <TableHead>
+                                                <TableRow>
+                                                    <TableCell>Table</TableCell>
+                                                    <TableCell align="right">Rows</TableCell>
+                                                    <TableCell align="right">Size (MB)</TableCell>
+                                                </TableRow>
+                                            </TableHead>
+                                            <TableBody>
+                                                {table_stats.map((t) => (
+                                                    <TableRow key={t.table_name}>
+                                                        <TableCell sx={{ fontFamily: 'monospace', fontSize: '0.75rem' }}>{t.table_name}</TableCell>
+                                                        <TableCell align="right" sx={{ fontFamily: 'monospace', fontSize: '0.75rem' }}>{t.row_count}</TableCell>
+                                                        <TableCell align="right" sx={{ fontFamily: 'monospace', fontSize: '0.75rem' }}>{t.size_mb}</TableCell>
+                                                    </TableRow>
+                                                ))}
+                                            </TableBody>
+                                        </Table>
+                                    </TableContainer>
+                                </CardContent>
+                            </Card>
+                        </Grid>
+                    </Grid>
+
+                    <Card sx={{ borderRadius: 3, border: '1px solid', borderColor: 'divider' }}>
+                        <CardContent sx={{ p: 2.5 }}>
+                            <Typography variant="subtitle1" fontWeight={800} sx={{ mb: 1.5 }}>
+                                Frontend JS & PWA Crash Collector
+                            </Typography>
+                            {client_errors.length === 0 ? (
+                                <Typography variant="body2" color="text.secondary">No client-side JS or PWA crashes collected.</Typography>
+                            ) : (
+                                <TableContainer sx={{ maxHeight: 360 }}>
+                                    <Table size="small" stickyHeader>
+                                        <TableHead>
+                                            <TableRow>
+                                                <TableCell>Last Seen</TableCell>
+                                                <TableCell>Count</TableCell>
+                                                <TableCell>Message</TableCell>
+                                                <TableCell>URL</TableCell>
+                                            </TableRow>
+                                        </TableHead>
+                                        <TableBody>
+                                            {client_errors.map((ce) => (
+                                                <TableRow key={ce.id}>
+                                                    <TableCell sx={{ fontSize: '0.73rem', whiteSpace: 'nowrap' }}>{ce.last_seen_at}</TableCell>
+                                                    <TableCell><Chip size="small" color="error" label={`${ce.occurrences}x`} sx={{ fontWeight: 800 }} /></TableCell>
+                                                    <TableCell sx={{ fontFamily: 'monospace', fontSize: '0.75rem', wordBreak: 'break-word' }}>{ce.message}</TableCell>
+                                                    <TableCell sx={{ fontFamily: 'monospace', fontSize: '0.72rem', maxWidth: 260, wordBreak: 'break-word' }}>{ce.url || '—'}</TableCell>
+                                                </TableRow>
+                                            ))}
+                                        </TableBody>
+                                    </Table>
+                                </TableContainer>
+                            )}
+                        </CardContent>
+                    </Card>
+                </Box>
             )}
         </AdminLayout>
     );

@@ -19,6 +19,18 @@ Schedule::command('backup:clean')->dailyAt('01:00');
 Schedule::command('backup:run --only-db')->dailyAt('01:30');
 
 Schedule::call(function (): void {
+    $startedAt = microtime(true);
     \Illuminate\Support\Facades\Cache::put('system:scheduler_heartbeat', now()->toIso8601String(), now()->addHours(24));
-    \App\Models\WebVitalMetric::where('recorded_at', '<', now()->subDays(14))->delete();
+    if (\Illuminate\Support\Facades\Schema::hasTable('web_vitals_metrics')) {
+        \App\Models\WebVitalMetric::where('recorded_at', '<', now()->subDays(14))->delete();
+    }
+    if (\Illuminate\Support\Facades\Schema::hasTable('slow_query_logs')) {
+        \App\Models\SlowQueryLog::where('created_at', '<', now()->subDays(7))->delete();
+    }
+    \App\Models\ScheduledTaskRun::record(
+        command: 'system:scheduler-heartbeat',
+        status: 'success',
+        output: 'Heartbeat refreshed & telemetry pruned',
+        durationMs: (int) round((microtime(true) - $startedAt) * 1000)
+    );
 })->everyMinute()->name('system:scheduler-heartbeat');

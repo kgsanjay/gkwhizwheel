@@ -125,6 +125,7 @@ class PhonePeService
                 ? $finalRedirectUrl
                 : $finalRedirectUrl.$separator.'merchantTransactionId='.$merchantTransactionId;
 
+            $startedAt = microtime(true);
             try {
                 $accessToken = $this->getV2AccessToken($baseUrl);
                 $response = Http::withHeaders([
@@ -142,8 +143,20 @@ class PhonePeService
                     ],
                 ]);
 
+                $durationMs = (int) round((microtime(true) - $startedAt) * 1000);
                 $json = $response->json();
                 if ($response->successful() && ! empty($json['redirectUrl'])) {
+                    \App\Models\IntegrationLog::record(
+                        channel: 'phonepe',
+                        direction: 'outbound',
+                        status: 'success',
+                        referenceId: $merchantTransactionId,
+                        endpoint: '/checkout/v2/pay',
+                        httpStatus: $response->status(),
+                        payload: ['amount_paise' => $amountPaise, 'response' => is_array($json) ? $json : null],
+                        durationMs: $durationMs
+                    );
+
                     return [
                         'merchant_transaction_id' => $merchantTransactionId,
                         'amount' => $amount,
@@ -154,15 +167,36 @@ class PhonePeService
                     ];
                 }
 
+                $errorMsg = $json['message'] ?? $json['code'] ?? 'Gateway returned HTTP '.$response->status();
+                \App\Models\IntegrationLog::record(
+                    channel: 'phonepe',
+                    direction: 'outbound',
+                    status: 'failed',
+                    referenceId: $merchantTransactionId,
+                    endpoint: '/checkout/v2/pay',
+                    httpStatus: $response->status(),
+                    payload: ['amount_paise' => $amountPaise, 'response' => is_array($json) ? $json : ['raw' => $response->body()]],
+                    errorMessage: (string) $errorMsg,
+                    durationMs: $durationMs
+                );
+
                 \Illuminate\Support\Facades\Log::warning('PhonePe v2 payment initiation rejected', [
                     'status' => $response->status(),
                     'response' => $json ?? $response->body(),
                 ]);
-                $errorMsg = $json['message'] ?? $json['code'] ?? 'Gateway returned HTTP '.$response->status();
                 throw new \RuntimeException('PhonePe payment initiation failed: '.$errorMsg);
             } catch (\RuntimeException $e) {
                 throw $e;
             } catch (\Throwable $e) {
+                \App\Models\IntegrationLog::record(
+                    channel: 'phonepe',
+                    direction: 'outbound',
+                    status: 'failed',
+                    referenceId: $merchantTransactionId,
+                    endpoint: '/checkout/v2/pay',
+                    errorMessage: $e->getMessage(),
+                    durationMs: (int) round((microtime(true) - $startedAt) * 1000)
+                );
                 \Illuminate\Support\Facades\Log::error('PhonePe v2 payment initiation network exception', [
                     'message' => $e->getMessage(),
                 ]);
@@ -192,6 +226,7 @@ class PhonePeService
         $endpoint = '/pg/v1/pay';
         $checksum = hash('sha256', $base64Payload.$endpoint.$saltKey).'###'.$saltIndex;
 
+        $startedAt = microtime(true);
         try {
             $response = Http::withHeaders([
                 'Content-Type' => 'application/json',
@@ -201,8 +236,19 @@ class PhonePeService
                 'request' => $base64Payload,
             ]);
 
+            $durationMs = (int) round((microtime(true) - $startedAt) * 1000);
             if ($response->successful() && ($response->json('success') === true)) {
                 $json = $response->json();
+                \App\Models\IntegrationLog::record(
+                    channel: 'phonepe',
+                    direction: 'outbound',
+                    status: 'success',
+                    referenceId: $merchantTransactionId,
+                    endpoint: $endpoint,
+                    httpStatus: $response->status(),
+                    payload: ['amount_paise' => $amountPaise, 'response' => is_array($json) ? $json : null],
+                    durationMs: $durationMs
+                );
 
                 return [
                     'merchant_transaction_id' => $merchantTransactionId,
@@ -214,12 +260,33 @@ class PhonePeService
                 ];
             }
 
+            \App\Models\IntegrationLog::record(
+                channel: 'phonepe',
+                direction: 'outbound',
+                status: 'failed',
+                referenceId: $merchantTransactionId,
+                endpoint: $endpoint,
+                httpStatus: $response->status(),
+                payload: ['amount_paise' => $amountPaise, 'response' => $response->json() ?? ['raw' => $response->body()]],
+                errorMessage: (string) ($response->json('message') ?? 'PhonePe initiation rejected'),
+                durationMs: $durationMs
+            );
+
             \Illuminate\Support\Facades\Log::warning('PhonePe payment initiation rejected', [
                 'merchant_id' => $merchantId,
                 'status' => $response->status(),
                 'response' => $response->json() ?? $response->body(),
             ]);
         } catch (\Throwable $e) {
+            \App\Models\IntegrationLog::record(
+                channel: 'phonepe',
+                direction: 'outbound',
+                status: 'failed',
+                referenceId: $merchantTransactionId,
+                endpoint: $endpoint,
+                errorMessage: $e->getMessage(),
+                durationMs: (int) round((microtime(true) - $startedAt) * 1000)
+            );
             \Illuminate\Support\Facades\Log::error('PhonePe payment initiation network exception', [
                 'merchant_id' => $merchantId,
                 'message' => $e->getMessage(),
@@ -348,6 +415,7 @@ class PhonePeService
         $endpoint = '/pg/v1/status/'.$merchantId.'/'.$merchantTransactionId;
         $checksum = hash('sha256', $endpoint.$saltKey).'###'.$saltIndex;
 
+        $startedAt = microtime(true);
         try {
             $response = Http::withHeaders([
                 'Content-Type' => 'application/json',
@@ -356,6 +424,7 @@ class PhonePeService
                 'accept' => 'application/json',
             ])->timeout(8)->get($baseUrl.$endpoint);
 
+            $durationMs = (int) round((microtime(true) - $startedAt) * 1000);
             /** @var array<string, mixed>|null $json */
             $json = $response->json();
             $code = strtoupper((string) ($json['code'] ?? ''));
@@ -366,6 +435,18 @@ class PhonePeService
                 && ($json['success'] ?? false) === true
                 && ($code === 'PAYMENT_SUCCESS' || $state === 'COMPLETED');
 
+            \App\Models\IntegrationLog::record(
+                channel: 'phonepe',
+                direction: 'outbound',
+                status: $response->successful() ? 'success' : 'failed',
+                referenceId: $merchantTransactionId,
+                endpoint: $endpoint,
+                httpStatus: $response->status(),
+                payload: is_array($json) ? $json : ['raw' => $response->body()],
+                errorMessage: $response->successful() ? null : ($json['message'] ?? 'Status check non-2xx'),
+                durationMs: $durationMs
+            );
+
             return [
                 'verified' => $verified,
                 'code' => $code,
@@ -375,6 +456,15 @@ class PhonePeService
                 'raw' => is_array($json) ? $json : null,
             ];
         } catch (\Throwable $e) {
+            \App\Models\IntegrationLog::record(
+                channel: 'phonepe',
+                direction: 'outbound',
+                status: 'failed',
+                referenceId: $merchantTransactionId,
+                endpoint: $endpoint,
+                errorMessage: $e->getMessage(),
+                durationMs: (int) round((microtime(true) - $startedAt) * 1000)
+            );
             \Illuminate\Support\Facades\Log::warning('PhonePe status check failed', [
                 'merchant_transaction_id' => $merchantTransactionId,
                 'message' => $e->getMessage(),
