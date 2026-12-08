@@ -68,7 +68,7 @@
                     [
                         '@type' => ['AutoRental', 'LodgingBusiness'],
                         '@id' => 'https://whizwheels.in/#honnavar-hub',
-                        'name' => 'G.K. WhizWheel — Honnavar Hub',
+                        'name' => 'G K Whizwheels Rental Bike — Honnavar Hub',
                         'url' => 'https://whizwheels.in/honnavar/services/bikes',
                         'telephone' => '+91-8660989586',
                         'priceRange' => '₹₹',
@@ -84,13 +84,13 @@
                     [
                         '@type' => ['AutoRental', 'LodgingBusiness'],
                         '@id' => 'https://whizwheels.in/#murudeshwar-hub',
-                        'name' => 'G.K. WhizWheel — Murudeshwar Hub',
+                        'name' => 'G K Whizwheels Rental Bike — Murudeshwar Hub',
                         'url' => 'https://whizwheels.in/murudeshwar/services/bikes',
                         'telephone' => '+91-7892094155',
                         'priceRange' => '₹₹',
                         'address' => [
                             '@type' => 'PostalAddress',
-                            'streetAddress' => 'G.K. WhizWheel Store, Murudeshwar',
+                            'streetAddress' => 'G K Whizwheels Rental Bike Store, Murudeshwar',
                             'addressLocality' => 'Murudeshwar',
                             'addressRegion' => 'Karnataka',
                             'postalCode' => '581350',
@@ -102,10 +102,10 @@
                         'mainEntity' => [
                             [
                                 '@type' => 'Question',
-                                'name' => 'Is there any security deposit for renting a scooter or bike at G.K. WhizWheel?',
+                                'name' => 'Is there any security deposit for renting a scooter or bike at G K Whizwheels Rental Bike?',
                                 'acceptedAnswer' => [
                                     '@type' => 'Answer',
-                                    'text' => 'No. G.K. WhizWheel offers ₹0 security deposit with 1 complimentary ISI helmet included. You lock your ride online with a ₹100 advance.',
+                                    'text' => 'No. G K Whizwheels Rental Bike offers ₹0 security deposit with 1 complimentary ISI helmet included. You lock your ride online with a ₹100 advance.',
                                 ],
                             ],
                             [

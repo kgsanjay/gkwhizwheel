@@ -78,8 +78,8 @@ export default function About() {
     return (
         <AppLayout>
             <PageHead
-                title="About GK WhizWheels | Premier Bike Rental in Honnavar"
-                description="Discover GK WhizWheels, Honnavar's trusted two-wheeler rental agency. Verified legal fleet, zero deposit options, and 24/7 coastal Karnataka road support."
+                title="About G K Whizwheels Rental Bike | Honnavar"
+                description="Discover G K Whizwheels Rental Bike, Honnavar's trusted two-wheeler rental agency. Verified legal fleet, zero deposit options, and 24/7 coastal Karnataka road support."
                 canonicalUrl="https://whizwheels.in/about"
                 ogImage="/images/logo.png"
                 ogType="website"
@@ -190,7 +190,7 @@ export default function About() {
                                     maxWidth: 640,
                                 }}
                             >
-                                GK WhizWheels was founded with a singular purpose: to make exploring Honnavar, Gokarna, and Murudeshwar effortless, transparent, and completely free from paperwork delays or hidden charges.
+                                G K Whizwheels Rental Bike was founded with a singular purpose: to make exploring Honnavar, Gokarna, and Murudeshwar effortless, transparent, and completely free from paperwork delays or hidden charges.
                             </Typography>
 
                             <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ mb: 3 }}>
@@ -422,7 +422,7 @@ export default function About() {
                                 Honnavar is one of coastal Karnataka's crown jewels — home to the peaceful Sharavathi mangrove delta, uncommercialized eco beaches, tranquil backwater boat cruises, and ancient fortresses. Yet travelers arriving by the Konkan Railway often faced unreliable local transport, inflated rates, or poorly maintained rental scooters.
                             </Typography>
                             <Typography variant="body1" sx={{ color: isDark ? '#94A3B8' : '#475569', lineHeight: 1.8, mb: 3 }}>
-                                We started GK WhizWheels to establish a modern standard: instant digital booking, commercial regulatory compliance, fully verified safety helmets, transparent hourly & daily pricing, and prompt on-road mechanical assistance anywhere between Murudeshwar and Kumta.
+                                We started G K Whizwheels Rental Bike to establish a modern standard: instant digital booking, commercial regulatory compliance, fully verified safety helmets, transparent hourly & daily pricing, and prompt on-road mechanical assistance anywhere between Murudeshwar and Kumta.
                             </Typography>
 
                             <Stack direction="row" spacing={3} sx={{ pt: 1 }}>
@@ -447,7 +447,7 @@ export default function About() {
                                     component="img"
                                     src="https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=800&q=80"
                                     loading="lazy"
-                                    alt="GK WhizWheels Fleet"
+                                    alt="G K Whizwheels Rental Bike Fleet"
                                     sx={{
                                         width: '100%',
                                         height: 340,
@@ -485,7 +485,7 @@ export default function About() {
                     <Box sx={{ textAlign: 'center', mb: 5 }}>
                         <Chip label="Why Riders Choose Us" size="small" sx={{ fontWeight: 700, mb: 1.5, bgcolor: isDark ? 'rgba(245, 158, 11, 0.15)' : '#FEF3C7', color: '#D97706' }} />
                         <Typography variant="h3" sx={{ fontWeight: 900, color: isDark ? '#FFFFFF' : '#0F172A', mb: 1, fontSize: { xs: '1.75rem', sm: '2.25rem' } }}>
-                            The GK WhizWheels Standard
+                            The G K Whizwheels Rental Bike Standard
                         </Typography>
                         <Typography variant="body1" sx={{ color: isDark ? '#94A3B8' : '#64748B', maxWidth: 650, mx: 'auto' }}>
                             Every booking includes our standard guarantees so you can focus on making memories.

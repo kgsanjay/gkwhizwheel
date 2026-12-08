@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
-    <title>Billing Statement #{{ $booking->booking_reference }} - GK WhizWheels</title>
+    <title>Billing Statement #{{ $booking->booking_reference }} - G K Whizwheels Rental Bike</title>
     <style>
         @page {
             size: A4 portrait;
@@ -421,7 +421,7 @@
     </table>
 
     <div class="footer">
-        G.K. WhizWheels Self-Drive Two-Wheeler Rentals &bull; Honnavar Hub, Uttara Kannada, Karnataka - 581334<br>
+        G K Whizwheels Rental Bike &bull; Honnavar Hub, Uttara Kannada, Karnataka - 581334<br>
         Generated from booking & payment ledger. For 24x7 roadside assistance or queries, call <strong>+91 86609 89586</strong>.
     </div>
 </body>

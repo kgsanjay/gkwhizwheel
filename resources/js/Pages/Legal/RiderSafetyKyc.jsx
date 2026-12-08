@@ -12,8 +12,8 @@ export default function RiderSafetyKyc() {
     return (
         <LegalPageLayout
             title="Rider KYC Checklist & Safety Guidelines"
-            seoTitle="Rider KYC Checklist & Safety | G.K. WhizWheel"
-            seoDescription="Documents required at Sharavathi Circle (Honnavar) and G.K. WhizWheel Store (Murudeshwar), NH-66 coastal riding rules, and inspection policy."
+            seoTitle="Rider KYC Checklist & Safety | G K Whizwheels Rental Bike"
+            seoDescription="Documents required at Sharavathi Circle (Honnavar) and G K Whizwheels Rental Bike Store (Murudeshwar), NH-66 coastal riding rules, and inspection policy."
             eyebrow="Zero-Hassle Pickup & Road Safety"
             subtitle="Everything to carry for a 2-minute QR Ground Pass handover and safe riding along Coastal Karnataka highways."
             currentPath="/rider-safety-kyc"
@@ -46,7 +46,7 @@ export default function RiderSafetyKyc() {
                     </div>
                     <div className="p-4 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-slate-900/70">
                         <p className="m-0 font-extrabold text-slate-900 dark:text-white">Murudeshwar Main Hub</p>
-                        <p className="m-0 mt-1 text-xs text-slate-600 dark:text-slate-300">G.K. WhizWheel Store, Murudeshwar, Karnataka</p>
+                        <p className="m-0 mt-1 text-xs text-slate-600 dark:text-slate-300">G K Whizwheels Rental Bike Store, Murudeshwar, Karnataka</p>
                         <p className="m-0 mt-1 text-xs font-bold text-teal-700 dark:text-teal-300 tabular-nums">+91 78920 94155</p>
                     </div>
                 </div>

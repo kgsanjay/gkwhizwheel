@@ -24,7 +24,7 @@ class SiteSetting extends Model
     public static function getAllSettings(): array
     {
         $defaults = [
-            'brand_name' => 'G.K. WhizWheel',
+            'brand_name' => 'G K Whizwheels Rental Bike',
             'primary_phone' => '+918660989586',
             'whatsapp_number' => config('whizwheel.whatsapp_enquiry_number', '918660989586'),
             'support_email' => 'contact@whizwheels.in',
@@ -38,7 +38,7 @@ class SiteSetting extends Model
             'google_reviews_count' => '324+',
             'google_maps_reviews_url' => 'https://maps.app.goo.gl/y94Ap38BbZGWGSDdA',
             'upi_id' => env('WHIZWHEEL_UPI_ID', 'gkwhizwheel@upi'),
-            'upi_merchant_name' => 'G.K. WhizWheel',
+            'upi_merchant_name' => 'G K Whizwheels Rental Bike',
         ];
 
         try {

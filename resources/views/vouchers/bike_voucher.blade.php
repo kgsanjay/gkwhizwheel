@@ -68,7 +68,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Rental Voucher #{{ $ref }} - GK WhizWheels</title>
+    <title>Rental Voucher #{{ $ref }} - G K Whizwheels Rental Bike</title>
     <style>
         @page {
             size: A4 portrait;
@@ -749,7 +749,7 @@
                 </td>
                 <td class="sign-col">
                     <div class="sign-box">
-                        <div class="sign-lbl">GK WhizWheels Hub Officer</div>
+                        <div class="sign-lbl">G K Whizwheels Rental Bike Hub Officer</div>
                         <div class="sign-disclaimer">Verified original Driving License, received advance, and handed over key with {{ (int) ($booking->helmets_issued ?? 1) }} {{ (int) ($booking->helmets_issued ?? 1) === 1 ? 'helmet' : 'helmets' }}.</div>
                         <div class="sign-line">Authorized Signature & Store Seal</div>
                     </div>
@@ -759,8 +759,8 @@
 
         <!-- Footer -->
         <div class="voucher-footer">
-            G.K. WhizWheels Self-Drive Two-Wheeler Rentals &bull; Palya Main Road Hub, Honnavar, Uttara Kannada, Karnataka - 581334<br>
-            Computer-generated verified rental pass. Valid for handover upon presentation at GK WhizWheels Hub.
+            G K Whizwheels Rental Bike &bull; Palya Main Road Hub, Honnavar, Uttara Kannada, Karnataka - 581334<br>
+            Computer-generated verified rental pass. Valid for handover upon presentation at G K Whizwheels Rental Bike Hub.
         </div>
     </div>
 

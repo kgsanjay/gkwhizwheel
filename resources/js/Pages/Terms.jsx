@@ -13,8 +13,8 @@ export default function Terms() {
     return (
         <LegalPageLayout
             title="Terms & Conditions"
-            seoTitle="Terms & Conditions | G.K. WhizWheel"
-            seoDescription="Rental and booking terms for G.K. WhizWheel two-wheelers, chauffeur cabs, Honnavar homestays, Sharavathi boating, and Netrani scuba diving."
+            seoTitle="Terms & Conditions | G K Whizwheels Rental Bike"
+            seoDescription="Rental and booking terms for G K Whizwheels Rental Bike two-wheelers, chauffeur cabs, Honnavar homestays, Sharavathi boating, and Netrani scuba diving."
             eyebrow="Bikes, Cabs, Homestays & Activities"
             subtitle="Clear terms governing two-wheeler rentals, chauffeur-driven cabs, homestay stays, and coastal experiences across Honnavar and Murudeshwar."
             currentPath="/terms-and-conditions"
@@ -93,7 +93,7 @@ export default function Terms() {
             <LegalSection id="pricing-gst" title="4. Transparent Pricing & SAC 997311 Inclusive GST">
                 <p>
                     All displayed vehicle and service tariffs are <strong>inclusive of GST</strong>—there are zero hidden tax
-                    surcharges added at checkout. Under <strong>SAC 997311</strong>, G.K. WhizWheel automatically extracts and
+                    surcharges added at checkout. Under <strong>SAC 997311</strong>, G K Whizwheels Rental Bike automatically extracts and
                     records the applicable GST slab inside your round-figure tariff on every tax invoice:
                 </p>
                 <ul className="list-disc pl-5 space-y-1.5 tabular-nums">

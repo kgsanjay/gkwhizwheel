@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Trip Voucher #{{ $booking->booking_number }} - GK WhizWheels</title>
+    <title>Trip Voucher #{{ $booking->booking_number }} - G K Whizwheels Rental Bike</title>
     <style>
         @page {
             size: A4 portrait;
@@ -347,7 +347,7 @@
         <!-- Header -->
         <div class="header">
             <div class="header-left">
-                <div class="brand-subtitle">G.K. WhizWheels &bull; Honnavar Coastal Tourism</div>
+                <div class="brand-subtitle">G K Whizwheels Rental Bike &bull; Honnavar Coastal Tourism</div>
                 <div class="brand-title">Official Travel Pass & Voucher</div>
                 <div class="contact-info">
                     Palya Main Road Hub, Honnavar, Uttara Kannada, Karnataka - 581334<br>
@@ -515,7 +515,7 @@
 
         <!-- Footer -->
         <div class="footer">
-            Thank you for booking with G.K. WhizWheels! This electronic pass serves as your confirmed voucher and valid tax receipt.<br>
+            Thank you for booking with G K Whizwheels Rental Bike! This electronic pass serves as your confirmed voucher and valid tax receipt.<br>
             Emergency Contact: +91 86609 89586 &bull; Palya Main Rd Hub, Honnavar, Karnataka
         </div>
     </div>

@@ -13,7 +13,7 @@ export default function RefundPolicy() {
     return (
         <LegalPageLayout
             title="Cancellation, Rescheduling & Refund Policy"
-            seoTitle="Cancellation & Refund Policy | G.K. WhizWheel"
+            seoTitle="Cancellation & Refund Policy | G K Whizwheels Rental Bike"
             seoDescription="Refund rules for the ₹100 online advance, free rescheduling, Coast Guard weather cancellations, and 5–7 business day PhonePe refunds."
             eyebrow="Fair & Transparent Refunds"
             subtitle="Clear rules for ₹100 online advance reservations, rescheduling, weather-related boating/scuba cancellations, and PhonePe refund timelines."

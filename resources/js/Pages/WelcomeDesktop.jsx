@@ -536,8 +536,8 @@ export default function Welcome({
     const structuredData = {
         "@context": "https://schema.org",
         "@type": "LocalBusiness",
-        "name": `GK WhizWheel - ${activeBranchContact?.name || 'Travel, Rentals & Coastal Experiences'}`,
-        "alternateName": ["GK WhizWheels", "G.K. WhizWheel"],
+        "name": `G K Whizwheels Rental Bike - ${activeBranchContact?.name || 'Travel, Rentals & Coastal Experiences'}`,
+        "alternateName": ["GK WhizWheel", "GK WhizWheels", "G.K. WhizWheel"],
         ...(siteSettings.google_maps_reviews_url ? { "sameAs": [siteSettings.google_maps_reviews_url] } : {}),
         "description": "Travel and rental services across coastal Karnataka, including scooters, motorcycles, cabs, boating, scuba diving, homestays, local guides and tour packages.",
         "image": "https://whizwheels.in/images/logo.png",

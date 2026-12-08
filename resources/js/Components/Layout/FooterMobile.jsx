@@ -77,7 +77,7 @@ export default function FooterMobile({
             </div>
 
             <div className="pt-3 border-t border-white/10 flex items-center justify-between gap-2 text-[11px] text-slate-400">
-                <span>© {new Date().getFullYear()} G.K. WhizWheel</span>
+                <span>© {new Date().getFullYear()} G K Whizwheels Rental Bike. All rights reserved.</span>
                 <span className="inline-flex items-center gap-1 text-emerald-400 font-bold">
                     <VerifiedUserIcon sx={{ fontSize: 13 }} />
                     Secure UPI &amp; Cards

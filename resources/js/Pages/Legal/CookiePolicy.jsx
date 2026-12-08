@@ -12,10 +12,10 @@ export default function CookiePolicy() {
     return (
         <LegalPageLayout
             title="Cookie & Local Storage Policy"
-            seoTitle="Cookie & Local Storage Policy | G.K. WhizWheel"
+            seoTitle="Cookie & Local Storage Policy | G K Whizwheels Rental Bike"
             seoDescription="Plain-English explanation of essential session cookies, PWA offline cache (sw.js), and our zero third-party ad-tracking policy."
             eyebrow="Privacy-First Storage"
-            subtitle="Plain-English summary of the essential cookies and browser storage G.K. WhizWheel uses to keep bookings secure and offline passes fast."
+            subtitle="Plain-English summary of the essential cookies and browser storage G K Whizwheels Rental Bike uses to keep bookings secure and offline passes fast."
             currentPath="/cookie-policy"
             sections={SECTIONS}
         >
@@ -43,7 +43,7 @@ export default function CookiePolicy() {
 
             <LegalSection id="no-tracking" title="4. Zero Third-Party Ad-Tracking Stance">
                 <p>
-                    G.K. WhizWheel does <strong>not</strong> sell your browsing behaviour or run invasive third-party cross-site
+                    G K Whizwheels Rental Bike does <strong>not</strong> sell your browsing behaviour or run invasive third-party cross-site
                     advertising trackers. You can clear cookies or reset site storage anytime via your browser settings or our
                     footer <em>Cookie Settings</em> link.
                 </p>

@@ -701,7 +701,7 @@ export default function WelcomeMobile({
                             </div>
                         )}
                         <h3 className={`text-base font-extrabold mt-2.5 mb-0 ${isDark ? 'text-slate-50' : 'text-slate-900'}`}>
-                            G.K. WhizWheel — {branchDisplayHub}
+                            G K Whizwheels Rental Bike — {branchDisplayHub}
                         </h3>
                         <p className={`text-xs mt-1 ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
                             {branchAddress || `${branchLabel}, Coastal Karnataka`}

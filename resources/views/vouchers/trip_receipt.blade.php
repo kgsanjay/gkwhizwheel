@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Trip Receipt #{{ $booking->booking_reference }} — G.K. WhizWheel</title>
+    <title>Trip Receipt #{{ $booking->booking_reference }} — G K Whizwheels Rental Bike</title>
     <style>
         * { box-sizing: border-box; }
         body {
@@ -117,7 +117,7 @@
     <div class="receipt-wrap">
         <div class="header">
             <div>
-                <div class="brand">G.K. <span>WhizWheel</span></div>
+                <div class="brand">G K <span>Whizwheels Rental Bike</span></div>
                 <div class="muted">{{ $booking->pickupStore?->name ?? 'Honnavar Hub' }} · {{ $booking->pickupStore?->address_line ?? 'Coastal Karnataka' }}</div>
                 <div class="muted">Helpline: {{ $booking->pickupStore?->phone ?? '+91 86609 89586' }}@if($gstin) · GSTIN: <span class="mono">{{ $gstin }}</span>@endif</div>
             </div>
@@ -267,7 +267,7 @@
         @endif
 
         <div class="footer">
-            G.K. WhizWheel Self-Drive Rentals · Honnavar &amp; Murudeshwar · Computer-generated trip receipt
+            G K Whizwheels Rental Bike · Honnavar &amp; Murudeshwar · Computer-generated trip receipt
         </div>
     </div>
 </body>

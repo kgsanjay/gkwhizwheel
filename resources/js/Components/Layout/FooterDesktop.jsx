@@ -70,10 +70,10 @@ export default function FooterDesktop({
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 pb-10 border-b border-white/10">
                     {/* Col 1: Brand & Trust */}
                     <div className="lg:col-span-4 space-y-4">
-                        <Link href="/" aria-label="G.K. WhizWheel Home" className="inline-block no-underline">
+                        <Link href="/" aria-label="G K Whizwheels Rental Bike Home" className="inline-block no-underline">
                             <img
                                 src="/images/whizwheel-logo.png"
-                                alt="G.K. WhizWheel"
+                                alt="G K Whizwheels Rental Bike"
                                 className="h-20 w-auto object-contain block"
                             />
                         </Link>
@@ -231,7 +231,7 @@ export default function FooterDesktop({
                 {/* Bottom Legal & Payment Trust Bar */}
                 <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
                     <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-4 gap-y-2">
-                        <span>© {currentYear} G.K. WhizWheel. All rights reserved.</span>
+                        <span>© {currentYear} G K Whizwheels Rental Bike. All rights reserved.</span>
                         <Link href="/terms-and-conditions" className="text-slate-400 hover:text-amber-400 no-underline">
                             Terms &amp; Conditions
                         </Link>

@@ -14,16 +14,16 @@ export default function Privacy() {
     return (
         <LegalPageLayout
             title="Privacy Policy & Customer Data Protection"
-            seoTitle="Privacy Policy (DPDP Act 2023) | G.K. WhizWheel"
-            seoDescription="DPDP Act 2023 & DPDP Rules 2025 compliant Privacy Policy for G.K. WhizWheel across Honnavar and Murudeshwar, Uttara Kannada, Karnataka."
+            seoTitle="Privacy Policy (DPDP Act 2023) | G K Whizwheels Rental Bike"
+            seoDescription="DPDP Act 2023 & DPDP Rules 2025 compliant Privacy Policy for G K Whizwheels Rental Bike across Honnavar and Murudeshwar, Uttara Kannada, Karnataka."
             eyebrow="India DPDP Act 2023 Compliant"
-            subtitle="How G.K. WhizWheel (Honnavar & Murudeshwar, Uttara Kannada, Karnataka) collects, processes, protects, and deletes your personal data."
+            subtitle="How G K Whizwheels Rental Bike (Honnavar & Murudeshwar, Uttara Kannada, Karnataka) collects, processes, protects, and deletes your personal data."
             currentPath="/privacy-policy"
             sections={SECTIONS}
         >
             <LegalSection id="fiduciary" title="1. Data Fiduciary & Scope">
                 <p>
-                    <strong>G.K. WhizWheel</strong>, operating coastal mobility, homestay, and travel hubs in{' '}
+                    <strong>G K Whizwheels Rental Bike</strong>, operating coastal mobility, homestay, and travel hubs in{' '}
                     <strong>Honnavar</strong> and <strong>Murudeshwar</strong> (Uttara Kannada District, Karnataka, India),
                     acts as the <strong>Data Fiduciary</strong> under the <em>Digital Personal Data Protection Act, 2023</em>{' '}
                     (DPDP Act) and <em>DPDP Rules, 2025</em> for personal data collected through{' '}
@@ -71,7 +71,7 @@ export default function Privacy() {
                     </li>
                     <li>
                         <strong>Temporary GPS Pickup Pins:</strong> Used solely to dispatch delivery/pickup staff for the active
-                        booking. G.K. WhizWheel does <strong>not</strong> perform live background GPS tracking of your personal phone
+                        booking. G K Whizwheels Rental Bike does <strong>not</strong> perform live background GPS tracking of your personal phone
                         post-handover.
                     </li>
                     <li>
@@ -115,8 +115,8 @@ export default function Privacy() {
                     To exercise any DPDP right, withdraw consent, or report a privacy concern, contact our designated Grievance Officer:
                 </p>
                 <div className="rounded-xl p-4 bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-white/10 space-y-1.5 text-xs sm:text-sm">
-                    <p className="m-0"><strong>Grievance Officer:</strong> Operations &amp; Compliance Desk, G.K. WhizWheel</p>
-                    <p className="m-0"><strong>Hubs:</strong> Sharavathi Circle (Honnavar) &amp; G.K. WhizWheel Store (Murudeshwar), Uttara Kannada, Karnataka</p>
+                    <p className="m-0"><strong>Grievance Officer:</strong> Operations &amp; Compliance Desk, G K Whizwheels Rental Bike</p>
+                    <p className="m-0"><strong>Hubs:</strong> Sharavathi Circle (Honnavar) &amp; G K Whizwheels Rental Bike Store (Murudeshwar), Uttara Kannada, Karnataka</p>
                     <p className="m-0"><strong>Website:</strong> <a href="https://whizwheels.in" className="text-teal-700 dark:text-teal-300 font-semibold">whizwheels.in</a> · <strong>Email:</strong> support@whizwheels.in</p>
                     <p className="m-0 tabular-nums"><strong>Phone / WhatsApp:</strong> +91 86609 89586 (Honnavar) · +91 78920 94155 (Murudeshwar)</p>
                     <p className="m-0"><strong>Response SLA:</strong> Acknowledgement within <strong>48 hours</strong>; full resolution within <strong>15 business days</strong>.</p>

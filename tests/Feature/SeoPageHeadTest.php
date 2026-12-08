@@ -219,7 +219,7 @@ test('About, HowItWorks, and Contact pages integrate PageHead with unique metada
         ->toContain("import PageHead from '../Components/SEO/PageHead'")
         ->toContain('<PageHead')
         ->toContain('canonicalUrl="https://whizwheels.in/about"')
-        ->toContain('title="About GK WhizWheels | Premier Bike Rental in Honnavar"');
+        ->toContain('title="About G K Whizwheels Rental Bike | Honnavar"');
 
     // HowItWorks.jsx
     expect($howItWorksContent)
