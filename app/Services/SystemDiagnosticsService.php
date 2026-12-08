@@ -236,7 +236,7 @@ class SystemDiagnosticsService
             'hint' => $failedCount > 0 ? 'Use "Retry Failed Jobs" in Tab 4 or inspect storage/logs/laravel.log.' : null,
         ];
 
-        // 6. Scheduler Cron Heartbeat (< 2 minutes old = OK; persisted in SiteSetting across cache clears)
+        // 6. Scheduler Cron Heartbeat (<= 3 minutes / 180s = OK; persisted in SiteSetting across cache clears)
         $t0 = microtime(true);
         $heartbeatIso = Cache::get('system:scheduler_heartbeat');
         if (! $heartbeatIso && Schema::hasTable('site_settings')) {
@@ -244,7 +244,7 @@ class SystemDiagnosticsService
         }
         $heartbeatAt = $heartbeatIso ? \Illuminate\Support\Carbon::parse((string) $heartbeatIso) : null;
         $ageSeconds = $heartbeatAt ? max(0, (int) $heartbeatAt->diffInSeconds(now())) : null;
-        $heartbeatFresh = $ageSeconds !== null && $ageSeconds <= 120;
+        $heartbeatFresh = $ageSeconds !== null && $ageSeconds <= 180;
         $humanBeat = $heartbeatAt
             ? ($ageSeconds < 60 ? 'Just now' : $heartbeatAt->diffForHumans()) . ' (' . $heartbeatIso . ')'
             : null;
