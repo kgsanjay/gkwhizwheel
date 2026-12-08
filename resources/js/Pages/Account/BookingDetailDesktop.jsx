@@ -6,7 +6,6 @@ import OfflinePassStatus from '../../Components/Account/OfflinePassStatus';
 import SharePassButton from '@/Components/Common/SharePassButton';
 import AddToCalendarButton from '@/Components/Common/AddToCalendarButton';
 import SendReviewLinkButton from '@/Components/Common/SendReviewLinkButton';
-import InstallAppButton from '@/Components/InstallAppButton';
 import {
     Box,
     Typography,
@@ -548,7 +547,6 @@ export default function AccountBookingDetail({ booking, qrDataUri }) {
                                         #{booking.booking_reference}
                                     </Typography>
                                 </Box>
-                                <InstallAppButton variant="qr-pass" />
                             </Grid>
                             <Grid size={{ xs: 12, sm: 8, md: 9 }} sx={{ textAlign: { xs: 'center', sm: 'left' } }}>
                                 <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: { xs: 'center', sm: 'flex-start' }, gap: 1, mb: 1 }}>

@@ -5,7 +5,6 @@ import FooterMobile from '../Components/Layout/FooterMobile';
 import CookieConsent from '../Components/CookieConsent';
 import BackToTopButton from '../Components/BackToTopButton';
 import FloatingWhatsAppWidget from '../Components/FloatingWhatsAppWidget';
-import InstallAppButton from '@/Components/InstallAppButton';
 import MyLocationIcon from '@mui/icons-material/MyLocation';
 import QrCode2Icon from '@mui/icons-material/QrCode2';
 import { withViewTransition } from '../utils/viewTransition';
@@ -811,8 +810,6 @@ export default function AppLayout({ children, fullWidth = false, noFooterMargin 
                             >
                                 Contact
                             </Button>
-
-                            <InstallAppButton variant="customer-header" />
 
                             {/* Dark / Light Theme Toggle Switch */}
                             <Tooltip title={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}>
@@ -2438,11 +2435,6 @@ export default function AppLayout({ children, fullWidth = false, noFooterMargin 
                             )}
                         </div>
                     </Box>
-                </Box>
-
-                {/* Drawer Install App CTA */}
-                <Box sx={{ px: 2, pt: 1.5 }}>
-                    <InstallAppButton variant="customer-drawer" />
                 </Box>
 
                 {/* Drawer Footer Theme Switcher */}

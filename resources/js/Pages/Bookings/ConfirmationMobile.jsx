@@ -3,7 +3,6 @@ import { Head, Link } from '@inertiajs/react';
 import { trackPurchaseConversion } from '@/utils/analytics';
 import SharePassButton from '@/Components/Common/SharePassButton';
 import AddToCalendarButton from '@/Components/Common/AddToCalendarButton';
-import InstallAppButton from '@/Components/InstallAppButton';
 import {
     Box,
     Button,
@@ -198,7 +197,6 @@ export default function BookingConfirmation({ booking, qrDataUri }) {
                         <p className="mt-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
                             {dlPickupInstruction}
                         </p>
-                        <InstallAppButton variant="qr-pass" />
                     </div>
 
                     {/* Compact Vehicle & Trip Strip */}

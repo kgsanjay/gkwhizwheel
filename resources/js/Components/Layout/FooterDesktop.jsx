@@ -1,6 +1,5 @@
 import React from 'react';
 import { Link } from '@inertiajs/react';
-import InstallAppPrompt from '@/Components/Common/InstallAppPrompt';
 import StarIcon from '@mui/icons-material/Star';
 import WhatsAppIcon from '@mui/icons-material/WhatsApp';
 import PhoneIcon from '@mui/icons-material/Phone';
@@ -255,7 +254,6 @@ export default function FooterDesktop({
                         >
                             Cookie Settings
                         </button>
-                        <InstallAppPrompt variant="footer" />
                     </div>
                     <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-emerald-400 font-bold text-[11px]">
                         <VerifiedUserIcon sx={{ fontSize: 14 }} />

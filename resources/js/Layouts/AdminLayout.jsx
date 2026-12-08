@@ -1,8 +1,7 @@
 import React, { useState, useEffect, Component } from 'react';
 import { usePage, Link, router } from '@inertiajs/react';
-import InstallAppButton from '@/Components/InstallAppButton';
+import AdminInstallBadge from '@/Components/AdminInstallBadge';
 import StaffPushToggle from '@/Components/Admin/StaffPushToggle';
-import usePwaInstall from '@/hooks/usePwaInstall';
 
 class AdminErrorBoundary extends Component {
     constructor(props) {
@@ -355,13 +354,6 @@ export default function AdminLayout({ children, title, currentStore }) {
         }
     };
     const [searchQuery, setSearchQuery] = useState('');
-
-    // PWA Install state
-    const { canInstall: hasInstallPrompt, isInstalled: isStandalone, promptInstall } = usePwaInstall();
-
-    const handleInstallClick = async () => {
-        await promptInstall();
-    };
 
     // Global keyboard shortcut for Command Palette (Cmd+K / Ctrl+K) and Sidebar Collapse (Cmd+B / Ctrl+B)
     const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
@@ -974,11 +966,6 @@ export default function AdminLayout({ children, title, currentStore }) {
                 })}
             </Box>
 
-            {/* Sidebar PWA Install Button */}
-            <Box sx={{ px: sidebarCollapsed ? 1 : 1.5, pb: 1.25, display: 'flex', justifyContent: 'center' }}>
-                <InstallAppButton variant={sidebarCollapsed ? 'admin-sidebar-collapsed' : 'admin-sidebar'} />
-            </Box>
-
             {/* Sidebar User Footer */}
             <Divider sx={{ borderColor: sidebarBorder }} />
             <Box
@@ -1527,14 +1514,6 @@ export default function AdminLayout({ children, title, currentStore }) {
                                 </ListItemIcon>
                                 Live Guest Website
                             </MenuItem>
-                            {!isStandalone && hasInstallPrompt && (
-                                <MenuItem onClick={() => { handleProfileMenuClose(); handleInstallClick(); }}>
-                                    <ListItemIcon>
-                                        <InstallMobileIcon fontSize="small" sx={{ color: 'warning.main' }} />
-                                    </ListItemIcon>
-                                    Install Ops Mobile App
-                                </MenuItem>
-                            )}
                             <Divider sx={{ my: 1 }} />
                             <MenuItem onClick={handleLogout} sx={{ color: 'error.main' }}>
                                 <ListItemIcon sx={{ color: 'error.main' }}>
@@ -1909,8 +1888,6 @@ export default function AdminLayout({ children, title, currentStore }) {
 
                 <StaffPushToggle variant="menu" />
 
-                <InstallAppButton variant="admin-menu" />
-
                 <Button
                     component={Link}
                     href="/"
@@ -2110,6 +2087,7 @@ export default function AdminLayout({ children, title, currentStore }) {
                 </DialogContent>
             </Dialog>
 
+            <AdminInstallBadge />
         </Box>
     );
 }
