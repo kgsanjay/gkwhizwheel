@@ -398,15 +398,24 @@ class SystemDiagnosticsService
             'heal_action' => $vapidOk ? null : 'vapid',
         ];
 
-        // 4. OpenStreetMap Reverse-Geocoding Reachability
+        // 4. OpenStreetMap Reverse-Geocoding Reachability (cached 30m; refreshes on full check or after 15m)
         $t0 = microtime(true);
+        $cachedOsm = Cache::get('whizwheel:probe:nominatim');
+        $cacheFresh = is_array($cachedOsm)
+            && ! empty($cachedOsm['checked_at'])
+            && \Illuminate\Support\Carbon::parse((string) $cachedOsm['checked_at'])->diffInMinutes(now()) < 15;
+        $shouldProbeOsm = $includeNetwork || (! app()->environment('testing') && ! $cacheFresh);
+
         $osmStatus = 'warning';
         $osmDetail = 'Skipped (offline probe)';
-        if ($includeNetwork) {
+        $osmLatency = 0.0;
+
+        if ($shouldProbeOsm) {
             try {
-                $res = Http::timeout(2)
-                    ->withHeaders(['User-Agent' => 'GKWhizWheel-SystemHealth/1.0'])
-                    ->get('https://nominatim.openstreetmap.org/status.php');
+                $res = Http::timeout(4)
+                    ->withHeaders(['User-Agent' => 'GKWhizwheelsRentalBike/1.0 (contact@whizwheels.in)'])
+                    ->get('https://nominatim.openstreetmap.org/status.php?format=json');
+                $osmLatency = $this->elapsedMs($t0);
                 if ($res->successful()) {
                     $osmStatus = 'ok';
                     $osmDetail = 'Nominatim reachable (HTTP ' . $res->status() . ')';
@@ -414,14 +423,32 @@ class SystemDiagnosticsService
                     $osmDetail = 'Nominatim HTTP ' . $res->status();
                 }
             } catch (\Throwable $e) {
+                $osmLatency = $this->elapsedMs($t0);
                 $osmDetail = 'Unreachable: ' . Str::limit($e->getMessage(), 60);
             }
+
+            Cache::put('whizwheel:probe:nominatim', [
+                'status' => $osmStatus,
+                'latency_ms' => $osmLatency,
+                'detail' => $osmDetail,
+                'checked_at' => now()->toIso8601String(),
+            ], now()->addMinutes(30));
+        } elseif (is_array($cachedOsm) && ! empty($cachedOsm['status'])) {
+            $minsAgo = ! empty($cachedOsm['checked_at'])
+                ? max(0, (int) \Illuminate\Support\Carbon::parse((string) $cachedOsm['checked_at'])->diffInMinutes(now()))
+                : 0;
+            $osmStatus = (string) $cachedOsm['status'];
+            $osmLatency = (float) ($cachedOsm['latency_ms'] ?? 0.0);
+            $osmDetail = $osmStatus === 'ok'
+                ? "Nominatim reachable · Cached {$minsAgo}m ago"
+                : (string) ($cachedOsm['detail'] ?? 'Cached check failed');
         }
+
         $checks[] = [
             'key' => 'osm_geocoding',
             'label' => 'OpenStreetMap Reverse-Geocoding',
             'status' => $osmStatus,
-            'latency_ms' => $this->elapsedMs($t0),
+            'latency_ms' => $osmLatency,
             'detail' => $osmDetail,
             'hint' => $osmStatus === 'ok' ? null : 'Verify outbound HTTPS access to nominatim.openstreetmap.org.',
         ];

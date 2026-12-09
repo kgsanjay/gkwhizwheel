@@ -325,3 +325,31 @@ it('gates /api/v1/system/cron-tick behind CRON_TICK_TOKEN and runs schedule:run 
         ->assertJsonStructure(['status', 'ran_at'])
         ->assertJsonPath('status', 'ok');
 });
+
+it('probes nominatim with compliant User-Agent and caches OK result for passive loads', function (): void {
+    \Illuminate\Support\Facades\Http::fake([
+        'nominatim.openstreetmap.org/*' => \Illuminate\Support\Facades\Http::response(['status' => 0, 'message' => 'OK'], 200),
+    ]);
+
+    $probeRes = $this->actingAs($this->superAdmin, 'admin')
+        ->postJson('/admin/system/probes', ['full' => 1, 'online' => true])
+        ->assertOk();
+
+    \Illuminate\Support\Facades\Http::assertSent(function ($req) {
+        return str_contains($req->url(), 'nominatim.openstreetmap.org/status.php')
+            && $req->header('User-Agent')[0] === 'GKWhizwheelsRentalBike/1.0 (contact@whizwheels.in)';
+    });
+
+    $osmLive = collect($probeRes->json('integrations'))->firstWhere('key', 'osm_geocoding');
+    expect($osmLive['status'])->toBe('ok')
+        ->and($osmLive['detail'])->toContain('HTTP 200');
+
+    // Passive page reload returns cached OK without hitting external HTTP
+    $this->actingAs($this->superAdmin, 'admin')
+        ->get('/admin/system')
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->where('health.integrations.3.key', 'osm_geocoding')
+            ->where('health.integrations.3.status', 'ok')
+        );
+});

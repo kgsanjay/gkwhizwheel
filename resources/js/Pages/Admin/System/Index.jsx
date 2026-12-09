@@ -188,7 +188,7 @@ export default function SystemHealthIndex({
     const handleRunProbes = async () => {
         setProbing(true);
         try {
-            const res = await axios.post('/admin/system/probes');
+            const res = await axios.post('/admin/system/probes', { full: 1, online: true });
             setHealth(res.data);
         } finally {
             setProbing(false);

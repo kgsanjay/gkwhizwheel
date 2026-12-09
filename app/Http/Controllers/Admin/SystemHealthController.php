@@ -122,7 +122,9 @@ class SystemHealthController extends Controller
     {
         $this->ensureSuperAdmin($request);
 
-        return response()->json($this->diagnostics->runAllProbes(true));
+        $online = $request->boolean('full', true) || $request->boolean('online', true);
+
+        return response()->json($this->diagnostics->runAllProbes($online));
     }
 
     public function healHeartbeat(Request $request): RedirectResponse
