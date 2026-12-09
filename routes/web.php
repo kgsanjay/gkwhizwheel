@@ -438,6 +438,7 @@ Route::middleware(['admin.timeout', 'admin.auth', 'auth:admin'])->prefix('admin'
         Route::post('/system/heal/catalog', [\App\Http\Controllers\Admin\SystemHealthController::class, 'healCatalog'])->name('admin.system.heal.catalog');
         Route::post('/system/heal/vapid', [\App\Http\Controllers\Admin\SystemHealthController::class, 'healVapid'])->name('admin.system.heal.vapid');
         Route::post('/system/benchmark', [\App\Http\Controllers\Admin\SystemHealthController::class, 'benchmarkSpeed'])->name('admin.system.benchmark');
+        Route::delete('/system/vitals/prune', [\App\Http\Controllers\Admin\SystemHealthController::class, 'pruneVitals'])->name('admin.system.vitals.prune');
         Route::get('/system/logs/download', [\App\Http\Controllers\Admin\SystemHealthController::class, 'downloadLog'])->name('admin.system.logs.download');
         Route::post('/system/logs/clear', [\App\Http\Controllers\Admin\SystemHealthController::class, 'clearLog'])->name('admin.system.logs.clear');
         Route::post('/system/maintenance', [\App\Http\Controllers\Admin\SystemHealthController::class, 'maintenanceAction'])->name('admin.system.maintenance');

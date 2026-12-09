@@ -84,30 +84,37 @@ class HomeController extends Controller
 
     public function __invoke(Request $request): Response
     {
-        $stores = Store::where('status', StoreStatus::ACTIVE)
-            ->withCount([
+        $activeBranch = HandleInertiaRequests::resolveActiveBranch($request);
+        $activeStoreId = $activeBranch['id'] ?? null;
+
+        $startDate = $request->query('start_date');
+        $endDate = $request->query('end_date');
+        $pickupTime = $request->query('pickup_time', '09:00');
+        $returnTime = $request->query('return_time', '08:00');
+
+        $homePayload = \Illuminate\Support\Facades\Cache::remember('whizwheel:home:payload:' . ($activeStoreId ?? 'all'), 300, function () use ($activeBranch, $activeStoreId): array {
+            $stores = Store::where('status', StoreStatus::ACTIVE)
+                ->withCount([
+                    'bikes' => function ($query): void {
+                        $query->where('status', BikeStatus::AVAILABLE);
+                    }
+                ])
+                ->orderBy('id')
+                ->get();
+
+            $resolvedStoreId = $activeStoreId ?? $stores->first()?->id;
+
+            $branches = $stores
+                ->map(fn(Store $s): array => HandleInertiaRequests::formatBranch($s))
+                ->values()
+                ->all();
+
+            $categories = BikeCategory::withCount([
                 'bikes' => function ($query): void {
                     $query->where('status', BikeStatus::AVAILABLE);
                 }
-            ])
-            ->orderBy('id')
-            ->get();
+            ])->get();
 
-        $activeBranch = HandleInertiaRequests::resolveActiveBranch($request);
-        $activeStoreId = $activeBranch['id'] ?? $stores->first()?->id;
-
-        $branches = $stores
-            ->map(fn(Store $s): array => HandleInertiaRequests::formatBranch($s))
-            ->values()
-            ->all();
-
-        $categories = BikeCategory::withCount([
-            'bikes' => function ($query): void {
-                $query->where('status', BikeStatus::AVAILABLE);
-            }
-        ])->get();
-
-        $publicCatalog = \Illuminate\Support\Facades\Cache::remember('public_catalog_v1', 300, static function (): array {
             $pickupPoints = PickupPoint::where('is_active', true)
                 ->orderBy('sort_order')
                 ->get(['id', 'store_id', 'name', 'slug', 'address_line', 'landmark', 'google_maps_url', 'delivery_fee', 'pickup_fee', 'return_fee', 'supports_pickup', 'supports_return']);
@@ -119,125 +126,111 @@ class HomeController extends Controller
 
             $activeBikeModelCount = BikeModel::where('is_active', true)->count();
 
-            return [
-                'pickupPoints' => $pickupPoints,
-                'allServiceItems' => $allServiceItems,
-                'activeBikeModelCount' => $activeBikeModelCount,
-            ];
-        });
+            $branchServiceItems = $resolvedStoreId
+                ? $allServiceItems->filter(fn(ServiceItem $item): bool => (int) $item->store_id === (int) $resolvedStoreId)->values()
+                : $allServiceItems;
 
-        $pickupPoints = $publicCatalog['pickupPoints'];
-        $allServiceItems = $publicCatalog['allServiceItems'];
-        $activeBikeModelCount = $publicCatalog['activeBikeModelCount'];
+            $enabledServices = $activeBranch['enabled_services'] ?? [];
 
-        $startDate = $request->query('start_date');
-        $endDate = $request->query('end_date');
-        $pickupTime = $request->query('pickup_time', '09:00');
-        $returnTime = $request->query('return_time', '08:00');
-
-        $branchServiceItems = $activeStoreId
-            ? $allServiceItems->filter(fn(ServiceItem $item): bool => (int) $item->store_id === (int) $activeStoreId)->values()
-            : $allServiceItems;
-
-        $enabledServices = $activeBranch['enabled_services'] ?? [];
-
-        $minBikeRate = $activeStoreId
-            ? BranchBikeModelPrice::where('store_id', $activeStoreId)
-                ->where('weekday_rate', '>', 0)
-                ->min('weekday_rate')
-            : null;
-        if ($minBikeRate === null && $activeStoreId) {
-            $minBikeRate = Bike::query()
-                ->join('bike_categories', 'bikes.category_id', '=', 'bike_categories.id')
-                ->where('bikes.current_store_id', $activeStoreId)
-                ->where('bikes.status', BikeStatus::AVAILABLE)
-                ->where('bike_categories.base_daily_rate', '>', 0)
-                ->min('bike_categories.base_daily_rate');
-        }
-
-        // Build branchServices strictly from activeBranch.enabled_services (overview cards only)
-        $branchServices = collect($enabledServices)->map(function (array $svc) use ($branchServiceItems, $activeBikeModelCount, $minBikeRate): array {
-            $slug = $svc['slug'];
-            $meta = self::SERVICE_META[$slug] ?? [
-                'service_type' => $slug,
-                'image' => '/images/services/two_wheelers.webp',
-                'default_unit' => 'per booking',
-                'desc' => '',
-            ];
-
-            if ($slug === 'bikes') {
-                return [
-                    ...$svc,
-                    'service_type' => 'two_wheelers',
-                    'image_url' => $meta['image'],
-                    'description' => $meta['desc'],
-                    'min_price' => $minBikeRate ? round((float) $minBikeRate) : null,
-                    'price_unit' => 'per day',
-                    'item_count' => $activeBikeModelCount,
-                ];
+            $minBikeRate = $resolvedStoreId
+                ? BranchBikeModelPrice::where('store_id', $resolvedStoreId)
+                    ->where('weekday_rate', '>', 0)
+                    ->min('weekday_rate')
+                : null;
+            if ($minBikeRate === null && $resolvedStoreId) {
+                $minBikeRate = Bike::query()
+                    ->join('bike_categories', 'bikes.category_id', '=', 'bike_categories.id')
+                    ->where('bikes.current_store_id', $resolvedStoreId)
+                    ->where('bikes.status', BikeStatus::AVAILABLE)
+                    ->where('bike_categories.base_daily_rate', '>', 0)
+                    ->min('bike_categories.base_daily_rate');
             }
 
-            $matching = $branchServiceItems->where('service_type', $meta['service_type']);
-            $minPrice = $matching->min('price_base');
-            $firstItem = $matching->first();
+            $branchServices = collect($enabledServices)->map(function (array $svc) use ($branchServiceItems, $activeBikeModelCount, $minBikeRate): array {
+                $slug = $svc['slug'];
+                $meta = self::SERVICE_META[$slug] ?? [
+                    'service_type' => $slug,
+                    'image' => '/images/services/two_wheelers.webp',
+                    'default_unit' => 'per booking',
+                    'desc' => '',
+                ];
 
-            return [
-                ...$svc,
-                'service_type' => $meta['service_type'],
-                'image_url' => $firstItem?->primary_image_url ?: $meta['image'],
-                'description' => $meta['desc'],
-                'min_price' => $minPrice !== null ? round((float) $minPrice) : null,
-                'price_unit' => $firstItem?->price_unit ?: $meta['default_unit'],
-                'item_count' => $matching->count(),
-            ];
-        })->values()->all();
+                if ($slug === 'bikes') {
+                    return [
+                        ...$svc,
+                        'service_type' => 'two_wheelers',
+                        'image_url' => $meta['image'],
+                        'description' => $meta['desc'],
+                        'min_price' => $minBikeRate ? round((float) $minBikeRate) : null,
+                        'price_unit' => 'per day',
+                        'item_count' => $activeBikeModelCount,
+                    ];
+                }
 
-        $serviceCategories = $allServiceItems->groupBy('service_type')->map(fn($items, $type): array => [
-            'service_type' => $type,
-            'count' => $items->count(),
-            'min_price' => (float) $items->min('price_base'),
-            'items' => $items->values(),
-        ]);
+                $matching = $branchServiceItems->where('service_type', $meta['service_type']);
+                $minPrice = $matching->min('price_base');
+                $firstItem = $matching->first();
 
-        $reviews = Review::where('is_visible', true)
-            ->with(['user:id,name', 'bike:id,registration_number,brand,model_name'])
-            ->where('rating', '>=', 4)
-            ->latest()
-            ->take(6)
-            ->get()
-            ->map(fn(Review $r): array => [
-                'id' => $r->id,
-                'rating' => (int) $r->rating,
-                'comment' => $r->comment,
-                'customer_name' => $r->user?->name ?? 'Verified Traveler',
-                'bike_name' => $r->bike ? trim(($r->bike->brand ?? '') . ' ' . ($r->bike->model_name ?? '')) : 'Coastal Rental',
-                'created_at' => $r->created_at?->toISOString(),
+                return [
+                    ...$svc,
+                    'service_type' => $meta['service_type'],
+                    'image_url' => $firstItem?->primary_image_url ?: $meta['image'],
+                    'description' => $meta['desc'],
+                    'min_price' => $minPrice !== null ? round((float) $minPrice) : null,
+                    'price_unit' => $firstItem?->price_unit ?: $meta['default_unit'],
+                    'item_count' => $matching->count(),
+                ];
+            })->values()->all();
+
+            $serviceCategories = $allServiceItems->groupBy('service_type')->map(fn($items, $type): array => [
+                'service_type' => $type,
+                'count' => $items->count(),
+                'min_price' => (float) $items->min('price_base'),
+                'items' => $items->values(),
             ]);
 
-        $liveStats = [
-            'active_bikes' => Bike::where('status', BikeStatus::AVAILABLE)->count(),
-            'coastal_hubs' => Store::where('status', StoreStatus::ACTIVE)->count(),
-            'pickup_points' => PickupPoint::where('is_active', true)->count(),
-            'completed_bookings' => Booking::whereIn('status', [BookingStatus::COMPLETED, BookingStatus::RETURNED])->count(),
-        ];
+            $reviews = Review::where('is_visible', true)
+                ->with(['user:id,name', 'bike:id,registration_number,brand,model_name'])
+                ->where('rating', '>=', 4)
+                ->latest()
+                ->take(6)
+                ->get()
+                ->map(fn(Review $r): array => [
+                    'id' => $r->id,
+                    'rating' => (int) $r->rating,
+                    'comment' => $r->comment,
+                    'customer_name' => $r->user?->name ?? 'Verified Traveler',
+                    'bike_name' => $r->bike ? trim(($r->bike->brand ?? '') . ' ' . ($r->bike->model_name ?? '')) : 'Coastal Rental',
+                    'created_at' => $r->created_at?->toISOString(),
+                ]);
+
+            $liveStats = [
+                'active_bikes' => Bike::where('status', BikeStatus::AVAILABLE)->count(),
+                'coastal_hubs' => Store::where('status', StoreStatus::ACTIVE)->count(),
+                'pickup_points' => PickupPoint::where('is_active', true)->count(),
+                'completed_bookings' => Booking::whereIn('status', [BookingStatus::COMPLETED, BookingStatus::RETURNED])->count(),
+            ];
+
+            return compact('stores', 'branches', 'categories', 'pickupPoints', 'allServiceItems', 'branchServices', 'serviceCategories', 'reviews', 'liveStats');
+        });
 
         return Inertia::render('Welcome', [
             'activeBranch' => $activeBranch,
-            'branches' => $branches,
-            'branchServices' => $branchServices,
+            'branches' => $homePayload['branches'],
+            'branchServices' => $homePayload['branchServices'],
             'featuredBikes' => [],
             'featuredBikeModels' => [],
             'featuredOtherServices' => [],
-            'categories' => $categories,
-            'stores' => $stores,
-            'pickupPoints' => $pickupPoints,
-            'serviceCategories' => $serviceCategories,
-            'featuredServices' => $allServiceItems,
-            'availableItems' => $allServiceItems,
-            'reviews' => $reviews,
-            'liveStats' => $liveStats,
+            'categories' => $homePayload['categories'],
+            'stores' => $homePayload['stores'],
+            'pickupPoints' => $homePayload['pickupPoints'],
+            'serviceCategories' => $homePayload['serviceCategories'],
+            'featuredServices' => $homePayload['allServiceItems'],
+            'availableItems' => $homePayload['allServiceItems'],
+            'reviews' => $homePayload['reviews'],
+            'liveStats' => $homePayload['liveStats'],
             'filters' => [
-                'branch' => $activeBranch['slug'] ?? ($branches[0]['slug'] ?? ''),
+                'branch' => $activeBranch['slug'] ?? ($homePayload['branches'][0]['slug'] ?? ''),
                 'start_date' => is_string($startDate) ? $startDate : null,
                 'end_date' => is_string($endDate) ? $endDate : null,
                 'pickup_time' => is_string($pickupTime) ? $pickupTime : '09:00',

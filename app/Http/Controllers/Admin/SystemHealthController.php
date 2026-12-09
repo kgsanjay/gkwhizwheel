@@ -90,10 +90,10 @@ class SystemHealthController extends Controller
             'benchmarks' => $cachedBench['benchmarks'] ?? [],
             'log_files' => $logFiles,
             'selected_log_file' => $selectedFile,
-            'log_entries' => $logEntries,
-            'audit_logs' => Schema::hasTable('admin_audit_logs')
+            'log_entries' => Inertia::optional(fn () => $logEntries),
+            'audit_logs' => Inertia::optional(fn () => Schema::hasTable('admin_audit_logs')
                 ? AdminAuditLog::query()->latest('created_at')->limit(100)->get()
-                : [],
+                : []),
             'integration_logs' => Schema::hasTable('integration_logs')
                 ? IntegrationLog::query()->latest('created_at')->limit(100)->get()
                 : [],
@@ -111,10 +111,10 @@ class SystemHealthController extends Controller
             'scheduled_task_runs' => Schema::hasTable('scheduled_task_runs')
                 ? ScheduledTaskRun::query()->latest('ran_at')->limit(30)->get()
                 : [],
-            'branches' => Schema::hasTable('stores')
+            'branches' => Inertia::optional(fn () => Schema::hasTable('stores')
                 ? Store::orderBy('id')->get(['id', 'name', 'city', 'status', 'accepting_online_bookings', 'booking_pause_notice'])
-                : [],
-            'backups' => $this->diagnostics->listBackups(),
+                : []),
+            'backups' => Inertia::optional(fn () => $this->diagnostics->listBackups()),
         ]);
     }
 
@@ -200,6 +200,22 @@ class SystemHealthController extends Controller
             'benchmarks' => $this->diagnostics->benchmarkUrls($request->user()),
             'vitals_summary' => $this->diagnostics->getVitalsSummary(),
         ]);
+    }
+
+    public function pruneVitals(Request $request): RedirectResponse
+    {
+        $this->ensureSuperAdmin($request);
+
+        if (Schema::hasTable('web_vitals_metrics')) {
+            WebVitalMetric::query()->delete();
+        }
+
+        AdminAuditLog::record(
+            action: 'system.vitals_pruned',
+            after: ['pruned_at' => now()->toIso8601String()]
+        );
+
+        return back()->with('success', 'Stale Web Vitals samples cleared.');
     }
 
     public function downloadLog(Request $request): BinaryFileResponse

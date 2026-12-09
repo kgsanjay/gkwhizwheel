@@ -203,6 +203,14 @@ export default function SystemHealthIndex({
         return () => clearInterval(timer);
     }, [pollIntervalSec]);
 
+    useEffect(() => {
+        if (tab === 2) {
+            router.reload({ only: ['log_entries', 'audit_logs'], preserveState: true, preserveScroll: true });
+        } else if (tab === 3) {
+            router.reload({ only: ['branches', 'backups'], preserveState: true, preserveScroll: true });
+        }
+    }, [tab]);
+
     const handleHeal = (healAction) => {
         const url = `/admin/system/heal/${healAction}`;
         setHealingKey(healAction);
@@ -576,6 +584,14 @@ export default function SystemHealthIndex({
                                         sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2 }}
                                     >
                                         {benchmarking ? 'Benchmarking…' : 'Benchmark All Pages Now'}
+                                    </Button>
+                                    <Button
+                                        variant="outlined"
+                                        color="warning"
+                                        onClick={() => router.delete('/admin/system/vitals/prune', { preserveScroll: true, onSuccess: () => handleBenchmark() })}
+                                        sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2 }}
+                                    >
+                                        Reset Stale Samples
                                     </Button>
                                 </Box>
                             </Box>

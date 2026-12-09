@@ -202,7 +202,7 @@ class AdminDashboardController extends Controller
         ];
 
         $cacheKey = 'admin_dash_widgets_' . ($isSuperAdmin ? 'sa' : 'u' . $user->id) . '_' . ($storeId ?? 'all');
-        $cachedWidgets = \Illuminate\Support\Facades\Cache::remember($cacheKey, 15, function () use ($isSuperAdmin, $authorizedStoreIds, $storeId, $stores, $servicesScope, $serviceLabels, $fleetTotalCount, $fleetAvailableCount, $fleetBookedCount, $fleetMaintenanceCount, $todayBikeCheckIns, $activeBikeBookings, $today, $monthStart, $bikeQuery): array {
+        $cachedWidgets = \Illuminate\Support\Facades\Cache::remember($cacheKey, 60, function () use ($isSuperAdmin, $authorizedStoreIds, $storeId, $stores, $servicesScope, $serviceLabels, $fleetTotalCount, $fleetAvailableCount, $fleetBookedCount, $fleetMaintenanceCount, $todayBikeCheckIns, $activeBikeBookings, $today, $monthStart, $bikeQuery): array {
             $serviceMetrics = [];
             if (! empty($servicesScope)) {
                 $itemAggs = \App\Models\ServiceItem::whereIn('service_type', $servicesScope)

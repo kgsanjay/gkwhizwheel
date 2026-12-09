@@ -352,4 +352,20 @@ it('probes nominatim with compliant User-Agent and caches OK result for passive 
             ->where('health.integrations.3.key', 'osm_geocoding')
             ->where('health.integrations.3.status', 'ok')
         );
+
+    // Prune stale vitals endpoint
+    $this->actingAs($this->branchAdmin, 'admin')
+        ->delete('/admin/system/vitals/prune')
+        ->assertForbidden();
+
+    \App\Models\WebVitalMetric::create([
+        'path' => '/',
+        'device_type' => 'mobile',
+        'lcp_ms' => 5508,
+        'recorded_at' => now(),
+    ]);
+    $this->actingAs($this->superAdmin, 'admin')
+        ->delete('/admin/system/vitals/prune')
+        ->assertRedirect();
+    expect(\App\Models\WebVitalMetric::count())->toBe(0);
 });
