@@ -11,10 +11,19 @@
 
 html,
 body {
-    font-family: 'Lexend Deca', system-ui, -apple-system, sans-serif;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     overscroll-behavior-y: none;
+}
+
+@layer base {
+    h1,
+    h2,
+    h3 {
+        font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif;
+        letter-spacing: -0.025em;
+    }
 }
 
 /* Slim 2px brand-accent Inertia progress bar */

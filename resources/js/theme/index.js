@@ -42,7 +42,7 @@ export const getTheme = (mode = 'dark') => {
         },
         typography: {
             fontFamily: [
-                '"Lexend Deca"',
+                '"Plus Jakarta Sans"',
                 'system-ui',
                 '-apple-system',
                 'BlinkMacSystemFont',
@@ -50,31 +50,31 @@ export const getTheme = (mode = 'dark') => {
                 'sans-serif',
             ].join(','),
             h1: {
-                fontFamily: ['"Plus Jakarta Sans"', '"Lexend Deca"', 'sans-serif'].join(','),
+                fontFamily: ['"Outfit"', '"Plus Jakarta Sans"', 'sans-serif'].join(','),
                 fontWeight: 800,
                 fontSize: '2.5rem',
-                letterSpacing: '-0.02em',
+                letterSpacing: '-0.025em',
                 color: isDark ? '#F8FAFC' : '#0F172A',
             },
             h2: {
-                fontFamily: ['"Plus Jakarta Sans"', '"Lexend Deca"', 'sans-serif'].join(','),
+                fontFamily: ['"Outfit"', '"Plus Jakarta Sans"', 'sans-serif'].join(','),
                 fontWeight: 700,
                 fontSize: '2rem',
-                letterSpacing: '-0.02em',
+                letterSpacing: '-0.025em',
                 color: isDark ? '#F8FAFC' : '#0F172A',
             },
             h3: {
-                fontFamily: ['"Plus Jakarta Sans"', '"Lexend Deca"', 'sans-serif'].join(','),
+                fontFamily: ['"Outfit"', '"Plus Jakarta Sans"', 'sans-serif'].join(','),
                 fontWeight: 700,
                 fontSize: '1.5rem',
-                letterSpacing: '-0.02em',
+                letterSpacing: '-0.025em',
                 color: isDark ? '#F8FAFC' : '#0F172A',
             },
             h4: {
-                fontFamily: ['"Plus Jakarta Sans"', '"Lexend Deca"', 'sans-serif'].join(','),
+                fontFamily: ['"Outfit"', '"Plus Jakarta Sans"', 'sans-serif'].join(','),
                 fontWeight: 600,
                 fontSize: '1.25rem',
-                letterSpacing: '-0.02em',
+                letterSpacing: '-0.025em',
                 color: isDark ? '#F8FAFC' : '#0F172A',
             },
             h5: {
@@ -106,7 +106,7 @@ export const getTheme = (mode = 'dark') => {
                 color: isDark ? '#CBD5E1' : '#334155',
             },
             button: {
-                fontFamily: ['"Plus Jakarta Sans"', '"Lexend Deca"', 'sans-serif'].join(','),
+                fontFamily: ['"Plus Jakarta Sans"', 'sans-serif'].join(','),
                 fontWeight: 600,
                 textTransform: 'none',
                 letterSpacing: '0.01em',

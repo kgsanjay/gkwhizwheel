@@ -14,8 +14,9 @@ export default {
     theme: {
         extend: {
             fontFamily: {
-                sans: ['"Lexend Deca"', 'system-ui', '-apple-system', ...defaultTheme.fontFamily.sans],
-                heading: ['"Plus Jakarta Sans"', '"Lexend Deca"', 'sans-serif'],
+                sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', ...defaultTheme.fontFamily.sans],
+                display: ['"Outfit"', '"Plus Jakarta Sans"', 'sans-serif'],
+                heading: ['"Outfit"', '"Plus Jakarta Sans"', 'sans-serif'],
             },
         },
     },
